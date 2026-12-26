@@ -73,7 +73,13 @@ function nyxLook() {
       open: 5,
     },
     climb: { ...BEAT[Math.floor(clock / 0.06) % BEAT.length] },
-    swoop: { ...diveBeat(clock / SWOOP_TIME), bob: 0, look: 0, dip: 6 },
+    // the drawing reaches a little lower than his body, so that the claws touch the ground and he spares the barricades beside
+    swoop: {
+      ...diveBeat(clock / SWOOP_TIME),
+      bob: Math.round(10 * Math.max(0, 1 - Math.abs((2 * clock) / SWOOP_TIME - 1))),
+      look: 0,
+      dip: 6,
+    },
     glide: { look: idle },
     gloom: { dip: Math.min(7, Math.round(clock * 14)) },
     rage: clock < 0.12 ? { open: 5, wings: 'lift' } : { dip: -3, open: roar, wings: flap },
