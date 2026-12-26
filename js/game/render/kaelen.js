@@ -35,7 +35,7 @@ function drawShadowRanger() {
   }
 }
 
-/** The arrow planted during the entrance and the shadows of the rain */
+/** The arrow planted during the entrance and the targets of the rain (Claudio, 2026-12-26) */
 function drawKaelenGround() {
   const ground = HERO_Y + 26;
   if (boss.planted) {
@@ -47,13 +47,13 @@ function drawKaelenGround() {
   }
   for (const { x, t } of boss.rain) {
     const k = t / RAIN_WARN;
-    g.fillStyle = `rgba(10,4,14,${0.35 + 0.4 * k})`;
-    g.beginPath();
-    g.ellipse(x, ground, 5 + 7 * k, 2 + 2 * k, 0, 0, 7);
-    g.fill();
-    g.strokeStyle = alarmColor(t, RAIN_WARN);
-    g.lineWidth = 1.5;
-    g.stroke();
+    const step = Math.min(TARGET_STEPS - 1, Math.floor(k * TARGET_STEPS));
+    const target = RAIN_TARGETS[step][alarmRed(t, RAIN_WARN) ? 1 : 0]();
+    drawSprite(target, Math.round(x) - TARGET_W / 2, ground - (TARGET_H >> 1));
+    // two dashes close in from the sides
+    const far = 17 - step + Math.round(6 * (1 - k));
+    for (const side of [-1, 1])
+      box(alarmColor(t, RAIN_WARN), Math.round(x) + side * far - 1, ground - 1, 3, 2);
     drawAlarm(x, t, RAIN_WARN);
   }
 }

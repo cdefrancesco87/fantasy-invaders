@@ -235,7 +235,7 @@ After 0.6 s (0.45 from 50%; 0.3 from 25%), when in line (within 24) or at the la
 ### Attacks
 - **Aimed:** 270/s, like the ranger's arrows; leads your movement. From 50% a second one after 0.25 s, which aims again.
 - **Triple:** three arrows in a fan (±55), 220/s.
-- **Rain:** five shadows on the ground, one where the ranger is; after 1 s the arrows come from above at 460/s. Barricades give cover.
+- **Rain:** five archery targets painted on the ground, one where the ranger is; after 1 s the arrows come from above at 460/s. Barricades give cover.
 - **Run:** to the far edge at 260/s, five arrows at equal distances, half of them aimed. Then 1.2 s standing, out of breath.
 - **Explosive arrow:** not random. The bar above his head fills in 12 s; when full, he shoots it as soon as the current move ends. 110/s, aimed. It brings down the barricade it hits; wounds the ranger within 34. Three arrows make it burst in flight without harming the ranger; within 70 of Kaelen it takes 4 hits off him. Our explosive cancels it.
 

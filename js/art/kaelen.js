@@ -364,3 +364,30 @@ const DARK_BOLT = sculpt(20, 34, (p) => {
   p.poly('6 26L14 26L10 33', ['#93a3bd', '#e8f0ff'], 0, false);
   p.dot(8, 18, '#fff0a0', 2);
 });
+
+// ----- The rain: an archery target painted on the ground -----
+
+const TARGET_STEPS = 4; // it tightens on the centre as the arrow gets nearer
+const TARGET_W = 34;
+const TARGET_H = 13;
+
+/** By step, and by colour of the alarm: yellow, red */
+const RAIN_TARGETS = Array.from({ length: TARGET_STEPS }, (_, step) =>
+  [0, 1].map((red) =>
+    lazy(() =>
+      sculpt(
+        TARGET_W,
+        TARGET_H,
+        (p) => {
+          const [cx, cy] = [TARGET_W / 2, TARGET_H / 2];
+          const r = 14.5 - step;
+          p.ball(cx, cy, r, 4.6, ['#e8dcc0'], false);
+          p.ball(cx, cy, r - 3, 3.5, ['#c22a2a'], false);
+          p.ball(cx, cy, r - 6.5, 2.4, ['#e8dcc0'], false);
+          p.ball(cx, cy, 2.6, 1.3, [red ? ALARM_RED : ALARM_YELLOW], false);
+        },
+        { ink: '#0c0812' },
+      ),
+    ),
+  ),
+);
