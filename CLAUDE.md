@@ -36,7 +36,7 @@ They are reviewed one at a time. In order:
 7. **Mimeth, the Faceless** (shapeshifter; `js/art/mimeth.js`, `js/game/mimeth.js`): jester puppet, chosen by Claudio on 2026-12-26; written, accepted and closed by Claudio the same day ("fine like this for now"). 60 hits; wears the forms of the six beaten bosses, mixed forms from 40%. Strengthened on 2026-12-26 (invulnerable 1 s after changing, 9 hits to cut the strings, pauses halved).
 8. **Nyxaroth, the Wing of Night** (black dragon, final): redesigned from scratch on 2026-12-26 at Claudio's request, on its own branch. New look approved (slender, short horns, armour in pieces); phase 1 still on a column, phase 2 in flight without armour. Full design in `docs/mechanics.md`, to be approved before programming. `js/art/nyxaroth.js` is the OLD drawing, not in `index.html`: to be replaced (its top-level `between` clashes with the one in `js/game/savegame.js`). The game still has the placeholder dragon (`js/game/dragon.js`, `js/game/render/dragon.js`, `js/art/dragon.js`), to be replaced. 90 hits plus 32 of armour.
 
-**Finales** (`js/game/finales.js`): every finished boss has its own defeat animation, asked by Claudio on 2026-12-26. Nyxaroth: falls into the crater, eruption, dawn; to be done with its moves.
+**Finales** (`js/game/finales.js`): every finished boss has its own defeat animation, asked by Claudio on 2026-12-26. Nyxaroth: backs away, fails to light his fire, roars in pain, falls into the lava, dawn (Claudio); to be done with his moves.
 
 In the code there are eight bosses: after Mimeth comes the placeholder dragon. New ones come in one at a time.
 

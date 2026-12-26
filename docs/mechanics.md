@@ -582,6 +582,6 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 | Wind (flight only) | for 2.5 s pushes the ranger sideways (60/s) and bends his arrows, while embers fall | 0.5 per ember |
 | Dive (flight only) | leaves the screen, his shadow warns for 1 s, then he swoops where the ranger was. Then he glides 1.5 s without attacking | all, if touched |
 
-**Finale (6 s, nothing can wound):** he falls into the crater, the volcano erupts, dawn breaks.
+**Finale (asked by Claudio, about 9 s, nothing can wound):** he backs away, smaller in the distance; tries to light the fire in his chest, but it flickers and dies in puffs of smoke; roars in pain; slumps with his eyes closed and falls into the lava behind the nest, which rises in a crown. Then dawn breaks: the colours of the night sky change into those of the morning.
 
 If the duel drags, the first lever is the hits of the armour, then the health.
