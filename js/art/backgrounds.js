@@ -3,10 +3,10 @@
 // In the distance you only see the place that comes right after. The last three await the eight bosses.
 
 /**
- * paint draws the scene in steps (a generator), live adds what moves, glow is the colour of fireflies and embers.
+ * paint draws the scene in steps (a generator), live adds what moves, front draws again what stands before the boss, glow is the colour of fireflies and embers.
  * step takes one step and says whether the scene is finished; image completes it if needed and returns it; release throws it away.
  */
-function makeScene({ paint, live = () => {}, glow }) {
+function makeScene({ paint, live = () => {}, front = () => {}, glow }) {
   const { WIDE, OFF } = SceneKit;
   let canvas = null;
   let steps = null;
@@ -44,7 +44,7 @@ function makeScene({ paint, live = () => {}, glow }) {
 
   const held = () => canvas !== null;
 
-  return { step, image, release, held, live, glow };
+  return { step, image, release, held, live, front, glow };
 }
 
 const SCENES = [

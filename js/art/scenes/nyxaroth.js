@@ -1298,6 +1298,383 @@ const ROAD_TO_NYXAROTH = (() => {
     }
   }
 
+  // ----- The crater's lava: it flows and boils. Drawn on a strip of its own, cut out where the nest and the rocks cover it -----
+
+  const LAVA_TOP = 266; // the strip starts above the lava, to leave room for the splashes
+  const LAVA_SHORE = 284;
+  const LAVA_H = 40;
+  const lavaStrip = lazy(() => {
+    const strip = document.createElement('canvas');
+    strip.width = WIDE;
+    strip.height = LAVA_H;
+    return strip;
+  });
+  let lavaMask = null;
+
+  /** Where the lava shows: all of the strip, minus the layers that cutOut takes away */
+  function newMask() {
+    const mask = document.createElement('canvas');
+    mask.width = WIDE;
+    mask.height = LAVA_H;
+    mask.getContext('2d').fillRect(0, 0, WIDE, LAVA_H);
+    return mask;
+  }
+
+  function cutOut(mask, sheet) {
+    const m = mask.getContext('2d');
+    m.globalCompositeOperation = 'destination-out';
+    m.drawImage(sheet, 0, -LAVA_TOP);
+  }
+
+  // The nest on its own: what falls into the lava is drawn behind it
+  const NEST_TOP = 240;
+  const NEST_H = 77; // down to the barricades, which stay in front
+  let nest = null;
+
+  function keepNest(sheet) {
+    nest = document.createElement('canvas');
+    nest.width = WIDE;
+    nest.height = NEST_H;
+    nest.getContext('2d').drawImage(sheet, 0, -NEST_TOP);
+  }
+
+  const drawNest = () => nest && g.drawImage(nest, X0, NEST_TOP);
+
+  /** A crust or a bright vein carried by the current: the nearer to us, the faster */
+  function drift(T, i, color, tall) {
+    const y = 291 + ((i * 7) % 14),
+      w = 14 + ((i * 29) % 30),
+      span = WIDE + 90,
+      x = X0 - 60 + ((i * 131 + T * (0.007 + (y - 288) * 0.0011)) % span),
+      sway = Math.round(Math.sin(T / 520 + i * 1.7));
+    box(color, x | 0, y + sway, w, tall);
+    box(color, (x | 0) + 4, y + sway - 1, w - 9, 1);
+    box(color, (x | 0) + 3, y + sway + tall, w - 11, 1);
+  }
+
+  /** A bubble swells, bursts and throws three drops; each time somewhere else */
+  function bubble(T, i) {
+    const life = 1500 + ((i * 370) % 1400),
+      turn = Math.floor((T + i * 613) / life),
+      k = ((T + i * 613) % life) / life,
+      x = X0 + ((i * 97 + turn * 211) % WIDE),
+      y = 294 + ((i * 5 + turn * 3) % 9),
+      big = 3 + ((i + turn) % 4);
+    if (k < 0.55) {
+      const size = Math.max(1, Math.round((big * k) / 0.55));
+      for (let j = 0; j <= size; j++) {
+        const half = Math.round(Math.sqrt((size + 0.4) ** 2 - j * j));
+        box('#8a2414', x - half - 1, y - j, half * 2 + 2, 1);
+        box(j > size * 0.5 ? '#ffb12a' : '#f07a24', x - half, y - j, half * 2, 1);
+      }
+      box('#8a2414', x - 1, y - size - 1, 2, 1);
+      if (size > 2) box('#fff0a0', x - size + 2, y - size + 1, 2, 1);
+    } else if (k < 0.92) {
+      const u = (k - 0.55) / 0.37,
+        ring = Math.round(big + u * 7);
+      if (u < 0.6) {
+        box('#ffd834', x - ring, y, 4, 1);
+        box('#ffd834', x + ring - 4, y, 4, 1);
+        box('#ffd834', x - ring + 4, y + 1, ring * 2 - 8, 1);
+      }
+      for (const side of [-1, 0, 1]) {
+        const rise = (big * 9 + side * 4) * u * (1 - u) * 1.6;
+        if (u < 0.95)
+          box(side ? '#ffb12a' : '#fff0a0', Math.round(x + side * u * 9), Math.round(y - 1 - rise), 2, 2);
+      }
+    }
+  }
+
+  function boilingLava(T) {
+    box('#8a2414', X0, LAVA_SHORE, WIDE, LAVA_H);
+    box('#e0641e', X0, 290, WIDE, LAVA_H);
+    // the far shore laps: a wave runs along the rim
+    for (let x = X0; x < X1; x += 4) {
+      const wave = Math.round(1.1 * Math.sin(x / 13 + T / 420) + 0.9 * Math.sin(x / 29 - T / 610));
+      box('#b8401a', x, 287 + wave, 4, 4);
+      box('#ffa030', x, 290 + wave, 4, 1);
+    }
+    for (let i = 0; i < 46; i++) drift(T, i, i % 3 ? '#ffc040' : '#f08a28', 1 + (i % 2));
+    for (let i = 0; i < 26; i++) drift(T, i + 50, i % 4 ? '#a83418' : '#6e1c14', 2);
+    for (let i = 0; i < 58; i++) bubble(T, i);
+  }
+
+  function craterLive(T) {
+    if (lavaMask) {
+      const main = g,
+        strip = lavaStrip();
+      g = strip.getContext('2d');
+      g.setTransform(1, 0, 0, 1, -X0, -LAVA_TOP);
+      g.clearRect(X0, LAVA_TOP, WIDE, LAVA_H);
+      boilingLava(T);
+      g.globalCompositeOperation = 'destination-in';
+      g.drawImage(lavaMask, X0, LAVA_TOP);
+      g.globalCompositeOperation = 'source-over';
+      g = main;
+      g.drawImage(strip, X0, LAVA_TOP);
+    }
+    glints(T);
+    embers(T);
+  }
+
+  /** The gold winks here and there */
+  function glints(T) {
+    const spots = [
+      [84, 296],
+      [214, 300],
+      [128, 303],
+      [180, 308],
+      [100, 311],
+      [236, 291],
+      [150, 311],
+    ];
+    const n = Math.floor(T / 420),
+      k = (T % 420) / 420;
+    for (const d of [0, -380, 380])
+      for (const shift of [0, 3]) {
+        const [x, y] = spots[(n * 3 + shift) % spots.length],
+          reach = k < 0.25 || k > 0.75 ? 1 : 2;
+        box('#fff6cc', d + x - reach, y, reach * 2 + 1, 1);
+        box('#fff6cc', d + x, y - reach, 1, reach * 2 + 1);
+      }
+  }
+
+  // ----- The hoard -----
+
+  /** Cut stone: lit facet, dark facet, outline */
+  function gem(p, x, y, s, ramp) {
+    PG(
+      p,
+      [
+        [x - s, y - s * 0.3],
+        [x - s * 0.5, y - s],
+        [x + s * 0.5, y - s],
+        [x + s, y - s * 0.3],
+        [x, y + s],
+      ],
+      [ramp[1]],
+    );
+    PG(
+      p,
+      [
+        [x - s * 0.5, y - s],
+        [x + s * 0.5, y - s],
+        [x + s * 0.2, y - s * 0.2],
+        [x - s * 0.4, y - s * 0.2],
+      ],
+      [ramp[2]],
+    );
+    PG(
+      p,
+      [
+        [x + s * 0.3, y - s * 0.2],
+        [x + s, y - s * 0.3],
+        [x, y + s],
+      ],
+      [ramp[0]],
+    );
+  }
+
+  /** A coin lying down, with its rim and a lit edge */
+  function coin(p, x, y, G, lit) {
+    p.ball(x, y + 0.6, 3.4, 1.9, [G[0]]);
+    p.ball(x, y, 3.2, 1.6, [lit ? G[3] : G[2]], false);
+    p.line(x - 1, y, x + 1, y, G[1]);
+  }
+
+  function pile(p, x, y, n, G) {
+    for (let i = 0; i < n; i++) {
+      RC(p, x - 4, y - i * 3 - 3, 9, 3, [G[1], G[2], G[3]]);
+      p.line(x - 3, y - i * 3 - 1, x + 3, y - i * 3 - 1, G[0]);
+    }
+    p.ball(x + 0.5, y - n * 3, 4.4, 1.5, [G[3]]);
+  }
+
+  function goblet(p, x, y, G, stone) {
+    PG(
+      p,
+      [
+        [x - 7, y - 17],
+        [x + 7, y - 17],
+        [x + 5, y - 9],
+        [x + 2, y - 6],
+        [x - 2, y - 6],
+        [x - 5, y - 9],
+      ],
+      G,
+    );
+    p.ball(x, y - 17, 7, 2, [G[0]]);
+    p.line(x - 6, y - 16, x + 6, y - 16, G[3]);
+    RC(p, x - 1, y - 6, 3, 4, G);
+    p.ball(x, y - 4, 2.4, 1.4, G);
+    p.ball(x, y - 1, 6, 1.8, G);
+    gem(p, x, y - 12, 2.6, stone);
+  }
+
+  function crown(p, x, y, G, red, stones) {
+    p.ball(x, y - 9, 10, 6, red);
+    PG(
+      p,
+      [
+        [x - 12, y],
+        [x - 14, y - 14],
+        [x - 8, y - 8],
+        [x - 5, y - 17],
+        [x, y - 9],
+        [x + 5, y - 17],
+        [x + 8, y - 8],
+        [x + 14, y - 14],
+        [x + 12, y],
+      ],
+      G,
+    );
+    RC(p, x - 12, y - 4, 24, 5, G);
+    for (const [a, b] of [
+      [-14, -15],
+      [-5, -18],
+      [5, -18],
+      [14, -15],
+    ])
+      p.ball(x + a, y + b, 1.7, 1.7, ['#e8e0d0']);
+    [-8, 0, 8].forEach((a, i) => gem(p, x + a, y - 1.6, 2.2, stones[i % stones.length]));
+  }
+
+  /** Sword planted in the gold, leaning by lean */
+  function sword(p, x, y, lean, G, stone) {
+    const at = (up, side = 0) => [x + (lean * up) / 40 + side, y - up];
+    // point down: the hilt is what sticks out
+    PG(p, [at(0, -3), at(26, -3), at(26, 3), at(0, 3)], [T_IRON[3]]);
+    PG(p, [at(0, 0), at(26, 0), at(26, 3), at(0, 3)], [T_IRON[2]]);
+    p.line(...at(3, -1), ...at(25, -1), '#c8d0e0');
+    PG(p, [at(25, -10), at(28, -11), at(29, 11), at(26, 10)], G);
+    p.line(...at(30), ...at(38), '#4a2030', 3);
+    for (const up of [31, 34, 37]) p.line(...at(up, -1), ...at(up + 1, 1), G[1]);
+    p.ball(...at(41), 3, 3, G);
+    p.dot(...at(41), stone[2], 2);
+  }
+
+  function roundShield(p, x, y, G, red) {
+    p.ball(x, y, 13, 14, T_IRON);
+    p.ball(x, y, 10.5, 11.5, red);
+    PG(
+      p,
+      [
+        [x - 2, y - 11],
+        [x + 2, y - 11],
+        [x + 2, y + 11],
+        [x - 2, y + 11],
+      ],
+      G,
+    );
+    PG(
+      p,
+      [
+        [x - 10, y - 2],
+        [x + 10, y - 2],
+        [x + 10, y + 2],
+        [x - 10, y + 2],
+      ],
+      G,
+    );
+    p.ball(x, y, 4, 4.4, T_IRON);
+    p.dot(x - 1, y - 1, '#c8d0e0', 2);
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4 + 0.4;
+      p.dot(x + Math.cos(a) * 11.8, y + Math.sin(a) * 12.8, G[3]);
+    }
+  }
+
+  /** Open chest, bound in iron, brimming with coins */
+  function chest(p, r, x, y, G, amb) {
+    const wood = dim(['#2a150c', '#56301a', '#7e4a26', '#a86c3a'], 0.08, amb);
+    PG(
+      p,
+      [
+        [x - 17, y - 15],
+        [x - 14, y - 29],
+        [x - 6, y - 34],
+        [x + 8, y - 34],
+        [x + 16, y - 29],
+        [x + 18, y - 15],
+      ],
+      wood,
+    );
+    PG(
+      p,
+      [
+        [x - 13, y - 15],
+        [x - 11, y - 26],
+        [x + 12, y - 26],
+        [x + 14, y - 15],
+      ],
+      [wood[0]],
+    );
+    for (const a of [-11, 11]) p.line(x + a, y - 31, x + a * 1.2, y - 16, G[1], 2);
+    for (let i = 0; i < 30; i++) {
+      const a = r() * 2 - 1;
+      coin(p, x + a * 13, y - 14 - (1 - a * a) * r() * 9, G, i % 3 === 0);
+    }
+    gem(p, x - 5, y - 20, 3, ['#1c4a7a', '#3a8ad0', '#a8e0ff']);
+    gem(p, x + 6, y - 18, 3, ['#5e1022', '#c02c40', '#ff8a8a']);
+    RC(p, x - 18, y - 13, 37, 14, wood);
+    for (const b of [-9, -4]) p.line(x - 17, y + b, x + 17, y + b, wood[0]);
+    for (const a of [-16, -2, 13]) RC(p, x + a, y - 14, 5, 15, [G[0], G[1], G[2]]);
+    RC(p, x - 18, y - 14, 37, 3, G);
+    RC(p, x - 3, y - 10, 7, 7, G);
+    p.line(x, y - 8, x, y - 6, K);
+  }
+
+  function hoard(p, r, m, G, amb) {
+    const RUBY = ['#5e1022', '#c02c40', '#ff8a8a'],
+      SAPPHIRE = ['#1c3a7a', '#3a70d0', '#a8d0ff'],
+      EMERALD = ['#0e4a30', '#2a9a5a', '#a0f0b0'],
+      AMETHYST = ['#3a1c60', '#7a44b8', '#d0a8f8'],
+      red = dim(T_RED, 0.12, amb);
+    // the heap: base, then coins laid one over the other from the top down
+    const top = (a) => 316 - 26 * Math.sqrt(Math.max(0, 1 - a * a)) - 2 * Math.sin(a * 9);
+    const outline = [];
+    for (let i = 0; i <= 16; i++) outline.push([m - 104 + i * 13, top(-1 + i / 8)]);
+    // what stands behind and sinks into the gold
+    sword(p, m - 84, 306, -12, G, RUBY);
+    sword(p, m + 100, 308, 13, G, SAPPHIRE);
+    goblet(p, m + 50, 298, G, EMERALD);
+    PG(p, [...outline, [m + 104, 318], [m - 104, 318]], [G[1]]);
+    for (let y = 290; y < 318; y += 3)
+      for (let x = -100 + ((y / 3) % 2) * 3; x < 102; x += 6) {
+        const yy = y + int(r, -1, 1);
+        if (yy > top(x / 104) + 1) coin(p, m + x + int(r, -1, 1), yy, G, r() < 0.3);
+      }
+    crown(p, m - 74, 304, G, red, [RUBY, SAPPHIRE, EMERALD]);
+    roundShield(p, m - 50, 301, G, red);
+    chest(p, r, m + 76, 313, G, amb);
+    pile(p, m + 50, 312, 4, G);
+    pile(p, m + 41, 314, 2, G);
+    pile(p, m - 93, 316, 3, G);
+    for (const [x, y, s] of [
+      [-28, 302, 14],
+      [30, 303, 14],
+      [0, 296, 19],
+    ])
+      egg(p, m + x, y, s, amb);
+    // a string of pearls slides down between the eggs
+    for (let i = 0; i <= 12; i++) {
+      const a = i / 12,
+        [x, y] = [Math.round(m - 19 + a * 38), Math.round(302 + Math.sin(a * Math.PI) * 9)];
+      p.dot(x, y + 1, '#7a6a5a', 3);
+      p.dot(x, y, '#f4eee0', 2);
+    }
+    for (const [x, y, s, ramp] of [
+      [-62, 311, 3.4, SAPPHIRE],
+      [-36, 311, 3, EMERALD],
+      [-12, 306, 3, AMETHYST],
+      [20, 309, 3.4, RUBY],
+      [34, 311, 2.8, SAPPHIRE],
+      [-82, 312, 2.8, AMETHYST],
+      [60, 315, 2.8, EMERALD],
+    ])
+      gem(p, m + x, y, s, ramp);
+  }
+
   function* crater() {
     const r = randomFrom(241),
       amb = '#241018',
@@ -1314,45 +1691,13 @@ const ROAD_TO_NYXAROTH = (() => {
       [470, 70, 1.4],
     ])
       cloud('#2c121a', x, y, s);
-    // the wall of the crater: two wings of spires, with veins of lava
+    // the wall of the crater: two wings of spires, bare rock (Claudio: no trickles of lava)
     yield* layer((p) => {
       for (let x = X0 - 20; x < X1; x += int(r, 28, 40)) {
         const e = Math.abs(((((x + 30 + 190) % 380) + 380) % 380) - 190),
           h = 82 + (190 - Math.min(190, e)) * 0.66 + int(r, -10, 14);
         crag(p, r, x, 312, int(r, 28, 38), h, V2);
       }
-      rep((d) => {
-        stream(
-          p,
-          [
-            [d + 36, 150, 0.6],
-            [d + 42, 180],
-            [d + 32, 210],
-            [d + 40, 246],
-            [d + 34, 300, 3],
-          ],
-          2,
-        );
-        stream(
-          p,
-          [
-            [d + 290, 186, 0.6],
-            [d + 282, 214],
-            [d + 292, 246],
-            [d + 284, 300, 3],
-          ],
-          2,
-        );
-        stream(
-          p,
-          [
-            [d + 112, 214, 0.6],
-            [d + 118, 244],
-            [d + 110, 300, 2],
-          ],
-          1.4,
-        );
-      });
     }, '#160a10');
     yield;
     yield* layer((p) => {
@@ -1360,165 +1705,108 @@ const ROAD_TO_NYXAROTH = (() => {
     }, '#12080e');
     yield;
 
+    // under the living lava: what is seen when the backdrop stands still
     box('#8a2414', X0, 284, WIDE, 32);
     box('#e0641e', X0, 289, WIDE, 27);
-    patches(r, '#ffc040', 60, 292, 306, 14, 40);
-    patches(r, '#a83418', 30, 290, 304, 12, 30);
+    patches(r, '#ffc040', 40, 292, 303, 14, 40);
+    patches(r, '#a83418', 24, 290, 302, 12, 30);
     field(r, ['#20121a', '#2c1a20', '#3a2428']);
     yield* trail(r, ['#180c12', '#362426', '#48322e', '#5e443a', '#7a5c48']);
-    yield* layer((p) => {
-      rep((d) => {
-        const m = d + 160;
-        // the nest of burnt logs and bones
-        p.ball(m, 320, 100, 17, [V[0]]);
-        for (let i = 0; i < 34; i++) {
-          const a = i / 33,
-            x = m - 106 + a * 212,
-            y = 312 - Math.sin(a * 3.14) * 6,
-            bone = i % 4 === 0,
-            ex = x + int(r, -22, 22),
-            ey = y - int(r, 8, 20);
-          p.limb(x, y + 8, 3, ex, ey, bone ? 2 : 1.6, bone ? B : dim(T_BARK, 0.34, amb));
-          if (bone) p.ball(ex, ey, 2.8, 2.8, B);
-        }
-        // the treasure
-        PG(
-          p,
-          [
-            [m - 96, 316],
-            [m - 70, 300],
-            [m - 42, 302],
-            [m - 22, 290],
-            [m + 24, 292],
-            [m + 46, 300],
-            [m + 74, 298],
-            [m + 98, 316],
-          ],
-          G.slice(0, 3),
-        );
-        coins(p, r, m, 314, 92, 24, G, 150);
-        // swords, shield, cups, crown
-        for (const [x, y, e] of [
-          [-68, 306, -1],
-          [74, 302, 1],
-        ]) {
-          p.line(m + x, y, m + x + e * 14, y - 36, '#8490a6', 3);
-          p.line(m + x + e * 14, y - 36, m + x + e * 15, y - 39, '#c0c8d8', 2);
-          p.line(m + x + e * 1, y - 14, m + x + e * 14, y - 9, G[2], 3);
-        }
-        p.ball(m - 46, 300, 11, 13, dim(T_RED, 0.12, amb));
-        p.ball(m - 46, 300, 3, 3.4, T_IRON);
-        p.line(m - 46, 289, m - 46, 311, G[1]);
-        for (const [x, y] of [
-          [52, 298],
-          [-84, 312],
-        ]) {
+    const mask = newMask();
+    yield* layer(
+      (p) => {
+        rep((d) => {
+          const m = d + 160;
+          // the nest of burnt logs and bones
+          p.ball(m, 320, 100, 17, [V[0]]);
+          for (let i = 0; i < 34; i++) {
+            const a = i / 33,
+              x = m - 106 + a * 212,
+              y = 312 - Math.sin(a * 3.14) * 6,
+              bone = i % 4 === 0,
+              ex = x + int(r, -22, 22),
+              ey = y - int(r, 8, 20);
+            p.limb(x, y + 8, 3, ex, ey, bone ? 2 : 1.6, bone ? B : dim(T_BARK, 0.34, amb));
+            if (bone) p.ball(ex, ey, 2.8, 2.8, B);
+          }
+          hoard(p, r, m, G, amb);
+          // the tangle in front: charred logs, long bones and embers
+          const W = dim(T_BARK, 0.28, amb);
+          for (let i = 0; i < 26; i++) {
+            const x = m - 104 + i * 8,
+              y = 322 + Math.sin((i / 25) * Math.PI) * 10 + int(r, -4, 4),
+              bone = i % 6 === 2,
+              ex = x + int(r, 20, 34) * (i % 2 ? 1 : -1),
+              ey = y + int(r, -12, 4);
+            p.limb(x, y, bone ? 2.4 : 3.6, ex, ey, bone ? 2 : 2.2, bone ? B : W);
+            if (bone)
+              for (const [a, b] of [
+                [x, y],
+                [ex, ey],
+              ])
+                p.ball(a, b, 3, 3, B);
+            else {
+              p.line(x, y, (x + ex) / 2, (y + ey) / 2, W[0]);
+              if (i % 4 === 1) p.dot(ex, ey, '#ff9030', 2);
+            }
+          }
+          coins(p, r, m, 317, 84, 7, G, 44);
+        });
+      },
+      K,
+      400,
+      (sheet) => {
+        cutOut(mask, sheet);
+        keepNest(sheet);
+      },
+    );
+    yield;
+
+    yield* layer(
+      (p) => {
+        rep((d) => {
+          // rock fangs at the sides
+          for (const [a, h, w] of [
+            [-30, 236, 34],
+            [-60, 170, 24],
+          ]) {
+            crag(p, r, d + a, 332, w, h, V);
+          }
+          ribs(p, d + 70, 357, 0.95, B);
+          dragonSkull(p, d + 278, 355, 1.25, B, -1);
+          for (const [x, w] of [
+            [30, 20],
+            [222, 16],
+            [344, 22],
+          ])
+            coins(p, r, d + x, 357, w, 9, G, 40);
           PG(
             p,
             [
-              [m + x - 6, y - 14],
-              [m + x + 6, y - 14],
-              [m + x + 3, y - 6],
-              [m + x - 3, y - 6],
+              [d + 206, 357],
+              [d + 203, 346],
+              [d + 210, 340],
+              [d + 220, 342],
+              [d + 222, 354],
             ],
-            G,
+            T_IRON,
           );
-          RC(p, m + x - 1, y - 6, 3, 5, G);
-          RC(p, m + x - 4, y - 2, 9, 3, G);
-          p.dot(m + x, y - 11, '#ff3b3b', 2);
-        }
-        PG(
-          p,
-          [
-            [m + 80, 312],
-            [m + 79, 302],
-            [m + 83, 307],
-            [m + 87, 299],
-            [m + 91, 307],
-            [m + 95, 302],
-            [m + 94, 312],
-          ],
-          G,
-        );
-        for (const [x, y, s] of [
-          [-28, 302, 14],
-          [30, 303, 14],
-          [0, 296, 19],
-        ])
-          egg(p, m + x, y, s, amb);
-        // the tangle in front: charred logs, long bones and embers
-        const W = dim(T_BARK, 0.28, amb);
-        for (let i = 0; i < 26; i++) {
-          const x = m - 104 + i * 8,
-            y = 322 + Math.sin((i / 25) * Math.PI) * 10 + int(r, -4, 4),
-            bone = i % 6 === 2,
-            ex = x + int(r, 20, 34) * (i % 2 ? 1 : -1),
-            ey = y + int(r, -12, 4);
-          p.limb(x, y, bone ? 2.4 : 3.6, ex, ey, bone ? 2 : 2.2, bone ? B : W);
-          if (bone)
-            for (const [a, b] of [
-              [x, y],
-              [ex, ey],
-            ])
-              p.ball(a, b, 3, 3, B);
-          else {
-            p.line(x, y, (x + ex) / 2, (y + ey) / 2, W[0]);
-            if (i % 4 === 1) p.dot(ex, ey, '#ff9030', 2);
-          }
-        }
-        coins(p, r, m, 316, 70, 6, G, 30);
-      });
-    });
-    yield;
-
-    yield* layer((p) => {
-      rep((d) => {
-        // rock fangs at the sides, split by the fire
-        for (const [a, h, w] of [
-          [-30, 236, 34],
-          [-60, 170, 24],
-        ]) {
-          crag(p, r, d + a, 332, w, h, V);
-          stream(
-            p,
-            [
-              [d + a - 8, 332 - h * 0.62, 0.5],
-              [d + a - 2, 332 - h * 0.44],
-              [d + a - 10, 332 - h * 0.24],
-              [d + a - 6, 326, 2],
-            ],
-            1.5,
-          );
-        }
-        ribs(p, d + 70, 357, 0.95, B);
-        dragonSkull(p, d + 278, 355, 1.25, B, -1);
-        for (const [x, w] of [
-          [30, 20],
-          [222, 16],
-          [344, 22],
-        ])
-          coins(p, r, d + x, 357, w, 9, G, 40);
-        PG(
-          p,
-          [
-            [d + 206, 357],
-            [d + 203, 346],
-            [d + 210, 340],
-            [d + 220, 342],
-            [d + 222, 354],
-          ],
-          T_IRON,
-        );
-        p.line(d + 207, 348, d + 218, 348, K, 2);
-        p.limb(d + 213, 341, 1.6, d + 218, 333, 0.6, dim(T_RED, 0.1, amb));
-      });
-      for (let i = 0; i < 18; i++) rock(p, int(r, X0, X1), int(r, 340, 359), int(r, 9, 16), int(r, 5, 10), V);
-    });
+          p.line(d + 207, 348, d + 218, 348, K, 2);
+          p.limb(d + 213, 341, 1.6, d + 218, 333, 0.6, dim(T_RED, 0.1, amb));
+        });
+        for (let i = 0; i < 18; i++)
+          rock(p, int(r, X0, X1), int(r, 340, 359), int(r, 9, 16), int(r, 5, 10), V);
+      },
+      K,
+      400,
+      (sheet) => cutOut(mask, sheet),
+    );
+    lavaMask = mask;
   }
 
   return [
     { paint: slopes, live: slopesLive, glow: '255,90,30' },
     { paint: bridge, live: bridgeLive, glow: '255,90,30' },
-    { paint: crater, live: embers, glow: '255,90,30' },
+    { paint: crater, live: craterLive, front: drawNest, glow: '255,90,30' },
   ];
 })();

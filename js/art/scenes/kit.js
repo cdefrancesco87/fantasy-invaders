@@ -98,9 +98,10 @@ const SceneKit = (() => {
   }
 
   /** Called with yield*, because it draws in steps. A layer as wide as the scene, in game coordinates; the outline runs around everything it holds */
-  function* layer(fn, ink = K, h = 400) {
+  function* layer(fn, ink = K, h = 400, seen = null) {
     const sheet = yield* sculptSlowly(WIDE, h, fn, { ox: OFF, ink });
     yield;
+    seen?.(sheet); // whoever needs the shape of the layer: stamp empties the sheet
     stamp(sheet);
     yield;
   }
