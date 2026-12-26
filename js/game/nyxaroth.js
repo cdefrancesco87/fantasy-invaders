@@ -1,5 +1,5 @@
 // Nyxaroth, the Wing of Night: the black dragon, the last boss. The only one in armour, which breaks piece by piece.
-// First he sits on a column; without armour he takes off, and at the end the crater goes dark
+// First he sits on a column; without armour he takes off, his eggs hatch, and at the end the crater goes dark
 
 const NYXAROTH = 7; // its place in BOSSES
 
@@ -16,24 +16,28 @@ const FOLD_TIME = 0.4;
 const HOWL_TIME = 1.8;
 const PROUD_TIME = 1;
 
-// Armour
+// Armour: a single reserve, that any arrow lowers. Every quarter of it a piece falls, first the one being hit
+const ARMOUR_HITS = 32;
 const ARMOUR = {
-  chest: { hits: 10, dx: 0, dy: 104 },
-  left: { hits: 8, dx: -30, dy: 100 },
-  right: { hits: 8, dx: 30, dy: 100 },
-  helm: { hits: 6, dx: 0, dy: 32 },
+  left: { dx: -30, dy: 100 },
+  right: { dx: 30, dy: 100 },
+  helm: { dx: 0, dy: 32 },
+  chest: { dx: 0, dy: 104 },
 };
+const STEEL_STEP = ARMOUR_HITS / Object.keys(ARMOUR).length;
 const PLATE_HALF = 17; // the breastplate's; beyond it the shoulders begin
 const SHOULDER_REACH = 46;
+const FOLDED_REACH = 62; // the wings when he sits
 
 // The wrath: he loses the armour and takes off. Nobody can strike
-const WRATH_AT = 60; // hits left
 const GLOOM_TIME = 0.8; // he looks at his bare chest
 const ROAR_TIME = 1.8;
 const STOKE_TIME = 0.9; // he draws in his breath
 const BLAZE_TIME = 1.1; // the fire fills the screen
 const PART_TIME = 0.95; // and opens from the centre
 
+const HATCH_AT = 60; // hits left when he calls his young: three eggs open
+const ERUPT_AT = 45; // and from here on the lava bursts out of the ground
 const NIGHT_AT = 30; // hits left when the crater goes dark
 const NIGHT_FALL = 1.2;
 const FLARE_TIME = 2; // the explosive arrow lights everything up
@@ -50,11 +54,27 @@ const SWEEP_SPEED = 100;
 const SWEEP_FAST = 120; // in flight
 const FLAME_W = 28; // the column of fire on the ground
 
-const CLAW_JETS = [0.3, 0.8, 1.3];
-const CLAW_TIME = 1.7;
-const GEYSER_WARN = 0.9;
+const ERUPT_JETS = [0.5, 1.1, 1.7];
+const ERUPT_TIME = 2;
+const GEYSER_WARN = 1.2;
 const GEYSER_TIME = 0.5;
 const GEYSER_W = 28;
+
+const HATCH_TIME = 2;
+/** Where the eggs that open are, when, and where their wyrmlings go to hover */
+const CLUTCH = [
+  { x: 161, y: 282, at: 0.7, home: 160 },
+  { x: 182, y: 284, at: 1.1, home: 268 },
+  { x: 136, y: 296, at: 1.5, home: 52 },
+];
+const YOUNG_HP = 2;
+const YOUNG_W = 22;
+const YOUNG_H = 20;
+const YOUNG_Y = 224;
+const YOUNG_RISE = 1; // how long they take to reach their place
+const YOUNG_EVERY = 3.6; // between one spit and the next
+const YOUNG_WARN = 0.6; // their jaws glow before
+const YOUNG_SPEED = 120;
 
 const GUST_WARN = 0.5; // the wings open wide before the wind blows
 const GUST_TIME = 2.5;
@@ -68,13 +88,13 @@ const STOOP_LOCK = 0.35; // it follows the ranger only at the start
 const SWOOP_TIME = 0.6;
 const SWOOP_LOW = 176; // height of the origin at the lowest point
 const SWOOP_RUN = 170; // how far to the sides it starts and ends
-const SWOOP_REACH = 32;
+const SWOOP_REACH = 28;
 const GLIDE_TIME = 1.5;
 
-/** Weight of each move by hits left. Phase one has a single row */
-const PERCH_TABLE = { spit: 40, inhale: 30, claw: 30 };
+/** Weight of each move: on the column, in flight, and once the lava bursts */
+const PERCH_TABLE = { spit: 55, inhale: 45 };
 const FLIGHT_TABLE = { spit: 30, inhale: 25, gust: 20, climb: 25 };
-const NIGHT_TABLE = { spit: 30, inhale: 30, gust: 15, climb: 25 };
+const LATE_TABLE = { spit: 25, inhale: 25, gust: 10, climb: 20, erupt: 20 };
 
 const inNight = () => boss.flying && boss.hp <= NIGHT_AT;
 const nyxPause = () => (!boss.flying ? 1 : inNight() ? 0.5 : 0.7);
@@ -96,13 +116,14 @@ function nyxMouth() {
 function enterNyxaroth() {
   bannerTimer = 0; // the announcement comes after the roar
   quake = 0;
-  const plates = Object.entries(ARMOUR).map(([name, { hits }]) => [
-    name,
-    { name, hp: hits, max: hits, at: null },
-  ]);
+  const plates = Object.keys(ARMOUR).map((name) => [name, { name, at: null }]); // at: seconds since it broke
   Object.assign(boss, {
     h: 68,
+    steel: ARMOUR_HITS,
+    target: null, // the piece that is cracking
     armour: Object.fromEntries(plates),
+    hatched: 0, // how many eggs have opened
+    young: [], // { x, y, t, hp, hurt, from, home, wait }
     flying: false,
     ruin: null, // seconds since the column began to collapse
     path: 0, // where he is along the figure eight
@@ -135,6 +156,7 @@ function moveNyxaroth(dt) {
   if (NYX_SCENES[boss.act]) return NYX_SCENES[boss.act](was, dt);
   moveBurning(dt);
   moveGeysers(dt);
+  moveYoung(dt);
   NYX_ACTS[boss.act](was, dt);
 }
 
@@ -228,14 +250,23 @@ const NYX_ACTS = {
     leaveScorched();
     act('rest');
   },
-  /** He strikes the column: three jets of lava, each where the ranger is */
-  claw(was) {
-    for (const at of CLAW_JETS) {
+  /** He slams his wings down: three jets of lava, each where the ranger is */
+  erupt(was, dt) {
+    fly(dt * 0.4);
+    for (const at of ERUPT_JETS) {
       if (!passes(was, at)) continue;
       boss.geysers.push({ x: heroX + 16, t: 0 });
-      rumble(0.12, 0.7);
+      rumble(0.2, 0.9);
+      playSound(70, GEYSER_WARN, 'sawtooth', 260);
     }
-    if (boss.clock >= CLAW_TIME) act('rest');
+    if (boss.clock >= ERUPT_TIME) act('rest');
+  },
+  /** He roars, and three eggs of the nest open */
+  hatch(was, dt) {
+    fly(dt * 0.4);
+    if (boss.clock < HATCH_TIME - 0.4) quake = 0.05;
+    for (const egg of CLUTCH) if (passes(was, egg.at)) openEgg(egg);
+    if (boss.clock >= HATCH_TIME) act('rest');
   },
   gust(was, dt) {
     fly(dt * 0.4);
@@ -297,10 +328,19 @@ function fly(dt) {
   placeNyx(boss.from.x + (home.x - boss.from.x) * ease, boss.from.y + (home.y - boss.from.y) * ease);
 }
 
-/** Never the same move twice in a row, except the fireballs; wind and dive debut right after the take-off */
+/** Never the same move twice in a row, except the fireballs; the new ones debut as soon as they can */
 function pickNyxMove() {
+  if (boss.flying && !boss.opened.hatch && boss.hp <= HATCH_AT) {
+    boss.opened.hatch = true;
+    return 'hatch';
+  }
+  const late = boss.flying && boss.hp <= ERUPT_AT;
+  if (late && !boss.opened.erupt) {
+    boss.opened.erupt = true;
+    return 'erupt';
+  }
   if (boss.flying && boss.debuts.length) return boss.debuts.shift();
-  const table = { ...(!boss.flying ? PERCH_TABLE : inNight() ? NIGHT_TABLE : FLIGHT_TABLE) };
+  const table = { ...(!boss.flying ? PERCH_TABLE : late ? LATE_TABLE : FLIGHT_TABLE) };
   if (boss.last !== 'spit') delete table[boss.last];
   return weighted(table);
 }
@@ -316,6 +356,8 @@ function startNyxMove(move) {
     playSound(90, INHALE_TIME, 'sawtooth', 420);
   } else if (move === 'gust') {
     boss.wind = roll() < 0.5 ? -1 : 1;
+  } else if (move === 'hatch') {
+    playDragonRoar();
   } else if (move === 'climb') {
     playSound(200, SOAR_TIME, 'sawtooth', 700);
   }
@@ -424,9 +466,76 @@ function landSwoop() {
   if (vulnerable() && hit(box, heroBox())) hurt();
 }
 
+// ----- The young -----
+
+const youngBox = ({ x, y }) => ({ x: x - YOUNG_W / 2, y: y - YOUNG_H / 2, w: YOUNG_W, h: YOUNG_H });
+
+function openEgg({ x, y, home }) {
+  boss.hatched++;
+  boss.young.push({
+    x,
+    y,
+    from: { x, y },
+    home,
+    t: 0,
+    hp: YOUNG_HP,
+    hurt: 0,
+    wait: 1.8 + boss.hatched * 0.9,
+  });
+  boom(x, y, '#ff8a28');
+  boom(x, y - 6, '#a04a50');
+  playSound(520, 0.25, 'sawtooth', 900);
+}
+
+/** They hover in front of him, in the way of the arrows, and spit in turn */
+function moveYoung(dt) {
+  for (const one of boss.young) {
+    one.t += dt;
+    one.hurt -= dt;
+    const k = Math.min(1, one.t / YOUNG_RISE);
+    const ease = k * k * (3 - 2 * k);
+    const sway = Math.max(0, one.t - YOUNG_RISE);
+    one.x = one.from.x + (one.home - one.from.x) * ease + 24 * Math.sin(sway * 0.9);
+    one.y =
+      one.from.y + (YOUNG_Y - one.from.y) * ease - 34 * Math.sin(Math.PI * k) + 7 * Math.sin(sway * 2.3);
+    one.wait -= dt;
+    if (one.wait > 0) continue;
+    one.wait = YOUNG_EVERY;
+    const [x, y] = [one.x - 3, one.y + 6];
+    throwFireball(x, y, aimAt(x, y, YOUNG_SPEED) * YOUNG_SPEED, YOUNG_SPEED, 'ember');
+    playSound(620, 0.12, 'sawtooth', 240);
+  }
+}
+
+function hurtYoung(one, damage) {
+  one.hp -= damage;
+  one.hurt = 0.1;
+  if (one.hp > 0) return;
+  boss.young = boss.young.filter((other) => other !== one);
+  boom(one.x, one.y, '#ffd23f');
+  playSound(420, 0.2, 'square', 70);
+}
+
+const youngAt = (box) => boss.young.find((one) => hit(box, youngBox(one)));
+
+/** The arrow ends on one of his young */
+function hitYoung(shot) {
+  const one = youngAt(shot);
+  if (!one) return false;
+  shot.dead = 1;
+  good(shot, one.hp <= shot.pow ? FOE_POINTS : 0);
+  playSound(260, 0.08, 'square', 120);
+  hurtYoung(one, shot.pow);
+  return true;
+}
+
 // ----- Armour -----
 
-const armourLeft = () => Object.values(boss.armour).filter((plate) => plate.hp > 0);
+const wearing = (name) => boss.armour[name].at === null;
+const piecesLeft = () => Object.keys(ARMOUR).filter(wearing);
+
+/** How cracked the piece about to fall is, from 0 to 1 */
+const crackedBy = () => piecesLeft().length - boss.steel / STEEL_STEP;
 
 /** Which part of him that box touches: chest, left, right, helm, body or wing */
 function nyxPart(box) {
@@ -442,16 +551,15 @@ function nyxPart(box) {
   if (headLow() && inside(15, 60, 150)) return 'helm';
   if (inside(PLATE_HALF, 60, 144)) return 'chest';
   if (inside(SHOULDER_REACH, 74, 148)) return middle < 0 ? 'left' : 'right';
-  return null; // the folded wings are behind: the arrows pass
+  return inside(FOLDED_REACH, 50, 140) ? 'wing' : null;
 }
 
-/** The arrow ends on a piece of armour, or on what it no longer covers */
+/** On the column, wherever the arrow lands it is the armour that pays */
 function hitNyxaroth(shot) {
   if (entering()) return false;
   const part = nyxPart(shot);
   if (!part) return false;
-  const plate = boss.armour[part];
-  if (!plate || plate.hp <= 0) {
+  if (boss.flying) {
     hitBoss(shot);
     return true;
   }
@@ -459,35 +567,37 @@ function hitNyxaroth(shot) {
   good(shot, 0);
   boom(shot.x + 3, shot.y, '#aab5d2');
   playSound(1100, 0.06, 'square', 420);
-  hurtPlate(plate, shot.pow);
+  hurtSteel(shot.pow * nyxForce(shot), part);
   return true;
 }
 
-/** The armour takes the hit, not him */
-function hurtPlate(plate, damage) {
-  if (untouchable() || plate.hp <= 0) return;
+function hurtSteel(damage, part) {
+  if (untouchable() || boss.flying) return;
   boss.hurt = 0.1;
-  plate.hp -= damage;
-  if (plate.hp > 0) return;
-  breakPlate(plate);
-  if (!armourLeft().length) startWrath();
+  boss.steel = Math.max(0, boss.steel - damage);
+  boss.target ??= piecesLeft().includes(part) ? part : piecesLeft()[0];
+  if (piecesLeft().length > Math.ceil(boss.steel / STEEL_STEP)) {
+    breakPlate(boss.target);
+    boss.target = null; // the next arrow chooses the next one
+  }
+  if (!boss.steel) startWrath();
 }
 
-function breakPlate(plate) {
-  const { dx, dy } = ARMOUR[plate.name];
+function breakPlate(name) {
+  const { dx, dy } = ARMOUR[name];
   const { x, y } = nyxOrigin();
-  plate.hp = 0;
-  plate.at = 0;
+  boss.armour[name].at = 0;
   boom(x + dx, y + dy, '#f6d460');
   boom(x + dx, y + dy, '#aab5d2');
   rumble(0.2, 0.9);
   playSound(900, 0.45, 'square', 90);
 }
 
-/** What is left of the armour crumbles, and everything on the field stops */
+/** The armour is all gone, and everything on the field stops */
 function startWrath() {
   if (boss.flying || entering()) return;
-  armourLeft().forEach(breakPlate);
+  boss.steel = 0;
+  piecesLeft().forEach(breakPlate);
   shots = [];
   fireballs = [];
   bomb = null;
@@ -495,17 +605,24 @@ function startWrath() {
   act('gloom');
 }
 
-/** Half on the wings, double on the chest while he charges the breath */
+/** Half on the wings in flight, double on the chest while he charges the breath */
 function nyxForce(shot) {
-  if (nyxPart(shot) === 'wing') return 0.5;
+  if (boss.flying && nyxPart(shot) === 'wing') return 0.5;
   return throatLit() && Math.abs(shot.x + shot.w / 2 - bossCenter()) < PLATE_HALF ? 2 : 1;
 }
 
-/** Our explosive: four hits to the piece it touched, or to him where he is bare */
+/** Our explosive: four hits to the armour, or to him if he no longer has it */
 function blastNyxaroth(near, box) {
-  const plate = boss.armour[nyxPart(box)];
-  if (plate?.hp > 0) hurtPlate(plate, BOMB_DMG);
-  else if (nyxPart(box) || near(boss)) damageBoss(BOMB_DMG);
+  const part = nyxPart(box);
+  if (!part && !near(boss)) return;
+  if (boss.flying) damageBoss(BOMB_DMG);
+  else hurtSteel(BOMB_DMG, part);
+}
+
+/** The blast also lights up the night and burns the young nearby */
+function lightNight(near) {
+  boss.flare = FLARE_TIME;
+  for (const one of boss.young) if (near(youngBox(one))) hurtYoung(one, BOMB_DMG);
 }
 
 // ----- The sheet -----
@@ -519,10 +636,9 @@ const nyxarothBoss = {
   move: moveNyxaroth,
   entrance: ['omen', 'land', 'fold', 'howl', 'reveal', 'gloom', 'rage', 'kindle', 'blaze', 'part'],
   absent: ['stoop'],
-  arrowStops: [hitNyxaroth],
-  bombStops: [nyxPart],
+  arrowStops: [hitYoung, hitNyxaroth],
+  bombStops: [youngAt, nyxPart],
   force: nyxForce,
-  blast: () => (boss.flare = FLARE_TIME),
+  blast: lightNight,
   blastHit: blastNyxaroth,
-  onHit: () => !boss.flying && boss.hp <= WRATH_AT && startWrath(),
 };

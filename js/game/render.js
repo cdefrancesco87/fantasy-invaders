@@ -301,8 +301,9 @@ function drawHud(T) {
   if (combo > 1) {
     const m = mult();
     const hits = tr('hits', combo);
-    if (m > 1) text(`×${m}  ${hits}`, 33, 13, '#ffd23f', W - 6, 'right');
-    else text(hits, 33, 11, '#cdd9ff', W - 6, 'right');
+    const y = (boss && bossView().comboY) || 33;
+    if (m > 1) text(`×${m}  ${hits}`, y, 13, '#ffd23f', W - 6, 'right');
+    else text(hits, y, 11, '#cdd9ff', W - 6, 'right');
   }
   if (power > 0) {
     text(tr('triple'), 33, 11, '#ffd23f', 6, 'left');

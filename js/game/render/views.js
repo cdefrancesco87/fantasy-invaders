@@ -10,6 +10,7 @@
 //   fight()                    the boss, from its entrance on, with the health bar
 //   air()                      what flies above the ranger
 //   announce(), hud(blink)     only if the announcement or the texts at the top are not the usual ones
+//   comboY                     height of the combo text, if the usual one is taken
 //   stone()                    the stones of its arms, for Gorm and whoever copies him
 
 const BOSS_VIEWS = [

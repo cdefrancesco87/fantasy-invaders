@@ -16,9 +16,9 @@ function nyxaroth({ intro = false, flying = false, hp } = {}) {
   };
   if (!intro) until('rest');
   if (flying) {
-    run('boss.hp = 60; startWrath()');
+    run('startWrath()');
     until('rest');
-    run('boss.debuts = []');
+    run('boss.debuts = []; boss.opened = { hatch: true, erupt: true }');
   }
   if (hp) run(`boss.hp = ${hp}`);
   run('hurtTimer = 0; lives = 3; fireballs = []; boss.clock = 0; roll = () => 0; passers = []');
@@ -30,8 +30,8 @@ function nyxaroth({ intro = false, flying = false, hp } = {}) {
     run(
       `shots = [{ x: nyxOrigin().x + ${dx} - 3, y: nyxOrigin().y + ${dy} - 7, w: 6, h: 14, pow: ${pow} }]; hitWithShots(); Boolean(shots[0]?.dead)`,
     );
-  const armour = (name) => run(`boss.armour.${name}.hp`);
-  return { ...game, until, force, wait, shoot, armour };
+  const worn = () => run('piecesLeft().join()');
+  return { ...game, until, force, wait, shoot, worn };
 }
 
 test('the shadow of the wings, the landing, the roar: meanwhile nobody attacks', () => {
@@ -61,58 +61,51 @@ test('the roar fades out with its pose, and the voices are sound', () => {
   assert.ok(run('voices.every((voice) => voice.some((x) => Math.abs(x) > 0.5))'));
 });
 
-test('the armour takes the hits in his place; where it has fallen the damage is full', () => {
-  const { run, shoot, armour } = nyxaroth();
-  for (let i = 0; i < 10; i++) assert.equal(shoot(0, 100), true);
-  assert.equal(armour('chest'), 0);
-  assert.equal(run('boss.hp'), 90);
-  assert.equal(run('combo'), 10, 'the combo grows on the armour too');
-  shoot(0, 100);
-  assert.equal(run('boss.hp'), 89);
-  shoot(-32, 100);
-  shoot(32, 100);
-  shoot(32, 100);
-  assert.equal([armour('left'), armour('right')].join(), '7,6');
-  assert.equal(run('boss.hp'), 89);
-});
-
-test('the folded wings let the arrows pass', () => {
+test('every arrow lowers the armour, wherever it lands, and never his health', () => {
   const { run, shoot } = nyxaroth();
-  assert.equal(shoot(-62, 100), false);
-  assert.equal(shoot(62, 100), false);
-  assert.equal(run('boss.hp'), 90);
-});
-
-test('the helm is in reach only while he lowers his head', () => {
-  const { shoot, armour, run } = nyxaroth();
-  shoot(0, 130);
-  assert.equal([armour('helm'), armour('chest')].join(), '6,9');
   run("act('spit')");
-  shoot(0, 130);
-  assert.equal([armour('helm'), armour('chest')].join(), '5,9');
+  for (const [dx, dy] of [
+    [0, 100],
+    [-32, 100],
+    [32, 100],
+    [0, 130],
+    [-62, 100],
+    [62, 100],
+  ])
+    assert.equal(shoot(dx, dy), true);
+  assert.equal(run('[boss.steel, boss.hp].join()'), '26,90');
+  assert.equal(run('combo'), 6, 'the combo grows on the armour too');
+  assert.equal(shoot(120, 100), false);
 });
 
-test('the explosive arrow takes 4 hits off the piece it touches, or off him where he is bare', () => {
-  const { run, armour } = nyxaroth();
+test('every quarter of the armour a piece falls, first the one being hit', () => {
+  const { shoot, worn, run } = nyxaroth();
+  for (let i = 0; i < 7; i++) shoot(32, 100);
+  assert.equal(worn(), 'left,right,helm,chest');
+  assert.equal(run('boss.target'), 'right');
+  shoot(0, 100); // the piece already cracked is the one that falls
+  assert.equal(worn(), 'left,helm,chest');
+  for (let i = 0; i < 8; i++) shoot(0, 100);
+  assert.equal(worn(), 'left,helm');
+  for (let i = 0; i < 8; i++) shoot(0, 100);
+  assert.equal(worn(), 'helm', 'where there is nothing left, another one gives way');
+});
+
+test('the explosive arrow takes 4 hits off the armour', () => {
+  const { run, worn } = nyxaroth();
   const bomb = () => run('bomb = { x: 152, y: 170, w: 16, h: 16 }; stopsBomb(bomb) && explode()');
   bomb();
+  assert.equal(run('[boss.steel, boss.hp].join()'), '28,90');
   bomb();
-  assert.equal(armour('chest'), 2);
-  assert.equal(run('boss.hp'), 90);
-  bomb();
-  assert.equal(armour('chest'), 0);
-  bomb();
-  assert.equal(run('boss.hp'), 86);
+  assert.equal(worn(), 'left,right,helm');
 });
 
-test('without armour the wrath starts: nobody strikes, then he is in flight', () => {
-  const { run, wait, until } = nyxaroth();
-  run('for (const name of ["chest", "left", "right"]) breakPlate(boss.armour[name])');
-  run(
-    'boss.burning = [{ x: 160, t: 0 }]; boss.geysers = [{ x: 160, t: 0 }]; spitFire(); boss.armour.helm.hp = 1',
-  );
-  run('shots = [{ x: 9, y: 200, w: 6, h: 14 }]; hurtPlate(boss.armour.helm, 1)');
+test('without armour the wrath starts: nobody strikes, then he is in flight with all his health', () => {
+  const { run, wait, until, shoot, worn } = nyxaroth();
+  run('boss.burning = [{ x: 160, t: 0 }]; boss.geysers = [{ x: 160, t: 0 }]; spitFire(); boss.steel = 1');
+  shoot(0, 100);
   assert.equal(run('boss.act'), 'gloom');
+  assert.equal(worn(), '');
   assert.equal(run('[shots, fireballs, boss.burning, boss.geysers].map((l) => l.length).join()'), '0,0,0,0');
   run('keys.f = 1; reloadTimer = 0; charge = BOMB_HITS; heroX = 144');
   for (const act of ['rage', 'kindle', 'blaze', 'part']) {
@@ -127,36 +120,28 @@ test('without armour the wrath starts: nobody strikes, then he is in flight', ()
   assert.equal(run('entering()'), false);
 });
 
-test('at 60 hits left the wrath starts anyway, and what is left of the armour crumbles', () => {
-  const { run, shoot, armour } = nyxaroth({ hp: 61 });
-  run('boss.armour.chest.hp = 0; boss.armour.chest.at = 0');
-  shoot(0, 100);
-  assert.equal(run('boss.act'), 'gloom');
-  assert.equal(['left', 'right', 'helm'].map(armour).join(), '0,0,0');
-});
-
 test('in flight: full damage to the body, half to the wings', () => {
   const { run, shoot } = nyxaroth({ flying: true });
-  assert.equal(run('boss.hp'), 60);
+  assert.equal(run('boss.hp'), 90);
   shoot(0, 120);
-  assert.equal(run('boss.hp'), 59);
+  assert.equal(run('boss.hp'), 89);
   shoot(-70, 90);
   shoot(70, 90);
-  assert.equal(run('boss.hp'), 58);
+  assert.equal(run('boss.hp'), 88);
   assert.equal(shoot(130, 90), false);
 });
 
-test('while he charges the breath the bare chest counts double, the armoured one does not', () => {
+test('while he charges the breath the chest counts double', () => {
   const { run, shoot } = nyxaroth({ flying: true });
   run("act('inhale')");
   shoot(0, 120);
-  assert.equal(run('boss.hp'), 58);
+  assert.equal(run('boss.hp'), 88);
   shoot(-70, 90);
-  assert.equal(run('boss.hp'), 57.5, 'the wings always half');
+  assert.equal(run('boss.hp'), 87.5, 'the wings always half');
   const armoured = nyxaroth();
-  armoured.run("act('inhale'); boss.armour.helm.hp = 0; boss.armour.helm.at = 0");
+  armoured.run("act('inhale')");
   armoured.shoot(0, 130);
-  assert.equal(armoured.run('boss.hp'), 88, 'the bare throat');
+  assert.equal(armoured.run('boss.steel'), 30, 'on the armour too');
 });
 
 test('wind and dive debut right after the take-off, and only the fireballs repeat', () => {
@@ -169,9 +154,7 @@ test('wind and dive debut right after the take-off, and only the fireballs repea
   const perched = nyxaroth();
   for (let i = 0; i < 50; i++)
     assert.ok(
-      ['spit', 'inhale', 'claw'].includes(
-        perched.run(`boss.last = ''; roll = () => ${i / 50}; pickNyxMove()`),
-      ),
+      ['spit', 'inhale'].includes(perched.run(`boss.last = ''; roll = () => ${i / 50}; pickNyxMove()`)),
     );
 });
 
@@ -214,22 +197,46 @@ test('the breath sweeps three quarters of the field: it wounds in the open, a ba
   assert.equal(behind.run('walls[0].hp'), 0, 'then it falls');
 });
 
-test('the geysers burst where the ranger was, after the warning', () => {
-  const { run, force, wait } = nyxaroth();
+test('from half health the lava bursts where the ranger was, after a long warning', () => {
+  const { run, force, wait } = nyxaroth({ flying: true, hp: 46 });
+  run('boss.opened = { hatch: true }; roll = () => 0.99');
+  assert.notEqual(run('pickNyxMove()'), 'erupt');
+  run('boss.hp = 45; boss.last = ""');
+  assert.equal(run('pickNyxMove()'), 'erupt', 'it debuts at once');
   run('heroX = 144');
-  force('claw');
-  wait(0.4);
-  assert.equal(run('boss.geysers.length'), 1);
-  assert.equal(run('boss.geysers[0].x'), 160);
-  wait(0.7);
+  force('erupt');
+  wait(0.6);
+  assert.equal(run('boss.geysers.map((jet) => jet.x).join()'), '160');
+  wait(1);
   assert.equal(run('lives'), 3);
   wait(0.3);
   assert.equal(run('lives'), 2);
-  const moved = nyxaroth();
+  const moved = nyxaroth({ flying: true, hp: 45 });
   moved.run('heroX = 0');
-  moved.force('claw');
-  moved.wait(3, 'heroX = Math.min(288, heroX + 140 / 60)');
+  moved.force('erupt');
+  moved.wait(3.5, 'boss.act === "rest" && (boss.clock = 0); heroX = Math.min(288, heroX + 100 / 60)');
   assert.equal(moved.run('lives'), 3, 'whoever moves is safe');
+});
+
+test('before the night three eggs open, once; the young stop the arrows, spit and die after two hits', () => {
+  const { run, wait } = nyxaroth({ flying: true, hp: 60 });
+  run("boss.opened = {}; boss.debuts = ['gust']; heroX = 0");
+  assert.equal(run('pickNyxMove()'), 'hatch');
+  assert.notEqual(run('pickNyxMove()'), 'hatch');
+  run("pickNyxMove = () => 'spit'; startNyxMove('hatch')");
+  wait(1.9);
+  assert.equal(run('[boss.hatched, boss.young.length].join()'), '3,3');
+  wait(1.8, 'boss.act === "rest" && (boss.clock = 0)');
+  assert.ok(run("fireballs.some((ball) => ball.look === 'ember')"), 'they spit');
+  const shoot = () =>
+    run(
+      'fireballs = []; shots = [{ x: boss.young[0].x - 3, y: boss.young[0].y, w: 6, h: 14, pow: 1 }]; hitWithShots(); boss.young.length',
+    );
+  assert.equal(shoot(), 3);
+  assert.equal(shoot(), 2);
+  assert.equal(run('boss.hp'), 60, 'they shield him');
+  run('damageBoss(60)');
+  assert.equal(run('boss.young.length'), 0, 'they vanish with him');
 });
 
 test('the wind pushes the ranger and bends his arrows, without making him walk', () => {

@@ -55,7 +55,12 @@ function nyxLook() {
       wings: boss.flying ? beat.wings : 'lift',
     },
     sweep: { look: Math.sign(Math.trunc((flameGround() - bossCenter()) / 45)), dip: lower, lit: 1, open: 12 },
-    claw: { look: idle, dip: Math.floor(clock * 2 + 0.4) % 2 ? 3 : 0, open: 4, wings: 'lift' },
+    erupt: {
+      look: idle,
+      open: 6,
+      wings: ERUPT_JETS.some((at) => clock >= at && clock < at + 0.3) ? 'down' : 'up',
+    },
+    hatch: clock < HATCH_TIME - 0.3 ? { dip: -3, open: roar, wings: flap } : {},
     gust: {
       ...(clock < GUST_WARN ? { wings: 'up' } : BEAT[Math.floor(clock / 0.06) % BEAT.length]),
       open: 5,
@@ -78,8 +83,7 @@ function nyxLook() {
   return look;
 }
 
-const helmed = () => boss.armour.helm.hp > 0;
-const bareSides = () => [boss.armour.left.hp > 0 ? 0 : 1, boss.armour.right.hp > 0 ? 0 : -1].filter(Boolean);
+const bareSides = () => [wearing('left') ? 0 : 1, wearing('right') ? 0 : -1].filter(Boolean);
 
 /** The pieces he is made of now, from the farthest to the nearest, with where they go */
 function nyxPieces() {
@@ -87,10 +91,10 @@ function nyxPieces() {
   const { wings, look, dip, lit, open, k, bob, fire } = nyxLook();
   const airborne = boss.flying || boss.act === 'land';
   const top = airborne ? y + bob : y;
-  const head = NYX_ART.face({ look, open, lit: fire ? 1 : lit, helm: helmed() });
+  const head = NYX_ART.face({ look, open, lit: fire ? 1 : lit, helm: wearing('helm') });
   const body = boss.flying
     ? NYX_ART.flying({ look, dip, lit, k })
-    : NYX_ART.perched({ look, dip, lit, chest: boss.armour.chest.hp > 0, lost: bareSides() });
+    : NYX_ART.perched({ look, dip, lit, chest: wearing('chest'), lost: bareSides() });
   return [
     ...(boss.flying ? [[NYX_ART.tail(swingStep(Date.now() / 1000, 1.9), false), x, top]] : []),
     [NYX_ART.wings(wings), x, top],
@@ -146,25 +150,21 @@ function shardSpot(shard, v, left, top) {
   ];
 }
 
-/** Half broken it cracks from where it was hit, more and more; then the shards */
+/** The piece being hit cracks from where the blows land, more and more; the fallen ones are shards */
 function drawArmour() {
   const { look, dip } = nyxLook();
-  for (const plate of Object.values(boss.armour)) {
-    const worn = 1 - plate.hp / (plate.max / 2);
-    if (plate.hp > 0 ? worn < 0 : plate.at === null || plate.at > 2.6) continue;
-    const pieces = shardsOf(plate.name);
-    const head = plate.name === 'helm' && plate.hp > 0;
+  const palette = ['#cc942a', '#6c7696', '#414862'];
+  for (const { name, at } of Object.values(boss.armour)) {
+    if (at === null ? name !== boss.target : at > 2.6) continue;
+    const pieces = shardsOf(name);
+    const head = name === 'helm' && at === null;
     const left = W / 2 + pieces.x + (head ? look * 6 : 0);
     const top = PERCH_Y + pieces.y + (head ? dip : 0);
-    if (plate.hp <= 0) {
-      drawShards(pieces, plate.at, (shard, v) => shardSpot(shard, v, left, top), [
-        '#cc942a',
-        '#6c7696',
-        '#414862',
-      ]);
+    if (at !== null) {
+      drawShards(pieces, at, (shard, v) => shardSpot(shard, v, left, top), palette);
       continue;
     }
-    const reach = pieces.reach * (0.4 + 0.6 * worn);
+    const reach = pieces.reach * (0.25 + 0.75 * crackedBy());
     for (const { x, y, far } of pieces.cracks) if (far < reach) box('#12101a', left + x, top + y, 1, 1);
   }
 }
@@ -205,6 +205,7 @@ function behindNest(draw) {
   draw();
   g.restore();
   SCENES[wave - 1].front();
+  drawShells();
 }
 
 function drawColumn() {
@@ -265,8 +266,8 @@ function shadeOf(image, color) {
   return kept.get(color);
 }
 
-/** How dark it is now: the explosive arrow brings the light back for a while */
-const darkness = () => boss.night * (1 - clamp(boss.flare / 0.5, 0, 1));
+/** How dark it is now: the explosive arrow brings the light back for a while, and his last hit for good */
+const darkness = () => boss.night * (1 - clamp(isDying() ? boss.clock / 1.2 : boss.flare / 0.5, 0, 1));
 
 let eggLight = null;
 
@@ -304,7 +305,7 @@ function drawNight() {
   cover(`rgba(5,3,10,${0.93 * dark})`);
   const { canvas, left, top } = eggCracks();
   g.globalAlpha = dark;
-  drawSprite(canvas, left, top);
+  if (!boss.hatched) drawSprite(canvas, left, top);
   g.globalAlpha = 1;
   drawWalls();
 }
@@ -350,19 +351,55 @@ function drawTongue(x, floor, wide, tall, seed) {
   }
 }
 
-function drawGeyser({ x, t }) {
-  const floor = HERO_Y + 28;
-  const blink = Math.floor(t * 12) % 2;
-  if (t < GEYSER_WARN) {
-    const half = Math.round((GEYSER_W / 2) * Math.min(1, 0.4 + t));
-    box('#5e1410', x - half - 1, floor - 5, half * 2 + 2, 6);
-    box(blink ? '#ffb12a' : '#e8641a', x - half + 1, floor - 4, half * 2 - 2, 4);
-    if (blink) box('#fff0a0', x - half + 5, floor - 3, half * 2 - 10, 2);
-    for (let i = 0; i < 3; i++) box('#ffb12a', x - 9 + i * 9, floor - 8 - ((t * 60 + i * 7) % 16), 2, 2);
-    return;
+/** Warning: the ground splits and swells, and a column of light shows where the jet will burst, faster and faster */
+function drawGeyserWarning(x, t, floor) {
+  const k = t / GEYSER_WARN;
+  const half = GEYSER_W / 2;
+  const top = 214;
+  const lit = Math.floor(t * (6 + 12 * k)) % 2;
+  box(lit ? 'rgba(255,177,42,.3)' : 'rgba(232,100,26,.2)', x - half, top, GEYSER_W, floor - top);
+  const run = Math.floor(t * 60) % 14;
+  for (const edge of [x - half - 2, x + half])
+    for (let y = floor - run; y > top; y -= 14) box(lit ? '#fff0a0' : '#ff8a28', edge, y - 8, 2, 8);
+  // the pool of lava, wider and wider, with the bulge about to burst
+  const wide = Math.round(half * (0.5 + 0.7 * k));
+  box('#2a0808', x - wide - 3, floor - 5, wide * 2 + 6, 8);
+  box('#a02c08', x - wide - 1, floor - 4, wide * 2 + 2, 6);
+  box('#ffb12a', x - wide + 2, floor - 3, wide * 2 - 4, 4);
+  const swell = Math.round(3 + 9 * k + lit);
+  for (let y = 0; y < swell; y++) {
+    const reach = Math.round(wide * 0.8 * Math.sqrt(1 - (y / swell) ** 2));
+    box(y > swell * 0.6 ? '#fff0a0' : '#e8641a', x - reach, floor - 4 - y, reach * 2, 1);
   }
+  for (let i = 0; i < 6; i++) {
+    const v = (t * 1.9 + i * 0.37) % 1;
+    box(
+      i % 2 ? '#ffb12a' : '#4a3438',
+      x - 14 + i * 5,
+      floor - 6 - Math.round(90 * v * (1 - v) * (1 + k)),
+      3,
+      3,
+    );
+  }
+  // the sign above
+  box('#1a0608', x - 5, top - 22, 10, 20);
+  box(lit ? '#fff0a0' : '#ffb12a', x - 2, top - 20, 4, 10);
+  box(lit ? '#fff0a0' : '#ffb12a', x - 2, top - 8, 4, 4);
+}
+
+function drawGeyser({ x: exact, t }) {
+  const x = Math.round(exact);
+  const floor = HERO_Y + 28;
+  if (t < GEYSER_WARN) return drawGeyserWarning(x, t, floor);
   const k = (t - GEYSER_WARN) / GEYSER_TIME;
-  drawTongue(x, floor, GEYSER_W + 12, 150 * Math.min(1, k * 5) * (1 - Math.max(0, k - 0.7) * 2.6), x);
+  const tall = 190 * Math.min(1, k * 6) * (1 - Math.max(0, k - 0.7) * 2.6);
+  for (const dx of [-15, 15]) drawTongue(x + dx, floor, 14, tall * 0.3, x + dx);
+  for (const [dx, share] of [
+    [-8, 0.82],
+    [8, 0.9],
+    [0, 1],
+  ])
+    drawTongue(x + dx, floor, GEYSER_W, tall * share, x + dx);
 }
 
 function drawSwoopShadow() {
@@ -402,6 +439,7 @@ function drawBreathWarning() {
 function drawNyxGround() {
   if (boss.act === 'omen') drawOmen();
   drawColumn();
+  drawShells();
   drawNight();
   drawBreathWarning();
   drawSwoopShadow();
@@ -484,13 +522,14 @@ function drawNyxAir() {
 
 // ----- Duel -----
 
-/** Under the health, the steel that is left */
+/** Under the health, a thin grey bar: the armour that is left */
 function drawSteelBar() {
   if (boss.flying) return;
-  const all = Object.values(ARMOUR).reduce((sum, { hits }) => sum + hits, 0);
-  const left = Object.values(boss.armour).reduce((sum, { hp }) => sum + Math.max(0, hp), 0);
-  box('#0b0712', 58, BAR_Y + 9, 204, 3);
-  box('#aab5d2', 60, BAR_Y + 9, (200 * left) / all, 2);
+  const left = Math.round((200 * boss.steel) / ARMOUR_HITS);
+  box('#0b0712', 58, BAR_Y + 8, 204, 5);
+  box('#2c3040', 60, BAR_Y + 9, 200, 3);
+  box('#a4adc4', 60, BAR_Y + 9, left, 3);
+  box('#e2e8f6', 60, BAR_Y + 9, left, 1);
 }
 
 function drawNyxaroth() {
@@ -513,9 +552,30 @@ function drawNyxFight() {
     drawNyxaroth();
     if (!boss.flying) drawArmour();
   }
+  boss.young.forEach(drawYoung);
   if (entering() && boss.act !== 'reveal' && boss.act !== 'part') return;
-  drawBossBar({ marks: [WRATH_AT, NIGHT_AT].map((hits) => 60 + (200 * hits) / boss.max) });
+  drawBossBar({ marks: [HATCH_AT, ERUPT_AT, NIGHT_AT].map((hits) => 60 + (200 * hits) / boss.max) });
   drawSteelBar();
+}
+
+// ----- The young -----
+
+/** The eggs that opened, with a hollow in the shell; those about to open flash */
+function drawShells() {
+  const b = boss || fallen?.last;
+  if (!b) return;
+  CLUTCH.forEach((egg, i) => {
+    if (i < b.hatched) drawSprite(NYX_SHELLS[i](), NYX_SHELLS.x, NYX_SHELLS.y);
+    else if (b.act === 'hatch' && Math.floor(b.clock * 14) % 2) glow(egg.x, egg.y, 20, 'rgba(255,190,70,.9)');
+  });
+}
+
+function drawYoung(one) {
+  const sprite = FOE_ART.wyrmling[Math.floor(one.t * 7) % 2];
+  const [x, y] = [Math.round(one.x) - 15, Math.round(one.y) - 14];
+  if (darkness() > 0) glow(one.x, one.y, 24, 'rgba(255,120,40,.45)');
+  drawSprite(one.hurt > 0 ? shadeOf(sprite, '#f4ecff') : sprite, x, y);
+  if (one.wait < YOUNG_WARN && Math.floor(one.t * 14) % 2) glow(one.x, one.y + 3, 13, 'rgba(255,190,70,.95)');
 }
 
 // ----- Finale -----
@@ -706,7 +766,7 @@ function nyxJobs() {
     for (const k of [0, 1, 2]) jobs.push(() => NYX_ART.flying({ look, k }));
   }
   for (const name of Object.keys(ARMOUR)) jobs.push(() => shardsOf(name));
-  jobs.push(columnRuin);
+  jobs.push(columnRuin, ...NYX_SHELLS);
   const at = FINALES[NYXAROTH];
   for (let t = 0; t < at.splash; t += 0.11) jobs.push(() => dyingPieces(t, at));
   return jobs;
@@ -714,6 +774,7 @@ function nyxJobs() {
 
 const nyxarothView = {
   glow: 'rgba(255,60,20,.4)',
+  comboY: 43, // under the bar of the armour
   sounds: ['dragonRoar', 'blaze', 'puff'],
   jobs: nyxJobs,
   sky: drawDawn,

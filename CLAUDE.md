@@ -34,7 +34,7 @@ They are reviewed one at a time. In order:
 5. **Morvane, the Graveless** (necromancer; `js/art/morvane.js`, `js/game/morvane.js`): proposal approved by Claudio on 2026-12-26, written; look (gaunt buried king), souls, flames and vortices approved and closed by Claudio the same day. 75 hits; skulls as shield and weapon, moves by health thresholds (75, 50, 25%). Skulls, souls and skeletons give 25% fewer points every time they are taken down.
 6. **Gorm the Mountainbreaker** (golem; `js/art/gorm.js`, `js/game/gorm.js`): proposal approved by Claudio on 2026-12-26, written, approved and closed on 2026-12-26. 120 hits; two destructible arms, moves by health thresholds (75, 50, 25%).
 7. **Mimeth, the Faceless** (shapeshifter; `js/art/mimeth.js`, `js/game/mimeth.js`): jester puppet, chosen by Claudio on 2026-12-26; written, accepted and closed by Claudio the same day ("fine like this for now"). 60 hits; wears the forms of the six beaten bosses, mixed forms from 40%. Strengthened on 2026-12-26 (invulnerable 1 s after changing, 9 hits to cut the strings, pauses halved).
-8. **Nyxaroth, the Wing of Night** (black dragon, final; `js/art/nyxaroth.js`, `js/game/nyxaroth.js`): redesigned from scratch on 2026-12-26 at Claudio's request, look approved (slender, short horns, armour in pieces), written on its own branch, waiting for Claudio to try it. 90 hits plus 32 of armour; phase 1 still on a column, phase 2 in flight without armour, in the dark from 30 hits. Full design in `docs/mechanics.md`.
+8. **Nyxaroth, the Wing of Night** (black dragon, final; `js/art/nyxaroth.js`, `js/game/nyxaroth.js`): redesigned from scratch on 2026-12-26 at Claudio's request, look approved (slender, short horns, armour in pieces), written on its own branch, waiting for Claudio to try it. 32 hits of armour (one grey bar, any arrow lowers it), then 90 of health; phase 1 still on a column, phase 2 in flight, eggs hatching at 60, lava jets from 45, in the dark from 30. Full design in `docs/mechanics.md`.
 
 **Finales** (`js/game/finales.js`): every finished boss has its own defeat animation, asked by Claudio on 2026-12-26. Nyxaroth: backs away, fails to light his fire, roars in pain, falls into the lava, dawn (Claudio).
 
@@ -46,7 +46,7 @@ All eight bosses are in the code.
 - Balance tweaks to Mimeth, Dravok and Vessara: closed by Claudio on 2026-12-26. If Mimeth drags (about 100 s), first lever: health from 60 to 50. Dravok: speed.
 - Grizzak's balance to be tried by hand (the automatic player wins in under 40 seconds).
 - Barricades: two, 60 wide, just above the ranger (Claudio, 2026-12-26). Drawing (`js/art/barrier.js`): the original stone, refined; palisade, low wall, pavise, log, cart and magic barriers rejected. Approved by Claudio on 2026-12-26 ("Perfect barricades"). Three equal gaps of about 67 (Claudio, same day). Boss moves adapted to the three gaps.
-- Nyxaroth: balance to be tried by hand (about 66 s for the automatic player: if short, more hits; never under 90). Music borrowed from Gorm (`king`).
+- Nyxaroth: balance to be tried by hand (about 74 s for the automatic player, who wins 55–73%; never under 90 hits). Music borrowed from Gorm (`king`).
 - Kaelen's balance to be tried by hand. The music theme (`fallen`) is provisional.
 - Morvane: closed by Claudio on 2026-12-26 with no comments on the difficulty of the wall of souls or the entrance toll: revisit if needed.
 - Gorm: accepted by Claudio as is, roar included (2026-12-26). If it turns out easy in play, revisit the health.

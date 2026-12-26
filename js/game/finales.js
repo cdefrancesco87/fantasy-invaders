@@ -145,6 +145,7 @@ function startFinale() {
   for (const iron of boss.shields || []) boom(shieldSpot(iron).x, shieldSpot(iron).y, '#8792b6');
   for (const lancer of boss.lancers || []) boom(lancer.x, LEDGE_FEET - 24, '#8792b6');
   for (const boulder of boss.boulders || []) boom(boulder.x, boulder.y, '#868c98');
+  for (const one of boss.young || []) boom(one.x, one.y, '#ffd23f');
   for (const imp of imps) boom(imp.x + 11, imp.y + 11, '#ffd23f');
   passers = [];
   Object.assign(boss, {
@@ -164,6 +165,7 @@ function startFinale() {
     slide: null,
     burning: [],
     geysers: [],
+    young: [],
     from: { x: bossCenter(), y: boss.y + boss.h }, // its axis and the height of the feet
   });
   act('dying');

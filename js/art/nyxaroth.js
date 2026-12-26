@@ -963,3 +963,62 @@ const NYX_ART = (() => {
 
   return { wings, tail: hangingTail, perched, flying, face, column: pillar };
 })();
+
+/** The shells of the three eggs that open, over those of the backdrop: the back wall stays up. x, y: where they are drawn */
+const NYX_SHELLS = (() => {
+  // [x, y of the base, size, tilt, rim], as in the backdrop's clutch
+  const EGGS = [
+    [161, 303, 21, 0.03, '#d08070'],
+    [178, 299, 15, 0.26, '#b488a8'],
+    [140, 309, 12.5, -0.34, '#d08070'],
+  ];
+  const HOLLOW = [
+    [-0.12, -1.86],
+    [0.14, -1.6],
+    [0.36, -1.7],
+    [0.4, -1.3],
+    [0.6, -1.16],
+    [0.42, -0.86],
+    [0.5, -0.62],
+    [0.18, -0.7],
+    [-0.02, -0.44],
+    [-0.2, -0.7],
+    [-0.5, -0.6],
+    [-0.42, -0.94],
+    [-0.6, -1.14],
+    [-0.36, -1.36],
+    [-0.4, -1.66],
+  ];
+  const [X, Y] = [110, 246];
+  const shells = EGGS.map(([x, y, s, tilt, rim]) =>
+    lazy(() =>
+      sculpt(
+        110,
+        72,
+        (p) => {
+          const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
+          const spot = ([a, b], k = 1) => {
+            const c = (b + 1.15) * k - 1.15;
+            return [x + (a * k * cos - c * sin) * s, y + (a * k * sin + c * cos) * s];
+          };
+          const outline = (k) => HOLLOW.map((q) => spot(q, k).join(' ')).join('L');
+          p.poly(outline(1.14), [rim], 0);
+          p.poly(outline(1), ['#14060c'], 0);
+          p.poly(outline(0.62), ['#3a0e10'], 0);
+          p.ball(...spot([0, -0.82]), s * 0.2, s * 0.12, ['#a02c08'], false);
+          p.dot(...spot([0, -0.8]), '#ffb12a', 2);
+          // bits of shell on the gold
+          for (const [a, b] of [
+            [-0.7, 0.12],
+            [0.5, 0.2],
+          ]) {
+            const [u, v] = spot([a, b]);
+            p.poly(`${u - 3} ${v}L${u} ${v - 3}L${u + 3} ${v}L${u} ${v + 2}`, [rim], 0);
+          }
+        },
+        { ox: -X, oy: -Y },
+      ),
+    ),
+  );
+  return Object.assign(shells, { x: X, y: Y });
+})();

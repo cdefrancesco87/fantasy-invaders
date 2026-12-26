@@ -173,7 +173,7 @@ Mimeth **wears the forms of the six masters you have beaten**, with their moves,
 
 *The slopes of the volcano, the bridge over the lava, the crater.*
 
-The end of the road. The dragon waits on a column over the lava, the only master in real **armour**: break it piece by piece, because arrows wound only where the steel is gone. When it all falls, so does his patience. He fills the sky with fire and takes flight, dives on you and raises a wind that bends your arrows. While he draws breath his throat glows, and arrows on his chest **count double**. When he is badly wounded, the night swallows everything: only his eyes stay visible, and your explosive arrow is the only light left. Bring him down and the sun rises over the valley again.
+The end of the road. The dragon waits on a column over the lava, the only master in real **armour**: wear it down arrow by arrow, wherever they land, and watch it go to pieces. When it all falls, so does his patience. He fills the sky with fire and takes flight, dives on you and raises a wind that bends your arrows. Then the eggs in his nest hatch, and jets of lava burst from the ground under your feet. While he draws breath his throat glows, and arrows on his chest **count double**. When he is badly wounded, the night swallows everything: only his eyes stay visible, and your explosive arrow is the only light left. Bring him down and the sun rises over the valley again.
 
 </td>
 <td width="340" valign="top"><img src="images/bosses/nyxaroth.gif" width="340" alt="Nyxaroth, a black dragon in steel armour, lands on a column in the volcano crater, roars and attacks" /></td>
