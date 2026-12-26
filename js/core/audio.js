@@ -58,19 +58,31 @@ function audio() {
   } catch (e) {}
 }
 
-/** The bosses' voices: frames, score (new at every render, because some have a memory) and volume */
+/**
+ * The bosses' voices, with their volume. Those of the chip have frames and score (new at every render, because some have a
+ * memory); the richer ones their own steps and sample rate.
+ */
 const CHIP_SOUNDS = {
   roar: { frames: ROAR_FRAMES, score: roarScore, volume: 0.08 }, // Vessara's roar
   laugh: { frames: LAUGH_FRAMES, score: () => laughScore, volume: 0.13 }, // Grizzak's laugh
   knightLaugh: { frames: KNIGHT_LAUGH_FRAMES, score: () => knightLaughScore, volume: 0.1 }, // Dravok's laugh
   toll: { frames: TOLL_FRAMES, score: () => tollScore, volume: 0.1 }, // a bell toll, at Morvane's entrance
+  dragonRoar: { rate: BEAST_RATE, steps: dragonRoarSteps, volume: 0.24 }, // Nyxaroth's roar
+  blaze: { rate: BEAST_RATE, steps: () => dragonFireSteps(DRAGON_BLAZE_TIME), volume: 0.24 }, // his breath
+  puff: { rate: BEAST_RATE, steps: () => dragonFireSteps(DRAGON_PUFF_TIME), volume: 0.12 }, // his fireballs
   golemRoar: { frames: GOLEM_ROAR_FRAMES, score: golemRoarScore, volume: 0.13 }, // Gorm's roar
 };
 
 const chipSounds = {}; // the ones already rendered
 
+/** The voice a little at a time: every next() goes on, the last one gives the samples */
+function voiceSteps(name, out) {
+  const { frames, score, steps } = CHIP_SOUNDS[name];
+  return steps ? steps() : chipSteps(out.sampleRate, frames, score());
+}
+
 function keepChip(name, out, samples) {
-  chipSounds[name] = out.createBuffer(1, samples.length, out.sampleRate);
+  chipSounds[name] = out.createBuffer(1, samples.length, CHIP_SOUNDS[name].rate ?? out.sampleRate);
   chipSounds[name].copyToChannel(samples, 0);
 }
 
@@ -79,8 +91,7 @@ function chipJob(name) {
   let steps = null;
   return () => {
     if (!audioCtx || chipSounds[name]) return true;
-    const { frames, score } = CHIP_SOUNDS[name];
-    steps ??= chipSteps(audioCtx.sampleRate, frames, score());
+    steps ??= voiceSteps(name, audioCtx);
     const { done, value } = steps.next();
     if (done) keepChip(name, audioCtx, value);
     return done;
@@ -90,8 +101,8 @@ function chipJob(name) {
 /** Plays a voice; if it is not ready yet it renders it at once. out and start only serve to record it outside the game */
 function playChip(name, out = audioCtx, start = out?.currentTime) {
   if (!out || quiet) return;
-  const { frames, score, volume } = CHIP_SOUNDS[name];
-  if (!chipSounds[name]) keepChip(name, out, renderChip(out.sampleRate, frames, score()));
+  const { volume } = CHIP_SOUNDS[name];
+  if (!chipSounds[name]) keepChip(name, out, lastStep(voiceSteps(name, out)));
   const source = out.createBufferSource();
   const level = out.createGain();
   source.buffer = chipSounds[name];
@@ -104,4 +115,7 @@ const playRoar = (out, start) => playChip('roar', out, start);
 const playLaugh = (out, start) => playChip('laugh', out, start);
 const playKnightLaugh = (out, start) => playChip('knightLaugh', out, start);
 const playToll = (out, start) => playChip('toll', out, start);
+const playDragonRoar = (out, start) => playChip('dragonRoar', out, start);
+const playBlaze = (out, start) => playChip('blaze', out, start);
+const playPuff = (out, start) => playChip('puff', out, start);
 const playGolemRoar = (out, start) => playChip('golemRoar', out, start);

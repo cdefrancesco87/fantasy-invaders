@@ -63,7 +63,7 @@ test('he enters from the throne: looks up, rises, laughs, leaps to the top and t
 test('the laugh ends before the leap', () => {
   const { run } = loadGame();
   assert.ok(run('KNIGHT_LAUGH_FRAMES / CHIP_FPS <= KNIGHT_LAUGH_TIME'));
-  run('a = renderChip(8000, KNIGHT_LAUGH_FRAMES, knightLaughScore)');
+  run('a = lastStep(chipSteps(8000, KNIGHT_LAUGH_FRAMES, knightLaughScore))');
   assert.ok(run('a.every(Number.isFinite)'));
 });
 

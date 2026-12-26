@@ -1,6 +1,5 @@
 // Runs the real game in headless Chrome on a fake clock and saves canvases as PNG. Needs Google Chrome.
 //   node tools/capture.mjs wave <wave> <seconds> <fps> <folder>   the boss's entrance and first moves
-//   node tools/capture.mjs nyxaroth <seconds> <fps> <folder>     Nyxaroth flying over the crater (its moves do not exist yet)
 //   node tools/capture.mjs parts <folder>                        frame, corners and gothic names for the README
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -19,18 +18,9 @@ const shim = `<script>(() => {
   window.requestAnimationFrame = (f) => { cb = f; return 1; };
   window.__step = (ms) => { t += ms; const f = cb; cb = null; if (f) f(t); };
 })();</script>`;
-// js/art/nyxaroth.js is not in the game yet, and its between clashes with the one in savegame.js: a copy is loaded
-fs.writeFileSync(
-  path.join(work, 'nyxaroth.js'),
-  fs.readFileSync(path.join(ROOT, 'js/art/nyxaroth.js'), 'utf8').replace(/\bbetween\b/g, 'nyxBetween'),
-);
 const page = fs
   .readFileSync(path.join(ROOT, 'index.html'), 'utf8')
-  .replace('<head>', `<head><base href="file://${ROOT}/" />${shim}`)
-  .replace(
-    '<script src="js/main.js"',
-    `<script src="file://${work}/nyxaroth.js"></script><script src="js/main.js"`,
-  );
+  .replace('<head>', `<head><base href="file://${ROOT}/" />${shim}`);
 fs.writeFileSync(path.join(work, 'page.html'), page);
 
 const wave = mode === 'wave' ? Number(args[0]) : 24;
@@ -112,24 +102,6 @@ if (mode === 'wave') {
       await js(`for (let i = 0; i < ${sub}; i++) __step(${step / sub}); canvas.toDataURL()`),
     );
   }
-} else if (mode === 'nyxaroth') {
-  const [seconds, fps, dir] = args;
-  fs.mkdirSync(dir, { recursive: true });
-  // five seconds of figure-eight flight, then it inhales, breathes and roars, and goes back to where it started
-  await js(`window.__nyx = (ms) => {
-    const s = ms / 1000;
-    startFrame(); drawBackdrop(SCENES[23]);
-    let pose, x = 160, y = 44;
-    if (s < 5) { x = 160 + 74 * Math.sin((2 * Math.PI * s) / 5); y = 44 + 9 * Math.sin((4 * Math.PI * s) / 5); pose = 'fly' + (Math.floor(s * 7) % 4); }
-    else if (s < 6.2) pose = 'inhaleL' + Math.min(2, Math.floor((s - 5) / 0.4));
-    else if (s < 7.6) pose = 'breathL';
-    else pose = 'roar';
-    const [px, py] = [Math.round(x - NYX_AXIS), Math.round(y)];
-    drawSprite(NYX_ART[pose], px, py);
-    if (pose === 'breathL') drawSprite(NYX_JET[Math.floor(s * 12) % 3](), px + NYX_MOUTH.L[0] - NYX_JET_W / 2, py + NYX_MOUTH.L[1]);
-  }`);
-  for (let f = 0; f < Number(seconds) * Number(fps); f++)
-    save(dir, frameName(f), await js(`__nyx(${(f * 1000) / Number(fps)}); canvas.toDataURL()`));
 } else if (mode === 'parts') {
   const [dir] = args;
   fs.mkdirSync(dir, { recursive: true });

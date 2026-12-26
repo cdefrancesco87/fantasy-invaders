@@ -249,7 +249,7 @@ test('beaten, it falls apart by itself: nobody wounds, then the victory comes an
   assert.equal(run('fallen.last.act'), 'dying', 'the pieces stay on the ground during the summary');
   assert.equal(run('lives'), 3);
   run('nextWave(); nextWave(); nextWave()');
-  assert.equal(run('boss.tier'), run('DRAGON'));
+  assert.equal(run('boss.tier'), run('NYXAROTH'));
 });
 
 test('it copies Morvane: skulls as shield, it vanishes staying up high, the wall stays even without it', () => {

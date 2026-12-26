@@ -173,16 +173,14 @@ Mimeth **wears the forms of the six masters you have beaten**, with their moves,
 
 *The slopes of the volcano, the bridge over the lava, the crater.*
 
-The end of the road. The dragon flies in a wide figure eight above the crater, throws fireballs, sweeps the field with its breath and raises a wind that bends your arrows. When it is badly wounded, the night swallows everything: only its eyes stay visible, and your explosive arrow is the only light left. Bring it down and the sun rises over the valley again.
-
-> Nyxaroth's look is finished, but its moves are still being written: for now wave 24 holds a placeholder **Black Dragon**, with fire breath, dives and a final fury.
+The end of the road. The dragon waits on a column over the lava, the only master in real **armour**: break it piece by piece, because arrows wound only where the steel is gone. When it all falls, so does his patience. He fills the sky with fire and takes flight, dives on you and raises a wind that bends your arrows. While he draws breath his throat glows, and arrows on his chest **count double**. When he is badly wounded, the night swallows everything: only his eyes stay visible, and your explosive arrow is the only light left. Bring him down and the sun rises over the valley again.
 
 </td>
-<td width="340" valign="top"><img src="images/bosses/nyxaroth.gif" width="340" alt="Nyxaroth, a black dragon with ram horns, flies over the volcano crater, inhales and breathes a column of fire" /></td>
+<td width="340" valign="top"><img src="images/bosses/nyxaroth.gif" width="340" alt="Nyxaroth, a black dragon in steel armour, lands on a column in the volcano crater, roars and attacks" /></td>
 </tr>
 </table>
 
-<p align="center"><sub>Every picture is taken from the game itself: the boss's entrance and its first moves, in the frame of the title-screen panels. Nyxaroth's fight is not written yet: its picture shows the approved poses over the crater.</sub></p>
+<p align="center"><sub>Every picture is taken from the game itself: the boss's entrance and its first moves, in the frame of the title-screen panels.</sub></p>
 
 ## Development
 - **Try a wave:** open `index.html?wave=6` to start from it, for example a boss (3, 6, 9, 12, 15, 18, 21, 24). The record and the saved game are not touched.
@@ -194,4 +192,4 @@ The end of the road. The dragon flies in a wide figure eight above the crater, t
 - **Boss pictures:** the GIFs and the gothic names in `images/bosses/` come from the real game: `tools/boss-gif.sh` (all of them) or `tools/boss-gif.sh gorm` (one), with Google Chrome, ffmpeg and ImageMagick. `tools/capture.mjs` runs the game on a fake clock and saves frames: handy for any GIF of a visual change.
 - **History:** linear, with no merge commits. Rebase a branch onto `main` and merge it with `--ff-only`. `main` cannot be force-pushed or deleted.
 
-The sprites are drawn pixel by pixel from code (`js/core/sculpt.js`) and the sounds are synthesised like on the NES (`js/core/chip.js`). Engine taken from [xmas-games-2026](https://github.com/cdefrancesco87/xmas-games-2026). Jersey 10 and Jacquard 24 fonts (SIL OFL licence, in `fonts/`).
+The sprites are drawn pixel by pixel from code (`js/core/sculpt.js`) and the sounds are synthesised like on the NES (`js/core/chip.js`) and, for the dragon, the SNES (`js/core/beast.js`). Engine taken from [xmas-games-2026](https://github.com/cdefrancesco87/xmas-games-2026). Jersey 10 and Jacquard 24 fonts (SIL OFL licence, in `fonts/`).

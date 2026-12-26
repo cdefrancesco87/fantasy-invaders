@@ -5,7 +5,7 @@
 
 const BOSS_EVERY = 3; // two waves, then a boss
 
-// Units per second: a third of the monsters' average descent at the start of the game (about 2.1). Only Vessara and the dragon come down.
+// Units per second: a third of the monsters' average descent at the start of the game (about 2.1). Only Vessara comes down.
 // The others stand on the walkway, the walls, the gallery or the ledge of their backdrop
 const BOSS_DESCENT = 0.7;
 
@@ -32,7 +32,6 @@ function makeBoss() {
     h: w - 2,
     hp,
     max: hp,
-    dive: null, // time spent diving
     act: '', // the current pose
     clock: 0, // seconds in the current pose
     move: '', // the move under way

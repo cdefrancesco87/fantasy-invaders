@@ -6,19 +6,19 @@ const CHIP_CLOCK = 1789773;
 const NOISE_PERIODS = [4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 1016, 2034, 4068];
 const CHIP_OVERSAMPLE = 4; // more computations per sample, fewer stray whistles
 
-/**
- * score(frame) gives what plays in that sixtieth of a second:
- * squares [[frequency, volume, width]], triangle frequency, noise [period 0-15, volume].
- */
-function renderChip(rate, frames, score) {
-  const steps = chipSteps(rate, frames, score);
+/** Runs steps to the end and gives what they return */
+function lastStep(steps) {
   let step;
   do step = steps.next();
   while (!step.done);
   return step.value;
 }
 
-/** Like renderChip, but it stops (yield) at every sixtieth of a second of sound: to prepare it while the game goes on */
+/**
+ * score(frame) gives what plays in that sixtieth of a second:
+ * squares [[frequency, volume, width]], triangle frequency, noise [period 0-15, volume].
+ * It stops (yield) at every sixtieth of a second of sound: to prepare it while the game goes on.
+ */
 function* chipSteps(rate, frames, score) {
   const out = new Float32Array(Math.floor((rate * frames) / CHIP_FPS));
   const dt = 1 / (rate * CHIP_OVERSAMPLE);

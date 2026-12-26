@@ -4,7 +4,9 @@ const { loadGame } = require('./harness');
 
 test("Vessara's roar: a second and a half, always the same, fading out", () => {
   const { run } = loadGame();
-  run('a = renderChip(8000, ROAR_FRAMES, roarScore()); b = renderChip(8000, ROAR_FRAMES, roarScore())');
+  run(
+    'a = lastStep(chipSteps(8000, ROAR_FRAMES, roarScore())); b = lastStep(chipSteps(8000, ROAR_FRAMES, roarScore()))',
+  );
   assert.equal(run('a.length'), Math.floor((8000 * 88) / 60));
   assert.equal(run('a.every((v, i) => v === b[i])'), true);
   const power = (from, to) =>

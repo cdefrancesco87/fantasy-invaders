@@ -121,7 +121,7 @@ test('with the bosses only the fairy passes, once the duel has begun, and the fi
   for (let n = 3; n <= 24; n += 3) {
     const { run, goto } = loadGame();
     goto(n);
-    const enters = run('entering()'); // the placeholder dragon is on the field at once
+    const enters = run('entering()');
     run(
       "state = 'play'; lives = 1; heartLuck = 0; goldWait = 0; for (let i = 0; i < 300; i++) movePassers(1 / 60)",
     );

@@ -151,7 +151,7 @@ function drawBoulders() {
 const gormView = {
   glow: 'rgba(110,220,255,.28)',
   figure: (pose, cx, cy, hurt) => drawGorm(pose, cx, cy + 31 + (hurt ? 1 : 0)),
-  sound: 'golemRoar',
+  sounds: ['golemRoar'],
   jobs: () => posesOf(GORM_ART).concat(HEARTSTONE_DEAD),
   stone: () => GORM_ART,
   floor: drawGormGround,

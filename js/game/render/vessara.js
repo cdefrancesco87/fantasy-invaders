@@ -90,7 +90,7 @@ const vessaraView = {
   glow: 'rgba(120,255,110,.22)',
   figure: (pose, cx, cy, hurt) =>
     drawSprite(VESSARA_ART[pose], cx - VES_W / 2, cy + VES_FLOOR - VES_H + (hurt ? 2 : 0)),
-  sound: 'roar',
+  sounds: ['roar'],
   jobs: () => posesOf(VESSARA_ART),
   floor: drawWebPatches,
   fight() {

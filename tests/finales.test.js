@@ -69,10 +69,3 @@ test('Gorm: if the last hit also breaks an arm, the finale starts anyway', () =>
   run('hurtArm(boss.arms.rock, 1)');
   assert.equal(run('boss.act'), 'dying');
 });
-
-test('the placeholder dragon has no finale yet: it bursts', () => {
-  const { run } = loadGame();
-  run('newGame(); wave = 23; nextWave(); boss.hp = 1; damageBoss(1)');
-  assert.equal(run('boss'), null);
-  assert.equal(run('Boolean(fallen.last)'), false);
-});

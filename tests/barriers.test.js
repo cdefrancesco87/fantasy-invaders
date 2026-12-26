@@ -62,7 +62,7 @@ test('two normal hits from a boss break it; those of the special moves count as 
     [9, 'boss.clock = 0; boss.quiver = [0]; looseQuiver()', 'shootFan()'],
     [12, 'boss.clock = 0; boss.lances = [0]; throwLances()', 'dropRubble(boss.column - 1, boss.column + 1)'],
     [15, 'boss.skulls = [{ slot: 0, x: 100, y: 100, t: 1 }]; spit(0)', 'looseBone({ x: 100 })'],
-    [24, 'dragonAttack(0, 100, 100)', 'startBurst(1); dragonFire(0)'],
+    [24, 'spitFire()', null],
   ]) {
     const { run, struck, hp } = field({ wave });
     run('boss.act = "test"');
@@ -70,6 +70,7 @@ test('two normal hits from a boss break it; those of the special moves count as 
     assert.equal(hp(), 2.5, `wave ${wave}`);
     struck(normal);
     assert.equal(hp(), 0, `wave ${wave}`);
+    if (!special) continue;
     run('buildWalls()');
     struck(special);
     assert.equal(hp(), 4, `special move, wave ${wave}`);

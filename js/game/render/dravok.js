@@ -128,7 +128,7 @@ function drawMarks() {
 const dravokView = {
   glow: 'rgba(255,60,40,.3)',
   figure: (pose, cx, cy, hurt) => drawDravok(pose, cx, cy + DRAVOK_H / 2 + (hurt ? 2 : 0)),
-  sound: 'knightLaugh',
+  sounds: ['knightLaugh'],
   jobs: () => [...posesOf(DRAVOK_ART), ...posesOf(LANCER_ART)],
   floor: drawMarks,
   fight() {

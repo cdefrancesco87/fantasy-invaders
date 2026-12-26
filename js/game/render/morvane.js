@@ -244,7 +244,7 @@ const drawReturnFlame = () =>
 const morvaneView = {
   glow: 'rgba(110,240,50,.3)',
   figure: (pose, cx, cy, hurt) => drawMorvane(pose, cx, cy + MORVANE_H / 2 + (hurt ? 2 : 0)),
-  sound: 'toll',
+  sounds: ['toll'],
   jobs: () => [...posesOf(MORVANE_ART), ...BLAZES, ...SOUL_ART.flat(2), ...VORTEX],
   floor: drawVise,
   fight() {

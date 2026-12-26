@@ -56,7 +56,7 @@ test('he enters as a heap of boulders that lights up, rises and roars; meanwhile
 test('the roar ends within its pose', () => {
   const { run } = loadGame();
   assert.ok(run('GOLEM_ROAR_FRAMES / CHIP_FPS <= BELLOW_TIME'));
-  run('a = renderChip(8000, GOLEM_ROAR_FRAMES, golemRoarScore())');
+  run('a = lastStep(chipSteps(8000, GOLEM_ROAR_FRAMES, golemRoarScore()))');
   assert.ok(run('a.every(Number.isFinite)'));
 });
 

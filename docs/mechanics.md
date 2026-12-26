@@ -48,14 +48,14 @@ One scene per wave, three per boss: two on the way and the lair. Approved by Cla
 - **In the distance you only see the place that comes right after.** What lies beyond is discovered later. Exception: the mirrors do not show the volcano (Claudio, 2026-12-26: no volcano there); the middle one holds the faceless jester.
 - Graveyard, ruined chapel, crypt, mirrors and the three Nyxaroth scenes were redrawn on 2026-12-26 at Claudio's request, waiting for his approval.
 - **Crater** (Claudio, 2026-12-26): no trickles of lava on the rocks; the lava behind the nest flows and boils (`craterLive`), on a strip cut out where nest and rocks cover it; rich, detailed hoard (`hoard`) from one side of the scene to the other, asymmetric, with a single sword; the five eggs huddle in one clutch (`clutch`); no giant skull. `front` draws the nest again, for what falls into the lava behind it.
-- 24 waves, one scene each. The placeholder dragon is in the crater.
+- 24 waves, one scene each.
 - Foot height: 118 for Grizzak's walkway, Kaelen's walls and the ledges of the throne room, crypt, heart of the mountain and mirrors. Bosses of those lairs must be drawn there. Nyxaroth's crater has no ledge.
 - No decoration that could be mistaken for shots, bonuses or targets.
 - The next wave's backdrop is painted in steps during the summary. To see one: `index.html?wave=8`.
 
 ## Memory and smoothness
 - **Backdrops:** 2 MB each. `keepScenes` keeps only the title one, the current one and the next. The next is prepared during the summary in steps of about 5 ms: inside scenes, `layer`, `trail` and every function that uses them are called with `yield*`.
-- **Boss voices:** computed in advance in small steps, together with the sprites (`sound` in the drawing sheet, `CHIP_SOUNDS` in `js/core/audio.js`).
+- **Boss voices:** computed in advance in small steps, together with the sprites (`sounds` in the drawing sheet, `CHIP_SOUNDS` in `js/core/audio.js`).
 - **Canvas:** 2 or 3 pixels per game unit, depending on how many the screen shows (`fit` in `js/core/screen.js`).
 - **Every frame:** no repainting and no per-object text building: what does not change is painted once and reused (like `barrierArt`).
 - **Time:** anything that fades or accumulates is computed with `dt`, never per frame: screens run from 30 to 120 Hz and beyond.
@@ -69,7 +69,7 @@ Two (asked by Claudio on 2026-12-26: with three you could not attack), 60×8, ce
 | What hits | Strength removed |
 |---|---|
 | Monster shot | 1 |
-| Normal boss shot: Grizzak's knife, Kaelen's aimed arrow, Dravok's spear, Morvane's skull flame, Gorm's boulder, placeholder bosses' fan | 2.5 |
+| Normal boss shot: Grizzak's knife, Kaelen's aimed arrow, Dravok's spear, Morvane's skull flame, Gorm's boulder | 2.5 |
 | Splash of Vessara's drop (one spit makes three) | 1.5 |
 | Each shot of a special move | 1 |
 | Kaelen's explosive arrow | all |
@@ -405,7 +405,7 @@ One every 6 s, without shards. Here too 9 hits cut the strings.
 It goes mad from one form to another (1.6 s), the strings snap, it collapses in pieces and you can read its name. Only then comes the victory.
 
 ## Boss finales (`js/game/finales.js`, drawing in `js/game/render/finales.js`)
-On the last hit everything on the field disappears (shots, shields, eggs, traps, bonuses), the music stops and nothing can wound any more. Points, heart and victory come at the end. What is left of the boss is still visible during the summary. Morvane has his own, above; the placeholder dragon just explodes: Nyxaroth will get one with its moves.
+On the last hit everything on the field disappears (shots, shields, eggs, traps, bonuses), the music stops and nothing can wound any more. Points, heart and victory come at the end. What is left of the boss is still visible during the summary. Morvane has his own, above; Nyxaroth's is described with his moves, below.
 
 | Boss | Length | What happens |
 |---|---|---|
@@ -431,7 +431,6 @@ The duel is played to the end counting wounds; with 3 hearts you win with fewer 
 | Morvane | 1.1 | 70 / 81% | 95 / 83% | 99 / 95% | 76–83 s |
 | Gorm | 1.1 | 91 / 77% | 96 / 83% | 97 / 95% | 62–63 s |
 | Mimeth | 0.2 | 99 / 100% | 100 / 100% | 100 / 99% | 61–66 s |
-| Placeholder dragon | 2.7 | 9 / 42% | 26 / 69% | 74 / 81% | 52–57 s |
 
 Kaelen, Dravok, Morvane and Gorm are on a par: their order changes with the way of seeing shots. Mimeth is the easiest in both: for 29% of the duel it is changing form or stunned.
 
@@ -517,7 +516,7 @@ All synthesised: public-domain pieces and original themes. It is silent during b
 | Morvane | `dies` |
 | Gorm | `king` |
 | Mimeth | `clown`, chosen by Claudio on 2026-12-26 |
-| Dragon (placeholder) | `king`, borrowed from Gorm |
+| Nyxaroth | `king`, borrowed from Gorm (provisional) |
 
 `clown` has a band of its own (`js/music/circus.js`): out-of-tune reeds, oom-pah, a wobbling tape. The drums get denser at 50 and 25% health. When the strings are cut, the piece drops seven semitones and climbs back before the stun ends.
 
@@ -525,24 +524,14 @@ Title screen: the theme has an intro that does not repeat, then loops; it starts
 
 Notes are prepared 1 s ahead, so a momentary freeze of the phone leaves no holes.
 
-## Sounds (`js/core/audio.js`, `js/core/chip.js`)
-- Short effects: `playSound`, one oscillator. Boss voices: `renderChip`, which imitates the NES chip (two square waves, a triangle, a noise).
-- Voices in the game: Grizzak's laugh (`playLaugh`), Vessara's roar (`playRoar`), Dravok's laugh (`playKnightLaugh`), the toll for Morvane (`playToll`), Gorm's roar (`playGolemRoar`). Kaelen has none of his own.
+## Sounds (`js/core/audio.js`, `js/core/chip.js`, `js/core/beast.js`)
+- Short effects: `playSound`, one oscillator. Boss voices: `chipSteps`, which imitates the NES chip (two square waves, a triangle, a noise). Nyxaroth's: `beastSteps`, in the manner of the SNES (moving filters, 16 kHz, 8 bits, short echo): Claudio rejected the chip ones on 2026-12-26 and asked for a roar halfway between "Titan" and "Predator" and a burst of fire halfway between "Flamethrower" and "Dragon's breath".
+- Voices in the game: Grizzak's laugh (`playLaugh`), Vessara's roar (`playRoar`), Dravok's laugh (`playKnightLaugh`), the toll for Morvane (`playToll`), Gorm's roar (`playGolemRoar`), Nyxaroth's roar, breath and fireballs (`playDragonRoar`, `playBlaze`, `playPuff`). Kaelen has none of his own.
 
-## Boss 8: placeholder in the code (`js/game/dragon.js`)
-| Wave | Name in game | Hits | What it does today |
-|---|---|---|---|
-| 24 | Black Dragon | 90 | fire; below 2/3 dives; below 1/3 fury |
+## Boss 8: Nyxaroth, the Wing of Night (`js/game/nyxaroth.js`)
+**90 hits, plus 32 of armour.** Does not dodge. The only boss with real armour, which breaks piece by piece (Claudio). Every attack is announced. Drawing in `js/art/nyxaroth.js`, in layers (wings, tail, body, head) painted on first use; shards in `js/art/shards.js`, the fire on the screen in `js/art/blaze.js`.
 
-## Agreed but not built
-The eight bosses, in the approved order: Grizzak, Vessara, Kaelen, Dravok (black knight), Morvane (necromancer), Gorm (golem, instead of the troll), Mimeth, Nyxaroth (dragon). They come in one at a time, when ready.
-Names and order are approved. Nyxaroth is still to be programmed.
-- **Nyxaroth, the Wing of Night:** redesigned from scratch on 2026-12-26 at Claudio's request, below. The numbers are starting points.
-
-### Nyxaroth, to be programmed
-**90 hits, plus 32 of armour.** Does not dodge. The only boss with real armour, which breaks piece by piece (Claudio). About 100 s, the hardest boss, but every attack is announced. The old drawing in `js/art/nyxaroth.js` is to be replaced: the new one was approved by Claudio on 2026-12-26 (slender, short horns).
-
-**Agreed with Claudio (2026-12-26):** armour that falls apart under the hits; damage only where there is no armour; half damage on the wings; first phase standing still on a column at the centre of the arena; without armour he flies and lets out all his fury; in flight the wings beat and the hind legs are stretched; the tail hangs behind him, never to one side, and swings like a pendulum (seated it shows on either side of the column); legs close together, one paw more bent than the other, both seated and in flight (in flight the bent one comes forward, knee toward us; the arms are both folded against the chest). When he draws breath the glow climbs in one go from the belly to the throat, plate by plate, and reaches the mouth last. His roars shake the arena: no rings of air. The rest is Claude's proposal, waiting for his approval.
+**Agreed with Claudio (2026-12-26):** armour that falls apart under the hits; damage only where there is no armour; half damage on the wings; first phase standing still on a column at the centre of the arena; without armour he flies and lets out all his fury; in flight the wings beat and the hind legs are stretched; the tail hangs behind him, never to one side, and swings like a pendulum (seated it shows on either side of the column); legs close together, one paw more bent than the other, both seated and in flight (in flight the bent one comes forward, knee toward us; the arms are both folded against the chest). When he draws breath the glow climbs in one go from the belly to the throat, plate by plate, and reaches the mouth last. His roars shake the arena: no rings of air. The rest is Claude's proposal, still to be tried by Claudio.
 
 - **Approach:** armour as four targets with their own hits, like Gorm's arms. Rejected: one armour bar (you would not aim), and armour tied to health thresholds (pieces would fall without being hit).
 - **Entrance:** the music stops, a shadow of wings crosses the field twice; he lands on the column, closes the wings and roars. Then announcement and music. Nobody can strike.
@@ -559,7 +548,7 @@ He does not move. Wings folded: arrows pass behind them, otherwise they would be
 
 - An arrow on a piece takes one hit off it, no health, and keeps the combo. At half its hits the piece cracks from the point of impact; at the last one the cracks flash, it breaks into shards and the shards crumble into grains (Claudio: no piece may fall whole or split in two). The explosive arrow takes 4 hits off the piece it touches.
 - Where a piece has fallen the damage is full.
-- **The wrath (asked by Claudio, about 4.5 s, nobody can strike):** when all four pieces are gone, or at 60 hits of health (what is left of the armour crumbles then). Arrows in flight vanish and the ranger cannot shoot. He lowers his head on his bare chest, roars with open wings while the arena shakes, draws in his breath with belly and throat glowing, and spits fire at the screen: wreaths of flame tongues, drawn one by one, born in the throat and growing until they fill it. The tongues part from the centre and he is in flight; under him the column cracks and collapses block by block into the lava.
+- **The wrath (asked by Claudio, about 5.5 s, nobody can strike):** when all four pieces are gone, or at 60 hits of health (what is left of the armour crumbles then). Arrows in flight vanish and the ranger cannot shoot. He lowers his head on his bare chest, roars with open wings while the arena shakes, draws in his breath with belly and throat glowing, and spits fire at the screen, with its own burst of sound: wreaths of flame tongues, drawn one by one, born in the throat and growing until they fill it (a single blaze with all its licks climbing was tried and rejected: it did not come at us). The tongues part from the centre and he is in flight; under him the column cracks and collapses block by block into the lava.
 - Pauses 1 s. Fireballs 40, breath 30, geysers 30.
 
 #### Phase 2: the fury
@@ -585,3 +574,5 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 **Finale (asked by Claudio, about 9 s, nothing can wound):** he backs away, smaller in the distance; tries to light the fire in his chest, but it flickers and dies in puffs of smoke; roars in pain; slumps with his eyes closed and falls into the lava behind the nest, which rises in a crown. Then dawn breaks: the colours of the night sky change into those of the morning.
 
 If the duel drags, the first lever is the hits of the armour, then the health.
+
+**Automatic player** (2026-12-26, 80 duels per level; `simulazione-nyxaroth.js` in the project files): wins 67% as a beginner, 74% average, 76% expert, about 67 s, wrath included, entrance excluded. It aims only at the chest. Shorter than the 100 s intended.

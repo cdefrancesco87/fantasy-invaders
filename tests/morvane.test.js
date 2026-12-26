@@ -372,7 +372,7 @@ test('finale: everything freezes, nobody can wound, and only at the end does the
 
 test('the toll is a valid sound', () => {
   const { run } = loadGame();
-  assert.ok(run('renderChip(8000, TOLL_FRAMES, tollScore).every(Number.isFinite)'));
+  assert.ok(run('lastStep(chipSteps(8000, TOLL_FRAMES, tollScore)).every(Number.isFinite)'));
 });
 
 test('whatever Morvane puts back on the field gives 25% less each time, down to zero', () => {

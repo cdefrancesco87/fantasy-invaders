@@ -134,6 +134,15 @@ const SHOT_LOOKS = {
     ),
     glow: 'rgba(200,215,255,.45)',
   },
+  // the embers Nyxaroth's wind carries
+  ember: {
+    sprite: sculpt(8, 9, (p) => {
+      p.poly('4 0L7 3L6 7L4 8L2 7L1 3', ['#a02c08', '#e8641a', '#ffb12a'], 0);
+      p.dot(4, 5, '#fff0a0', 2);
+    }),
+    inset: [1, 1],
+    glow: 'rgba(255,120,30,.4)',
+  },
   // the green flames of Morvane's archers
   flamelet: {
     sprite: sculpt(8, 11, (p) => {

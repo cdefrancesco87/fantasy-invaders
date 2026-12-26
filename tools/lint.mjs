@@ -82,7 +82,7 @@ for (const { filePath, messages } of await node.lintFiles(nodeFiles)) {
     problems.push(`${path.relative('.', filePath)}:${line}: ${message}`);
 }
 
-// Scripts in js/ that the page does not load yet (Nyxaroth's drawing): they must at least parse
+// Scripts in js/ that the page does not load yet: they must at least parse
 for (const file of files.filter((f) => f.startsWith('js/') && f.endsWith('.js') && !scripts.includes(f))) {
   const [{ messages }] = await new ESLint({
     overrideConfigFile: true,

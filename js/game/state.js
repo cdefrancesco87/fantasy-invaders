@@ -162,7 +162,7 @@ function over() {
   playSound(300, 0.8, 'sawtooth', 50);
 }
 
-/** The Black Dragon defeated, the kingdom is safe */
+/** Nyxaroth defeated, the kingdom is safe */
 function win() {
   state = 'won';
   wait = 1;

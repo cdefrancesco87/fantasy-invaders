@@ -51,7 +51,7 @@ function updateClear(dt) {
   leaving -= dt;
   if (leaving > 0) return;
   leaving = 0;
-  if (fallen?.tier === DRAGON) return win();
+  if (fallen?.tier === NYXAROTH) return win();
   nextWave();
   state = 'play';
   fade = FADE;

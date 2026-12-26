@@ -4,7 +4,8 @@
 //   glow                       the colour of its glow
 //   figure(pose, cx, cy, hurt) the boss in that pose; cx, cy: centre of the hittable part
 //   jobs()                     the drawings to prepare in advance, one per function
-//   sound                      its voice, to render in advance (CHIP_SOUNDS in js/core/audio.js)
+//   sounds                     its voices, to render in advance (names in CHIP_SOUNDS, js/core/audio.js)
+//   sky(boss)                  changes the backdrop, even during the summary after its finale
 //   floor()                    what lies on the ground, under everything else
 //   fight()                    the boss, from its entrance on, with the health bar
 //   air()                      what flies above the ranger
@@ -19,11 +20,11 @@ const BOSS_VIEWS = [
   morvaneView,
   gormView,
   mimethView,
-  dragonView,
+  nyxarothView,
 ];
 
 /** Everything needed to draw a boss, one small job at a time */
 function bossJobs(tier) {
-  const { jobs, sound } = BOSS_VIEWS[tier];
-  return sound ? [...jobs(), chipJob(sound)] : jobs();
+  const { jobs, sounds = [] } = BOSS_VIEWS[tier];
+  return [...jobs(), ...sounds.map(chipJob)];
 }

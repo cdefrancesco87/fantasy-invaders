@@ -1,542 +1,965 @@
-// Nyxaroth, the Wing of Night: a black dragon in armour. Facing front like the other bosses: big head, slender neck and torso,
-// ram horns ringed with gold. The body's axis is at x = NYX_AXIS; look turns the head to one side.
+// Nyxaroth, the Wing of Night: slender black dragon, short horns, armour in pieces (look approved by Claudio on 2026-12-26).
+//
+// He is drawn in layers (wings, tail, body, head), each painted on first use: wings and head move on their own.
+// Coordinates are those of a single drawing with the axis at x = 130 and the horns at y = 3, sitting or flying.
+// Every piece is { image, x, y }: where to draw it relative to the axis and to the height of the drawing.
 
-const NYX_W = 184;
-const NYX_H = 168;
-const NYX_ABOVE = 26; // room above the design coordinates, for the raised wings
-const NYX_AXIS = 92;
-const WYRM = ['#0b0912', '#191724', '#2b2839', '#474459'];
-const WYRM_SNOUT = ['#0f0d18', '#221f2f', '#373448', '#55526a'];
-const WYRM_WING = ['#12101f', '#231f3d', '#37325c', '#524c80'];
-const WYRM_BELLY = ['#1f1a22', '#4a3d42', '#75625c', '#a08a78'];
-const WYRM_HORN = ['#3c3328', '#6e6250', '#a09276', '#cdc0a0'];
-const WYRM_STEEL = ['#14121c', '#33313f', '#55536a', '#83819c'];
-const WYRM_GOLD = ['#6e4a0c', '#a87616', '#e0b030', '#ffe27a'];
-const WYRM_FIRE = ['#a02c08', '#e8641a', '#ffb12a', '#fff0a0'];
-const WYRM_RUBY = ['#5e0c18', '#a81c2c', '#ff4b55'];
-const WYRM_FANG = ['#f0e6cc'];
+const SWING = 36; // steps of the swing of his tail
+const COLUMN_W = 140;
+const COLUMN_H = 110;
 
-/** Wings: elbow, wrist and four fingers, as distance from the axis and height */
-const NYX_WINGS = {
-  high: {
-    elbow: [28, 50],
-    wrist: [38, 12],
-    tips: [
-      [74, 4],
-      [84, 34],
-      [74, 64],
-      [46, 86],
-    ],
-  },
-  mid: {
-    elbow: [30, 56],
-    wrist: [44, 26],
-    tips: [
-      [78, 34],
-      [82, 66],
-      [66, 92],
-      [40, 102],
-    ],
-  },
-  low: {
-    elbow: [32, 62],
-    wrist: [52, 46],
-    tips: [
-      [82, 72],
-      [76, 98],
-      [56, 110],
-      [36, 110],
-    ],
-  },
-  // spread forward: gust
-  gust: {
-    elbow: [32, 52],
-    wrist: [56, 34],
-    tips: [
-      [86, 14],
-      [89, 48],
-      [82, 82],
-      [50, 104],
-    ],
-  },
-  // swept back: dive
-  swept: {
-    elbow: [26, 44],
-    wrist: [40, 20],
-    tips: [
-      [52, -6],
-      [66, 6],
-      [66, 30],
-      [44, 60],
-    ],
-  },
-};
-
-const nyxPoints = (list) => list.map((q) => q.join(' ')).join('L');
-const between = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-
-function nyxWing(p, { elbow, wrist, tips }) {
-  const at = ([d, y]) => [NYX_AXIS - d, y];
-  const shoulder = [11, 76];
-  const ends = [...tips, [10, 108]];
-  // four membranes with a notched edge, in alternating tones
-  tips.forEach((tip, i) => {
-    const next = ends[i + 1];
-    const hub = i === 3 ? elbow : wrist;
-    const cloth = [wrist, tip, between(between(tip, next, 0.5), hub, 0.22), next];
-    if (i === 3) cloth.push(shoulder, elbow);
-    p.poly(nyxPoints(cloth.map(at)), [WYRM_WING[i % 2 ? 1 : 2]]);
-    if (i % 2) return;
-    p.poly(
-      nyxPoints([wrist, between(wrist, tip, 0.8), between(wrist, between(tip, next, 0.3), 0.72)].map(at)),
-      [WYRM_WING[3]],
-      0,
-      false,
-    );
-  });
-  for (const tip of tips) p.line(...at(wrist), ...at(tip), WYRM[0], 2);
-  p.limb(...at(shoulder), 4.5, ...at(elbow), 3.6, WYRM);
-  p.limb(...at(elbow), 3.6, ...at(wrist), 2.8, WYRM);
-  // claw and golden bracer on the wrist
-  const [x, y] = at(wrist);
-  p.limb(x, y, 2.2, x + 2, y - 9, 0.4, WYRM_HORN);
-  p.ball(x, y + 1, 3.4, 2.6, WYRM_GOLD);
-}
-
-/** Ram horn, all of a piece, with grooves and three golden rings */
-function ramHorn(p, x, y) {
-  const curl = [
-    [13, 28, 6.5],
-    [21, 21, 6.8],
-    [31, 20, 6.6],
-    [40, 26, 6.2],
-    [44, 36, 5.6],
-    [42, 47, 4.8],
-    [35, 54, 3.6],
-    [28, 53, 1],
-  ].map(([d, h, r]) => [x - d, y + h, r]);
-  const run = (grow, ramp) =>
-    curl.slice(1).forEach(([bx, by, br], i) => {
-      const [ax, ay, ar] = curl[i];
-      p.limb(ax, ay, ar + grow, bx, by, br + grow, ramp, false);
+const NYX_ART = (() => {
+  const HUE = {
+    hide: ['#0c0a13', '#1e1b2b', '#353146', '#5a5472'],
+    dark: ['#0a0810', '#15121f', '#252133', '#3c3750'],
+    snout: ['#0f0d18', '#2a2637', '#454058', '#6e6886'],
+    wing: ['#120f1f', '#221d38', '#342d54', '#4a4272'],
+    belly: ['#2a1f26', '#5c4650', '#8b7068', '#b79c84'],
+    horn: ['#3a3026', '#75664f', '#b0a07e', '#e2d6b4'],
+    steel: ['#191c29', '#414862', '#6c7696', '#aab5d2'],
+    gold: ['#7d4e16', '#cc942a', '#f6d460'],
+    fire: ['#a02c08', '#e8641a', '#ffb12a', '#fff0a0'],
+  };
+  const CX = 130;
+  /** Points written as '14 82, 25 77!': the mark makes one a corner in smooth outlines */
+  const dots = (list) =>
+    list.split(', ').map((dot) => {
+      const [x, y] = dot.replace('!', '').split(' ').map(Number);
+      return dot.endsWith('!') ? [x, y, 1] : [x, y];
     });
-  run(1, ['#1c0f18']);
-  run(0, WYRM_HORN);
-  for (const [a, b, c, d] of [
-    [29, 14, 28, 26],
-    [39, 19, 33, 28],
-    [49, 32, 38, 34],
-    [44, 53, 38, 45],
-  ])
-    p.line(x - a, y + b, x - c, y + d, WYRM_HORN[1]);
-  for (const [a, b, c, d] of [
-    [21, 14, 22, 27],
-    [46, 25, 36, 31],
-    [48, 44, 37, 40],
-  ]) {
-    p.line(x - a, y + b, x - c, y + d, WYRM_GOLD[0], 4);
-    p.line(x - a, y + b, x - c, y + d, WYRM_GOLD[2], 2);
+  const path = (l) => l.map((q) => q.join(' ')).join('L');
+  const between = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  const quad = (a, c, b, n = 8) =>
+    Array.from({ length: n + 1 }, (_, i) => between(between(a, c, i / n), between(c, b, i / n), i / n));
+  /** Closed smooth outline; a point written with a third value stays a corner */
+  function smooth(pts, n = 5) {
+    const out = [],
+      L = pts.length;
+    pts.forEach((b, i) => {
+      const c = pts[(i + 1) % L],
+        a = b[2] ? b : pts[(i + L - 1) % L],
+        d = c[2] ? c : pts[(i + 2) % L];
+      for (let k = 0; k < n; k++) {
+        const t = k / n;
+        out.push(
+          [0, 1].map(
+            (m) =>
+              0.5 *
+              (2 * b[m] +
+                (c[m] - a[m]) * t +
+                (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t +
+                (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t ** 3),
+          ),
+        );
+      }
+    });
+    return path(out);
   }
-}
+  const twin = (half) => [
+    ...half,
+    ...half
+      .filter((q) => q[0] > 0.01)
+      .reverse()
+      .map(([x, y, c]) => [-x, y, c]),
+  ];
 
-const NYX_EYE = [
-  'kkk.........',
-  'kekkkk......',
-  'keggGkkk....',
-  'keggGGkgkk..',
-  '.kegggkggekk',
-  '..kkeeekgeek',
-  '....kkkkkkk.',
-];
-
-/** x, y: where the head is; look: -1 left, 1 right; open: how far the jaw drops */
-function nyxHead(p, x, y, { look = 0, open = 0, lit = 0, shut = false }) {
-  const nose = x + look * 5; // the snout juts out: turning the head moves it further
-  p.mirror(x, () => {
-    // spikes of the crown and the cheek
-    for (const [x1, y1, x2, y2, r] of [
-      [14, 32, 30, 4, 4.8],
-      [6, 26, 14, -4, 4.6],
-      [18, 50, 34, 64, 4],
-    ]) {
-      p.limb(x - x1, y1 + y, r, x - x2, y2 + y, 0.5, WYRM);
-      p.limb(x - x1 * 0.4 - x2 * 0.6, y1 * 0.4 + y2 * 0.6 + y, r * 0.52, x - x2, y2 + y, 0.5, WYRM_HORN);
+  /** Half a wing for each pose: elbow, wrist, the tips of the fingers and where the membrane ends on the flank */
+  const WINGS = {
+    folded: {
+      elbow: [38, 78],
+      wrist: [47, 34],
+      tips: dots('68 92, 64 116, 55 131, 42 138'),
+      end: [24, 128],
+    },
+    up: {
+      elbow: [35, 50],
+      wrist: [47, 2],
+      tips: dots('98 -14, 117 22, 104 64, 68 96'),
+      end: [24, 116],
+    },
+    high: {
+      elbow: [38, 56],
+      wrist: [54, 10],
+      tips: dots('114 8, 124 48, 106 86, 70 108'),
+      end: [25, 120],
+    },
+    level: {
+      elbow: [42, 66],
+      wrist: [63, 32],
+      tips: dots('125 52, 123 90, 101 117, 68 126'),
+      end: [25, 124],
+    },
+    down: {
+      elbow: [42, 78],
+      wrist: [66, 62],
+      tips: dots('115 100, 104 130, 84 143, 56 140'),
+      end: [22, 126],
+    },
+    lift: {
+      elbow: [37, 68],
+      wrist: [51, 36],
+      tips: dots('92 62, 94 92, 80 114, 56 124'),
+      end: [24, 122],
+    },
+  };
+  function wing(p, w) {
+    const at = ([d, y]) => [CX - d, y];
+    const root = [17, 84],
+      { elbow, wrist, tips, end } = w;
+    const bend = tips.map((t, i) => {
+      const m = between(wrist, t, 0.5);
+      return [m[0] + [3, 7, 7, 4][i], m[1] - [9, 5, 1, -2][i]];
+    });
+    const finger = tips.map((t, i) => quad(wrist, bend[i], t));
+    finger.push([elbow, between(elbow, root, 0.6), root, end]);
+    const ends = [...tips, end];
+    tips.forEach((tip, i) => {
+      const next = ends[i + 1],
+        m = between(tip, next, 0.5),
+        hub = i === 3 ? elbow : wrist;
+      const edge = quad(tip, between(m, hub, 0.42), next, 10);
+      const lower = finger[i + 1];
+      p.poly(path([...finger[i], ...edge, ...[...lower].reverse()].map(at)), [HUE.wing[2]]);
+      // the fold: shadow under the next finger, light along this one
+      const vein = quad(wrist, between(bend[i], i === 3 ? elbow : bend[i + 1], 0.55), edge[6]);
+      p.poly(path([...vein, ...edge.slice(6), ...[...lower].reverse()].map(at)), [HUE.wing[1]], 0, false);
+      p.poly(
+        path(
+          [
+            ...finger[i],
+            edge[1],
+            edge[2],
+            ...quad(wrist, between(bend[i], i === 3 ? elbow : bend[i + 1], 0.2), edge[2]).reverse(),
+          ].map(at),
+        ),
+        [HUE.wing[3]],
+        0,
+        false,
+      );
+      for (let k = 3; k < 8; k++) if (i < 3) p.line(...at(vein[k]), ...at(vein[k + 1]), HUE.wing[0]);
+    });
+    for (let i = 3; i >= 0; i--) {
+      const f = finger[i];
+      for (let k = 0; k < f.length - 1; k++) {
+        p.line(...at(f[k]), ...at(f[k + 1]), HUE.dark[0], k < 5 ? 3 : 2);
+        if (k < 6) p.line(at(f[k])[0], at(f[k])[1] - 1, at(f[k + 1])[0], at(f[k + 1])[1] - 1, HUE.hide[3]);
+      }
     }
-  });
-  // jaw and mouth
-  p.poly(
-    nyxPoints(
-      [
-        [-15, 58],
-        [15, 58],
-        [13, 70 + open],
-        [7, 75 + open],
-        [-7, 75 + open],
-        [-13, 70 + open],
-      ].map(([a, b]) => [nose + a, b + y]),
-    ),
-    WYRM,
-  );
-  if (open) {
+    const arm = (a, b, w1, w2, bulge) => {
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]],
+        l = Math.hypot(dx, dy),
+        n = [-dy / l, dx / l];
+      const off = (k, w) => {
+        const m = between(a, b, k);
+        return [m[0] + n[0] * w, m[1] + n[1] * w];
+      };
+      p.poly(
+        smooth(
+          [off(0, -w1), off(0.35, -w1 - bulge), off(1, -w2), off(1, w2), off(0.5, w2 + 0.6), off(0, w1)].map(
+            at,
+          ),
+        ),
+        HUE.hide,
+      );
+    };
+    arm(root, elbow, 5.5, 3.6, 1.4);
+    arm(elbow, wrist, 4, 2.6, 1);
     p.poly(
-      nyxPoints(
+      path(
         [
-          [-12, 60],
-          [12, 60],
-          [9, 70 + open],
-          [-9, 70 + open],
-        ].map(([a, b]) => [nose + a, b + y]),
+          [elbow[0] - 2, elbow[1] + 3],
+          [elbow[0] + 4, elbow[1] + 1],
+          [elbow[0] + 2, elbow[1] + 13],
+        ].map(at),
       ),
-      lit >= 1 ? WYRM_FIRE : ['#2a0508', '#4e0b10', '#7c141a'],
+      HUE.horn,
+    );
+    p.poly(
+      path(
+        [
+          [wrist[0] - 3, wrist[1] + 1],
+          [wrist[0] + 3, wrist[1] + 1],
+          [wrist[0] + 1, wrist[1] - 6],
+          [wrist[0] - 5, wrist[1] - 14],
+        ].map(at),
+      ),
+      HUE.horn,
+    );
+    p.ball(...at(wrist), 3.6, 3.6, HUE.hide);
+  }
+
+  function foot(p, d, y, s = 1) {
+    for (const [dx, dy] of dots('6 4, -6 4, 0 6')) {
+      const x = CX - d - dx * s;
+      p.poly(
+        path([
+          [x - 2 * s, y + dy + 1],
+          [x + 2 * s, y + dy + 1],
+          [x - dx * 0.12, y + dy + 8 * s],
+        ]),
+        HUE.horn,
+      );
+      p.poly(
+        smooth([
+          [CX - d - dx * 0.35 - 3 * s, y - 3],
+          [CX - d - dx * 0.35 + 3 * s, y - 3],
+          [x + 3.4 * s, y + dy],
+          [x, y + dy + 3],
+          [x - 3.4 * s, y + dy],
+        ]),
+        HUE.hide,
+      );
+    }
+  }
+  const side = (p, pts, ramp, seam = true) =>
+    p.poly(smooth(pts.map(([d, y, c]) => [CX - d, y, c])), ramp, 0, seam);
+  const edgeLine = (p, pts, color = HUE.gold[1], t = 1) =>
+    pts.slice(1).forEach((b, i) => p.line(CX - pts[i][0], pts[i][1], CX - b[0], b[1], color, t));
+  /** Plate: gold rim, steel inside */
+  function plate(p, pts, inner) {
+    side(p, pts, HUE.gold);
+    side(p, inner, HUE.steel, false);
+  }
+
+  /** The glow climbs in one go from the belly to the throat: rows light up between from and to */
+  function scutes(p, rows, lit, from, to) {
+    rows.forEach(([x, y, w, h], i) => {
+      const ramp = lit > from + ((to - from) * i) / rows.length ? HUE.fire : HUE.belly;
+      p.poly(
+        path([
+          [x - w, y],
+          [x + w, y],
+          [x + w - 1, y + h],
+          [x, y + h + 3],
+          [x - w + 1, y + h],
+        ]),
+        ramp,
+      );
+    });
+  }
+
+  function legs(p) {
+    p.mirror(CX, () => {
+      side(p, dots('14 115, 26 109, 34 115, 37 126, 33 138, 24 141, 16 130'), HUE.dark);
+      foot(p, 29, 143, 0.7);
+    });
+  }
+  function arms(p, o) {
+    p.mirror(CX, (which) => {
+      // the paw on the right is more bent: elbow out, foot lifted
+      const bent = which < 0;
+      const T = (list) =>
+        list.map(([d, y, c]) =>
+          bent ? [d + 2 + 3 * Math.max(0, 1 - (y - 106) / 38), 106 + (y - 106) * 0.8, c] : [d, y, c],
+        );
+      const e = bent ? 4 : 0;
+      p.poly(
+        path([
+          [CX - 34 - e, 107],
+          [CX - 31 - e, 113],
+          [CX - 45 - e, bent ? 105 : 103],
+        ]),
+        HUE.horn,
+      );
+      foot(p, bent ? 12 : 10, bent ? 139 : 147, 0.8);
+      side(p, T(dots('23 106, 34 102, 35 112, 25 127, 15 146, 7 146, 13 130')), HUE.hide);
+      side(
+        p,
+        [
+          [14, 82],
+          [25, 77],
+          [36, 85],
+          [39 + e / 2, 98],
+          [35 + e, 111],
+          [26 + e / 2, 111],
+          [19, 99],
+        ],
+        HUE.hide,
+      );
+      // scales on the bare shoulder
+      for (const [d, y] of dots('31 88, 27 93, 34 95, 30 101')) {
+        p.line(CX - d - 2, y, CX - d, y + 2, HUE.hide[0]);
+        p.line(CX - d, y + 2, CX - d + 2, y, HUE.hide[0]);
+      }
+      if (o.arms && !(o.lost || []).includes(which)) {
+        // greave with a pointed knee
+        plate(
+          p,
+          T(dots('18 115!, 29 108!, 37 113!, 28 127, 17 143!, 11 146!, 6 142!, 12 128')),
+          T(dots('20 117!, 29 111!, 35 114!, 26 126, 15 141!, 11 143!, 8 140!, 14 128')),
+        );
+        const [top, end] = T([
+          [28, 113],
+          [12, 141],
+        ]);
+        p.line(CX - top[0], top[1], CX - end[0], end[1], HUE.steel[1]);
+      }
+      if (o.shoulders && !(o.lost || []).includes(which)) {
+        // three overlapping plates, the top one drawn out to a point
+        plate(
+          p,
+          dots('17 101!, 39 98!, 42 106!, 30 113, 20 110!'),
+          dots('19 101!, 38 98!, 40 105!, 30 110, 21 107!'),
+        );
+        plate(
+          p,
+          dots('15 92!, 41 89!, 45 98!, 30 105, 18 101!'),
+          dots('17 91!, 40 89!, 43 97!, 30 102, 19 98!'),
+        );
+        plate(
+          p,
+          dots('12 80!, 22 73, 36 75, 50 66!, 46 82, 44 90!, 30 96, 16 92!'),
+          dots('14 81!, 23 75, 36 77, 47 70!, 44 81, 42 88!, 30 93, 18 89!'),
+        );
+        p.line(CX - 26, 77, CX - 30, 91, HUE.steel[1]);
+        for (const [d, y] of [
+          [21, 85],
+          [37, 84],
+        ])
+          p.dot(CX - d, y, HUE.gold[2], 2);
+        if (o.cracked)
+          for (const l of [
+            dots('24 74, 27 81, 22 85, 26 93'),
+            [
+              [27, 81],
+              [33, 83],
+            ],
+            dots('36 90, 32 95, 35 102'),
+          ])
+            edgeLine(p, l, '#0b0a12');
+      }
+    });
+  }
+
+  function torso(p) {
+    const pts = twin(dots('0 76, 18 76, 27 88, 25 106, 16 124, 14 138, 0 144')).map(([x, y]) => [CX + x, y]);
+    p.poly(smooth(pts), HUE.hide);
+    p.mirror(CX, () => {
+      for (const y of [104, 111, 118]) p.line(CX - 23 + (y - 104) * 0.5, y, CX - 13, y + 4, HUE.hide[1]);
+    });
+  }
+  function chest(p, o) {
+    const rows = [];
+    for (let i = 7; i >= 0; i--) rows.push([CX, 84 + i * 7, 11.5 - Math.abs(i - 1.5) * 0.9, 6]);
+    scutes(p, rows, o.lit || 0, 0, 0.66);
+    if (!o.chest) return;
+    // skirt of three lames, then the keeled breastplate
+    for (const [y, w] of dots('122 11, 115 14, 108 17')) {
+      p.poly(
+        path([
+          [CX - w, y - 3],
+          [CX + w, y - 3],
+          [CX + w - 1, y + 5],
+          [CX, y + 13],
+          [CX - w + 1, y + 5],
+        ]),
+        HUE.gold,
+      );
+      p.poly(
+        path([
+          [CX - w + 1, y - 3],
+          [CX + w - 1, y - 3],
+          [CX + w - 2, y + 3.5],
+          [CX, y + 11],
+          [CX - w + 2, y + 3.5],
+        ]),
+        HUE.steel,
+        0,
+        false,
+      );
+      p.line(CX, y, CX, y + 9, HUE.steel[1]);
+    }
+    const P = (h) => smooth(twin(h).map(([x, y, c]) => [CX + x, y, c]));
+    p.poly(P(dots('0 80!, 13 76!, 24 82!, 26 94, 20 107, 0 118!')), HUE.gold);
+    p.poly(P(dots('0 82!, 13 78!, 22 83!, 24 94, 18 105, 0 115!')), HUE.steel, 0, false);
+    p.poly(
+      path([
+        [CX, 88],
+        [CX + 22, 88],
+        [CX + 18, 104],
+        [CX, 114],
+      ]),
+      [HUE.steel[1]],
       0,
       false,
     );
-    p.mirror(nose, () => {
-      for (const d of [8, 3])
+    p.line(CX, 84, CX, 113, HUE.steel[3]);
+    p.mirror(CX, () => {
+      p.line(CX - 20, 92, CX - 5, 101, HUE.steel[0]);
+      p.line(CX - 18, 90, CX - 5, 98, HUE.steel[3]);
+      p.dot(CX - 19, 86, HUE.gold[2], 2);
+    });
+    p.poly(
+      path([
+        [CX, 86],
+        [CX + 6, 93],
+        [CX, 102],
+        [CX - 6, 93],
+      ]),
+      HUE.gold,
+    );
+    p.poly(
+      path([
+        [CX, 89],
+        [CX + 4, 93],
+        [CX, 99],
+        [CX - 4, 93],
+      ]),
+      ['#6f1322', '#a32030', '#ff5a4a'],
+      0,
+      false,
+    );
+    if (o.cracked)
+      for (const l of [
+        dots('-21 88, -14 91, -16 97, -9 102, -11 108'),
+        [
+          [-14, 91],
+          [-8, 88],
+        ],
+        dots('15 104, 9 100, 11 94'),
+      ])
+        edgeLine(p, l, '#0b0a12');
+  }
+
+  function neck(p, o, hx, hy) {
+    const c = [
+      [CX, 90, 15],
+      [CX + (hx - CX) * 0.2, 76, 12],
+      [CX + (hx - CX) * 0.6, 62, 9.6],
+      [hx, hy + 8, 9],
+    ];
+    p.mirror(CX, () => {
+      for (const [k, len] of dots('1 9, 1.5 8, 2 7')) {
+        const i = Math.floor(k),
+          a = c[i],
+          b = c[Math.min(3, i + 1)],
+          t = k - i,
+          x = a[0] + (b[0] - a[0]) * t,
+          y = a[1] + (b[1] - a[1]) * t,
+          r = a[2] + (b[2] - a[2]) * t;
         p.poly(
-          nyxPoints([
-            [nose - d - 2, 71 + open + y],
-            [nose - d + 2, 71 + open + y],
-            [nose - d, 66 + open + y],
+          path([
+            [x - r + 2, y + 4],
+            [x - r + 2, y - 3],
+            [x - r - len, y - 6],
           ]),
-          WYRM_FANG,
+          HUE.horn,
+        );
+      }
+    });
+    const outline = (g, end) =>
+      smooth([
+        ...c.map(([x, y, r], i) => [x - r - g, i ? y : end]),
+        ...[...c].reverse().map(([x, y, r], i) => [x + r + g, i < 3 ? y : end]),
+      ]);
+    p.poly(outline(1, 80), [HUE.hide[0]], 0, false);
+    p.poly(outline(0, 92), HUE.hide, 0, false);
+    const rows = [];
+    for (let i = 5; i >= 0; i--) {
+      const t = i / 5;
+      rows.push([hx + (CX - hx) * t, hy + 24 + (84 - hy - 26) * t, 6 + t * 2.5, 5.5]);
+    }
+    scutes(p, rows, o.lit || 0, 0.6, 1); // the first is behind the chest
+  }
+  function gorget(p, o, hx, hy) {
+    if (!o.chest) return;
+    for (const [y, w] of dots('58 11, 66 13, 74 15.5')) {
+      const x = hx + ((CX - hx) * (y - hy - 8)) / (82 - hy);
+      p.poly(
+        path([
+          [x - w - 1, y - 4],
+          [x + w + 1, y - 4],
+          [x + w + 3, y + 3],
+          [x, y + 11],
+          [x - w - 3, y + 3],
+        ]),
+        HUE.gold,
+      );
+      p.poly(
+        path([
+          [x - w, y - 4],
+          [x + w, y - 4],
+          [x + w + 1, y + 2],
+          [x, y + 9],
+          [x - w - 1, y + 2],
+        ]),
+        HUE.steel,
+        0,
+        false,
+      );
+    }
+  }
+
+  const EYE = [
+    'kkk.......',
+    'kgkkkk....',
+    'kegGpgkk..',
+    'kegGGpgekk',
+    '.keggGpgek',
+    '..kkegggek',
+    '....kkkkkk',
+  ];
+  function head(p, x, y, o) {
+    const { open = 0, look = 0, lit = 0 } = o,
+      n = x + look * 5,
+      f = x + look * 2;
+    const P = (h, ox = x) => smooth(h.map(([a, b, c]) => [ox + a, y + b, c]));
+    const M = (h, ox = x) => P(twin(h), ox);
+    p.mirror(x, () => {
+      // horns: swept back, ringed
+      const c = [
+        [7, -10, 4.4],
+        [12, -16, 4],
+        [18, -20, 3.4],
+        [23, -25, 2.6],
+        [25, -32, 1.6],
+        [23, -39, 0.3],
+      ];
+      const l = [],
+        r = [];
+      c.forEach(([a, b, w], i) => {
+        const u = c[Math.max(0, i - 1)],
+          v = c[Math.min(5, i + 1)],
+          s = Math.hypot(v[0] - u[0], v[1] - u[1]),
+          q = [-(v[1] - u[1]) / s, (v[0] - u[0]) / s];
+        l.push([x - a - q[0] * w, y + b + q[1] * w]);
+        r.push([x - a + q[0] * w, y + b - q[1] * w]);
+      });
+      p.poly(smooth([...l, ...r.reverse()]), HUE.horn);
+      const rr = [...r].reverse();
+      for (const i of [1, 2, 3, 4])
+        for (const t of [0, 0.5]) {
+          if (i === 4 && t) continue;
+          p.line(
+            ...between(l[i], l[i + 1], t),
+            ...between(between(rr[i], rr[i + 1], t), between(l[i], l[i + 1], t), 0.35),
+            HUE.horn[1],
+          );
+        }
+      p.poly(P(dots('-12 -6!, -20 -9, -27 -17!, -22 -3, -14 1!')), HUE.horn);
+      // frill: three spines with membrane
+      p.poly(P(dots('-12 0!, -26 -1!, -20 5, -25 10!, -18 13, -20 20!, -10 16!')), HUE.wing.slice(0, 4));
+      p.line(x - 13, y + 4, x - 24, y + 0, HUE.hide[0]);
+      p.line(x - 13, y + 8, x - 23, y + 10, HUE.hide[0]);
+      p.line(x - 12, y + 12, x - 19, y + 18, HUE.hide[0]);
+    });
+    // jaw
+    p.poly(
+      M(
+        [
+          [0, 14],
+          [9, 14, 1],
+          [9, 24 + open],
+          [4, 33 + open],
+          [0, 34 + open],
+        ],
+        n,
+      ),
+      HUE.hide,
+    );
+    if (open) {
+      p.poly(
+        M(
+          [
+            [0, 17],
+            [7.5, 18, 1],
+            [7, 25 + open],
+            [0, 29 + open],
+          ],
+          n,
+        ),
+        lit > 0.9 ? HUE.fire : ['#2a0508', '#5e1018', '#8a1a22'],
+        0,
+        false,
+      );
+      p.mirror(n, () => {
+        for (const [d, k] of [
+          [6, 5],
+          [2.5, 4],
+        ])
+          p.poly(
+            path([
+              [n - d - 1.5, y + 28 + open - d * 0.3],
+              [n - d + 1.5, y + 28 + open - d * 0.3],
+              [n - d, y + 28 + open - d * 0.3 - k],
+            ]),
+            ['#f0e6cc'],
+            0,
+            false,
+          );
+      });
+    }
+    // skull and cheeks
+    p.poly(M(dots('0 -16, 8 -15, 15 -8, 17 0, 14 9, 9 17, 0 18')), HUE.hide);
+    // muzzle: narrow bridge, broad nose
+    p.poly(M(dots('0 -6, 5 -5, 7 5, 10 14, 10 22, 5 27, 0 27'), n), HUE.snout);
+    p.poly(
+      path([
+        [f - 2, y - 5],
+        [f + 2, y - 5],
+        [n + 3, y + 12],
+        [n, y + 17],
+        [n - 3, y + 12],
+      ]),
+      [HUE.snout[3]],
+      0,
+      false,
+    );
+    for (const yy of [2, 6, 10]) p.line(n - 2, y + yy, n + 2, y + yy, HUE.snout[2]);
+    p.mirror(n, () => {
+      p.map(n - 8, y + 16, ['.kk.', 'krkk', '.kk.'], { k: HUE.hide[0], r: '#e8641a' });
+      p.line(n - 10, y + 22, n - 5, y + 25, HUE.hide[0]);
+      for (const [d, t, k] of [
+        [8, 23, 8],
+        [3.5, 26, 4],
+      ])
+        p.poly(
+          path([
+            [n - d - 1.7, y + t],
+            [n - d + 1.7, y + t],
+            [n - d, y + t + k],
+          ]),
+          ['#f0e6cc'],
           0,
           false,
         );
     });
+    p.mirror(f, () => {
+      if (o.shut) p.line(f - 16, y - 1, f - 8, y + 2, '#07060c', 2);
+      else
+        p.map(f - 17, y - 5, EYE, { k: '#07060c', e: '#e8641a', g: '#ffb12a', G: '#fff0a0', p: '#3a0d05' });
+      p.poly(P(dots('-4 1!, -6 -6, -13 -11, -23 -13!, -17 -7, -10 -3'), f), HUE.hide);
+    });
+    if (!o.helm) return;
+    p.poly(M(dots('0 -26!, 5 -16, 13 -14!, 14 -9!, 6 -4, 4 4, 0 14!'), f), HUE.gold);
+    p.poly(M(dots('0 -21!, 4 -14, 11 -12!, 11 -10!, 4.5 -5, 2.4 4, 0 10!'), f), HUE.steel, 0, false);
+    p.line(f, y - 18, f, y + 8, HUE.steel[3]);
+    p.poly(
+      path([
+        [f, y - 15],
+        [f + 3, y - 11],
+        [f, y - 6],
+        [f - 3, y - 11],
+      ]),
+      ['#6f1322', '#a32030', '#ff5a4a'],
+    );
+    p.mirror(x, () => {
+      p.poly(P(dots('-19 2!, -13 5, -9 14!, -10 22!, -17 16, -20 9')), HUE.gold);
+      p.poly(P(dots('-18 4!, -14 6, -10.5 14!, -11 19!, -16 15, -18 9')), HUE.steel, 0, false);
+    });
   }
-  // skull and cheeks
-  p.ball(x, 41 + y, 25, 18, WYRM);
-  p.mirror(x, () =>
-    p.poly(
-      nyxPoints(
+
+  function stretchedLegs(p, k = 0) {
+    p.mirror(CX, (which) => {
+      const toes = (d, y, drop) => {
+        for (const [dx, h] of dots('-3.6 0, 0 3, 3.6 -1'))
+          p.poly(
+            path([
+              [CX - d + dx * 0.8 - 1.8, y + h - 4],
+              [CX - d + dx * 0.8 + 1.8, y + h - 4],
+              [CX - d + dx, y + h + drop],
+            ]),
+            HUE.horn,
+          );
+      };
+      if (which > 0) {
+        // straight: thigh, shin and long foot in one line, toes down
+        toes(7, 190 + k, 5);
+        side(
+          p,
+          [
+            [5, 167],
+            [10, 167],
+            [13, 179 + k],
+            [11, 187 + k],
+            [7, 190 + k],
+            [3, 187 + k],
+            [2, 179 + k],
+          ],
+          HUE.hide,
+        );
+        for (const d of [5, 9]) p.line(CX - d, 180 + k, CX - d, 187 + k, HUE.hide[0]);
+        side(
+          p,
+          [
+            [8, 142],
+            [18, 145],
+            [15, 157],
+            [10, 172 + k],
+            [5, 172 + k],
+            [6, 157],
+          ],
+          HUE.dark,
+        );
+        p.poly(
+          path([
+            [CX - 16, 151],
+            [CX - 17, 144],
+            [CX - 25, 155],
+          ]),
+          HUE.horn,
+        );
+        side(p, dots('1 128, 13 122, 21 129, 21 142, 15 153, 8 149, 2 139'), HUE.hide);
+      } else {
+        // bent forward: only the thigh is behind, the rest is drawn in front of the body by forwardLeg
+        side(p, dots('1 128, 13 121, 22 127, 23 139, 18 147, 9 148, 3 140'), HUE.dark);
+        return;
+      }
+      for (const [d, y] of dots('14 129, 18 136, 13 141')) {
+        p.line(CX - d - 2, y, CX - d, y + 2, HUE.hide[0]);
+        p.line(CX - d, y + 2, CX - d + 2, y, HUE.hide[0]);
+      }
+    });
+  }
+  /** The knee comes toward us: short thigh, round knee up high, shin hanging from it, open foot */
+  function forwardLeg(p, k = 0) {
+    p.flipped(CX, () => {
+      foot(p, 14, 170 + k, 0.95);
+      side(
+        p,
         [
-          [-22, 44],
-          [-12, 48],
-          [-13, 60],
-          [-20, 56],
-          [-26, 50],
-        ].map(([a, b]) => [x + a, b + y]),
-      ),
-      WYRM,
-    ),
-  );
-  // snout
-  p.poly(
-    nyxPoints(
-      [
-        [-9, 41],
-        [9, 41],
-        [15, 56],
-        [14, 64],
-        [8, 67],
-        [-8, 67],
-        [-14, 64],
-        [-15, 56],
-      ].map(([a, b]) => [nose + a, b + y]),
-    ),
-    WYRM_SNOUT,
-  );
-  p.mirror(nose, () => {
-    p.dot(nose - 7, 57 + y, WYRM[0], 3);
-    p.dot(nose - 7, 57 + y, WYRM_FIRE[1]);
-    for (const [d, len] of [
-      [11, 10],
-      [6, 5],
-      [2, 4],
-    ])
-      p.poly(
-        nyxPoints([
-          [nose - d - 2, 65 + y],
-          [nose - d + 2, 65 + y],
-          [nose - d, 65 + len + y],
-        ]),
-        WYRM_FANG,
-        0,
-        false,
+          [8, 145],
+          [21, 145],
+          [20, 156],
+          [18, 171 + k],
+          [10, 171 + k],
+          [8, 157],
+        ],
+        HUE.hide,
       );
-  });
-  const face = x + look * 2;
-  p.mirror(face, () => {
-    if (shut) p.line(face - 21, 40 + y, face - 12, 44 + y, WYRM[0], 2);
-    else p.map(face - 23, 37 + y, NYX_EYE, { k: '#07060c', e: '#e8641a', g: '#ffb12a', G: '#fff0a0' });
-    p.poly(
-      nyxPoints(
+      p.line(CX - 12, 154, CX - 13, 168 + k, HUE.hide[1], 2);
+      side(p, dots('4 131, 13 126, 23 130, 26 140, 22 150, 14 153, 6 149, 3 140'), HUE.hide);
+      // knee: two scales one over the other, facing us, and a short spike
+      p.poly(
+        smooth([
+          [CX - 14, 140],
+          [CX - 20, 141],
+          [CX - 19, 148],
+          [CX - 14, 152],
+          [CX - 9, 148],
+          [CX - 8, 141],
+        ]),
+        HUE.hide,
+      );
+      p.poly(
+        smooth([
+          [CX - 14, 133],
+          [CX - 20, 135],
+          [CX - 20, 141],
+          [CX - 14, 146],
+          [CX - 8, 141],
+          [CX - 8, 135],
+        ]),
+        HUE.snout,
+      );
+    });
+  }
+  function tuckedArms(p, k = 0) {
+    p.mirror(CX, () => {
+      p.poly(
+        path([
+          [CX - 36, 100],
+          [CX - 37, 108],
+          [CX - 48, 110],
+        ]),
+        HUE.horn,
+      );
+      // forearm folded against the chest, hand hanging open
+      side(
+        p,
         [
-          [-25, 37],
-          [-21, 30],
-          [-8, 37],
-          [-7, 45],
-          [-14, 41],
-        ].map(([a, b]) => [face + a, b + y]),
-      ),
-      WYRM,
+          [37, 98],
+          [40, 106],
+          [33, 113],
+          [20, 111 + k],
+          [15, 106 + k],
+          [18, 101 + k],
+          [28, 102],
+        ],
+        HUE.hide,
+      );
+      for (const [d, y] of dots('21 117, 16 119, 11 116')) {
+        p.poly(
+          path([
+            [CX - d - 1.8, y - 1 + k],
+            [CX - d + 1.8, y - 1 + k],
+            [CX - d + 1, y + 7 + k],
+          ]),
+          HUE.horn,
+        );
+        p.limb(CX - 16, 107 + k, 3, CX - d, y - 1 + k, 2, HUE.hide);
+      }
+      side(p, dots('14 82, 25 77, 36 84, 41 95, 39 105, 31 106, 20 97'), HUE.hide);
+      for (const [d, y] of dots('31 87, 27 92, 34 94, 31 99')) {
+        p.line(CX - d - 2, y, CX - d, y + 2, HUE.hide[0]);
+        p.line(CX - d, y + 2, CX - d + 2, y, HUE.hide[0]);
+      }
+    });
+  }
+  /** The tail hangs straight down behind him and swings like a pendulum, the tip late on the root. f: one of SWING steps of the swing.
+   *  seated: wide swing, it shows on either side of the column; in flight: narrow, below the paws */
+  function tail(p, f, seated) {
+    const wide = seated ? 50 : 17,
+      end = seated ? 206 : 192,
+      swing = (v) => Math.tanh(2 * Math.sin((f / SWING) * Math.PI * 2 - v * 1.1)),
+      at = (v) => [
+        wide * v ** (seated ? 0.85 : 1.25) * swing(v),
+        132 + (end - 132) * v - (seated ? 5 : 2) * v * swing(v) ** 2,
+      ];
+    const c = [0, 0.17, 0.34, 0.5, 0.66, 0.82, 1].map((v) => [...at(v), 8 - 4.8 * v]),
+      L = [],
+      Q = [];
+    c.forEach(([x, y, r], i) => {
+      const a = c[Math.max(0, i - 1)],
+        b = c[Math.min(6, i + 1)],
+        l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
+      L.push([CX + x + n[0] * r, y + n[1] * r]);
+      Q.push([CX + x - n[0] * r, y - n[1] * r]);
+    });
+    p.poly(smooth([...L, ...Q.reverse()]), HUE.hide);
+    // scutes down the middle, bone point along the last stretch
+    for (const v of [0.4, 0.52, 0.64, 0.76, 0.87]) {
+      const [x, y] = at(v),
+        r = 3.4 - 1.6 * v;
+      p.poly(
+        path([
+          [CX + x - r, y - 2],
+          [CX + x + r, y - 2],
+          [CX + x, y + 5 - v],
+        ]),
+        HUE.horn,
+      );
+    }
+    const [x, y] = at(1),
+      [x0, y0] = at(0.84),
+      l = Math.hypot(x - x0, y - y0),
+      u = [(x - x0) / l, (y - y0) / l],
+      q = (d, e) => [CX + x + u[0] * d - u[1] * e, y + u[1] * d + u[0] * e];
+    p.poly(path([q(-2, -2.5), q(-2, 2.5), q(4, 7), q(9, 3.5), q(20, 0), q(9, -3.5), q(4, -7)]), HUE.horn);
+    p.line(...q(1, 0), ...q(14, 0), HUE.horn[0]);
+  }
+  /** Ruined basalt column */
+  function column(p) {
+    const S = ['#120c14', '#2a2029', '#43353f', '#62505a'],
+      D = ['#0f0a11', '#211820', '#352932', '#4d3e48'],
+      x = 70;
+    p.poly(
+      path([
+        [x - 25, 28],
+        [x + 25, 28],
+        [x + 22, 60],
+        [x + 24, 109],
+        [x - 24, 109],
+        [x - 22, 60],
+      ]),
+      S,
     );
-  });
-  // steel chanfron edged with gold, coming down over the snout, with a ruby
-  p.poly(
-    nyxPoints(
-      [
-        [-15, 30],
-        [-8, 24],
-        [0, 14],
-        [8, 24],
-        [15, 30],
-        [7, 35],
-        [3, 48],
-        [0, 52],
-        [-3, 48],
-        [-7, 35],
-      ].map(([a, b]) => [face + a + (b > 40 ? look * 2 : 0), b + y]),
-    ),
-    WYRM_GOLD,
-  );
-  p.poly(
-    nyxPoints(
-      [
-        [-10, 30],
-        [-5, 26],
-        [0, 19],
-        [5, 26],
-        [10, 30],
-        [4, 33],
-        [1, 45],
-        [-1, 45],
-        [-4, 33],
-      ].map(([a, b]) => [face + a, b + y]),
-    ),
-    WYRM_STEEL,
-    0,
-    false,
-  );
-  p.ball(face, 30 + y, 3.6, 4.4, WYRM_RUBY);
-  p.dot(face - 1, 28 + y, '#ffd0d0');
-  p.mirror(x, () => ramHorn(p, x, y));
-}
-
-function nyxTail(p, swing) {
-  const path = [
-    [6, 116, 6],
-    [20, 128, 5.4],
-    [36, 131, 4.6],
-    [48, 124, 3.6],
-    [52, 113, 2.8],
-  ];
-  path
-    .slice(1)
-    .forEach(([d, y, r], i) =>
-      p.limb(
-        NYX_AXIS + path[i][0],
-        path[i][1] + (i ? swing : 0),
-        path[i][2],
-        NYX_AXIS + d,
-        y + swing,
-        r,
-        WYRM,
-      ),
+    for (const d of [-14, -5, 5, 14]) {
+      p.line(x + d, 30, x + d * 0.94, 108, S[1], 2);
+      p.line(x + d + 2, 30, x + d * 0.94 + 2, 108, S[3]);
+    }
+    p.poly(
+      path([
+        [x - 27, 58],
+        [x + 27, 58],
+        [x + 26, 66],
+        [x - 26, 66],
+      ]),
+      D,
     );
-  // golden ring and steel blade at the tip
-  const [x, y] = [NYX_AXIS + 52, 112 + swing];
-  p.poly(
-    nyxPoints([
-      [x - 6, y],
-      [x, y - 17],
-      [x + 8, y - 1],
-      [x + 1, y + 4],
-    ]),
-    WYRM_STEEL,
-  );
-  p.ball(x, y + 3, 4.4, 2.6, WYRM_GOLD);
-}
-
-/** Chest, legs and armour. lit: glowing belly, from 0 to 1; claws: legs stretched forward */
-function nyxBody(p, { lit = 0, claws = false }) {
-  const x = NYX_AXIS;
-  p.mirror(x, () => {
-    const drop = claws ? 4 : 0;
-    p.ball(x - 12, 115, 7.5, 9.5, WYRM);
-    p.limb(x - 15, 119, 5, x - 17, 130 + drop, 3.6, WYRM);
-    p.ball(x - 18, 133 + drop, 7, claws ? 5 : 3.6, WYRM);
-    for (const d of [-5, -1, 3])
-      p.limb(x - 18 + d, 134 + drop, 1.6, x - 19 + d, 137.5 + drop * 1.6, 0.6, WYRM_HORN);
-    // greave: it follows the leg
-    p.limb(x - 15.5, 119, 5.2, x - 17, 128 + drop, 4.2, WYRM_STEEL);
-    p.line(x - 20, 116, x - 11, 116, WYRM_GOLD[2]);
-    p.line(x - 21, 130 + drop, x - 13, 130 + drop, WYRM_GOLD[2]);
-  });
-  p.ball(x, 107, 13, 15, WYRM);
-  // breastplate fitted to the chest, with a golden edge
-  p.ball(x, 90, 17, 17, WYRM_GOLD);
-  p.ball(x, 88.5, 17, 16.5, WYRM_STEEL, false);
-  // belly plates: they light up from the bottom toward the throat
-  const burning = (k) => (lit >= k ? WYRM_FIRE : WYRM_BELLY);
-  [
-    [117, 6],
-    [111, 7.5],
-    [105, 8.5],
-    [99, 9],
-    [93, 9.5],
-  ].forEach(([y, r], i) => p.ball(x, y, r, 4.4, burning((i + 1) / 5)));
-  p.mirror(x, () => {
-    // arms with bracers
-    p.limb(x - 18, 82, 4.6, x - 24, 95, 3.6, WYRM);
-    p.limb(x - 24, 95, 3.6, x - 17, 104, 3, WYRM);
-    for (const d of [-3, 0, 3]) p.limb(x - 16 + d * 0.6, 104, 1.5, x - 14 + d, 109, 0.4, WYRM_HORN);
-    p.limb(x - 21, 89, 4.2, x - 23.5, 94, 3.9, WYRM_STEEL);
-    p.line(x - 27, 96, x - 20, 97, WYRM_GOLD[2]);
-    // pauldron: two round plates, one over the other
-    p.ball(x - 18.5, 85, 5.6, 5, WYRM_STEEL);
-    p.line(x - 23, 88, x - 15, 89, WYRM_GOLD[2]);
-    p.ball(x - 17, 79, 6.6, 5.6, WYRM_STEEL);
-    p.line(x - 22, 82, x - 13, 83, WYRM_GOLD[2]);
-    p.dot(x - 17, 78, WYRM_RUBY[2], 2);
-  });
-  // thin collar with the big ruby
-  p.ball(x, 76, 11.5, 3.4, WYRM_GOLD);
-  p.poly(
-    nyxPoints([
-      [x - 6, 77],
-      [x + 6, 77],
-      [x, 90],
-    ]),
-    WYRM_GOLD,
-  );
-  p.ball(x, 82, 3.4, 4, WYRM_RUBY);
-  p.dot(x - 1, 80, '#ffd0d0');
-}
-
-/** The neck, from the gorget to the nape, with the throat plates */
-function nyxNeck(p, headX, headY, lit) {
-  p.limb(NYX_AXIS, 80, 11, headX, headY + 54, 9.5, WYRM);
-  for (const k of [0.1, 0.4, 0.7])
-    p.ball(
-      NYX_AXIS + (headX - NYX_AXIS) * k,
-      78 + (headY + 56 - 78) * k,
-      6.5,
-      3.6,
-      lit >= 0.75 ? WYRM_FIRE : WYRM_BELLY,
+    p.poly(
+      path([
+        [x - 32, 19],
+        [x + 32, 19],
+        [x + 27, 31],
+        [x - 27, 31],
+      ]),
+      D,
     );
-}
+    p.poly(
+      path([
+        [x - 48, 7],
+        [x - 42, 4],
+        [x + 44, 4],
+        [x + 49, 8],
+        [x + 46, 15],
+        [x + 38, 21],
+        [x - 37, 21],
+        [x - 46, 16],
+      ]),
+      S,
+    );
+    p.line(x - 43, 13, x + 43, 13, S[1]);
+    for (const l of [
+      dots('-30 5, -26 11, -31 15, -28 20'),
+      dots('33 5, 30 12, 35 18'),
+      dots('-8 32, -3 42, -9 50, -6 58'),
+      dots('10 67, 15 78, 9 88, 13 100'),
+      dots('-16 76, -12 84, -17 94'),
+    ])
+      l.slice(1).forEach((b, i) => {
+        p.line(x + l[i][0], l[i][1], x + b[0], b[1], S[0]);
+      });
+  }
+  const kept = new Map();
 
-const NYX_LIFT = 15; // how far the neck lifts the head
+  /** A piece painted once: w, h its size, (x, y) its corner relative to the axis; s shrinks it, for when he is far away */
+  function piece(key, [x, y, w, h], draw, s = 1) {
+    const name = `${key}/${s}`;
+    if (!kept.has(name)) {
+      const [left, top] = [Math.floor(x * s), Math.floor(y * s)];
+      const image = sculpt(Math.ceil(w * s), Math.ceil(h * s), draw, { s, ox: -left - CX * s, oy: -top });
+      kept.set(name, { image, x: left, y: top });
+    }
+    return kept.get(name);
+  }
 
-/** wings: pose of the wings; dip: how far the head drops; swing: tail */
-function nyxaroth(p, { wings = 'mid', dip = 0, swing = 0, ...rest }) {
-  p.mirror(NYX_AXIS, () => nyxWing(p, NYX_WINGS[wings]));
-  nyxTail(p, swing);
-  const [x, y] = [NYX_AXIS + (rest.look || 0) * 7, dip - NYX_LIFT];
-  nyxNeck(p, x, y, rest.lit || 0);
-  nyxBody(p, rest);
-  nyxHead(p, x, y, rest);
-}
+  const wings = (pose, s) =>
+    piece(`wings ${pose}`, [-132, -24, 264, 172], (p) => p.mirror(CX, () => wing(p, WINGS[pose])), s);
 
-const NYX_POSES = {
-  // wingbeat: up, halfway, down, halfway
-  fly0: { wings: 'high', dip: 1, swing: 1 },
-  fly1: { wings: 'mid' },
-  fly2: { wings: 'low', dip: -1, swing: -1 },
-  fly3: { wings: 'mid' },
-  // the gust: wings forward and back
-  gust0: { wings: 'gust', open: 4 },
-  gust1: { wings: 'low', open: 4, dip: 1 },
-  spit: { wings: 'mid', open: 8, lit: 1, dip: 2 },
-  dive: { wings: 'swept', open: 9, dip: 5, claws: true, swing: -3 },
-  roar: { wings: 'gust', open: 12, dip: -2 },
-  dazed: { wings: 'low', open: 5, dip: 5, shut: true },
-};
-// it inhales turning toward the side the breath will start from, then breathes. L: toward the left, R: toward the right
-for (const [side, look] of [
-  ['L', -1],
-  ['R', 1],
-]) {
-  for (const [i, lit] of [0.25, 0.5, 0.75].entries())
-    NYX_POSES[`inhale${side}${i}`] = { wings: 'high', look, lit, dip: -1 - i };
-  NYX_POSES[`breath${side}`] = { wings: 'mid', look, lit: 1, open: 11, dip: 3 };
-}
+  /** f: one of SWING steps of its swing */
+  const hangingTail = (f, seated, s) =>
+    piece(`tail ${f} ${seated}`, [-78, 118, 156, 114], (p) => tail(p, f, seated), s);
 
-const NYX_ART = {};
-for (const [name, look] of Object.entries(NYX_POSES)) {
-  Object.defineProperty(NYX_ART, name, {
-    get: lazy(() => sculpt(NYX_W, NYX_H, (p) => nyxaroth(p, look), { oy: NYX_ABOVE })),
-    enumerable: true,
-  });
-}
+  /** Sitting. lost: the sides without armour (1 left, -1 right); chest: with the breastplate; lit: how far up the glow has climbed */
+  const perched = ({ look = 0, dip = 0, lit = 0, chest: plated = false, lost = [1, -1] }) =>
+    piece(`perched ${[look, dip, lit, plated, lost]}`, [-58, 40, 116, 126], (p) => {
+      const o = { look, dip, lit, chest: plated, arms: true, shoulders: true, lost };
+      const [hx, hy] = [CX + look * 6, 42 + dip];
+      legs(p);
+      torso(p);
+      neck(p, o, hx, hy);
+      chest(p, o);
+      arms(p, o);
+      gorget(p, o, hx, hy);
+    });
 
-const NYX_BURNING = new Set(['#ffb12a', '#fff0a0', '#e8641a'].map(pack));
-
-/** In the dark: only eyes and fire remain */
-const NYX_DARK = {};
-for (const name of Object.keys(NYX_POSES)) {
-  Object.defineProperty(NYX_DARK, name, {
-    get: lazy(() =>
-      offscreen(NYX_W, NYX_H, () => {
-        g.drawImage(NYX_ART[name], 0, 0);
-        const image = g.getImageData(0, 0, NYX_W, NYX_H);
-        const cells = new Uint32Array(image.data.buffer);
-        for (let i = 0; i < cells.length; i++) if (!NYX_BURNING.has(cells[i])) cells[i] = 0;
-        g.putImageData(image, 0, 0);
-      }),
-    ),
-    enumerable: true,
-  });
-}
-
-// ----- The breath: a column of fire from the mouth to the ground, three flickers; it is drawn in front of him -----
-
-const NYX_JET_W = 96;
-const NYX_JET_H = 250;
-/** The mouth in the breathL and breathR poses */
-const NYX_MOUTH = { L: [80, 85], R: [104, 85] };
-
-const NYX_JET = [0, 1, 2].map((frame) =>
-  lazy(() =>
-    sculpt(
-      NYX_JET_W,
-      NYX_JET_H,
+  /** In flight, without armour. k: how far the legs hang, from 0 to 2 */
+  const flying = ({ look = 0, dip = 0, lit = 0, k = 0 }, s) =>
+    piece(
+      `flying ${[look, dip, lit, k]}`,
+      [-58, 40, 116, 168],
       (p) => {
-        const tongue = (top, wide, ramp, seed) => {
-          const sides = [-1, 1].map((side) => {
-            const edge = [];
-            for (let y = 0; y <= NYX_JET_H - 6; y += 14) {
-              const flick =
-                Math.sin(y * 0.09 - frame * 2.1 + seed + side) * (2 + y * 0.016) +
-                ((y / 14 + frame) & 1 ? 2.5 : 0);
-              edge.push([
-                NYX_JET_W / 2 + side * (top + (wide - top) * Math.sqrt(y / NYX_JET_H) + flick),
-                y + 2,
-              ]);
-            }
-            return edge;
-          });
-          p.poly(nyxPoints([...sides[0], ...sides[1].reverse()]), [ramp], 0, false);
-        };
-        tongue(6, 38, '#d84a08', 0);
-        tongue(4, 28, '#ff8a1e', 1);
-        tongue(2, 18, '#ffc23a', 2);
-        tongue(1, 8, '#fff0a0', 3);
-        // the blaze that opens when it touches the ground
-        const [cx, floor] = [NYX_JET_W / 2, NYX_JET_H - 8];
-        for (const [reach, high, color] of [
-          [46, 9, '#d84a08'],
-          [37, 7, '#ff8a1e'],
-          [25, 5, '#ffc23a'],
-          [12, 3, '#fff0a0'],
-        ]) {
-          p.ball(cx, floor, reach, Math.min(high, 6), [color], false);
-          for (const side of [-1, 1])
-            p.limb(
-              cx + side * reach * 0.8,
-              floor,
-              3,
-              cx + side * reach * 0.95,
-              floor - high - ((frame + (side > 0 ? 1 : 0)) % 3) * 3,
-              0.6,
-              [color],
-              false,
-            );
-        }
+        const o = { look, dip, lit };
+        const [hx, hy] = [CX + look * 6, 42 + dip];
+        stretchedLegs(p, k);
+        torso(p);
+        neck(p, o, hx, hy);
+        chest(p, o);
+        forwardLeg(p, k);
+        tuckedArms(p, k);
       },
-      { ink: '#5e1010' },
-    ),
-  ),
-);
+      s,
+    );
+
+  /** The head by itself: it is moved by look and dip when it is drawn */
+  const face = ({ look = 0, open = 0, lit = 0, helm = false, shut = false }, s) => {
+    const o = { look, open, lit, helm, shut };
+    return piece(`head ${Object.values(o)}`, [-40, 0, 80, 94], (p) => head(p, CX, 42, o), s);
+  };
+
+  const pillar = lazy(() => sculpt(COLUMN_W, COLUMN_H, column));
+
+  return { wings, tail: hangingTail, perched, flying, face, column: pillar };
+})();

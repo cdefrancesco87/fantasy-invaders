@@ -33,7 +33,7 @@ test('every boss has its drawing sheet, in the same order', () => {
   const { run } = loadCards();
   assert.equal(run('BOSS_VIEWS.length'), run('BOSSES.length'));
   assert.equal(run('BOSS_VIEWS.every(({ glow, jobs, fight }) => glow && jobs && fight)'), true);
-  for (const name of ['grizzak', 'vessara', 'kaelen', 'dravok', 'morvane', 'gorm', 'mimeth', 'dragon']) {
+  for (const name of ['grizzak', 'vessara', 'kaelen', 'dravok', 'morvane', 'gorm', 'mimeth', 'nyxaroth']) {
     assert.equal(run(`BOSSES.indexOf(${name}Boss)`), run(`BOSS_VIEWS.indexOf(${name}View)`), name);
   }
 });
@@ -47,7 +47,7 @@ test('the places used by name match the line', () => {
     MORVANE: 'morvane',
     GORM: 'gorm',
     MIMETH: 'mimeth',
-    DRAGON: 'dragon',
+    NYXAROTH: 'nyxaroth',
   })) {
     assert.equal(run(`BOSSES[${place}] === ${card}Boss`), true, place);
   }

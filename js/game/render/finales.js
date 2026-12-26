@@ -5,7 +5,9 @@ const span = (t, from, to) => clamp((t - from) / (to - from), 0, 1);
 
 /** after: seconds of summary already passed; the darkness thins out */
 function drawFinale(b, after = 0) {
-  const veil = Math.min(0.38, b.clock) * (1 - span(after, 0, 0.5));
+  const { dawn = 1e9, day = 1e9 } = FINALES[b.tier] || {}; // it lifts with the dawn, if there is one
+  const veil =
+    Math.min(0.38, b.clock) * (1 - span(after, 0, 0.5)) * (dawn > b.clock ? 1 : 1 - span(b.clock, dawn, day));
   if (veil > 0) cover(`rgba(3,2,8,${veil})`);
   FINALE_ART[b.tier](b, b.clock, FINALES[b.tier]);
 }
@@ -16,6 +18,7 @@ const FINALE_ART = {
   [KAELEN]: kaelenFinale,
   [DRAVOK]: dravokFinale,
   [GORM]: gormFinale,
+  [NYXAROTH]: nyxarothFinale,
   [MIMETH]: (b) => drawMimeth('dead', b.x + b.w / 2, LEDGE_FEET),
 };
 

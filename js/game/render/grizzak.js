@@ -148,7 +148,7 @@ function grizzakShake() {
 const grizzakView = {
   glow: 'rgba(120,230,90,.25)',
   figure: (pose, cx, cy, hurt) => drawSprite(GRIZZAK[pose], cx - 28, cy + 23 - 50 + (hurt ? 2 : 0)),
-  sound: 'laugh',
+  sounds: ['laugh'],
   jobs: () => posesOf(GRIZZAK),
   floor: drawTraps,
   fight() {

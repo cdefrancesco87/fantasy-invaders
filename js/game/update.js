@@ -250,7 +250,7 @@ function hitBoss(shot) {
   good(shot, 0);
   boom(shot.x + 4, shot.y, '#ff6b7a');
   playSound(160, 0.08);
-  damageBoss(shot.pow * chestForce());
+  damageBoss(shot.pow * (bossCard().force?.(shot) ?? 1));
 }
 
 function hitWithFireballs() {
@@ -278,7 +278,7 @@ function hitWithFireballs() {
 }
 
 function reachedGround() {
-  return foes.some((f) => f.y + f.h >= HERO_Y) || (boss && boss.dive === null && boss.y + boss.h >= HERO_Y);
+  return foes.some((f) => f.y + f.h >= HERO_Y) || (boss && boss.y + boss.h >= HERO_Y);
 }
 
 function moveParticles(dt) {

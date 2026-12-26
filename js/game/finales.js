@@ -26,6 +26,18 @@ const FINALES = {
     out: 4,
     end: 4.6,
   },
+  // he backs away, tries to light his fire and cannot, roars in pain, slumps and falls into the lava; then dawn breaks
+  [NYXAROTH]: {
+    away: 1.5,
+    sputter: 3.3,
+    pain: 3.8,
+    slump: 5.1,
+    fall: 6.1,
+    splash: 6.85,
+    dawn: 7.6,
+    day: 9.2,
+    end: 9.8,
+  },
 };
 
 /** Grizzak's loot: how far it falls sideways, when, and whether it ends up off the walkway */
@@ -104,6 +116,24 @@ const FINALE_CUES = {
     ]),
     [FINALES[GORM].cracked, () => playSound(260, 0.6, 'triangle', 40)],
   ],
+  [NYXAROTH]: [
+    [FINALES[NYXAROTH].away, () => playSound(90, 1.7, 'sawtooth', 380)],
+    ...[0, 0.16, 0.32].map((late) => [
+      FINALES[NYXAROTH].sputter + late,
+      () => playSound(300 - late * 400, 0.12, 'square', 60),
+    ]),
+    [
+      FINALES[NYXAROTH].pain,
+      () => {
+        playDragonRoar();
+        quake = 1.1;
+      },
+    ],
+    [FINALES[NYXAROTH].fall, () => playSound(500, 0.75, 'sawtooth', 50)],
+    [FINALES[NYXAROTH].splash, () => rumble(0.5, 1)],
+    [FINALES[NYXAROTH].splash + 0.1, () => playSound(140, 1.1, 'sawtooth', 35)],
+    [FINALES[NYXAROTH].dawn, () => playSound(330, 1.4, 'triangle', 660)],
+  ],
 };
 
 const hasFinale = () => Boolean(FINALES[boss.tier]);
@@ -132,6 +162,8 @@ function startFinale() {
     lancers: [],
     boulders: [],
     slide: null,
+    burning: [],
+    geysers: [],
     from: { x: bossCenter(), y: boss.y + boss.h }, // its axis and the height of the feet
   });
   act('dying');

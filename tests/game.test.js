@@ -12,7 +12,7 @@ test('new game: wave 1, three lives, horde and barricades', () => {
   assert.equal(run('boss'), null);
 });
 
-test('a boss every three waves, the dragon at the twenty-first', () => {
+test('a boss every three waves, the dragon at the twenty-fourth', () => {
   const { run, goto } = loadGame();
   [3, 6, 9, 12, 15, 18, 21, 24].forEach((wave, tier) => {
     goto(wave);
@@ -20,37 +20,7 @@ test('a boss every three waves, the dragon at the twenty-first', () => {
     assert.equal(run('foes.length'), 0);
   });
   assert.equal(run('BOSSES.length'), 8);
-  assert.equal(run('boss.tier'), run('DRAGON'));
-});
-
-test('dragon phases by health', () => {
-  const { run, goto } = loadGame();
-  goto(24);
-  const phase = (ratio) => run(`boss.hp = boss.max * ${ratio}; dragonPhase()`);
-  assert.equal(phase(1), 1);
-  assert.equal(phase(0.6), 2);
-  assert.equal(phase(0.2), 3);
-});
-
-test('a hit that skips two thresholds leads to the third phase', () => {
-  const { run, goto } = loadGame();
-  goto(24);
-  run('damageBoss(boss.max * 0.8)');
-  assert.equal(run('dragonPhase()'), 3);
-});
-
-test('the diving dragon comes down and then goes back to its height', () => {
-  const { run, goto } = loadGame();
-  goto(24);
-  run('boss.hp = boss.max / 2; startDive()');
-  let lowest = 0;
-  for (let i = 0; i < 400; i++) {
-    run('moveBoss(0.016)');
-    lowest = Math.max(lowest, run('boss.y'));
-  }
-  assert.ok(lowest > 180, `it comes down only to ${lowest}`);
-  assert.equal(run('boss.dive'), null);
-  assert.ok(run('boss.y') < 120);
+  assert.equal(run('boss.tier'), run('NYXAROTH'));
 });
 
 test('invulnerable after a hit, shield included', () => {
@@ -98,10 +68,11 @@ test('while paused nothing moves on', () => {
   assert.equal(run('JSON.stringify([foes, stepTimer, fireTimer])'), before);
 });
 
-test('beating the dragon wins, and the next game starts clean', () => {
+test('beating Nyxaroth wins, and the next game starts clean', () => {
   const { run, goto } = loadGame();
   goto(24);
-  run('damageBoss(boss.max); update(0.016)');
+  run('while (entering()) update(1 / 60)');
+  run('boss.flying = true; damageBoss(boss.max); while (boss) update(1 / 60); update(1 / 60)');
   assert.equal(run('state'), 'clear');
   run('confirmNextWave(); for (let i = 0; i < 60; i++) update(0.033)');
   assert.equal(run('state'), 'won');
@@ -116,18 +87,6 @@ test('without lives the game ends', () => {
   const { run } = loadGame();
   run('newGame(); lives = 1; hurt()');
   assert.equal(run('state'), 'over');
-});
-
-test('the dive hits a ranger standing still, without ending the game', () => {
-  for (const x of [0, 144, 288]) {
-    const { run, goto } = loadGame();
-    goto(24);
-    run(`walls = []; heroX = ${x}; boss.hp = boss.max / 2; startDive()`);
-    for (let i = 0; i < 130; i++) run('moveBoss(0.016); hurtTimer -= 0.016');
-    assert.equal(run('lives'), 2, `ranger in x=${x}`);
-    run('boss.dive = 0.9; boss.y = 300; fireballs = []; update(0.016)');
-    assert.equal(run('state'), 'play');
-  }
 });
 
 test('after defeat or victory, Space starts again', () => {

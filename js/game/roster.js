@@ -8,6 +8,7 @@
 //   absent, immune   the poses in which it is not on the field, and those in which hits do nothing to it
 //   veiled           function: for now hits do nothing to it, whatever pose it is in
 //   arrowStops       what stops the arrows before it: functions that receive the arrow and say whether they stopped it
+//   force(shot)            how many times an arrow counts on it (by default once)
 //   bombStops        what the explosive arrow bursts on: functions that from the rectangle give the thing touched
 //   blast(near, x, y)   what the blast sweeps away; blastHit(near, box) what it takes off it (by default the usual 4 hits)
 //   beforeHit, onHit(hits)  before and after a hit received; onHit only if it is still alive
@@ -22,7 +23,5 @@ const BOSSES = [
   morvaneBoss,
   gormBoss,
   mimethBoss,
-  dragonBoss,
+  nyxarothBoss,
 ];
-
-const DRAGON = BOSSES.length - 1;

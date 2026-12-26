@@ -7,7 +7,9 @@ const path = require('node:path');
 const PAGE = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const FILES = [...PAGE.matchAll(/src="js\/([^"]+)\.js"/g)]
   .map((m) => m[1])
-  .filter((file) => ['core/storage', 'core/chip'].includes(file) || /^game\/(?!render)/.test(file));
+  .filter(
+    (file) => ['core/storage', 'core/chip', 'core/beast'].includes(file) || /^game\/(?!render)/.test(file),
+  );
 
 /** A fake localStorage: fail is the name of the error to throw on writing; blocked makes it inaccessible, as with the site's data forbidden */
 function fakeDisk() {
@@ -48,6 +50,9 @@ function loadGame(disk = fakeDisk()) {
     playKnightLaugh() {},
     playToll() {},
     playGolemRoar() {},
+    playDragonRoar() {},
+    playBlaze() {},
+    playPuff() {},
     playThud() {},
     sagMusic() {},
     fanfare() {},

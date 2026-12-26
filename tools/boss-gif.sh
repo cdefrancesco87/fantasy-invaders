@@ -20,11 +20,10 @@ for name in grizzak vessara kaelen dravok morvane gorm mimeth nyxaroth the-eight
 done
 
 # name:wave:seconds
-for spec in grizzak:3:8.5 vessara:6:8 kaelen:9:7.5 dravok:12:10 morvane:15:9.5 gorm:18:9 mimeth:21:9 nyxaroth:24:8.6; do
+for spec in grizzak:3:8.5 vessara:6:8 kaelen:9:7.5 dravok:12:10 morvane:15:9.5 gorm:18:9 mimeth:21:9 nyxaroth:24:11; do
   name=${spec%%:*}; rest=${spec#*:}; wave=${rest%%:*}; seconds=${rest#*:}
   [ -n "$1" ] && [ "$1" != "$name" ] && continue
-  if [ "$name" = nyxaroth ]; then node tools/capture.mjs nyxaroth "$seconds" 10 "$work/$name"
-  else node tools/capture.mjs wave "$wave" "$seconds" 10 "$work/$name"; fi
+  node tools/capture.mjs wave "$wave" "$seconds" 10 "$work/$name"
   ffmpeg -loglevel error -y -framerate 8 -loop 1 -i "$work/panel.png" -framerate 10 -i "$work/$name/f%04d.png" -framerate 8 -loop 1 -i "$work/corners.png" \
     -filter_complex "[0]format=rgba[bg];[1]fps=8,crop=640:520:24:0,format=rgba[c];[2]format=rgba[k];[bg][c]overlay=20:28:shortest=1:format=rgb[b];[b][k]overlay=0:0:shortest=1:format=rgb,format=rgb24,split[a][d];[a]palettegen=max_colors=256:stats_mode=full:reserve_transparent=0[p];[d][p]paletteuse=dither=none:diff_mode=rectangle" \
     -loop 0 "$out/$name.gif"

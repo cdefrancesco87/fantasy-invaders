@@ -324,7 +324,7 @@ function hitStone(shot) {
 }
 
 /** The open chest: hits there count double */
-const chestForce = () => (isGorm() && boss.act === 'core' ? 2 : 1);
+const chestForce = () => (boss.act === 'core' ? 2 : 1);
 
 /** Our explosive: away with the boulders in flight, and four hits to the arm it touched or to the chest */
 function blastGorm(box, near) {
@@ -449,5 +449,6 @@ const gormBoss = {
   entrance: ['heap', 'kindle', 'assemble', 'bellow', 'reveal'],
   arrowStops: [hitStone],
   bombStops: [armAt],
+  force: chestForce,
   blastHit: (near, box) => blastGorm(box, near),
 };

@@ -7,6 +7,8 @@ function draw() {
     g.translate(Math.round(Math.sin(T / 11) * 2), Math.round(Math.cos(T / 17) * 1.5));
   const scene = currentScene();
   drawBackdrop(scene, heartSpent());
+  const lord = boss || fallen?.last;
+  if (lord && state !== 'won') BOSS_VIEWS[lord.tier].sky?.(lord);
   drawFlakes(scene.glow);
 
   drawWalls();
