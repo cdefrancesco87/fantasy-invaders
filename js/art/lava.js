@@ -1,12 +1,13 @@
-// The geyser of lava: from a mound of earth, thick lava shoots up to the sky in winding strands, wide and spilling over at
-// the foot, thinner and thinner above, until it breaks into drops (Claudio's references, 2026-12-26; a pillar with trickles
-// running down was rejected: it looked as if it came from above)
+// The geyser of lava: it spills over a mound of earth and shoots up to the sky in thick gobs, along a winding stem that
+// comes apart at the top (Claudio, 2026-12-26: a mix of two versions. Rejected: a pillar with trickles running down, which
+// looked as if it came from above, and smooth strands twisted like a rope)
 
 const drawGeyserArt = (() => {
   const WIDE = 200;
   const MIDDLE = WIDE / 2;
   const ROCK = 15; // height of the mound
   const CLIMB = 560; // how fast the gobs of the stem rise
+  const STEP = 8; // between one gob of the stem and the next
   const RISE = 0.2; // seconds to reach the sky
   const PULL = 900; // gravity on what is flung out
   const [INK, DARK, BODY, WARM, LIGHT, GLINT] = [
@@ -80,58 +81,41 @@ const drawGeyserArt = (() => {
       }
   }
 
-  /** How far the stem has moved sideways at that height, and how wide it is. u: height along the lava, that climbs with it */
-  const axisAt = (u, k) => (2 + 7 * k) * Math.sin(u * 0.026) + 2 * k * Math.sin(u * 0.061 + 1);
+  /** How far the stem has moved sideways. u: height along the lava, that climbs with it; k: height from 0 to 1 */
+  const axisAt = (u, k) => (1.5 + 6 * k) * Math.sin(u * 0.024) + 1.5 * k * Math.sin(u * 0.057 + 1);
 
-  function widthAt(high, u, fromTop) {
-    const foot = 7 * Math.exp(-high / 13); // it spreads over the mound
-    const waist = 11.5 + 2.6 * Math.sin(u * 0.043) + 1.4 * Math.sin(u * 0.097 + 2);
-    return foot + waist * Math.min(1, fromTop / 130) ** 0.55;
-  }
-
-  /** The stem, row by row: strands that wind around each other and climb. Near the top it frays, full of holes */
+  /**
+   * The stem: gobs that climb, round head on top and long tail below, along an axis that winds. They are painted one tone
+   * at a time, so they melt into one stream with the heads standing out along its edges. Near the top they get smaller
+   * and come apart
+   */
   function stem(t, top, mouth, force) {
-    for (let y = Math.max(0, Math.ceil(top)); y <= mouth; y++) {
-      const high = mouth - y;
-      const u = high - t * CLIMB;
-      const k = high / mouth;
-      const half = widthAt(high, u, y - top) * force;
-      const axis = MIDDLE + axisAt(u, k);
-      const wind = 1.7 * Math.sin(u * 0.041) + 0.9 * Math.sin(u * 0.087 + 2) + u * 0.012;
-      const frayed = clamp(1 - (y - top) / 150, 0, 1);
-      const lace = u * 0.19;
-      for (let x = Math.ceil(axis - half); x <= axis + half; x++) {
-        const s = (x - axis) / half;
-        const strand = Math.sin(s * 4.4 + wind);
-        if (frayed > 0.1 && Math.sin(s * 5 + lace) * Math.sin(lace * 0.53 - s * 3) > 1.25 - frayed * 1.1)
-          continue;
-        const heat = 0.5 * strand + 0.62 * (1 - s * s) + 0.22 * k;
-        const tone =
-          heat > 0.98 ? GLINT : heat > 0.66 ? LIGHT : heat > 0.24 ? WARM : heat > -0.12 ? BODY : DARK;
-        row(y, x, x + 1, tone);
-      }
-    }
-  }
-
-  /** Licks that come off the edges and curl outward and up */
-  function licks(t, top, mouth, force) {
-    const every = 21;
-    for (let i = Math.floor((t * CLIMB) / every); ; i--) {
-      const high = t * CLIMB - i * every;
+    const gobs = [];
+    for (let i = Math.floor((t * CLIMB) / STEP); ; i--) {
+      const high = t * CLIMB - i * STEP;
       const y = mouth - high;
-      if (y < top + 16) break;
-      if (high < 30 || chance(i, 5) < 0.25) continue; // never evenly spaced, or they look like thorns
-      const u = -i * every;
-      const side = chance(i, 6) < 0.5 ? 1 : -1;
-      const x = MIDDLE + axisAt(u, high / mouth) + side * (widthAt(high, u, y - top) - 2) * force;
-      const size = 0.35 + 0.95 * chance(i, 3) ** 1.5;
-      for (const [tone, share] of LAYERS.slice(0, 3))
-        for (let n = 0; n <= 9; n++) {
-          const v = n / 9;
-          const out = 11 * Math.sin(v * 2.1) * size;
-          disc(x + side * out, y - 17 * v ** 1.5 * size, (3.4 * (1 - v) + 0.7) * share * size, tone);
-        }
+      if (y < top) break;
+      const whole = Math.min(1, (y - top) / 170) ** 0.6; // 1 as long as it holds together
+      if (chance(i, 4) > 0.25 + whole) continue;
+      const k = high / mouth;
+      const off = (chance(i, 2) * 2 - 1) * (3.5 + 9 * k) * force;
+      const foot = 8 * Math.exp(-high / 15);
+      const r = ((5 + 7 * chance(i, 1)) * (0.95 + 0.4 * k) * (0.4 + 0.6 * whole) + foot) * force;
+      const long = (30 + 46 * chance(i, 3)) * (0.35 + 0.65 * whole);
+      gobs.push({ u: -i * STEP, k, off, y, r, long, hot: Math.abs(off) < 3.5 + 5 * k && i % 3 !== 0 });
     }
+    LAYERS.forEach(([tone, share], i) => {
+      for (const { u, k, off, y, r, long, hot } of gobs) {
+        if (i > 2 && !hot) continue;
+        const [w, tail, head] = [r * share, long * (0.3 + 0.7 * share), y + r * (1 - share) * 0.8];
+        for (let at = Math.ceil(head - w); at < head + tail; at++) {
+          const d = at - head;
+          const half = d < 0 ? Math.sqrt(Math.max(0, w * w - d * d)) : w * (1 - d / tail) ** 0.8;
+          const axis = MIDDLE + axisAt(u - Math.max(0, d), k) + off * (1 - Math.max(0, d) / (long * 2.2));
+          row(at, axis - half, axis + half, tone);
+        }
+      }
+    });
   }
 
   /** The drops the top breaks into: they go on climbing, smaller and smaller */
@@ -175,6 +159,16 @@ const drawGeyserArt = (() => {
       vx: side * (30 + 50 * chance(n, 4)),
       vy: -250 - 260 * chance(n, 5),
       r: 1.8 + 2 * chance(n, 6),
+    }));
+
+  /** High up, where the push is spent: gobs that roll outward */
+  const crown = (t) =>
+    fountain(t, 9, 0.5, (n, side) => ({
+      x: side * 7,
+      y: 90 + 60 * chance(n, 7),
+      vx: side * (45 + 60 * chance(n, 8)),
+      vy: -230 - 100 * chance(n, 9),
+      r: 3.5 + 4 * chance(n, 10),
     }));
 
   /** A mound of earth in a pool of lava. swell: from 0 to 1 while it is about to burst */
@@ -254,7 +248,7 @@ const drawGeyserArt = (() => {
       const top = Math.max(mouth * (1 - since / RISE), (mouth - 10) * sunk ** 1.5);
       const force = 1 - 0.55 * sunk;
       if (sunk < 0.6) splashes(since, mouth);
-      licks(since, top, mouth, force);
+      if (since > RISE && sunk < 0.5) crown(since - RISE);
       stem(since, top - 10, mouth, force);
       drops(since, top);
       if (sunk > 0)
