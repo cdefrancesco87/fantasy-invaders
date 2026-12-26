@@ -56,6 +56,17 @@ const TEXTS = {
     choose: ['▲ ▼ scegli, Spazio conferma', 'Tocca per scegliere'],
     unreadable: 'Salvataggio illeggibile',
     notSaved: 'Partita non salvata',
+    // what screen readers say for the page's buttons (data-label in index.html)
+    labels: {
+      language: 'Lingua: italiano o inglese',
+      pause: 'Pausa',
+      music: 'Musica sì o no',
+      pad: 'Comandi di gioco',
+      left: 'Sinistra',
+      right: 'Destra',
+      bomb: 'Freccia esplosiva',
+      shoot: 'Scocca',
+    },
   },
   en: {
     title: ['Fantasy', 'Invaders'],
@@ -109,6 +120,16 @@ const TEXTS = {
     choose: ['▲ ▼ choose, Space confirms', 'Tap to choose'],
     unreadable: 'Unreadable save',
     notSaved: 'Game not saved',
+    labels: {
+      language: 'Language: Italian or English',
+      pause: 'Pause',
+      music: 'Music on or off',
+      pad: 'Game controls',
+      left: 'Left',
+      right: 'Right',
+      bomb: 'Explosive arrow',
+      shoot: 'Shoot',
+    },
   },
 };
 
@@ -128,6 +149,9 @@ const trInput = (key, ...args) => {
 
 function applyLanguage() {
   document.documentElement.lang = language;
+  for (const el of document.querySelectorAll('[data-label]')) {
+    el.setAttribute('aria-label', TEXTS[language].labels[el.dataset.label]);
+  }
   for (const span of document.querySelectorAll('[data-language]')) {
     span.classList.toggle('active', span.dataset.language === language);
   }

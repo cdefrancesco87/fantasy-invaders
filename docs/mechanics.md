@@ -7,7 +7,7 @@ Units: the playfield is 320×400; times are in seconds; speeds are units per sec
 ## A run
 - To try a wave: `index.html?wave=6` (barricades intact, the record is not saved).
 - 24 waves: two hordes, then a boss (waves 3, 6, 9, 12, 15, 18, 21, 24). Beating the last one wins.
-- Title screen, pause and in-game text in Italian and English (`js/core/i18n.js`). Losing window focus pauses the game.
+- Title screen, pause, in-game text and the buttons' spoken labels in Italian and English (`js/core/i18n.js`). Losing window focus pauses the game.
 - 3 hearts at the start, 5 at most. Beating a boss brings you back to at least 3; with 3 or 4 you gain one; with 5 you get 500 points (Claudio, 2026-12-26, `healAfterBoss`). During hordes the heart fairy gives them back.
 - After a hit: 2 s of invulnerability (Claudio, 2026-12-26), combo reset, enemy shots cleared.
 - You also lose if a horde or a boss reaches the ranger's height. Bosses come down at 0.7/s, except Grizzak, Kaelen, Dravok and Gorm: they stay at their height, on the walkway, the walls, the gallery and the ledge of the backdrop, so they never seem to walk on thin air. Neither does Morvane, who teleports, or Mimeth, who hangs from strings.

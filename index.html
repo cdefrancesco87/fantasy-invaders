@@ -64,23 +64,23 @@
   <body>
     <header id="top">
       <button id="btn-menu">☰ Menu</button>
-      <button id="btn-language" aria-label="Lingua: italiano o inglese">
+      <button id="btn-language" data-label="language" aria-label="Language: Italian or English">
         <span data-language="it">IT</span>
         <span data-language="en">EN</span>
       </button>
-      <button id="btn-pause" aria-label="Pausa">❚❚</button>
-      <button id="btn-music" aria-label="Musica sì o no">♫</button>
+      <button id="btn-pause" data-label="pause" aria-label="Pause">❚❚</button>
+      <button id="btn-music" data-label="music" aria-label="Music on or off">♫</button>
     </header>
 
     <main id="stage">
       <canvas id="screen" width="960" height="1200"></canvas>
     </main>
 
-    <nav id="pad" aria-label="Comandi di gioco">
-      <button id="pad-left" data-key="l" aria-label="Sinistra">◀</button>
-      <button id="pad-right" data-key="r" aria-label="Destra">▶</button>
-      <button id="pad-bomb" data-key="b" aria-label="Freccia esplosiva">💣</button>
-      <button id="pad-action" data-key="f" aria-label="Scocca">🏹</button>
+    <nav id="pad" data-label="pad" aria-label="Game controls">
+      <button id="pad-left" data-key="l" data-label="left" aria-label="Left">◀</button>
+      <button id="pad-right" data-key="r" data-label="right" aria-label="Right">▶</button>
+      <button id="pad-bomb" data-key="b" data-label="bomb" aria-label="Explosive arrow">💣</button>
+      <button id="pad-action" data-key="f" data-label="shoot" aria-label="Shoot">🏹</button>
     </nav>
 
     <script src="js/core/screen.js"></script>
