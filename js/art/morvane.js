@@ -749,3 +749,66 @@ SHOT_LOOKS.bone = {
   ),
   glow: 'rgba(130,255,60,.4)',
 };
+
+// ----- The mark of the Vice -----
+
+// Scorched ground split by ghost fire: it covers exactly the stretch where the flames will arrive
+const SCORCH_W = 64; // the drawing repeats every so many pixels
+const SCORCH_H = 21;
+const SCORCH_TIP = 30; // the ragged end
+const SCORCH_BEATS = 3; // brightness: just marked, alight, burning
+const SCORCH_CRUST = ['#080d0a', '#101a14', '#1b2b20'];
+
+/** Cracks that glow: wide and dark-edged along the main one, thin on the branches */
+function ghostCracks(p, beat, main, branches) {
+  const tone = (light) => GHOST_FIRE[Math.min(3, light + beat)];
+  const along = (points, draw) => {
+    for (let i = 0; i + 3 < points.length; i += 2) draw(...points.slice(i, i + 4));
+  };
+  for (const branch of branches) along(branch, (...ends) => p.line(...ends, tone(0), 1));
+  along(main, (...ends) => p.line(...ends, tone(0), 3));
+  along(main, (...ends) => p.line(...ends, tone(1), 1));
+}
+
+const scorched = (w, draw) =>
+  Array.from({ length: SCORCH_BEATS }, (_, beat) =>
+    lazy(() => sculpt(w, SCORCH_H, (p) => draw(p, beat), { ink: null })),
+  );
+
+const SCORCH = scorched(SCORCH_W, (p, beat) => {
+  p.poly(
+    '-2 5L4 4L7 2L13 5L19 3L22 5L29 4L34 1L38 4L46 5L50 3L57 4L60 6L66 5L66 15L61 17L55 15L49 18L43 16L36 17L31 15L25 19L20 16L12 17L7 15L-2 15',
+    SCORCH_CRUST,
+    0,
+    false,
+  );
+  ghostCracks(
+    p,
+    beat,
+    [-1, 10, 6, 12, 13, 8, 21, 11, 28, 9, 34, 12, 43, 8, 50, 11, 57, 9, 65, 10],
+    [
+      [13, 8, 10, 5, 7, 4],
+      [21, 11, 24, 14, 25, 17],
+      [28, 9, 33, 6, 34, 3],
+      [34, 12, 40, 14, 43, 15],
+      [50, 11, 49, 14, 50, 16],
+      [43, 8, 48, 5],
+      [57, 9, 60, 7],
+    ],
+  );
+});
+
+/** The right-hand end: the ground tears into points, and the last one is where the fire stops */
+const SCORCH_ENDS = scorched(SCORCH_TIP, (p, beat) => {
+  p.poly('-2 5L4 3L9 5L15 4L13 6L21 6L18 8L30 10L20 12L23 15L14 14L10 17L5 15L-2 15', SCORCH_CRUST, 0, false);
+  ghostCracks(
+    p,
+    beat,
+    [-1, 10, 6, 8, 12, 11, 20, 9, 29, 10],
+    [
+      [6, 8, 10, 5, 14, 4],
+      [12, 11, 17, 13, 21, 14],
+      [12, 11, 9, 15],
+    ],
+  );
+});

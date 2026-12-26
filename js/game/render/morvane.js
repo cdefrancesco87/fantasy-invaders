@@ -67,21 +67,49 @@ function drawFireField(from, to) {
 
 const VORTEX_EDGE = 9;
 
-/** The Vice: first two small flames mark the safe corridor, then the fire closes in from the edges */
+const SCORCH_RUN = 0.3; // how long the mark takes to run from the edge to its end
+
+/** The mark of the Vice, on the left; on the right it is the same drawing mirrored. end: where the fire will stop */
+function drawScorch(end, t, beat) {
+  const ground = HERO_Y + 26 - 10;
+  const reach = Math.round((end - view.left) * Math.min(1, t / SCORCH_RUN));
+  const body = reach - SCORCH_TIP;
+  g.save();
+  g.beginPath();
+  g.rect(view.left, ground, Math.max(0, body), SCORCH_H);
+  g.clip();
+  for (let x = view.left + body - SCORCH_W; x > view.left - SCORCH_W; x -= SCORCH_W)
+    g.drawImage(SCORCH[beat](), x, ground);
+  g.restore();
+  g.drawImage(SCORCH_ENDS[beat](), view.left + body, ground);
+}
+
+/** Both sides, each with its sign; only the corridor under him stays clean */
+function drawViseMark(cx, t, total) {
+  const beat = t < total / 2 ? 0 : 1 + (Math.floor(t * 10) % 2);
+  for (const side of [-1, 1]) {
+    const end = side < 0 ? cx - VISE_HALF : W - cx - VISE_HALF;
+    g.save();
+    if (side > 0) {
+      g.translate(W, 0);
+      g.scale(-1, 1);
+    }
+    // under a gap at the edge of the field there is nothing to mark on that side
+    if (end > 0) {
+      drawScorch(end, t, beat);
+      if (t < total) drawAlarm(end / 2, t, total);
+    }
+    g.restore();
+  }
+}
+
+/** The Vice: first the ground is marked as far as the fire will reach (Claudio, 2026-12-26), then the fire closes in */
 function drawVise() {
   const again = boss.act === 'gone' && boss.vises > 0; // he is about to do it again elsewhere
-  const warning = again || (boss.act === 'windup' && boss.move === 'vise');
-  if (!warning && !boss.vise) return;
-  const ground = HERO_Y + 26;
-  const cx = again ? boss.haunt[0] : warning ? bossCenter() : boss.vise.x;
-  if (warning || boss.vise.t < VISE_CLOSE) {
-    for (const x of [cx - VISE_HALF, cx + VISE_HALF]) {
-      drawBlaze(x, ground, 0.28);
-      if (Math.floor(Date.now() / 120) % 2)
-        for (let y = 130; y < ground - 20; y += 14) box('#7be030', Math.round(x) - 1, y, 2, 6);
-    }
-  }
-  if (warning) return;
+  if (again) return drawViseMark(boss.haunt[0], boss.clock, FLAME_TIME);
+  if (boss.act === 'windup' && boss.move === 'vise') return drawViseMark(bossCenter(), boss.clock, VISE_WARN);
+  if (!boss.vise) return;
+  if (boss.vise.t < VISE_CLOSE) drawViseMark(boss.vise.x, VISE_WARN + boss.vise.t, VISE_WARN);
   const [left, right] = viseEdges();
   drawFireField(view.left, left);
   drawFireField(right, view.right);

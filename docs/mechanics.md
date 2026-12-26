@@ -311,7 +311,7 @@ A green flame shows where he will return 0.7 s early; while vanished he cannot b
 ### Attacks
 - **Skull flames:** 0.45 s warning, then the skulls break away and he is exposed. Each spits an aimed flame (150/s), one every 0.25 s; from 25% two each. With no skulls he throws a single one himself, at 110/s.
 - **Wall of souls:** nine souls as wide as the field descend at 60/s. Two arrows on the same one open a gap. A barricade stops the souls that touch it and loses 1 in all. While the wall is above height 300 Morvane does not attack.
-- **Vice:** he reappears in one of the three gaps (centres 34, 160 and 286). After 0.8 s two vortices of souls close from the edges in 1.8 s and stay 1.5 s: only the corridor 68 wide under him is safe. The skulls move to the sides and a straight flame falls every 0.6 s (0.42 from 25%; 0.96 with no skulls). It only starts on a clear field and does not touch the barricades.
+- **Vice:** he reappears in one of the three gaps (centres 34, 160 and 286) and the ground is scorched green exactly as far as the fire will reach, with the sign over each side. After 0.8 s two vortices of souls close from the edges in 1.8 s and stay 1.5 s: only the corridor 68 wide under him is safe. The skulls move to the sides and a straight flame falls every 0.6 s (0.42 from 25%; 0.96 with no skulls). It only starts on a clear field and does not touch the barricades.
   - **How many in a row** (asked by Claudio on 2026-12-26): the first time just one, to learn it; the second time two; then 1 to 3 at random. Between one and the next 1 s passes: he vanishes, the flame and two lines of lights mark the new corridor, at a different point, and it closes again at once. The skeletons get up at the end of the series.
 
 ### Skeleton archers
