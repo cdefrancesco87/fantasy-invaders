@@ -30,27 +30,27 @@ function draw() {
     drawSprite(FOE_ART.boulder[0], -15, -15);
     g.restore();
   }
-  if (sling && ((T / 90) | 0) % 2) glow(sling.f.x + 11, sling.f.y + 11, 16, 'rgba(255,220,120,.85)');
-  if (shardCaster && ((T / 90) | 0) % 2)
+  if (sling && Math.floor(T / 90) % 2) glow(sling.f.x + 11, sling.f.y + 11, 16, 'rgba(255,220,120,.85)');
+  if (shardCaster && Math.floor(T / 90) % 2)
     glow(shardCaster.f.x + 11, shardCaster.f.y + 11, 16, 'rgba(200,140,255,.8)');
   // The copy about to echo lights up white
-  if (echo && ((T / 90) | 0) % 2) glow(echo.f.x + 11, echo.f.y + 11, 16, 'rgba(235,230,255,.85)');
-  if (hatch && ((T / 90) | 0) % 2) glow(hatch.f.x + 11, hatch.f.y + 11, 16, 'rgba(255,170,40,.85)');
+  if (echo && Math.floor(T / 90) % 2) glow(echo.f.x + 11, echo.f.y + 11, 16, 'rgba(235,230,255,.85)');
+  if (hatch && Math.floor(T / 90) % 2) glow(hatch.f.x + 11, hatch.f.y + 11, 16, 'rgba(255,170,40,.85)');
   for (const d of divers) drawSprite(FOE_ART.wyrmling[walkFrame], d.x - 5, d.y - 5);
   if (breath) drawBreath(T);
   // Before the wall the macemen's maces flash
-  if (maceWall && ((T / 90) | 0) % 2)
+  if (maceWall && Math.floor(T / 90) % 2)
     for (const { f } of maceWall.list) if (foes.includes(f)) glow(f.x, f.y + 20, 9, 'rgba(255,220,120,.8)');
   for (const b of blobs) drawSprite(FOE_ART.blob[walkFrame], b.x - 2, b.y - 3);
   // Before the flames the archer lights up
-  if (barrage && ((T / 90) | 0) % 2) glow(barrage.f.x + 11, barrage.f.y + 11, 16, 'rgba(120,255,80,.75)');
+  if (barrage && Math.floor(T / 90) % 2) glow(barrage.f.x + 11, barrage.f.y + 11, 16, 'rgba(120,255,80,.75)');
   if (boss) drawBossFight();
   else if (fallen?.last) drawFinale(fallen.last, clearTime);
   for (const imp of imps) {
     drawSprite(monsterSprites[IMP_LOOKS[imp.kind]][Math.floor(T / 180) % 2], imp.x - 4, imp.y - 3);
   }
   // After a hit the ranger flashes
-  const visible = hurtTimer <= 0 || ((hurtTimer * 10) | 0) % 2;
+  const visible = hurtTimer <= 0 || Math.floor(hurtTimer * 10) % 2;
   if (state === 'clear' || (state === 'play' && visible)) drawHero();
   drawPassers('gold', T);
   drawDrops(T);
@@ -59,7 +59,7 @@ function draw() {
   drawFireballs();
   if (boss) bossView().air?.();
   drawParticles();
-  if (shield > 0 && state !== 'over' && (shield > 1.2 || ((T / 100) | 0) % 2)) drawShield();
+  if (shield > 0 && state !== 'over' && (shield > 1.2 || Math.floor(T / 100) % 2)) drawShield();
   if (flash > 0) cover(`rgba(255,240,200,${flash * 2})`);
 
   drawNotes();
@@ -195,7 +195,7 @@ function drawBossBar({ marks = [], name = tr('bosses')[boss.tier] } = {}) {
 
 function drawDrops(T) {
   for (const d of drops) {
-    glow(d.x + 9, d.y + 10, 20, ((T / 150) | 0) % 2 ? 'rgba(120,210,255,.7)' : 'rgba(255,220,90,.6)');
+    glow(d.x + 9, d.y + 10, 20, Math.floor(T / 150) % 2 ? 'rgba(120,210,255,.7)' : 'rgba(255,220,90,.6)');
     drawSprite({ shield: RUNE, walls: STONES, triple: QUIVER }[d.type], d.x, d.y);
   }
 }
@@ -214,7 +214,7 @@ function drawShots() {
 /** The wyrmling's breath: first the strip on the ground, then the column of flames, in flat tones with a jagged edge */
 function drawBreath(T) {
   const { f, x, t } = breath;
-  const blink = ((T / 90) | 0) % 2;
+  const blink = Math.floor(T / 90) % 2;
   if (t < BREATH_WARN) {
     if (foes.includes(f) && blink) glow(f.x + 11, f.y + 11, 16, 'rgba(255,90,30,.85)');
     g.fillStyle = blink ? '#ffb12a' : '#a02c08';
@@ -224,7 +224,7 @@ function drawBreath(T) {
   }
   const floor = breathFloor() > HERO_Y ? HERO_Y + 27 : breathFloor();
   const top = FOES_Y - 20;
-  const step = ((T / 60) | 0) % 2;
+  const step = Math.floor(T / 60) % 2;
   for (let y = top; y < floor; y += 6) {
     const jag = (((y - top) / 6 + step) % 2) * 3;
     for (const [inset, color] of [
@@ -242,7 +242,7 @@ function drawBreath(T) {
 function drawAim(T) {
   const { f, x } = aimer;
   const [fx, fy] = [f.x + 11, f.y + 22];
-  g.fillStyle = ((T / 80) | 0) % 2 ? '#ff5a3a' : '#ffd23f';
+  g.fillStyle = Math.floor(T / 80) % 2 ? '#ff5a3a' : '#ffd23f';
   for (let y = fy + 4; y < HERO_Y; y += 8)
     g.fillRect(Math.round(fx + ((x - fx) * (y - fy)) / (HERO_Y - fy)), y, 1, 4);
 }

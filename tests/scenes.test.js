@@ -69,6 +69,26 @@ test('every scene is drawn in full, and the animated parts give no errors', () =
   }
 });
 
+test('the animated parts hold up with the real time: Date.now() does not fit in 32 bits', () => {
+  const { run } = loadScenes();
+  const now = 1798305303877; // 26 December 2026
+  for (let i = 0; i < 24; i++) {
+    run(`for (let T = ${now}; T < ${now + 8000}; T += 37) SCENES[${i}].live(T)`);
+  }
+});
+
+test('no animation rhythm is derived with | 0: with the real time it becomes negative', () => {
+  const root = path.join(__dirname, '..', 'js');
+  const files = fs.readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.js'));
+  const found = files.flatMap((f) =>
+    fs
+      .readFileSync(path.join(root, f), 'utf8')
+      .split('\n')
+      .flatMap((line, n) => (/\| 0\) %/.test(line) ? [`${f}:${n + 1}`] : [])),
+  );
+  assert.deepEqual(found, [], 'use Math.floor');
+});
+
 test('prepared in steps or all together, the scene is the same', () => {
   const [a, b] = [loadScenes(), loadScenes()];
   a.run('warmScene(SCENES[1])');

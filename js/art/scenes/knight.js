@@ -639,7 +639,7 @@ const ROAD_TO_KNIGHT = (() => {
 
   const torches = (L) => (T) => {
     for (const [i, x] of L.entries()) {
-      const k = ((T / 110 + i * 2) | 0) % 3;
+      const k = Math.floor(T / 110 + i * 2) % 3;
       box('#b0241a', x - 4, 256 - (k % 2), 8, 8 + (k % 2));
       box('#e8702a', x - 3, 253 - k, 6, 10 + k);
       box('#ffd834', x - 1, 257 - k, 3, 6 + k);

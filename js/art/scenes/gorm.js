@@ -927,7 +927,7 @@ const ROAD_TO_GORM = (() => {
   /** The lanterns flicker, the gold glitters */
   function mineLive(T) {
     for (const [i, x] of MLAMP.entries()) {
-      const k = ((T / 130 + i * 2) | 0) % 3;
+      const k = Math.floor(T / 130 + i * 2) % 3;
       box('#e8702a', x - 4, 68, 8, 11);
       box('#ffb12a', x - 2, 70 - (k % 2), 5, 9);
       box('#fff0a0', x - 1, 73 - k + 1, 2, 4 + k);
@@ -936,7 +936,7 @@ const ROAD_TO_GORM = (() => {
       VEINS.forEach(([x, y, pts], i) => {
         const k = (T / 800 + i * 0.8) % 3;
         if (k > 0.45) return;
-        const [a, b] = pts[((T / 2400 + i) | 0) % pts.length],
+        const [a, b] = pts[Math.floor(T / 2400 + i) % pts.length],
           n = k < 0.15 || k > 0.3 ? 1 : 3;
         box('#fffbe0', d + x + a - n, y + b - 2, n * 2 + 1, 1);
         box('#fffbe0', d + x + a, y + b - 2 - n, 1, n * 2 + 1);
@@ -1551,7 +1551,7 @@ const ROAD_TO_GORM = (() => {
       g.globalAlpha = 1;
     }
     for (const d of [-380, 0, 380]) {
-      const [rx, ry] = RUNES[((T / 420) | 0) % RUNES.length];
+      const [rx, ry] = RUNES[Math.floor(T / 420) % RUNES.length];
       box('#ffd070', d + rx - 1, ry - 2, 3, 5);
       [108, 214, 160].forEach((x, i) => {
         for (let n = 0; n < 3; n++) {

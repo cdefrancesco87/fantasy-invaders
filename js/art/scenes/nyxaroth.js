@@ -1250,7 +1250,7 @@ const ROAD_TO_NYXAROTH = (() => {
   function bridgeLive(T) {
     for (const d of [0, -380, 380])
       for (const x of [64, 256]) {
-        const k = ((T / 110) | 0) % 3;
+        const k = Math.floor(T / 110) % 3;
         box('#b0241a', d + x - 7, 272 - k, 14, 8 + k);
         box('#e8702a', d + x - 5, 267 - k, 10, 12 + k);
         box('#ffd834', d + x - 2, 271 - k, 5, 9 + k);

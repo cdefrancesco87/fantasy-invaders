@@ -1837,7 +1837,7 @@ const ROAD_TO_GRIZZAK = (() => {
 
   function villageLive(T) {
     for (const [i, x] of VL.entries()) {
-      const k = ((T / 130 + i * 2) | 0) % 3;
+      const k = Math.floor(T / 130 + i * 2) % 3;
       box('#7a3c10', x - 3, 284, 6, 10);
       box('#e8902e', x - 3, 285 + (k % 2), 6, 9 - (k % 2));
       box('#ffe27a', x - 1, 287 + k, 3, 7 - k);

@@ -1431,7 +1431,7 @@ const ROAD_TO_MORVANE = (() => {
 
   function cryptLive(T) {
     for (const [i, x] of [-20, 340, -400, 660].entries()) {
-      const k = ((T / 120 + i) | 0) % 3;
+      const k = Math.floor(T / 120 + i) % 3;
       box('#1d5a12', x - 9, 56 - k, 18, 8 + k);
       box('#3fa01c', x - 6, 51 - k, 12, 13 + k);
       box('#7be030', x - 3, 54 - k, 7, 10 + k);
