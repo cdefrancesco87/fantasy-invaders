@@ -311,7 +311,7 @@ A green flame shows where he will return 0.7 s early; while vanished he cannot b
 ### Attacks
 - **Skull flames:** 0.45 s warning, then the skulls break away and he is exposed. Each spits an aimed flame (150/s), one every 0.25 s; from 25% two each. With no skulls he throws a single one himself, at 110/s.
 - **Wall of souls:** nine souls as wide as the field descend at 60/s. Two arrows on the same one open a gap. A barricade stops the souls that touch it and loses 1 in all. While the wall is above height 300 Morvane does not attack.
-- **Vice:** he reappears in one of the three gaps (centres 34, 160 and 286) and the ground cracks open over green fire exactly as far as the flames will reach, with the sign over each side. After 0.8 s two vortices of souls close from the edges in 1.8 s and stay 1.5 s: only the corridor 68 wide under him is safe. The skulls move to the sides and a straight flame falls every 0.6 s (0.42 from 25%; 0.96 with no skulls). It only starts on a clear field and does not touch the barricades.
+- **Vice:** he reappears in one of the three gaps (centres 34, 160 and 286) and a single crack opens in the ground over green fire exactly as far as the flames will reach, with the sign over each side. After 0.8 s two vortices of souls close from the edges in 1.8 s and stay 1.5 s: only the corridor 68 wide under him is safe. The skulls move to the sides and a straight flame falls every 0.6 s (0.42 from 25%; 0.96 with no skulls). It only starts on a clear field and does not touch the barricades.
   - **How many in a row** (asked by Claudio on 2026-12-26): the first time just one, to learn it; the second time two; then 1 to 3 at random. Between one and the next 1 s passes: he vanishes, the flame and two lines of lights mark the new corridor, at a different point, and it closes again at once. The skeletons get up at the end of the series.
 
 ### Skeleton archers
@@ -353,7 +353,7 @@ From 25% he comes down 14 at every attack, on a slab of rock held up by the rune
 
 ### Attacks
 - **Boulder:** lifts it 0.7 s, then throws it aimed, 105/s. Three arrows crumble it. It stops on a barricade.
-- **Stomp:** fist raised 0.9 s with its shadow on the ground, over the standing barricade nearest the ranger (once he has crushed one, always where the ranger is). It brings the whole barricade down until the next wave and wounds whoever is underneath. The fist stays 1.2 s at rubble height: that is the moment to hit it.
+- **Stomp:** fist raised 0.9 s while its shadow, knuckles and all, grows on the ground, over the standing barricade nearest the ranger (once he has crushed one, always where the ranger is). It brings the whole barricade down until the next wave and wounds whoever is underneath. The fist stays 1.2 s at rubble height: that is the moment to hit it.
 - **Rockslide:** 1.4 s of dust, then rocks over the whole field (260/s) except a gap 69 wide, one of the three gaps, marked in blue. It can be reached from any point. The stones of a barricade give cover.
 - **Core:** opens his chest for 1.5 s; after 0.6 he throws a fan of 11 shards (125/s) with two holes. While it is open, hits to the chest count double.
 

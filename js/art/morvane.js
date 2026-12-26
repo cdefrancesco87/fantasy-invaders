@@ -757,7 +757,7 @@ const RIFT_W = 80; // the drawing repeats every so many pixels
 const RIFT_H = 30;
 const RIFT_TIP = 40; // the last crack: its point is where the fire stops
 const RIFT_FLOOR = 18; // where the cracks run, inside the drawing
-const RIFT_GAPES = [0, 2.5, 4.5, 6.5, 6.5]; // half width of the cracks, drawing after drawing; the last two alternate
+const RIFT_GAPES = [0, 1.4, 2.4, 3.4, 3.4]; // half width of the cracks, drawing after drawing; the last two alternate
 const RIFT_PIT = '#070a08';
 const RIFT_LIP = '#868d8c';
 
@@ -778,9 +778,9 @@ function rift(p, points, gape, hot) {
   trace(0, RIFT_PIT, 2);
   if (!gape) return;
   p.poly(hole(gape, 0), [RIFT_PIT], 0, false);
-  p.poly(hole(gape - 1.2, gape * 0.5), [GHOST_FIRE[1]], 0, false);
-  p.poly(hole(gape - 2, gape * 0.7), [GHOST_FIRE[2]], 0, false);
-  if (hot) p.poly(hole(gape - 3, gape * 0.8), [GHOST_FIRE[3]], 0, false);
+  // the fire never breaks off: one line from the edge of the screen to the point
+  trace(gape * 0.35, GHOST_FIRE[gape > 2 ? 2 : 1], gape > 2 ? 2 : 1);
+  if (hot) trace(gape * 0.35, GHOST_FIRE[3], 1);
 }
 
 const riftArt = (w, cracks) =>
@@ -800,59 +800,52 @@ const riftArt = (w, cracks) =>
 const RIFTS = riftArt(RIFT_W, [
   [
     [12, 17, 0.6],
-    [16, 11, 0.35],
-    [13, 7, 0],
+    [16, 12, 0.3],
+    [13, 9, 0],
   ],
   [
-    [29, 20, 0.6],
-    [35, 25, 0.3],
-    [33, 28, 0],
+    [29, 19, 0.6],
+    [34, 24, 0.3],
+    [33, 27, 0],
   ],
   [
-    [62, 18, 0.6],
-    [68, 11, 0.35],
-    [75, 8, 0],
+    [62, 17, 0.6],
+    [68, 12, 0.3],
+    [74, 10, 0],
   ],
   [
-    [53, 18, 0.6],
-    [49, 25, 0.3],
-    [52, 28, 0],
-  ],
-  [
-    [0, 19, 0],
-    [6, 20, 0.7],
+    [-2, 18, 0.8],
+    [6, 20, 0.8],
     [13, 17, 1],
-    [21, 20, 0.85],
-    [29, 19, 0.8],
-    [37, 16, 0],
-  ],
-  [
-    [38, 21, 0],
-    [46, 18, 0.8],
-    [54, 20, 1],
-    [62, 17, 0.8],
-    [70, 20, 0.9],
-    [79, 18, 0],
+    [21, 20, 0.9],
+    [29, 19, 1],
+    [38, 17, 0.8],
+    [46, 20, 0.9],
+    [54, 19, 1],
+    [62, 17, 0.9],
+    [70, 20, 1],
+    [78, 18, 0.8],
+    [82, 18, 0.8],
   ],
 ]);
 
 const RIFT_ENDS = riftArt(RIFT_TIP, [
   [
     [12, 17, 0.6],
-    [17, 11, 0.35],
-    [15, 7, 0],
+    [17, 12, 0.3],
+    [15, 9, 0],
   ],
   [
     [22, 19, 0.6],
-    [27, 25, 0.3],
-    [32, 27, 0],
+    [27, 24, 0.3],
+    [31, 26, 0],
   ],
   [
-    [0, 19, 0],
-    [7, 20, 0.8],
+    [-2, 18, 0.8],
+    [7, 20, 0.9],
     [14, 17, 1],
-    [23, 20, 0.9],
-    [31, 17, 0.6],
+    [23, 20, 0.8],
+    [31, 17, 0.5],
     [39, 18, 0],
   ],
 ]);

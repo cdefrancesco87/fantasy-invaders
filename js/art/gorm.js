@@ -241,3 +241,47 @@ SHOT_LOOKS.shard = {
 
 /** cx: its axis; feet: the height it stands on */
 const drawGorm = (pose, cx, feet) => drawSprite(GORM_ART[pose], cx - GOR_W / 2, feet - GOR_FEET);
+
+// ----- The shadow of the fist -----
+
+const FIST_SHADE_DARK = '#0a070d';
+const FIST_SHADE_SIZES = [0.45, 0.6, 0.75, 0.9, 1];
+
+/** The fist seen from above: squared back and four knuckles. edge: how far the rim sticks out */
+function fistShade(p, edge, ink) {
+  p.poly(
+    `${7 - edge} ${9 - edge}L${12 - edge} ${3 - edge}L${42 + edge} ${3 - edge}L${47 + edge} ${9 - edge}L${47 + edge} 17L${7 - edge} 17`,
+    [ink],
+    0,
+    false,
+  );
+  for (let i = 0; i < 4; i++) {
+    const [left, right] = [6.5 + i * 10.4 - edge, 15.9 + i * 10.4 + edge];
+    const low = 22.5 + edge;
+    p.poly(
+      `${left} 14L${right} 14L${right} ${low - 2.5}L${right - 2.4} ${low}L${left + 2.4} ${low}L${left} ${low - 2.5}`,
+      [ink],
+      0,
+      false,
+    );
+  }
+}
+
+// It grows as the fist rises; the rim takes the colour of the alarm: [size][red]
+const FIST_SHADES = FIST_SHADE_SIZES.map((s) =>
+  [0, 1].map((red) =>
+    lazy(() =>
+      sculpt(
+        54 * s,
+        26 * s,
+        (p) => {
+          fistShade(p, 1.6 / s, red ? ALARM_RED : ALARM_YELLOW);
+          fistShade(p, 0, FIST_SHADE_DARK);
+          for (let i = 1; i < 4; i++) p.line(6 + i * 10.4, 15, 6 + i * 10.4, 22, '#3a3040', 1);
+          p.line(12, 11, 42, 11, '#241c2a', 1);
+        },
+        { s, ink: null },
+      ),
+    ),
+  ),
+);
