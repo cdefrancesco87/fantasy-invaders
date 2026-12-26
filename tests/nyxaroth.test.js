@@ -297,7 +297,7 @@ test('before the night three eggs open, once; the young stop the arrows, spit an
   wait(1.9);
   assert.equal(run('[boss.hatched, boss.young.length].join()'), '3,3');
   wait(1.8, 'boss.act === "rest" && (boss.clock = 0)');
-  assert.ok(run("fireballs.some((ball) => ball.look === 'spark')"), 'they spit');
+  assert.ok(run("fireballs.some((ball) => ball.look === 'fire')"), 'they spit');
   const shoot = () =>
     run(
       'fireballs = []; shots = [{ x: boss.young[0].x - 3, y: boss.young[0].y, w: 6, h: 14, pow: 1 }]; hitWithShots(); boss.young.length',

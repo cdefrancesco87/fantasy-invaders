@@ -1,4 +1,5 @@
-// Nyxaroth's fire: the balls he spits, with their tail of flames, the embers of his wind, the ground left burning and his breath
+// The fire of the whole game, in one style (Claudio, 2026-12-26): the balls of the hordes, those Nyxaroth spits, the embers
+// of his wind, the ground left burning, the breath of the dragons, great and small
 // (Claudio, 2026-12-26: the plain round ball and the three little flames did not suit him)
 
 const FIRE_TONES = ['#9c1f0c', '#e4551a', '#ffa928', '#fff0a0'];
@@ -54,9 +55,9 @@ const comets = (head, tail) =>
   );
 
 Object.assign(SHOT_LOOKS, {
+  fire: { comets: comets(4.5, 13), glow: 'rgba(255,120,30,.5)' }, // hordes and wyrmlings
   dragonfire: { comets: comets(6.5, 24), glow: 'rgba(255,110,30,.5)' },
   cinder: { comets: comets(3, 13), glow: 'rgba(255,120,30,.4)' },
-  spark: { comets: comets(4.5, 11), glow: 'rgba(255,170,50,.5)' }, // from the wyrmlings: short and stubby
 });
 
 /** The drawing of a comet in flight, by where it is going and by the time */
@@ -166,6 +167,56 @@ const LICK = 46; // from one lick to the next, on the same side
 
 /** How far a lick sticks out, v from 0 (its thin tail, toward the mouth) to 1 (its round head, toward the ground) */
 const lickAt = (v) => (v < 0.8 ? (v / 0.8) ** 1.7 : Math.sqrt(Math.max(0, (1 - v) / 0.2)));
+
+/**
+ * The breath of a dragon: it leaves the jaws narrow and opens on the way down, with tongues of flame that run along the edges.
+ * axis(y): where its middle is at that height; grow: 1 once it has reached the floor; girth: less than 1 while it dies out
+ */
+function drawBreathArt({ top, floor, grow = 1, girth = 1, axis }) {
+  const from = Math.round(top);
+  const end = from + (floor - from) * Math.min(1, grow);
+  const t = Date.now() / 1000;
+  const lick = (y, shift) => lickAt((((y / LICK - t * 6 + shift) % 1) + 1) % 1);
+  for (const { tone, half, lick: out, grown } of BREATH) {
+    g.fillStyle = tone;
+    for (let y = from; y < end + grown; y++) {
+      const k = clamp((y - from) / (HERO_Y + 28 - from), 0, 1);
+      const open = (0.24 + 0.76 * k ** 0.7) * girth;
+      const x = axis(y) + Math.sin(y * 0.05 - t * 16) * 2.5 * k;
+      const left = Math.round((half + out * lick(y, 0)) * open + grown);
+      const right = Math.round((half + out * lick(y, 0.55)) * open + grown);
+      g.fillRect(Math.round(x) - left, y, left + right, 1);
+    }
+  }
+  // flakes of fire torn from the edges
+  for (let i = 0; i < 9; i++) {
+    const v = (t * 1.9 + i * 0.37) % 1;
+    const y = from + (end - from) * (0.15 + 0.8 * v);
+    const x = axis(y) + (i % 2 ? 1 : -1) * (9 + 17 * v + (i % 3) * 3);
+    const size = 1 + (i % 3);
+    box(FIRE_TONES[1 + (i % 2)], Math.round(x), Math.round(y), size, size);
+  }
+  if (grow >= 1) drawSplash(Math.round(axis(floor)), floor, t, girth < 1 ? 1 : 0);
+}
+
+/** It breaks on what it hits and spreads to both sides. low: smaller flames, while it dies out */
+function drawSplash(x, floor, t, low) {
+  const beat = Math.floor(t * 14);
+  for (const [dx, size] of [
+    [-14, 1],
+    [14, 1],
+    [-4, 2],
+    [5, 2],
+  ]) {
+    const image = PYRES[size - low][(beat + Math.abs(dx)) % FLAME_BEATS]();
+    drawSprite(image, x + dx - PYRE_W / 2, floor - PYRE_H + 6);
+  }
+  for (let i = 0; i < 6; i++) {
+    const v = (t * 3.1 + i * 0.21) % 1;
+    const far = (i % 2 ? 1 : -1) * (14 + 26 * v);
+    box(FIRE_TONES[2], Math.round(x + far), Math.round(floor - 5 - (30 + i * 5) * v * (1 - v) * 2), 2, 2);
+  }
+}
 
 // ----- Painted in advance -----
 

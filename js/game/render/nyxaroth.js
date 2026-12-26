@@ -406,11 +406,7 @@ function drawGeyserWarning(x, t, floor) {
   for (const edge of [x - half - 2, x + half])
     for (let y = floor - run; y > 0; y -= 14) box(lit ? '#fff0a0' : '#ff8a28', edge, y - 8, 2, 8);
   drawGeyserArt(x, floor, { t, swell: k });
-  // the sign, above the barricades
-  const sign = WALL_Y - 40;
-  box('#1a0608', x - 5, sign, 10, 20);
-  box(lit ? '#fff0a0' : '#ffb12a', x - 2, sign + 2, 4, 10);
-  box(lit ? '#fff0a0' : '#ffb12a', x - 2, sign + 14, 4, 4);
+  drawAlarm(x, lit ? '#fff0a0' : '#ffb12a');
 }
 
 /** It shoots up to the sky, then the column thins out until it is gone */
@@ -449,10 +445,7 @@ function drawSwoopShadow() {
     box(color, edge - 1, floor - 9, 2, 16);
     for (const y of [floor - 9, floor + 5]) box(color, side < 0 ? edge : edge - 7, y, 8, 2);
   }
-  const sign = WALL_Y - 40;
-  box('#1a0608', x - 5, sign, 10, 20);
-  box(color, x - 2, sign + 2, 4, 10);
-  box(color, x - 2, sign + 14, 4, 4);
+  drawAlarm(x, color);
 }
 
 const SCAR_LIFE = 1.3;
@@ -522,10 +515,7 @@ function drawBreathWarning() {
     for (let d = 0; d < 5; d++)
       for (const y of [floor - 4 + d, floor + 4 - d]) box(tone, way > 0 ? x + d : x - d - 2, y, 2, 1);
   }
-  const sign = start + way * 14;
-  box('#1a0608', sign - 5, WALL_Y - 40, 10, 20);
-  box(lit ? '#fff0a0' : '#ffb12a', sign - 2, WALL_Y - 38, 4, 10);
-  box(lit ? '#fff0a0' : '#ffb12a', sign - 2, WALL_Y - 26, 4, 4);
+  drawAlarm(start + way * 14, lit ? '#fff0a0' : '#ffb12a');
 }
 
 function drawNyxGround() {
@@ -543,52 +533,11 @@ function drawNyxGround() {
 
 // ----- In the air: breath, wind, fire on the screen -----
 
-/** The breath: it leaves the jaws narrow and opens on the way down, with tongues of flame that run along the edges */
+/** His breath, from the jaws to the ground or to the barricade that stops it */
 function drawFlame() {
   const mouth = nyxMouth();
   const floor = boss.scorched ? WALL_Y : HERO_Y + 28;
-  const grow = Math.min(1, boss.clock / 0.15);
-  const end = mouth.y + (floor - mouth.y) * grow;
-  const t = Date.now() / 1000;
-  const top = Math.round(mouth.y) - 3;
-  const lick = (y, shift) => lickAt((((y / LICK - t * 6 + shift) % 1) + 1) % 1);
-  for (const { tone, half, lick: out, grown } of BREATH) {
-    g.fillStyle = tone;
-    for (let y = top; y < end + grown; y++) {
-      const k = clamp((y - top) / (HERO_Y + 28 - top), 0, 1);
-      const open = 0.24 + 0.76 * k ** 0.7;
-      const x = flameAt(y) + Math.sin(y * 0.05 - t * 16) * 2.5 * k;
-      const left = Math.round((half + out * lick(y, 0)) * open + grown);
-      const right = Math.round((half + out * lick(y, 0.55)) * open + grown);
-      g.fillRect(Math.round(x) - left, y, left + right, 1);
-    }
-  }
-  // flakes of fire torn from the edges
-  for (let i = 0; i < 9; i++) {
-    const v = (t * 1.9 + i * 0.37) % 1;
-    const y = mouth.y + (end - mouth.y) * (0.15 + 0.8 * v);
-    const x = flameAt(y) + (i % 2 ? 1 : -1) * (9 + 17 * v + (i % 3) * 3);
-    const size = 1 + (i % 3);
-    box(FIRE_TONES[1 + (i % 2)], Math.round(x), Math.round(y), size, size);
-  }
-  if (grow < 1) return;
-  // it breaks on what it hits and spreads to both sides
-  const x = Math.round(flameAt(floor));
-  const beat = Math.floor(t * 14);
-  for (const [dx, size] of [
-    [-14, 1],
-    [14, 1],
-    [-4, 2],
-    [5, 2],
-  ]) {
-    const image = PYRES[size][(beat + Math.abs(dx)) % FLAME_BEATS]();
-    drawSprite(image, x + dx - PYRE_W / 2, floor - PYRE_H + 6);
-  }
-  for (let i = 0; i < 6; i++) {
-    const v = (t * 3.1 + i * 0.21) % 1;
-    const far = (i % 2 ? 1 : -1) * (14 + 26 * v);
-    box(FIRE_TONES[2], Math.round(x + far), Math.round(floor - 5 - (30 + i * 5) * v * (1 - v) * 2), 2, 2);
-  }
+  drawBreathArt({ top: mouth.y - 3, floor, grow: boss.clock / 0.15, axis: flameAt });
 }
 
 /** The ground where the breath has passed: black, with embers that go out one after the other */

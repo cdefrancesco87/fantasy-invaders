@@ -542,7 +542,7 @@ function moveYoung(dt) {
     if (one.wait > 0) continue;
     one.wait = YOUNG_EVERY;
     const [x, y] = [one.x - 3, one.y + 6];
-    throwFireball(x, y, aimAt(x, y, YOUNG_SPEED) * YOUNG_SPEED, YOUNG_SPEED, 'spark');
+    throwFireball(x, y, aimAt(x, y, YOUNG_SPEED) * YOUNG_SPEED, YOUNG_SPEED, 'fire');
     playSound(620, 0.12, 'sawtooth', 240);
   }
 }

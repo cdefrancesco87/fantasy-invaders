@@ -199,35 +199,44 @@ function drawShots() {
   for (const s of shots) drawSprite(ARROW, s.x - 1, s.y - 1);
 }
 
-/** The crossbowman's aim: a dashed line that flashes */
-/** The wyrmling's breath: first the strip on the ground, then the column of flames, in flat tones with a jagged edge */
-function drawBreath(T) {
-  const { f, x, t } = breath;
-  const blink = Math.floor(T / 90) % 2;
-  if (t < BREATH_WARN) {
-    if (foes.includes(f) && blink) glow(f.x + 11, f.y + 11, 16, 'rgba(255,90,30,.85)');
-    g.fillStyle = blink ? '#ffb12a' : '#a02c08';
-    g.fillRect(x, HERO_Y + 24, BREATH_W, 3);
-    for (const edge of [x, x + BREATH_W - 2]) g.fillRect(edge, HERO_Y + 16, 2, 8);
-    return;
-  }
-  const floor = breathFloor() > HERO_Y ? HERO_Y + 27 : breathFloor();
-  const top = FOES_Y - 20;
-  const step = Math.floor(T / 60) % 2;
-  for (let y = top; y < floor; y += 6) {
-    const jag = (((y - top) / 6 + step) % 2) * 3;
-    for (const [inset, color] of [
-      [0, '#a02c08'],
-      [5, '#e8641a'],
-      [11, '#ffb12a'],
-      [16, '#fff0a0'],
-    ]) {
-      g.fillStyle = color;
-      g.fillRect(x + inset + jag / 2, y, BREATH_W - inset * 2 - jag, Math.min(6, floor - y));
-    }
-  }
+/** An exclamation mark above the barricades: something is about to strike in this lane */
+function drawAlarm(x, color) {
+  const y = WALL_Y - 40;
+  box('#1a0608', x - 5, y, 10, 20);
+  box(color, x - 2, y + 2, 4, 10);
+  box(color, x - 2, y + 14, 4, 4);
 }
 
+/** The wyrmling's breath: first the strip on the ground, then the same fire as Nyxaroth's, which bends down onto the strip */
+function drawBreath(T) {
+  const { f, x, t } = breath;
+  const middle = Math.round(x + BREATH_W / 2);
+  if (t < BREATH_WARN) {
+    const lit = Math.floor(T / 90) % 2;
+    if (foes.includes(f) && lit) glow(f.x + 11, f.y + 11, 16, 'rgba(255,90,30,.85)');
+    box(FIRE_INK, x, HERO_Y + 23, BREATH_W, 5);
+    box(lit ? FIRE_TONES[2] : FIRE_TONES[0], x, HERO_Y + 24, BREATH_W, 3);
+    for (const edge of [x, x + BREATH_W - 2])
+      box(lit ? FIRE_TONES[2] : FIRE_TONES[0], edge, HERO_Y + 16, 2, 8);
+    drawAlarm(middle, lit ? FIRE_TONES[3] : FIRE_TONES[2]);
+    return;
+  }
+  const since = t - BREATH_WARN;
+  const [mouthX, mouthY] = [f.x + 11, f.y + 17];
+  const straight = WALL_Y - 30; // from here down it is over the strip
+  drawBreathArt({
+    top: mouthY,
+    floor: breathFloor() > HERO_Y ? HERO_Y + 28 : breathFloor(),
+    grow: since / 0.12,
+    girth: clamp((BREATH_TIME - since) / 0.12, 0.15, 1),
+    axis(y) {
+      const k = clamp((y - mouthY) / Math.max(1, straight - mouthY), 0, 1);
+      return mouthX + (middle - mouthX) * k * (2 - k);
+    },
+  });
+}
+
+/** The crossbowman's aim: a dashed line that flashes */
 function drawAim(T) {
   const { f, x } = aimer;
   const [fx, fy] = [f.x + 11, f.y + 22];

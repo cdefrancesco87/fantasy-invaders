@@ -103,7 +103,6 @@ const TRAP_BLADE = sculpt(9, 31, (p) => {
 
 /** Look and glow of each enemy shot */
 const SHOT_LOOKS = {
-  fire: { sprite: ball('#ffe066', '#ff5a1e'), glow: 'rgba(255,120,30,.55)' },
   knife: {
     // a real knife, drawn in eight positions as it spins
     frames: Array.from({ length: 8 }, (_, i) =>
