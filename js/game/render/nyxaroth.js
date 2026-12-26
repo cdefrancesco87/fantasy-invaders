@@ -377,15 +377,52 @@ function drawOmen() {
   }
 }
 
-/** Warning: the ground swells and boils, and a column of light up to the sky shows where the jet will burst, faster and faster */
+const STEAM_RISE = 0.5; // how long it takes to reach the sky
+const STEAM_HOT = 0.6; // from this share of the warning the steam glows with the lava below
+const STEAM_CURL = [
+  [-6, 3],
+  [-7, 0],
+  [-5, -4],
+  [-1, -5],
+  [3, -3],
+  [3, 1],
+  [0, 2],
+];
+
+/** A column of steam up to the sky, as wide as the jet that is coming, with curls that climb along it */
+function drawSteam(x, t, k, floor) {
+  const top = Math.max(0, floor - (t / STEAM_RISE) * floor);
+  const body = k > STEAM_HOT ? 'rgba(236,150,96,.5)' : 'rgba(196,170,168,.42)';
+  for (let y = floor - 4; y > top; y--) {
+    const half = Math.round(GEYSER_W / 2 - 2 + Math.sin(y / 11 + t * 14) * 2.5);
+    const sway = Math.round(Math.sin(y / 31 + t * 5) * 2);
+    box('rgba(60,38,44,.6)', x - half - 1 + sway, y, half * 2 + 2, 1);
+    box(body, x - half + sway, y, half * 2, 1);
+    box('rgba(255,235,215,.3)', x - half + 2 + sway, y, 5, 1);
+  }
+  const climb = floor + 44;
+  for (let i = 0; i < 10; i++) {
+    const y = Math.round(floor - ((t * 210 + i * 44) % climb));
+    if (y < top + 6) continue;
+    const side = i % 2 ? 1 : -1;
+    for (let j = 0; j + 1 < STEAM_CURL.length; j++) {
+      const [[x1, y1], [x2, y2]] = [STEAM_CURL[j], STEAM_CURL[j + 1]];
+      for (let step = 0; step < 4; step++)
+        box(
+          'rgba(74,44,48,.7)',
+          Math.round(x + side * (x1 + ((x2 - x1) * step) / 4)),
+          Math.round(y + y1 + ((y2 - y1) * step) / 4),
+          2,
+          1,
+        );
+    }
+  }
+}
+
+/** Warning: the ground swells and boils, and steam shoots up to the sky where the jet will burst (Claudio, 2026-12-27) */
 function drawGeyserWarning(x, t, floor) {
   const k = t / GEYSER_WARN;
-  const half = GEYSER_W / 2;
-  const lit = !alarmRed(t, GEYSER_WARN);
-  box(lit ? 'rgba(255,177,42,.3)' : 'rgba(232,100,26,.2)', x - half, 0, GEYSER_W, floor);
-  const run = Math.floor(t * 60) % 14;
-  for (const edge of [x - half - 2, x + half])
-    for (let y = floor - run; y > 0; y -= 14) box(lit ? '#fff0a0' : '#ff8a28', edge, y - 8, 2, 8);
+  drawSteam(Math.round(x), t, k, floor);
   drawGeyserArt(x, floor, { t, swell: k });
   drawAlarm(x, t, GEYSER_WARN);
 }
