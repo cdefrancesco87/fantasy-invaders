@@ -561,14 +561,16 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 #### Attacks
 | Move | What it does | To barricades |
 |---|---|---|
-| Fireballs | three in sequence, aimed, 130/s; where they land the ground burns 1.5 s. An arrow puts them out | 2.5 each |
+| Fireballs | three in sequence, aimed, 130/s; where they land the ground burns 1.5 s, 24 wide. An arrow puts them out | 2.5 each |
 | Breath | inhales 1.2 s turning his head to the starting side, then a column of fire sweeps three quarters of the field at 100/s (120 in flight). A standing barricade shelters | 2.5 |
-| Lava jets (from half health) | he slams his wings down: three jets, 0.6 s apart, each where the ranger is. For 1.2 s the lane lights up between two dashed lines with a sign on top, and the ground swells with lava | 0 |
-| Wind (flight only) | for 2.5 s pushes the ranger sideways (60/s) and bends his arrows, while embers fall | 0.5 per ember |
+| Lava jets (from half health) | he slams his wings down: three jets, 0.6 s apart, each where the ranger is. For 1.2 s the lane lights up to the sky between two dashed lines, with a sign above the barricades, and the ground swells and boils; then the lava stands for 0.8 s and sinks back in 0.35 s without wounding | 0 |
+| Wind (flight only) | for 2.5 s pushes the ranger sideways (60/s) and bends his arrows, while about twenty embers fall (one every 0.13 s, 190/s, drifting 95/s with the wind; Claudio, 2026-12-26: they were few and slow) | 0.5 per ember |
 | Dive (flight only) | leaves the screen, his shadow warns for 1 s, then he swoops where the ranger was. Then he glides 1.5 s without attacking | all, if touched |
+
+**Look of the attacks (Claudio, 2026-12-26):** fireballs are comets with three tongues streaming behind, slanting the way they fly, and the wind's embers are small ones (`js/art/flames.js`); the burning ground is a pool of melted earth with hooked flames that catch and die out; the jets are thick lava up to the sky, boiling like slime, with trickles running down the sides like wax (`js/art/lava.js`).
 
 **Finale (asked by Claudio, about 9 s, nothing can wound):** he backs away, smaller in the distance; tries to light the fire in his chest, but it flickers and dies in puffs of smoke; roars in pain; slumps with his eyes closed and falls into the lava behind the nest, which rises in a crown. Then dawn breaks: the colours of the night sky change into those of the morning.
 
 If the duel drags, the first lever is the hits of the armour, then the health.
 
-**Automatic player** (2026-12-26, 100 duels per level; `simulazione-nyxaroth.js` in the project files): wins 53% as a beginner, 72% average, 74% expert, about 80 s, wrath included, entrance excluded: the hardest boss.
+**Automatic player** (2026-12-26, 100 duels per level; `simulazione-nyxaroth.js` in the project files): wins 53% as a beginner, 72% average, 74% expert, about 80 s, before the embers were thickened (after: about 8–17 points fewer for average players in `profili-nyxaroth.js`), wrath included, entrance excluded: the hardest boss.

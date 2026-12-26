@@ -57,7 +57,8 @@ const FLAME_W = 28; // the column of fire on the ground
 const ERUPT_JETS = [0.5, 1.1, 1.7];
 const ERUPT_TIME = 2;
 const GEYSER_WARN = 1.2;
-const GEYSER_TIME = 0.5;
+const GEYSER_TIME = 0.8;
+const GEYSER_FALL = 0.35; // then it sinks back, and no longer wounds
 const GEYSER_W = 28;
 
 const HATCH_TIME = 2;
@@ -80,7 +81,9 @@ const GUST_WARN = 0.5; // the wings open wide before the wind blows
 const GUST_TIME = 2.5;
 const GUST_PUSH = 60; // on the ranger
 const GUST_BEND = 130; // on his arrows
-const GUST_EVERY = 0.28;
+const GUST_EVERY = 0.13; // between one ember and the next
+const CINDER_FALL = 190;
+const CINDER_DRIFT = 95; // with the wind
 
 const SOAR_TIME = 0.7;
 const STOOP_WARN = 1; // his shadow on the ground
@@ -402,7 +405,7 @@ function spitFire() {
     y,
     aimAt(x - 3, y, SPITFIRE_SPEED) * SPITFIRE_SPEED,
     SPITFIRE_SPEED,
-    'fire',
+    'dragonfire',
     BOSS_FORCE,
   );
   fireballs[fireballs.length - 1].burns = true;
@@ -465,10 +468,10 @@ function moveGeysers(dt) {
     const before = jet.t;
     jet.t += dt;
     if (before < GEYSER_WARN && jet.t >= GEYSER_WARN) playSound(90, 0.4, 'sawtooth', 380);
-    if (jet.t < GEYSER_WARN || !vulnerable()) continue;
+    if (jet.t < GEYSER_WARN || jet.t > GEYSER_WARN + GEYSER_TIME || !vulnerable()) continue;
     if (hit(heroBox(), { x: jet.x - GEYSER_W / 2, y: HERO_Y - 40, w: GEYSER_W, h: 70 })) hurt();
   }
-  boss.geysers = boss.geysers.filter((jet) => jet.t < GEYSER_WARN + GEYSER_TIME);
+  boss.geysers = boss.geysers.filter((jet) => jet.t < GEYSER_WARN + GEYSER_TIME + GEYSER_FALL);
 }
 
 // ----- Wind -----
@@ -482,8 +485,8 @@ function blow(dt) {
 }
 
 function dropEmber() {
-  const x = Math.random() * (W + 80) - 40 - boss.wind * 70;
-  throwFireball(x, -8, boss.wind * 45, 115, 'ember', 0.5);
+  const x = Math.random() * (W + 80) - 40 - boss.wind * 90; // so that they reach the whole ground
+  throwFireball(x, -8, boss.wind * CINDER_DRIFT, CINDER_FALL, 'cinder', 0.5);
 }
 
 // ----- Dive -----

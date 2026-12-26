@@ -1,0 +1,157 @@
+// Nyxaroth's fire: the balls he spits, with their tail of flames, the embers of his wind and the ground left burning
+// (Claudio, 2026-12-26: the plain round ball and the three little flames did not suit him)
+
+const FIRE_TONES = ['#9c1f0c', '#e4551a', '#ffa928', '#fff0a0'];
+const FIRE_INK = '#3a0a0e';
+const FLAME_BEATS = 4; // drawings of each flame
+const FLAME_TILT = Math.PI / 12; // between one slant and the next
+const FLAME_TILTS = 4; // on each side
+
+const flat = (points) => points.map(([x, y]) => `${x} ${y}`).join('L');
+
+/** A ball with three tongues streaming behind. head: radius; tail: how long; it falls slanting by angle */
+function comet(head, tail, beat, angle) {
+  const [dx, dy] = [Math.sin(angle), Math.cos(angle)];
+  const middle = tail + 3;
+  const at = ([side, back]) => [middle + dy * side - dx * back, middle - dx * side - dy * back];
+  const sway = (k) => Math.sin(((beat + k) / FLAME_BEATS) * Math.PI * 2);
+  return sculpt(
+    middle * 2,
+    middle * 2,
+    (p) => {
+      FIRE_TONES.forEach((tone, i) => {
+        const r = head * [1, 0.8, 0.58, 0.3][i];
+        const long = tail * [1, 0.76, 0.5, 0.2][i];
+        const face = Array.from({ length: 9 }, (_, n) => {
+          const a = (n / 8 - 0.5) * Math.PI;
+          return [r * Math.sin(a), -r * Math.cos(a)];
+        });
+        const tongues = [
+          [r * 1.02, r * 0.5],
+          [r * 0.95 + sway(1), long * (0.62 + 0.1 * sway(0))],
+          [r * 0.42, long * 0.36],
+          [sway(2) * head * 0.35, long * (0.92 + 0.08 * sway(1))],
+          [-r * 0.45, long * 0.32],
+          [-r * 0.9 + sway(3), long * (0.52 + 0.12 * sway(2))],
+          [-r * 1.02, r * 0.4],
+        ];
+        p.poly(flat([...face, ...tongues].map(at)), [tone], 0, false);
+      });
+      // a lick that has come off
+      const [x, y] = at([sway(0) * head * 0.6, tail * (0.86 + 0.12 * sway(3))]);
+      p.dot(x, y, FIRE_TONES[2], head > 4 ? 2 : 1);
+    },
+    { ink: FIRE_INK },
+  );
+}
+
+/** Every slant and every beat of a comet, painted on first use */
+const comets = (head, tail) =>
+  Array.from({ length: FLAME_TILTS * 2 + 1 }, (_, i) =>
+    Array.from({ length: FLAME_BEATS }, (__, beat) =>
+      lazy(() => comet(head, tail, beat, (i - FLAME_TILTS) * FLAME_TILT)),
+    ),
+  );
+
+Object.assign(SHOT_LOOKS, {
+  dragonfire: { comets: comets(6.5, 24), glow: 'rgba(255,110,30,.5)' },
+  cinder: { comets: comets(3, 13), glow: 'rgba(255,120,30,.4)' },
+});
+
+/** The drawing of a comet in flight, by where it is going and by the time */
+function cometOf(look, { vx, vy }) {
+  const slant = clamp(Math.round(Math.atan2(vx, vy) / FLAME_TILT), -FLAME_TILTS, FLAME_TILTS);
+  return look.comets[slant + FLAME_TILTS][Math.floor(Date.now() / 70) % FLAME_BEATS]();
+}
+
+// ----- The burning ground -----
+
+const PYRE_W = 40;
+const PYRE_H = 34;
+/** The tongues, from the ones behind to the ones in front: [x, half width, height, which way the tip hooks] */
+const PYRE = [
+  [-3, 6, 27, 1],
+  [6, 5.5, 22, -1],
+  [-10, 4.5, 15, 1],
+  [11, 4, 13, -1],
+  [1, 5.5, 15, 1],
+];
+
+/** size: 1 in full blaze, less while it catches and dies out */
+function pyre(size, beat) {
+  const floor = PYRE_H - 5;
+  return sculpt(
+    PYRE_W,
+    PYRE_H,
+    (p) => {
+      // the melted ground: a charred rim, and lava inside
+      p.ball(20, floor, 17, 4, ['#1e0a10', '#3a1418', '#5a2420'], false);
+      p.ball(20, floor, 13.5, 2.6, ['#9c1f0c', '#e4551a', '#ffa928'], false);
+      PYRE.forEach(([dx, half, high, hook], k) => {
+        const wave = Math.sin(((beat + k * 1.7) / FLAME_BEATS) * Math.PI * 2);
+        const tall = high * size * (0.9 + 0.14 * wave);
+        const x = 20 + dx;
+        FIRE_TONES.slice(0, 3 + (k === 0 || k === 4)).forEach((tone, i) => {
+          const w = half * [1, 0.74, 0.48, 0.24][i];
+          const h = tall * [1, 0.78, 0.54, 0.3][i];
+          const lean = hook * (2.2 + wave) * (h / 20);
+          p.poly(
+            flat([
+              [x - w * 0.7, floor + 1],
+              [x - w, floor - h * 0.25],
+              [x - w * 0.55 - lean * 0.6, floor - h * 0.58],
+              [x + lean * 1.5, floor - h],
+              [x + w * 0.5 - lean * 0.2, floor - h * 0.6],
+              [x + w, floor - h * 0.28],
+              [x + w * 0.7, floor + 1],
+            ]),
+            [tone],
+            0,
+            false,
+          );
+        });
+      });
+    },
+    { ink: FIRE_INK },
+  );
+}
+
+const PYRE_SIZES = [0.35, 0.7, 1];
+const PYRES = PYRE_SIZES.map((size) =>
+  Array.from({ length: FLAME_BEATS }, (_, beat) => lazy(() => pyre(size, beat))),
+);
+
+/** t: seconds since it caught; left: seconds before it dies out */
+function drawPyre(x, floor, t, left) {
+  const size = Math.min(2, Math.floor(t / 0.07), Math.floor(left / 0.14));
+  const beat = Math.floor(Date.now() / 90 + x) % FLAME_BEATS;
+  drawSprite(PYRES[Math.max(0, size)][beat](), Math.round(x) - PYRE_W / 2, floor - PYRE_H + 5);
+  // where the ball burst, drops of fire fly off
+  if (t < 0.3)
+    for (const [dx, high] of [
+      [-22, 12],
+      [-13, 22],
+      [12, 24],
+      [21, 14],
+    ]) {
+      const k = t / 0.3;
+      box(FIRE_TONES[2], Math.round(x + dx * k), Math.round(floor - 6 - high * 4 * k * (1 - k)), 3, 3);
+    }
+  // sparks that rise
+  for (let i = 0; i < 4; i++) {
+    const v = (t * 1.3 + i * 0.29) % 1;
+    if (left > 0.3)
+      box(
+        FIRE_TONES[i % 2 ? 2 : 1],
+        Math.round(x - 9 + i * 6 + Math.sin(v * 7 + i) * 2),
+        Math.round(floor - 14 - v * 26),
+        v > 0.6 ? 1 : 2,
+        v > 0.6 ? 1 : 2,
+      );
+  }
+}
+
+const flameJobs = () => [
+  ...Object.values(SHOT_LOOKS).flatMap((look) => look.comets?.flat() || []),
+  ...PYRES.flat(),
+];

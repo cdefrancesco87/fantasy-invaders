@@ -254,7 +254,10 @@ function drawFireballs() {
     const look = SHOT_LOOKS[b.look];
     glow(b.x + 3, b.y + 3, 11, look.glow);
     const [left, above] = look.inset || [3, 3];
-    if (look.tilts) {
+    if (look.comets) {
+      const comet = cometOf(look, b);
+      drawSprite(comet, Math.round(b.x + 3 - comet.width / 2), Math.round(b.y + 3 - comet.height / 2));
+    } else if (look.tilts) {
       const tilt = look.tilts[clamp(Math.round(Math.atan2(b.vx, b.vy) / DARK_ARROW_TILT) + 4, 0, 8)];
       // the tip falls on the part that wounds
       drawSprite(tilt, b.x + 3 - (tilt.width >> 1), b.y + 9 - tilt.height);

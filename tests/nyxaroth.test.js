@@ -266,6 +266,15 @@ test('from half health the lava bursts where the ranger was, after a long warnin
   assert.equal(run('lives'), 3);
   wait(0.3);
   assert.equal(run('lives'), 2);
+  const sinking = nyxaroth({ flying: true, hp: 45 });
+  sinking.run(
+    'boss.geysers = [{ x: 160, t: GEYSER_WARN + GEYSER_TIME + 0.01 }]; heroX = 144; moveGeysers(1 / 60)',
+  );
+  assert.equal(
+    sinking.run('[boss.geysers.length, lives].join()'),
+    '1,3',
+    'the lava that sinks back does not wound',
+  );
   const moved = nyxaroth({ flying: true, hp: 45 });
   moved.run('heroX = 0');
   moved.force('erupt');
@@ -306,7 +315,7 @@ test('the wind pushes the ranger and bends his arrows, without making him walk',
   assert.ok(run('shots[0].vx') < -80);
   run('moveHero(1 / 60)');
   assert.ok(run('walkTimer') <= 0);
-  assert.ok(run('fireballs.length') > 0, 'embers fall');
+  assert.ok(run('fireballs.length') >= 7, 'embers fall thick');
   assert.equal(run('fireballs[0].force'), 0.5);
 });
 

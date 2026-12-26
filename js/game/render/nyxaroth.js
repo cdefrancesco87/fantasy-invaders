@@ -323,7 +323,7 @@ function drawNightWalls(dark) {
   drawWalls();
 }
 
-// ----- On the ground: shadows, burning ground, geysers -----
+// ----- On the ground: shadows, warnings, geysers -----
 
 /** The shadow of the wings runs over the field, one way and then the other, bigger */
 function drawOmen() {
@@ -364,55 +364,33 @@ function drawTongue(x, floor, wide, tall, seed) {
   }
 }
 
-/** Warning: the ground splits and swells, and a column of light shows where the jet will burst, faster and faster */
+/** Warning: the ground swells and boils, and a column of light up to the sky shows where the jet will burst, faster and faster */
 function drawGeyserWarning(x, t, floor) {
   const k = t / GEYSER_WARN;
   const half = GEYSER_W / 2;
-  const top = 214;
   const lit = Math.floor(t * (6 + 12 * k)) % 2;
-  box(lit ? 'rgba(255,177,42,.3)' : 'rgba(232,100,26,.2)', x - half, top, GEYSER_W, floor - top);
+  box(lit ? 'rgba(255,177,42,.3)' : 'rgba(232,100,26,.2)', x - half, 0, GEYSER_W, floor);
   const run = Math.floor(t * 60) % 14;
   for (const edge of [x - half - 2, x + half])
-    for (let y = floor - run; y > top; y -= 14) box(lit ? '#fff0a0' : '#ff8a28', edge, y - 8, 2, 8);
-  // the pool of lava, wider and wider, with the bulge about to burst
-  const wide = Math.round(half * (0.5 + 0.7 * k));
-  box('#2a0808', x - wide - 3, floor - 5, wide * 2 + 6, 8);
-  box('#a02c08', x - wide - 1, floor - 4, wide * 2 + 2, 6);
-  box('#ffb12a', x - wide + 2, floor - 3, wide * 2 - 4, 4);
-  const swell = Math.round(3 + 9 * k + lit);
-  for (let y = 0; y < swell; y++) {
-    const reach = Math.round(wide * 0.8 * Math.sqrt(1 - (y / swell) ** 2));
-    box(y > swell * 0.6 ? '#fff0a0' : '#e8641a', x - reach, floor - 4 - y, reach * 2, 1);
-  }
-  for (let i = 0; i < 6; i++) {
-    const v = (t * 1.9 + i * 0.37) % 1;
-    box(
-      i % 2 ? '#ffb12a' : '#4a3438',
-      x - 14 + i * 5,
-      floor - 6 - Math.round(90 * v * (1 - v) * (1 + k)),
-      3,
-      3,
-    );
-  }
-  // the sign above
-  box('#1a0608', x - 5, top - 22, 10, 20);
-  box(lit ? '#fff0a0' : '#ffb12a', x - 2, top - 20, 4, 10);
-  box(lit ? '#fff0a0' : '#ffb12a', x - 2, top - 8, 4, 4);
+    for (let y = floor - run; y > 0; y -= 14) box(lit ? '#fff0a0' : '#ff8a28', edge, y - 8, 2, 8);
+  drawLava(x, floor, floor - 4 - 14 * k - lit * 2, half * (0.5 + 0.5 * k), t);
+  // the sign, above the barricades
+  const sign = WALL_Y - 40;
+  box('#1a0608', x - 5, sign, 10, 20);
+  box(lit ? '#fff0a0' : '#ffb12a', x - 2, sign + 2, 4, 10);
+  box(lit ? '#fff0a0' : '#ffb12a', x - 2, sign + 14, 4, 4);
 }
 
+/** It shoots up to the sky, stays there boiling, then sinks back */
 function drawGeyser({ x: exact, t }) {
   const x = Math.round(exact);
   const floor = HERO_Y + 28;
   if (t < GEYSER_WARN) return drawGeyserWarning(x, t, floor);
-  const k = (t - GEYSER_WARN) / GEYSER_TIME;
-  const tall = 190 * Math.min(1, k * 6) * (1 - Math.max(0, k - 0.7) * 2.6);
-  for (const dx of [-15, 15]) drawTongue(x + dx, floor, 14, tall * 0.3, x + dx);
-  for (const [dx, share] of [
-    [-8, 0.82],
-    [8, 0.9],
-    [0, 1],
-  ])
-    drawTongue(x + dx, floor, GEYSER_W, tall * share, x + dx);
+  const since = t - GEYSER_WARN;
+  const up = Math.min(1, since / 0.14);
+  const sunk = clamp((since - GEYSER_TIME) / GEYSER_FALL, 0, 1);
+  const top = sunk > 0 ? (floor - 4) * sunk ** 1.6 : (floor + 20) * (1 - up) - 20;
+  drawLava(x, floor, top, (GEYSER_W / 2 + 1) * (1 - 0.35 * sunk), t);
 }
 
 function drawSwoopShadow() {
@@ -456,9 +434,7 @@ function drawNyxGround() {
   drawNight();
   drawBreathWarning();
   drawSwoopShadow();
-  for (const { x, t } of boss.burning)
-    for (const dx of [-7, 1, 8])
-      drawTongue(x + dx, HERO_Y + 28, 11, (t > BURN_TIME - 0.3 ? 9 : 19) + (dx % 3) * 2, dx);
+  for (const { x, t } of boss.burning) drawPyre(x, HERO_Y + 28, t, BURN_TIME - t);
   boss.geysers.forEach(drawGeyser);
 }
 
@@ -794,7 +770,7 @@ function nyxJobs() {
     for (const k of [0, 1, 2]) jobs.push(() => NYX_ART.flying({ look, k }));
   }
   for (const name of Object.keys(ARMOUR)) jobs.push(() => shardsOf(name));
-  jobs.push(columnRuin, ...NYX_SHELLS);
+  jobs.push(columnRuin, ...NYX_SHELLS, ...flameJobs());
   const at = FINALES[NYXAROTH];
   for (let t = 0; t < at.splash; t += 0.11) jobs.push(() => dyingPieces(t, at));
   return jobs;
