@@ -67,38 +67,33 @@ function drawFireField(from, to) {
 
 const VORTEX_EDGE = 9;
 
-const SCORCH_RUN = 0.3; // how long the mark takes to run from the edge to its end
-
-/** The mark of the Vice, on the left; on the right it is the same drawing mirrored. end: where the fire will stop */
-function drawScorch(end, t, beat) {
-  const ground = HERO_Y + 26 - 10;
-  const reach = Math.round((end - view.left) * Math.min(1, t / SCORCH_RUN));
-  const body = reach - SCORCH_TIP;
+/** The cracks of the Vice, on the left; on the right they are the same drawing mirrored. end: where the fire will stop */
+function drawRifts(end, step) {
+  const top = HERO_Y + 26 - RIFT_FLOOR;
+  const body = Math.round(end) - RIFT_TIP;
   g.save();
   g.beginPath();
-  g.rect(view.left, ground, Math.max(0, body), SCORCH_H);
+  g.rect(view.left, top, Math.max(0, body - view.left), RIFT_H);
   g.clip();
-  for (let x = view.left + body - SCORCH_W; x > view.left - SCORCH_W; x -= SCORCH_W)
-    g.drawImage(SCORCH[beat](), x, ground);
+  for (let x = body - RIFT_W; x > view.left - RIFT_W; x -= RIFT_W) g.drawImage(RIFTS[step](), x, top);
   g.restore();
-  g.drawImage(SCORCH_ENDS[beat](), view.left + body, ground);
+  g.drawImage(RIFT_ENDS[step](), body, top);
 }
 
-/** Both sides, each with its sign; only the corridor under him stays clean */
+/** Both sides, each with its sign: the cracks open on the spot, all together; only the corridor under him stays whole */
 function drawViseMark(cx, t, total) {
-  const beat = t < total / 2 ? 0 : 1 + (Math.floor(t * 10) % 2);
+  const step = t < total ? Math.floor((t / total) * 4) : 3 + (Math.floor(t * 9) % 2);
   for (const side of [-1, 1]) {
     const end = side < 0 ? cx - VISE_HALF : W - cx - VISE_HALF;
+    // under a gap at the edge of the field there is nothing to mark on that side
+    if (end <= 0) continue;
     g.save();
     if (side > 0) {
       g.translate(W, 0);
       g.scale(-1, 1);
     }
-    // under a gap at the edge of the field there is nothing to mark on that side
-    if (end > 0) {
-      drawScorch(end, t, beat);
-      if (t < total) drawAlarm(end / 2, t, total);
-    }
+    drawRifts(end, step);
+    if (t < total) drawAlarm(end / 2, t, total);
     g.restore();
   }
 }

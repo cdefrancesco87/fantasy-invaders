@@ -752,63 +752,107 @@ SHOT_LOOKS.bone = {
 
 // ----- The mark of the Vice -----
 
-// Scorched ground split by ghost fire: it covers exactly the stretch where the flames will arrive
-const SCORCH_W = 64; // the drawing repeats every so many pixels
-const SCORCH_H = 21;
-const SCORCH_TIP = 30; // the ragged end
-const SCORCH_BEATS = 3; // brightness: just marked, alight, burning
-const SCORCH_CRUST = ['#080d0a', '#101a14', '#1b2b20'];
+// The ground splits open over ghost fire: it covers exactly the stretch where the flames will arrive
+const RIFT_W = 80; // the drawing repeats every so many pixels
+const RIFT_H = 30;
+const RIFT_TIP = 40; // the last crack: its point is where the fire stops
+const RIFT_FLOOR = 18; // where the cracks run, inside the drawing
+const RIFT_GAPES = [0, 2.5, 4.5, 6.5, 6.5]; // half width of the cracks, drawing after drawing; the last two alternate
+const RIFT_PIT = '#070a08';
+const RIFT_LIP = '#868d8c';
 
-/** Cracks that glow: wide and dark-edged along the main one, thin on the branches */
-function ghostCracks(p, beat, main, branches) {
-  const tone = (light) => GHOST_FIRE[Math.min(3, light + beat)];
-  const along = (points, draw) => {
-    for (let i = 0; i + 3 < points.length; i += 2) draw(...points.slice(i, i + 4));
+/** A crack along points [x, y, how much of the opening it takes]: the far wall in the dark, the fire at the bottom */
+function rift(p, points, gape, hot) {
+  const hole = (width, drop) => {
+    const up = points.map(([x, y, k]) => [x, y + drop * k - k * width]);
+    const down = points.map(([x, y, k]) => [x, y + k * width * 0.75]).reverse();
+    return [...up, ...down].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
   };
-  for (const branch of branches) along(branch, (...ends) => p.line(...ends, tone(0), 1));
-  along(main, (...ends) => p.line(...ends, tone(0), 3));
-  along(main, (...ends) => p.line(...ends, tone(1), 1));
+  const trace = (rise, ink, width) => {
+    for (let i = 0; i + 1 < points.length; i++) {
+      const [[x1, y1, k1], [x2, y2, k2]] = [points[i], points[i + 1]];
+      p.line(x1, y1 + rise * k1, x2, y2 + rise * k2, ink, width);
+    }
+  };
+  if (gape) trace(gape * 0.75 + 1, RIFT_LIP, 1); // the near edge catches the light
+  trace(0, RIFT_PIT, 2);
+  if (!gape) return;
+  p.poly(hole(gape, 0), [RIFT_PIT], 0, false);
+  p.poly(hole(gape - 1.2, gape * 0.5), [GHOST_FIRE[1]], 0, false);
+  p.poly(hole(gape - 2, gape * 0.7), [GHOST_FIRE[2]], 0, false);
+  if (hot) p.poly(hole(gape - 3, gape * 0.8), [GHOST_FIRE[3]], 0, false);
 }
 
-const scorched = (w, draw) =>
-  Array.from({ length: SCORCH_BEATS }, (_, beat) =>
-    lazy(() => sculpt(w, SCORCH_H, (p) => draw(p, beat), { ink: null })),
+const riftArt = (w, cracks) =>
+  RIFT_GAPES.map((gape, step) =>
+    lazy(() =>
+      sculpt(
+        w,
+        RIFT_H,
+        (p) => {
+          for (const crack of cracks) rift(p, crack, gape, step === 4);
+        },
+        { ink: null },
+      ),
+    ),
   );
 
-const SCORCH = scorched(SCORCH_W, (p, beat) => {
-  p.poly(
-    '-2 5L4 4L7 2L13 5L19 3L22 5L29 4L34 1L38 4L46 5L50 3L57 4L60 6L66 5L66 15L61 17L55 15L49 18L43 16L36 17L31 15L25 19L20 16L12 17L7 15L-2 15',
-    SCORCH_CRUST,
-    0,
-    false,
-  );
-  ghostCracks(
-    p,
-    beat,
-    [-1, 10, 6, 12, 13, 8, 21, 11, 28, 9, 34, 12, 43, 8, 50, 11, 57, 9, 65, 10],
-    [
-      [13, 8, 10, 5, 7, 4],
-      [21, 11, 24, 14, 25, 17],
-      [28, 9, 33, 6, 34, 3],
-      [34, 12, 40, 14, 43, 15],
-      [50, 11, 49, 14, 50, 16],
-      [43, 8, 48, 5],
-      [57, 9, 60, 7],
-    ],
-  );
-});
+const RIFTS = riftArt(RIFT_W, [
+  [
+    [12, 17, 0.6],
+    [16, 11, 0.35],
+    [13, 7, 0],
+  ],
+  [
+    [29, 20, 0.6],
+    [35, 25, 0.3],
+    [33, 28, 0],
+  ],
+  [
+    [62, 18, 0.6],
+    [68, 11, 0.35],
+    [75, 8, 0],
+  ],
+  [
+    [53, 18, 0.6],
+    [49, 25, 0.3],
+    [52, 28, 0],
+  ],
+  [
+    [0, 19, 0],
+    [6, 20, 0.7],
+    [13, 17, 1],
+    [21, 20, 0.85],
+    [29, 19, 0.8],
+    [37, 16, 0],
+  ],
+  [
+    [38, 21, 0],
+    [46, 18, 0.8],
+    [54, 20, 1],
+    [62, 17, 0.8],
+    [70, 20, 0.9],
+    [79, 18, 0],
+  ],
+]);
 
-/** The right-hand end: the ground tears into points, and the last one is where the fire stops */
-const SCORCH_ENDS = scorched(SCORCH_TIP, (p, beat) => {
-  p.poly('-2 5L4 3L9 5L15 4L13 6L21 6L18 8L30 10L20 12L23 15L14 14L10 17L5 15L-2 15', SCORCH_CRUST, 0, false);
-  ghostCracks(
-    p,
-    beat,
-    [-1, 10, 6, 8, 12, 11, 20, 9, 29, 10],
-    [
-      [6, 8, 10, 5, 14, 4],
-      [12, 11, 17, 13, 21, 14],
-      [12, 11, 9, 15],
-    ],
-  );
-});
+const RIFT_ENDS = riftArt(RIFT_TIP, [
+  [
+    [12, 17, 0.6],
+    [17, 11, 0.35],
+    [15, 7, 0],
+  ],
+  [
+    [22, 19, 0.6],
+    [27, 25, 0.3],
+    [32, 27, 0],
+  ],
+  [
+    [0, 19, 0],
+    [7, 20, 0.8],
+    [14, 17, 1],
+    [23, 20, 0.9],
+    [31, 17, 0.6],
+    [39, 18, 0],
+  ],
+]);
