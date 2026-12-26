@@ -220,7 +220,55 @@ function drawSplash(x, floor, t, low) {
 
 // ----- Painted in advance -----
 
+// The ground that heats up where a breath is about to come: from dark to white-hot
+const SCORCH_W = 44;
+const SCORCH_H = 17;
+const SCORCHES = [
+  { earth: ['#241416', '#3a1a18', '#5a231a'], crack: '#7a2214' },
+  { earth: ['#3a1414', '#7a2214', '#a8321a'], crack: '#e4551a' },
+  { earth: ['#5a1a10', '#c23a14', '#ee6a1e'], crack: '#ffa928', wide: 2 },
+  { earth: ['#8a2410', '#f0701c', '#ffb43a'], crack: '#fff0a0', wide: 2 },
+].map(({ earth, crack, wide = 1 }) =>
+  lazy(() =>
+    sculpt(
+      SCORCH_W,
+      SCORCH_H,
+      (p) => {
+        p.poly('1 8L5 4L12 5L17 2L25 4L31 2L37 5L43 8L40 12L33 13L28 15L20 13L13 15L6 12', earth, 0, false);
+        const cracks = [
+          [3, 8, 10, 9, 16, 6, 22, 9, 29, 7, 35, 9, 41, 8],
+          [16, 6, 18, 3],
+          [22, 9, 20, 12],
+          [29, 7, 31, 4],
+          [35, 9, 33, 12],
+          [10, 9, 11, 13],
+        ];
+        for (const line of cracks)
+          for (let i = 0; i + 3 < line.length; i += 2) p.line(...line.slice(i, i + 4), crack, wide);
+      },
+      { ink: '#1a0a0c' },
+    ),
+  ),
+);
+
+/** middle: centre of the strip; k: from 0 to 1, how close the breath is */
+function drawScorch(middle, floor, t, k) {
+  drawSprite(SCORCHES[Math.min(3, Math.floor(k * 4))](), Math.round(middle) - SCORCH_W / 2, floor - 7);
+  // sparks that come off, more and more
+  for (let i = 0; i < 6 * k; i++) {
+    const rise = (t * 1.6 + i * 0.37) % 1;
+    box(
+      FIRE_TONES[rise > 0.5 ? 1 : 2],
+      Math.round(middle - 16 + ((i * 13) % 34)),
+      Math.round(floor - 2 - rise * 18),
+      2,
+      2,
+    );
+  }
+}
+
 const flameJobs = () => [
   ...Object.values(SHOT_LOOKS).flatMap((look) => look.comets?.flat() || []),
   ...PYRES.flat(),
+  ...SCORCHES,
 ];

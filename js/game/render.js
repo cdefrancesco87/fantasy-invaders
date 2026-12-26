@@ -249,12 +249,10 @@ function drawBreath() {
   const { f, x, t } = breath;
   const middle = Math.round(x + BREATH_W / 2);
   if (t < BREATH_WARN) {
-    const lit = alarmRed(t, BREATH_WARN);
-    const color = alarmColor(t, BREATH_WARN);
-    if (foes.includes(f) && lit) glow(f.x + 11, f.y + 11, 16, 'rgba(255,90,30,.85)');
-    box(FIRE_INK, x, HERO_Y + 23, BREATH_W, 5);
-    box(color, x, HERO_Y + 24, BREATH_W, 3);
-    for (const edge of [x, x + BREATH_W - 2]) box(color, edge, HERO_Y + 16, 2, 8);
+    // the jaws light up and, on the ground, the strip heats up (Claudio, 2026-12-27)
+    const k = t / BREATH_WARN;
+    if (foes.includes(f)) glow(f.x + 11, f.y + 16, 8 + 12 * k, 'rgba(255,110,30,.85)');
+    drawScorch(middle, HERO_Y + 26, t, k);
     drawAlarm(middle, t, BREATH_WARN);
     return;
   }

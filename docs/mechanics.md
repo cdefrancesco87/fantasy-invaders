@@ -112,7 +112,7 @@ New rules asked by Claudio on 2026-12-26 because the barricades got in the way o
 - **Waves 22 and 23 (Nyxaroth's zone):** from the front row up, drake guards, cultists, dragon eggs, wyrmlings and, at 23, ember armours: the dragon's court (`js/art/court.js`).
   - **Two moves, in turn** (`moveCourt`), never together: the first after 5 s, then 6 s after the previous one started; each waits for shots in the air, and the ranks do not fire meanwhile. If the move in turn cannot start, the other one does.
   - **Hatching:** an egg shakes and glows for 1.2 s (breaking it stops it), then a wyrmling dives at where the ranger stands (120/s). One arrow kills it; it breaks on barricades (1 hit). The wave ends only when no diver is left.
-  - **Breath:** a wyrmling marks a 40 wide strip under the ranger for 1 s, then a column of fire burns it for 0.6 s. Killing it during the warning stops it. A standing barricade shelters the ranger and takes no damage.
+  - **Breath:** a wyrmling's jaws light up and a 40 wide strip under the ranger heats up for 1 s, from dark to white-hot, then a column of fire burns it for 0.6 s. Killing it during the warning stops it. A standing barricade shelters the ranger and takes no damage.
 - Beyond wave 24, the old monsters from the top: gargoyle, undead, ghoul, widow and butcher. They speed up with the wave and every 3 descents.
 - They shoot more often as you advance; they aim more over time and from wave 5 lead your movement.
 
