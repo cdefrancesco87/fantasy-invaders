@@ -559,7 +559,7 @@ He does not move. Wings folded: arrows pass behind them, otherwise they would be
 
 - An arrow on a piece takes one hit off it, no health, and keeps the combo. At half its hits the piece cracks from the point of impact; at the last one the cracks flash, it breaks into shards and the shards crumble into grains (Claudio: no piece may fall whole or split in two). The explosive arrow takes 4 hits off the piece it touches.
 - Where a piece has fallen the damage is full.
-- **The wrath (asked by Claudio, about 4.5 s, nobody can strike):** when all four pieces are gone, or at 60 hits of health (what is left of the armour crumbles then). Arrows in flight vanish and the ranger cannot shoot. He lowers his head on his bare chest, roars with open wings while the arena shakes, draws in his breath with belly and throat glowing, and spits fire at the screen until it fills it. The fire opens from the centre and he is in flight; under him the column cracks and collapses block by block into the lava.
+- **The wrath (asked by Claudio, about 4.5 s, nobody can strike):** when all four pieces are gone, or at 60 hits of health (what is left of the armour crumbles then). Arrows in flight vanish and the ranger cannot shoot. He lowers his head on his bare chest, roars with open wings while the arena shakes, draws in his breath with belly and throat glowing, and spits fire at the screen: wreaths of flame tongues, drawn one by one, born in the throat and growing until they fill it. The tongues part from the centre and he is in flight; under him the column cracks and collapses block by block into the lava.
 - Pauses 1 s. Fireballs 40, breath 30, geysers 30.
 
 #### Phase 2: the fury
