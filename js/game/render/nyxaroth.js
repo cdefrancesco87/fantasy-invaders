@@ -381,7 +381,7 @@ function drawGeyserWarning(x, t, floor) {
   box(lit ? '#fff0a0' : '#ffb12a', x - 2, sign + 14, 4, 4);
 }
 
-/** It shoots up to the sky, then the push runs out and the lava falls back */
+/** It shoots up to the sky, then the column thins out until it is gone */
 function drawGeyser({ x, t }) {
   const floor = HERO_Y + 28;
   if (t < GEYSER_WARN) return drawGeyserWarning(Math.round(x), t, floor);

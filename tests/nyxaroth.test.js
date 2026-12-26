@@ -273,7 +273,7 @@ test('from half health the lava bursts where the ranger was, after a long warnin
   assert.equal(
     sinking.run('[boss.geysers.length, lives].join()'),
     '1,3',
-    'the lava that sinks back does not wound',
+    'the lava that thins out does not wound',
   );
   const moved = nyxaroth({ flying: true, hp: 45 });
   moved.run('heroX = 0');
