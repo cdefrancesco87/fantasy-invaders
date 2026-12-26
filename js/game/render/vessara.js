@@ -81,6 +81,7 @@ function drawPlungeThread() {
     const reach = Math.min(1, boss.clock / 0.35);
     drawThread(boss.mark, 0, (HERO_Y + 26) * reach);
     glow(boss.mark, HERO_Y + 26, 18, `rgba(140,255,60,${0.35 + 0.25 * Math.sin(boss.clock * 25)})`);
+    drawAlarm(boss.mark, boss.clock, MARK_TIME);
   } else if (['plunge', 'hang', 'climb'].includes(boss.act)) drawThread(bossCenter(), 0, boss.y + 4);
 }
 

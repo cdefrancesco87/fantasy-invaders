@@ -16,7 +16,7 @@ function draw() {
   drawPassers('heart', T);
   g.fillStyle = '#d4d2e0';
   for (const f of foes) if (f.drop) g.fillRect(f.x + 10, f.y - f.drop, 1, f.drop + 2); // the thread
-  if (aimer && foes.includes(aimer.f)) drawAim(T);
+  if (aimer && foes.includes(aimer.f)) drawAim();
   // the boulder about to break loose shakes
   for (const f of foes)
     drawSprite(
@@ -39,7 +39,7 @@ function draw() {
   if (echo && Math.floor(T / 90) % 2) glow(echo.f.x + 11, echo.f.y + 11, 16, 'rgba(235,230,255,.85)');
   if (hatch && Math.floor(T / 90) % 2) glow(hatch.f.x + 11, hatch.f.y + 11, 16, 'rgba(255,170,40,.85)');
   for (const d of divers) drawSprite(FOE_ART.wyrmling[walkFrame], d.x - 5, d.y - 5);
-  if (breath) drawBreath(T);
+  if (breath) drawBreath();
   // Before the wall the macemen's maces flash
   if (maceWall && Math.floor(T / 90) % 2)
     for (const { f } of maceWall.list) if (foes.includes(f)) glow(f.x, f.y + 20, 9, 'rgba(255,220,120,.8)');
@@ -199,26 +199,42 @@ function drawShots() {
   for (const s of shots) drawSprite(ARROW, s.x - 1, s.y - 1);
 }
 
-/** An exclamation mark above the barricades: something is about to strike in this lane */
-function drawAlarm(x, color) {
-  const y = WALL_Y - 40;
-  box('#1a0608', x - 5, y, 10, 20);
-  box(color, x - 2, y + 2, 4, 10);
-  box(color, x - 2, y + 14, 4, 4);
+const ALARM_ART = [ALARM_YELLOW, ALARM_RED].map((tone, red) =>
+  lazy(() =>
+    sculpt(
+      12,
+      24,
+      (p) => {
+        const dark = red ? '#a01418' : '#c07a14';
+        p.poly('2 1L10 1L8.5 14L3.5 14', [dark], 0, false);
+        p.poly('2 1L8.5 1L7 14L3.5 14', [tone], 0, false);
+        p.poly('3 17L9 17L9 22L3 22', [dark], 0, false);
+        p.poly('3 17L8 17L8 21L3 21', [tone], 0, false);
+        p.line(3, 2, 4, 9, red ? '#ffb0a0' : '#fff6c0');
+      },
+      { ink: '#1a0608' },
+    ),
+  ),
+);
+
+/** The alarm over the spot x, above the barricades: see js/game/alarm.js. When it turns red it jumps */
+function drawAlarm(x, t, total) {
+  const red = alarmRed(t, total) ? 1 : 0;
+  drawSprite(ALARM_ART[red](), Math.round(x) - 6, WALL_Y - 42 - red * 2);
 }
 
 /** The wyrmling's breath: first the strip on the ground, then the same fire as Nyxaroth's, which bends down onto the strip */
-function drawBreath(T) {
+function drawBreath() {
   const { f, x, t } = breath;
   const middle = Math.round(x + BREATH_W / 2);
   if (t < BREATH_WARN) {
-    const lit = Math.floor(T / 90) % 2;
+    const lit = alarmRed(t, BREATH_WARN);
+    const color = alarmColor(t, BREATH_WARN);
     if (foes.includes(f) && lit) glow(f.x + 11, f.y + 11, 16, 'rgba(255,90,30,.85)');
     box(FIRE_INK, x, HERO_Y + 23, BREATH_W, 5);
-    box(lit ? FIRE_TONES[2] : FIRE_TONES[0], x, HERO_Y + 24, BREATH_W, 3);
-    for (const edge of [x, x + BREATH_W - 2])
-      box(lit ? FIRE_TONES[2] : FIRE_TONES[0], edge, HERO_Y + 16, 2, 8);
-    drawAlarm(middle, lit ? FIRE_TONES[3] : FIRE_TONES[2]);
+    box(color, x, HERO_Y + 24, BREATH_W, 3);
+    for (const edge of [x, x + BREATH_W - 2]) box(color, edge, HERO_Y + 16, 2, 8);
+    drawAlarm(middle, t, BREATH_WARN);
     return;
   }
   const since = t - BREATH_WARN;
@@ -237,12 +253,13 @@ function drawBreath(T) {
 }
 
 /** The crossbowman's aim: a dashed line that flashes */
-function drawAim(T) {
-  const { f, x } = aimer;
+function drawAim() {
+  const { f, x, t } = aimer;
   const [fx, fy] = [f.x + 11, f.y + 22];
-  g.fillStyle = Math.floor(T / 80) % 2 ? '#ff5a3a' : '#ffd23f';
+  g.fillStyle = alarmColor(t, BOLT_AIM);
   for (let y = fy + 4; y < HERO_Y; y += 8)
     g.fillRect(Math.round(fx + ((x - fx) * (y - fy)) / (HERO_Y - fy)), y, 1, 4);
+  drawAlarm(x, t, BOLT_AIM);
 }
 
 function drawFireballs() {

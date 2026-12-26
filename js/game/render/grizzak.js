@@ -17,37 +17,69 @@ function grizzakPose() {
   return 'closed';
 }
 
-/** First a red narrowing circle and a blade breaking the surface, then the blades */
+/** The cracks that open around a trap, from the centre outward */
+const CRACKS = [
+  '-3 0, -7 -2, -11 0, -16 -2',
+  '3 0, 8 2, 12 0, 17 2',
+  '-1 1, -5 4, -10 4',
+  '1 -1, 5 -4, 10 -4, 13 -6',
+].map((line) => line.split(', ').map((dot) => dot.split(' ').map(Number)));
+/** The clods they lift: [x, height, colour] */
+const CLUMPS = [
+  [-13, 3, '#8a7058'],
+  [-5, 4, '#6e5a48'],
+  [4, 4, '#8a7058'],
+  [12, 3, '#6e5a48'],
+];
+
+/** The ground splits: k from 0 to 1, how close the blades are */
+function drawBrokenGround(x, ground, k, color) {
+  for (const [tone, grow] of [
+    [INK, 1],
+    [color, 0],
+  ])
+    for (const line of CRACKS) {
+      const reach = Math.min(1, k * 5) * (line.length - 1);
+      for (let i = 0; i < reach * 8; i++) {
+        const [from, to] = [line[i >> 3], line[(i >> 3) + 1]];
+        const v = (i % 8) / 8;
+        const [dx, dy] = [0, 1].map((n) => Math.round(from[n] + (to[n] - from[n]) * v));
+        box(tone, x + dx - grow, ground + dy - grow, 2 + grow * 2, 1 + grow * 2);
+      }
+    }
+}
+
+function drawClumps(x, ground, k) {
+  for (const [dx, high, tone] of CLUMPS) {
+    const up = Math.round(high * Math.min(1, k * 3));
+    box(INK, x + dx - 1, ground + 2 - up, 6, up + 1);
+    if (up > 1) box(tone, x + dx, ground + 3 - up, 4, up - 1);
+  }
+}
+
+/** The tip of a blade that has come up by so much */
+function drawBladeTip(x, ground, up) {
+  g.save();
+  g.beginPath();
+  g.rect(x - 6, ground - up, 12, up);
+  g.clip();
+  drawSprite(TRAP_BLADE, x - 4, ground - up);
+  g.restore();
+}
+
+/** Traps: the ground splits and lifts, three tips come up in jerks, trembling, then the blades shoot out */
 function drawTraps() {
   const ground = HERO_Y + 26;
-  for (const { x, t } of boss.traps) {
-    if (t < TRAP_WARN) {
-      const k = t / TRAP_WARN;
-      g.strokeStyle = Math.floor(t * 10) % 2 ? '#ff4b3a' : '#ffd23f';
-      g.lineWidth = 2;
-      g.beginPath();
-      g.ellipse(x, ground, TRAP_W / 2 + (1 - k) * 8, 5 + (1 - k) * 3, 0, 0, 7);
-      g.stroke();
-      glow(x, ground, 14, `rgba(255,70,50,${0.25 + k * 0.4})`);
-      box('#e8f0ff', x - 1, ground - 2 - k * 4, 2, 2 + k * 4);
-      continue;
-    }
-    // three knife blades shooting out of the ground: the part below stays hidden
-    const out = Math.min(1, (t - TRAP_WARN) / 0.07);
-    g.save();
-    g.beginPath();
-    g.rect(x - 20, ground - 40, 40, 40);
-    g.clip();
-    for (const [dx, sink] of [
-      [-9, 8],
-      [0, 0],
-      [9, 8],
-    ]) {
-      drawSprite(TRAP_BLADE, x + dx - 4, ground - 30 + sink + (1 - out) * 30);
-    }
-    g.restore();
-    // the turned earth at the base
-    for (const dx of [-12, -5, 3, 10]) box('#6e5a48', x + dx, ground - 2, 3, 2);
+  for (const { x: middle, t } of boss.traps) {
+    const x = Math.round(middle);
+    const k = Math.min(1, t / TRAP_WARN);
+    drawBrokenGround(x, ground, k, alarmColor(t, TRAP_WARN));
+    const shake = k > 0.7 ? Math.floor(t * 20) % 2 : 0;
+    const up =
+      t < TRAP_WARN ? 4 + Math.floor(k * 4) * 2 + shake : 10 + 20 * Math.min(1, (t - TRAP_WARN) / 0.07);
+    for (const dx of [-9, 0, 9]) drawBladeTip(x + dx, ground + 1, Math.round(dx ? up * 0.74 : up));
+    drawClumps(x, ground, k);
+    if (t < TRAP_WARN) drawAlarm(x, t, TRAP_WARN);
   }
 }
 

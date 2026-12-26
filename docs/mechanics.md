@@ -157,7 +157,7 @@ After each running pause (0.85 s; 0.7 below 50%; 0.5 when furious) he draws a mo
 - **Knife:** two in a row from the same hand (0.22 s), alternating hands. 170/s; the second aims again and leads your movement (0.7). When furious the first one is double.
 - **Cloak fan:** closes and trembles 0.9 s, then 17 blades: a sweep of 6, a wall of 5, a fast sweep of 6 the other way.
 - **Below 50%:** blades bounce once off the edges.
-- **Traps:** three, placed where the ranger is with a random rhythm 0-1-2 or 0-1-1. Each warns 2 s and stays 0.35 s.
+- **Traps:** three, placed where the ranger is with a random rhythm 0-1-2 or 0-1-1. Each warns 2 s and stays 0.35 s. The ground splits and lifts, three tips come up in jerks, then the blades shoot out (Claudio, 2026-12-26).
 - **Minion shield:** three in front of him; each stops an arrow and dies. He calls them again only when they are all gone.
 
 ### Dodge
@@ -578,6 +578,8 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 | Lava jets (from half health) | he slams his wings down: three jets, 0.6 s apart, each where the ranger is. For 1.2 s the lane lights up to the sky between two dashed lines, with a sign above the barricades, and the ground swells and boils; then the lava erupts for 0.8 s and thins out in 0.45 s without wounding | 0 |
 | Wind (flight only) | for 2.5 s pushes the ranger sideways (60/s) and bends his arrows, while about twenty embers fall (one every 0.13 s, 190/s, drifting 95/s with the wind; Claudio, 2026-12-26: they were few and slow) | 0.5 per ember |
 | Dive (flight only) | leaves the screen, his shadow warns for 1 s, then he swoops where the ranger was. Then he glides 1.5 s without attacking | the stones touched |
+
+**One alarm for the whole game (Claudio, 2026-12-26, `js/game/alarm.js`):** every trap and every attack aimed at a spot has an exclamation mark above the place, over the barricades. It goes from yellow to red faster and faster (from 3 to 16 changes a second) and is red when it strikes. Used by Grizzak's traps, Vessara's drop, Kaelen's rain, Dravok's lancers, Gorm's fist, Nyxaroth's geysers, dive and breath, the crossbowman and the wyrmling's breath. The drawing on the ground belongs to each attack.
 
 **One fire for the whole game (Claudio, 2026-12-26):** every fire shot is a comet and every breath the same flame, all in `js/art/flames.js`: the shots of the hordes in every wave, the wyrmling's column in waves 22-23 (it leaves its jaws and bends down onto the marked strip), Nyxaroth's own. The green fire of Morvane and of his archers stays apart: it is made of souls.
 

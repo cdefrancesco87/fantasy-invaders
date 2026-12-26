@@ -400,13 +400,13 @@ function drawOmen() {
 function drawGeyserWarning(x, t, floor) {
   const k = t / GEYSER_WARN;
   const half = GEYSER_W / 2;
-  const lit = Math.floor(t * (6 + 12 * k)) % 2;
+  const lit = !alarmRed(t, GEYSER_WARN);
   box(lit ? 'rgba(255,177,42,.3)' : 'rgba(232,100,26,.2)', x - half, 0, GEYSER_W, floor);
   const run = Math.floor(t * 60) % 14;
   for (const edge of [x - half - 2, x + half])
     for (let y = floor - run; y > 0; y -= 14) box(lit ? '#fff0a0' : '#ff8a28', edge, y - 8, 2, 8);
   drawGeyserArt(x, floor, { t, swell: k });
-  drawAlarm(x, lit ? '#fff0a0' : '#ffb12a');
+  drawAlarm(x, t, GEYSER_WARN);
 }
 
 /** It shoots up to the sky, then the column thins out until it is gone */
@@ -437,15 +437,14 @@ function drawSwoopShadow() {
     g.drawImage(shadeOf(image, '#050308'), dx, dy - LEAN_AXIS);
   g.restore();
   if (boss.act === 'swoop') return;
-  const lit = Math.floor(boss.clock * (6 + 12 * k)) % 2;
-  const color = lit ? '#ffd23f' : '#ff4b3a';
+  const color = alarmColor(boss.clock, STOOP_WARN);
   const half = SWOOP_REACH + Math.round(10 * (1 - k)); // the marks close in on the lane
   for (const side of [-1, 1]) {
     const edge = x + side * half;
     box(color, edge - 1, floor - 9, 2, 16);
     for (const y of [floor - 9, floor + 5]) box(color, side < 0 ? edge : edge - 7, y, 8, 2);
   }
-  drawAlarm(x, color);
+  drawAlarm(x, boss.clock, STOOP_WARN);
 }
 
 const SCAR_LIFE = 1.3;
@@ -501,11 +500,9 @@ function drawScars() {
 function drawBreathWarning() {
   if (boss.act !== 'inhale') return;
   const floor = HERO_Y + 27;
-  const k = boss.clock / INHALE_TIME;
   const reach = W * SWEEP_REACH;
   const way = -boss.side;
   const start = boss.side < 0 ? 0 : W;
-  const lit = Math.floor(boss.clock * (6 + 12 * k)) % 2;
   const run = Math.floor(boss.clock * 12);
   box('#3a0a0e', boss.side < 0 ? 0 : W - reach, floor - 1, reach, 3);
   for (let i = 0; i * 16 < reach - 8; i++) {
@@ -515,7 +512,7 @@ function drawBreathWarning() {
     for (let d = 0; d < 5; d++)
       for (const y of [floor - 4 + d, floor + 4 - d]) box(tone, way > 0 ? x + d : x - d - 2, y, 2, 1);
   }
-  drawAlarm(start + way * 14, lit ? '#fff0a0' : '#ffb12a');
+  drawAlarm(start + way * 14, boss.clock, INHALE_TIME);
 }
 
 function drawNyxGround() {

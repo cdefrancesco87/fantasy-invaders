@@ -106,8 +106,10 @@ function drawMarks() {
   const ground = HERO_Y + 26;
   for (const { mark, warn } of boss.lancers) {
     if (!warn) continue;
-    const k = 1 - warn / LANCER_MARK;
-    const color = Math.floor(warn * 10) % 2 ? '#ff4b3a' : '#ffd23f';
+    const t = LANCER_MARK - warn;
+    const k = t / LANCER_MARK;
+    const color = alarmColor(t, LANCER_MARK);
+    drawAlarm(mark, t, LANCER_MARK);
     g.strokeStyle = color;
     g.lineWidth = 2;
     g.beginPath();

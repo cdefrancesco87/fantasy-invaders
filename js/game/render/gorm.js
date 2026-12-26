@@ -105,13 +105,15 @@ function drawGormGround() {
   const ground = HERO_Y + 26;
   if (boss.act === 'heave' || boss.act === 'strike') {
     const k = boss.act === 'strike' ? 1 : boss.clock / HEAVE_TIME;
+    const t = boss.clock + (boss.act === 'strike' ? HEAVE_TIME : 0);
     g.fillStyle = `rgba(8,4,12,${0.35 + 0.4 * k})`;
-    g.strokeStyle = Math.floor(boss.clock * 10) % 2 ? '#ff4b3a' : '#ffd23f';
+    g.strokeStyle = alarmColor(t, HEAVE_TIME + SLAM_TIME);
     g.lineWidth = 2;
     g.beginPath();
     g.ellipse(boss.mark, ground, 8 + 13 * k, 3 + 3 * k, 0, 0, 7);
     g.fill();
     g.stroke();
+    drawAlarm(boss.mark, t, HEAVE_TIME + SLAM_TIME);
   }
   if (!boss.slide) return;
   const { gap } = boss.slide;

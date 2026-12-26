@@ -51,9 +51,10 @@ function drawKaelenGround() {
     g.beginPath();
     g.ellipse(x, ground, 5 + 7 * k, 2 + 2 * k, 0, 0, 7);
     g.fill();
-    g.strokeStyle = Math.floor(t * 10) % 2 ? '#ff4b3a' : '#ffd23f';
+    g.strokeStyle = alarmColor(t, RAIN_WARN);
     g.lineWidth = 1.5;
     g.stroke();
+    drawAlarm(x, t, RAIN_WARN);
   }
 }
 
