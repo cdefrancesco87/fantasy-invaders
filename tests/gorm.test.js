@@ -113,9 +113,9 @@ test('he walks with heavy steps toward the standing barricade nearest to the ran
   const { run, wait } = gorm();
   run('heroX = 239; pickGormMove = () => "slide"');
   assert.equal(run('gormGoal()'), 178, 'on his side, but over the centre gap');
-  run('walls[1].hp = 0');
+  run('damageWall(walls[1], WALL_HP)');
   assert.equal(run('gormGoal()'), 142);
-  run('walls.forEach((k) => (k.hp = 0))');
+  run('walls.forEach((k) => damageWall(k, WALL_HP))');
   assert.equal(run('gormGoal()'), 255, 'none standing: toward the ranger');
   run('startWalk(); hurtTimer = 1');
   const x = run('boss.x');
@@ -123,7 +123,7 @@ test('he walks with heavy steps toward the standing barricade nearest to the ran
   assert.ok(run('boss.x') > x + 20);
 });
 
-test('the boulder crumbles with three arrows, stops on the barricade and takes two and a half hits off it', () => {
+test('the boulder crumbles with three arrows, stops on the barricade and breaks two stones', () => {
   const { run, until, force, wait, shoot } = gorm();
   force('rock');
   until('toss');
@@ -139,7 +139,7 @@ test('the boulder crumbles with three arrows, stops on the barricade and takes t
     'heroX = 224; act("walk"); boss.clock = -99; hurtTimer = 0; buildWalls(); boss.boulders = [{ x: 240, y: 270, vx: 0, hp: 3, t: 0 }]',
   );
   wait(1.5);
-  assert.equal(run('walls[1].hp'), 2.5);
+  assert.equal(run('walls[1].hp'), 6);
   assert.equal(run('lives'), 3);
   assert.equal(run('boss.boulders.length'), 0);
 
@@ -148,19 +148,18 @@ test('the boulder crumbles with three arrows, stops on the barricade and takes t
   assert.equal(run('lives'), 2);
 });
 
-test('the stomp warns, brings down the barricade for twenty seconds, wounds whoever is below and the fist stays planted', () => {
+test('the stomp warns, brings down the whole barricade, wounds whoever is below and the fist stays planted', () => {
   const { run, until, force, wait } = gorm();
   force('pound');
-  run('heroX = 224; walls[0].hp = 2');
+  run('heroX = 224');
   until('heave');
   assert.equal(run('boss.mark'), 223, 'the one that shelters the ranger');
   run('hurtTimer = 0');
   wait(0.8);
-  assert.equal(run('walls[1].hp'), 5);
+  assert.equal(run('walls[1].hp'), 10);
   assert.equal(run('lives'), 3);
   until('planted');
   assert.equal(run('walls[1].hp'), 0);
-  assert.equal(run('walls[1].back'), 20);
   run('hurtTimer = 0; act("strike")');
   wait(0.3);
   assert.equal(run('lives'), 2);
@@ -172,23 +171,12 @@ test('the stomp warns, brings down the barricade for twenty seconds, wounds whoe
   assert.notEqual(run('boss.act'), 'planted');
 });
 
-test('only one barricade crushed at a time: then he stomps where the ranger is and the other comes back in ten seconds', () => {
+test('he crushes a barricade only once, and it does not come back: then he stomps where the ranger is', () => {
   const { run } = gorm();
   run('crushWall(walls[0]); heroX = 100');
   assert.equal(run('poundMark()'), 116);
-  run('crushWall(walls[1])');
-  assert.equal(run('walls.map((k) => k.back).join()'), '20,10');
-  run('for (let i = 0; i < 60 * 10.1; i++) moveWalls(1 / 60)');
-  assert.equal(run('walls.map((k) => k.hp).join()'), '0,5');
-  run('for (let i = 0; i < 60 * 10; i++) moveWalls(1 / 60)');
-  assert.equal(run('walls.map((k) => k.hp).join()'), '5,5');
-  assert.equal(run('walls.some((k) => k.crushed)'), false);
-});
-
-test('if it was already down, the stomp restarts the twenty seconds', () => {
-  const { run } = gorm();
-  run('damageWall(walls[0], WALL_HP); walls[0].back = 3; crushWall(walls[0])');
-  assert.equal(run('walls[0].back'), 20);
+  run('for (let i = 0; i < 60 * 30; i++) moveWalls()');
+  assert.equal(run('walls.map((k) => k.hp).join()'), '0,10');
 });
 
 test('the rockslide leaves one of the three gaps, reachable from any point', () => {

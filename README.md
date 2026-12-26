@@ -21,7 +21,7 @@ You are the ranger at the bottom of the field. Monsters come down in rows, shoot
 - **24 waves.** Every boss's land has two waves of monsters, then the boss itself in its lair (waves 3, 6, 9, 12, 15, 18, 21 and 24). Beat the last one and you win.
 - **Hearts.** You start with 3 and can hold up to 5. A hit costs one heart and gives you 2 seconds of invulnerability. You also lose if a horde comes down to your height.
 - **After a boss** you always have at least 3 hearts again. With 3 or 4 you gain one, and with 5 you get 500 points instead.
-- **Barricades.** Two stone barricades stand just above you. Each takes 5 hits, then collapses, and comes back whole 10 seconds later. Your own arrows stop on them too, so shoot through the three gaps.
+- **Barricades.** Two stone barricades stand just above you. Your own arrows fly through them, enemy shots do not: every hit wears away the stone it lands on, until there is a hole. What is broken comes back only at the next wave.
 - **Points.** 30 for each monster. The combo multiplies everything (see below), and every wave pays a bonus at the end.
 - **Saving.** The game saves by itself at the end of every wave: **Continue** on the title screen picks it up. If you fall, you restart from the wave after the last boss you beat, with 3 hearts and the score you had then. Attempts are unlimited.
 - **Languages.** Italian and English, with L or the IT/EN button on the title screen.
@@ -46,7 +46,7 @@ Now and then a monster drops a bonus as it dies, and every boss drops one when i
 |---|---|---|
 | 🏹 **Triple arrow** (a quiver) | Every shot fires three arrows in a fan, up to 9 in the air. Your combo breaks only if all three miss. | 10 s |
 | 🛡 **Magic shield** | Nothing can wound you. It also clears Vessara's webs off you. | 8 s |
-| 🪨 **Stone** | Rebuilds every barricade at once. It only drops when one of them is damaged or down. | at once |
+| 🪨 **Stone** | Rebuilds every barricade at once. It only drops when one of them is worn. | at once |
 
 The same bonus never falls twice within 25 seconds, and none falls while its effect is already active. Watch out for Grizzak, the Thief King: he loves bonuses as much as you do.
 
@@ -65,7 +65,7 @@ Hit something with every shot and the multiplier grows:
 |---|---|---|---|---|---|
 | Multiplier | ×2 | ×3 | ×4 | ×5 | ×6 |
 
-An arrow that misses, or one that stops on a barricade, resets the combo, and so does being hit. Shooting down enemy shots counts as a hit, so with the right rhythm the combo survives even a boss fight.
+An arrow that misses resets the combo, and so does being hit. Shooting down enemy shots counts as a hit, so with the right rhythm the combo survives even a boss fight.
 
 ### Visitors
 - **The heart fairy** flies along the top of the field, above the monsters and the bosses. **Hit it and you get a heart back.** It shows up more often the fewer hearts you have (never with 4 or 5). If it flies away it returns, but only one fairy per wave can be caught.
@@ -123,7 +123,7 @@ Kaelen never dodges, but he shoots back as well as you do: to hit him you have t
 
 The castle fell, but its last knight never left the throne room. Dravok swore to defend the throne whoever sat on it, and the dragon took the oath at its word. Six shields circle him like a wall that will not break.
 
-Arrows pass **between** the shields: aim for the gaps, or break all the shields to leave him stunned. The barrier comes back at 55% and at 25% of his health. He throws spears, sweeps the field with crescents that **bring down every barricade**, charges on his warhorse kicking up stones and throws his own shield, which bounces around the field. At the end he wakes the two **lancer knights** beside the throne.
+Arrows pass **between** the shields: aim for the gaps, or break all the shields to leave him stunned. The barrier comes back at 55% and at 25% of his health. He throws spears, sends two **crescents** after you, one after the other,, charges on his warhorse kicking up stones and throws his own shield, which bounces around the field. At the end he wakes the two **lancer knights** beside the throne.
 
 </td>
 <td width="340" valign="top"><img src="images/bosses/dravok.gif" width="340" alt="Dravok, a knight in black armour, rises from the throne, leaps onto the gallery and raises his ring of shields" /></td>

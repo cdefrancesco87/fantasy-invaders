@@ -176,7 +176,6 @@ function moveBomb(dt) {
   bomb.y -= 220 * dt;
   if (
     bomb.y < 40 ||
-    standing(bomb) ||
     [...foes, ...blobs, ...rollers, ...divers, ...imps, ...passers].some((f) => hit(bomb, f)) ||
     stopsBomb(bomb)
   )
@@ -200,10 +199,6 @@ function hitWithShots() {
       good(s, 5);
       boom(fireball.x + 3, fireball.y + 3, '#ff8a1e');
       playSound(500, 0.07, 'square', 150);
-      continue;
-    }
-    if (standing(s)) {
-      s.dead = 1; // the barricade stops it and is not damaged
       continue;
     }
     if (stopsArrow(s)) continue;
@@ -260,7 +255,7 @@ function hitWithFireballs() {
     const { fell = 0 } = b;
     const wall = !b.lob && standing({ ...b, y: b.y - fell, h: b.h + fell }); // the stone clears them
     if (wall) {
-      damageWall(wall, b.force);
+      damageWall(wall, b.force, b.x + b.w / 2);
       boom(b.x, b.y, '#8a93aa');
       b.dead = 1;
       continue;

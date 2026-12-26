@@ -301,7 +301,7 @@ function splitVenom() {
   if (!ripe.length) return;
   fireballs = fireballs.filter((b) => !ripe.includes(b));
   for (const { x, y, vx } of ripe)
-    for (const off of [-45, 0, 45]) throwFireball(x, y, vx + off, SPLIT_SPEED, 'venom', VENOM_FORCE);
+    for (const off of [-45, 0, 45]) throwFireball(x, y, vx + off, SPLIT_SPEED, 'venom', BOSS_FORCE);
   playSound(600, 0.1, 'square', 250);
 }
 
@@ -351,19 +351,12 @@ const heroPace = () => (snared() ? WEB_PACE : 1);
 
 // ----- Eggs: scattered in mid-air; if they are not broken in time they spit venom and the spider climbs up to shield her -----
 
-/** Above the centre of a barricade no straight arrow would hit it: it moves it sideways just enough */
-function clearOfWalls(x) {
-  const cover = WALL_W / 2 - 5; // half the egg sticks out: there is room to aim at it
-  const wall = WALL_X.map((left) => left + WALL_W / 2).find((center) => Math.abs(x - center) < cover);
-  return wall === undefined ? x : wall + (x < wall ? -cover : cover);
-}
-
 function layEggs() {
   const count = EGG_COUNT + (desperate() ? 1 : 0);
   const slot = 270 / count;
   for (let i = 0; i < count; i++) {
     boss.eggs.push({
-      x: clearOfWalls(25 + (i + 0.2 + Math.random() * 0.6) * slot),
+      x: 25 + (i + 0.2 + Math.random() * 0.6) * slot,
       y: 165 + Math.random() * 60,
       t: 0,
       hp: EGG_HITS,

@@ -136,6 +136,7 @@ function enterNyxaroth() {
     side: 1, // from which edge the breath or the dive starts
     sweep: 0, // how far the flame has gone
     scorched: null, // the barricade that is stopping the flame
+    seared: null, // the barricade that will pay for it once the flame has gone past
     burning: [], // { x, t }
     geysers: [], // { x, t }
     wind: 1,
@@ -385,7 +386,7 @@ function startNyxMove(move) {
     boss.side = roll() < 0.5 ? -1 : 1;
     boss.gaze = boss.side;
     boss.sweep = 0;
-    boss.scorched = null;
+    boss.scorched = boss.seared = null;
     playSound(90, INHALE_TIME, 'sawtooth', 420);
   } else if (move === 'gust') {
     boss.wind = roll() < 0.5 ? -1 : 1;
@@ -438,22 +439,20 @@ function flameAt(y) {
   return mouth.x + (flameGround() - mouth.x) * clamp((y - mouth.y) / (HERO_Y + 26 - mouth.y), 0, 1);
 }
 
-/** The standing barricade that stops it now, if any */
-const flameWall = () => {
-  const x = flameAt(WALL_Y);
-  return walls.find((wall) => wall.hp > 0 && x > wall.x - 6 && x < wall.x + wall.w + 6);
-};
+const FLAME_REACH = 6; // how far from its axis a stone still stops it
 
 /** It gives way only once the flame has gone past: until then it shelters */
 function leaveScorched() {
-  if (boss.scorched) damageWall(boss.scorched, BOSS_FORCE);
-  boss.scorched = null;
+  if (boss.seared) damageWall(boss.seared, HEAVY_FORCE);
+  boss.scorched = boss.seared = null;
 }
 
 function burnWithBreath() {
-  const wall = flameWall();
-  if (wall !== boss.scorched) leaveScorched();
-  if (wall) boss.scorched = wall;
+  const x = flameAt(WALL_Y);
+  if (boss.seared && (x < boss.seared.x - FLAME_REACH || x > boss.seared.x + WALL_W + FLAME_REACH))
+    leaveScorched();
+  boss.scorched = coverAt(x, FLAME_REACH) || null;
+  if (boss.scorched) boss.seared = boss.scorched;
   else if (
     vulnerable() &&
     hit(heroBox(), { x: flameAt(HERO_Y + 12) - FLAME_W / 2, y: HERO_Y, w: FLAME_W, h: 30 })
@@ -494,7 +493,7 @@ function dropEmber() {
 /** The lowest point: it wounds and brings down what it touches */
 function landSwoop() {
   const box = { x: boss.mark - SWOOP_REACH, y: WALL_Y - 10, w: SWOOP_REACH * 2, h: HERO_Y + 30 - WALL_Y };
-  for (const wall of walls) if (hit(box, wall)) damageWall(wall, WALL_HP);
+  razeStones(box);
   rumble(0.3, 1);
   if (vulnerable() && hit(box, heroBox())) hurt();
 }
@@ -631,7 +630,7 @@ function startWrath() {
   shots = [];
   fireballs = [];
   bomb = null;
-  Object.assign(boss, { burning: [], geysers: [], scorched: null, gaze: 0, released: false });
+  Object.assign(boss, { burning: [], geysers: [], scorched: null, seared: null, gaze: 0, released: false });
   if (lives < START_LIVES) gainHeart(heroX + 16, HERO_Y - 14);
   act('gloom');
 }

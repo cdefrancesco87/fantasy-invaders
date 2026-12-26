@@ -363,14 +363,15 @@ function drawNight() {
   drawNightWalls(dark);
 }
 
-/** The barricades never get lost in the dark: a pale halo on those standing, the rubble of those to come back */
+/** The barricades never get lost in the dark: a pale halo on those standing, the rubble of the fallen stones */
 function drawNightWalls(dark) {
-  for (const { x, y, w, hp } of walls) {
-    if (hp > 0)
-      for (const at of [0.2, 0.5, 0.8]) glow(x + w * at, y + 4, 22, `rgba(170,200,255,${0.4 * dark})`);
-    else
-      for (let i = 0; i < 8; i++) box(i % 3 ? '#4a5268' : '#717b96', x + 2 + i * 7.5, y + 5 - (i % 2), 4, 3);
-  }
+  for (const { x, y, stones } of walls)
+    stones.forEach((stone, i) => {
+      const left = x + i * STONE_W;
+      if (stone > 0) return glow(left + STONE_W / 2, y + 4, 18, `rgba(170,200,255,${0.35 * dark})`);
+      box('#4a5268', left + 1, y + 5, 4, 3);
+      box('#717b96', left + 7, y + 4, 4, 3);
+    });
   drawWalls();
 }
 

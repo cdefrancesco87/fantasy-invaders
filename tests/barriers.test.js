@@ -14,49 +14,45 @@ function field({ wave = 1 } = {}) {
       `fireballs = []; ${shot}; Object.assign(fireballs[0], { x: 70, y: 325 }); fireballs.length = 1; hitWithFireballs()`,
     );
   const hp = () => run('walls[0].hp');
-  /** Time passes only for the barricades */
-  const wait = (seconds) => run(`for (let i = 0; i < ${Math.round(seconds * 50)}; i++) moveWalls(0.02)`);
-  return { ...game, struck, hp, wait };
+  const stones = () => run('walls[0].stones.join()');
+  return { ...game, struck, hp, stones };
 }
 const MONSTER = 'throwFireball(0, 0)';
 
-test("two barricades, whole until the monsters' fifth hit", () => {
-  const { run, struck, hp } = field();
+test('two barricades of five stones: the first shot cracks a stone, the second breaks it and opens a hole', () => {
+  const { run, struck, stones } = field();
   assert.equal(run('walls.length'), 2);
-  for (let i = 0; i < 4; i++) {
-    struck(MONSTER);
-    assert.equal(run('fireballs[0].dead'), 1);
-    assert.ok(run('standing({ x: 70, y: 325, w: 6, h: 6 })'), `after ${i + 1} hits`);
-  }
   struck(MONSTER);
-  assert.equal(hp(), 0);
-  assert.equal(run('Boolean(standing({ x: 70, y: 325, w: 6, h: 6 }))'), false);
+  assert.equal(run('fireballs[0].dead'), 1);
+  assert.equal(stones(), '1,2,2,2,2');
   struck(MONSTER);
-  assert.ok(!run('fireballs[0].dead'), 'you can pass through the broken one');
-  assert.ok(run('walls.slice(1).every((k) => k.hp === WALL_HP)'), 'the others stay whole');
+  assert.equal(stones(), '0,2,2,2,2');
+  struck(MONSTER);
+  assert.ok(!run('fireballs[0].dead'), 'through the hole it passes');
+  assert.ok(run('Boolean(standing({ x: 100, y: 325, w: 6, h: 6 }))'), 'the rest still shelters');
+  assert.equal(run('walls[1].hp'), run('WALL_HP'), 'the other stays whole');
 });
 
-test("the ranger's arrows stop on the barricade without damaging it", () => {
+test("the ranger's arrows go through the barricade without damaging it, and reach what is behind", () => {
   const { run, hp } = field();
-  run('shots = [{ x: 70, y: 324, w: 6, h: 14, pow: 1 }]; hitWithShots()');
-  assert.equal(run('shots[0].dead'), 1);
-  assert.equal(hp(), 5);
+  run(
+    'foes = [{ x: 62, y: 280, w: 22, h: 22, r: 0 }, foes[0]]; shots = [{ x: 70, y: 340, w: 6, h: 14, vx: 0, pow: 1 }]',
+  );
+  run(
+    'for (let i = 0; i < 40; i++) { shots.forEach((s) => (s.y -= 4)); hitWithShots(); shots = shots.filter((s) => !s.dead); }',
+  );
+  assert.equal(run('foes.length'), 1);
+  assert.equal(hp(), 10);
 });
 
-test('the explosive arrow bursts under the barricade without damaging it or going through it', () => {
+test('the explosive arrow goes through the barricade too', () => {
   const { run, hp } = field();
-  run('charge = BOMB_HITS; heroX = 64; fireBomb()');
-  let top = 400;
-  for (let i = 0; i < 60 && run('bomb'); i++) {
-    top = Math.min(top, run('bomb.y'));
-    run('moveBomb(0.016)');
-  }
-  assert.equal(run('bomb'), null);
-  assert.ok(top > 320, `reaches ${top}`);
-  assert.equal(hp(), 5);
+  run('charge = BOMB_HITS; heroX = 64; fireBomb(); for (let i = 0; i < 30; i++) moveBomb(1 / 60)');
+  assert.ok(run('bomb && bomb.y < 300'));
+  assert.equal(hp(), 10);
 });
 
-test('two normal hits from a boss break it; those of the special moves count as one', () => {
+test("a boss's normal shot breaks a whole stone; those of the special moves count as one", () => {
   for (const [wave, normal, special] of [
     [3, 'startVolley([{ at: 0, off: 0, speed: 170, aimed: true }])', 'startVolley(CLOAK_VOLLEY)'],
     [9, 'boss.clock = 0; boss.quiver = [0]; looseQuiver()', 'shootFan()'],
@@ -67,26 +63,18 @@ test('two normal hits from a boss break it; those of the special moves count as 
     const { run, struck, hp } = field({ wave });
     run('boss.act = "test"');
     struck(normal);
-    assert.equal(hp(), 2.5, `wave ${wave}`);
-    struck(normal);
-    assert.equal(hp(), 0, `wave ${wave}`);
+    assert.equal(hp(), 8, `wave ${wave}`);
     if (!special) continue;
     run('buildWalls()');
     struck(special);
-    assert.equal(hp(), 4, `special move, wave ${wave}`);
+    assert.equal(hp(), 9, `special move, wave ${wave}`);
   }
 });
 
-test("two of Vessara's spits: the split drop breaks the barricade with two splashes at a time, never with a single spit", () => {
-  const { run, struck, hp } = field({ wave: 6 });
-  const drop = 'boss.act = "test"; spitVenom(); fireballs[0].y = 250; splitVenom()';
-  for (let i = 0; i < 3; i++) struck(drop);
-  assert.ok(hp() > 0);
-  struck(drop);
-  assert.equal(hp(), 0);
-  run('buildWalls()');
-  struck('throwFireball(0, 0, 0, 90, "acid")');
-  assert.equal(hp(), 4);
+test("Vessara's drop: each of its three splashes takes a whole stone", () => {
+  const { struck, hp } = field({ wave: 6 });
+  struck('boss.act = "test"; spitVenom(); fireballs[0].y = 250; splitVenom()');
+  assert.equal(hp(), 8);
 });
 
 test("Kaelen's explosive brings down the whole barricade", () => {
@@ -94,57 +82,45 @@ test("Kaelen's explosive brings down the whole barricade", () => {
   run(
     'heroX = 280; throwBolt(); Object.assign(boss.bolt, { x: 80, y: 310, vx: 0 }); for (let i = 0; i < 60 && boss.bolt; i++) moveBolt(1 / 60)',
   );
-  assert.equal(run('walls.map((k) => k.hp).join()'), '0,5');
+  assert.equal(run('walls.map((k) => k.hp).join()'), '0,10');
   assert.equal(run('lives'), 3);
 });
 
-test('the broken one comes back whole after 10 seconds; the merely damaged one does not', () => {
-  const { run, struck, hp, wait } = field();
-  run('walls[1].hp = 1');
-  for (let i = 0; i < 5; i++) struck(MONSTER);
-  wait(9.9);
-  assert.equal(hp(), 0);
-  wait(0.2);
-  assert.equal(hp(), 5);
-  assert.equal(run('walls[1].hp'), 1);
-});
-
-test('the 10 seconds run during the game', () => {
+test('what is broken does not come back during the wave', () => {
   const { run, hp } = field();
-  run('damageWall(walls[0], 5); foes[0].y = -1000; for (let i = 0; i < 340; i++) update(0.03)');
-  assert.equal(hp(), 5);
+  run('damageWall(walls[0], WALL_HP); foes[0].y = -1000; for (let i = 0; i < 1000; i++) update(0.03)');
+  assert.equal(run('wave'), 1);
+  assert.equal(hp(), 0);
 });
 
 test('at every wave they are all whole again, bosses included', () => {
   const { run } = field();
   for (const wave of [2, 3, 4]) {
-    run('walls.forEach((k) => damageWall(k, 5)); nextWave()');
+    run('walls.forEach((k) => damageWall(k, WALL_HP)); nextWave()');
     assert.equal(run('wave'), wave);
-    assert.ok(run('walls.length === 2 && walls.every((k) => k.hp === 5)'));
+    assert.ok(run('walls.length === 2 && walls.every((k) => k.hp === WALL_HP)'));
   }
 });
 
-test('it flashes red from half strength down', () => {
-  const { run } = field();
-  const failing = (hp) => run(`walls[0].hp = ${hp}; failing(walls[0])`);
-  assert.deepEqual([5, 4, 3, 2.5, 2, 1, 0].map(failing), [false, false, false, true, true, true, false]);
+test('what one stone cannot take falls on the nearest one still up', () => {
+  const { run, stones } = field();
+  run('damageWall(walls[0], 3, 97)');
+  assert.equal(stones(), '2,1,0,2,2');
+  run('damageWall(walls[0], 2, 97)');
+  assert.equal(stones(), '2,0,0,1,2');
 });
 
-test('a horde coming down on it brings it down, and while it is there it does not come back', () => {
-  const { run, hp, wait } = field();
-  run('foes = [{ x: 60, y: 310, w: 22, h: 22, r: 0 }]; moveWalls(0.02)');
-  assert.equal(hp(), 0);
-  wait(11);
-  assert.equal(hp(), 0);
-  run('foes = []; moveWalls(0.02)');
-  assert.equal(hp(), 5);
+test('a horde coming down brings down only the stones it touches', () => {
+  const { run, stones } = field();
+  run('foes = [{ x: 60, y: 310, w: 22, h: 22, r: 0 }]; moveWalls()');
+  assert.equal(stones(), '0,0,2,2,2');
 });
 
 test('a minion going through it counts as a single hit', () => {
-  const { run, hp, wait } = field({ wave: 18 });
+  const { run, hp } = field({ wave: 18 });
   run('imps = [{ x: 60, y: 310, w: 22, h: 22, kind: "spider", vx: 0, vy: 0 }]');
-  wait(1);
-  assert.equal(hp(), 4);
+  run('for (let i = 0; i < 50; i++) moveWalls()');
+  assert.equal(hp(), 9);
 });
 
 test('the barricades give no points at the end of the wave', () => {
@@ -158,10 +134,10 @@ test('the barricade bonus rebuilds them all, and it drops only if one is damaged
   const { run } = field();
   run("drop(100, 100, 'walls')");
   assert.equal(run('drops.length'), 0);
-  run("damageWall(walls[0], 5); damageWall(walls[1], 1); drop(100, 100, 'walls')");
+  run("damageWall(walls[0], WALL_HP); damageWall(walls[1], 1); drop(100, 100, 'walls')");
   assert.equal(run('drops.map((d) => d.type).join()'), 'walls');
   run('collect(drops[0])');
-  assert.ok(run('walls.every((k) => k.hp === 5)'));
+  assert.ok(run('walls.every((k) => k.hp === WALL_HP)'));
   assert.equal(run('power'), 0);
 });
 
@@ -172,20 +148,6 @@ test("the boss at half health and Grizzak's thefts offer the barricades only if 
   assert.equal(run('usefulDrops().join()'), 'triple,shield,walls');
 });
 
-test("no egg of Vessara's is born where a barricade covers it completely", () => {
-  const { run } = field({ wave: 6 });
-  for (let i = 0; i < 200; i++) run('boss.eggs.length > 100 || layEggs()');
-  // there is always a free firing point from which a straight arrow hits it
-  const reachable = run(`boss.eggs.every((egg) => {
-    for (let x = 0; x <= W - 32; x++) {
-      const arrow = { x: x + 13, w: 6, y: 0, h: 400 };
-      if (hit(arrow, aroundPoint(egg, EGG_SIZE)) && !walls.some((k) => hit(arrow, k))) return true;
-    }
-    return false;
-  })`);
-  assert.ok(reachable);
-});
-
 test('they are thin, but not even the fastest shot skips them at 30 frames per second', () => {
   const { run, hp } = field({ wave: 9 });
   assert.ok(run('walls.every((k) => k.h === 8)'));
@@ -193,7 +155,7 @@ test('they are thin, but not even the fastest shot skips them at 30 frames per s
     run(
       `buildWalls(); fireballs = []; throwFireball(70, ${290 + start}, 0, RAIN_FALL, 'arrow'); for (let i = 0; i < 6; i++) { moveFireballs(0.033); hitWithFireballs(); }`,
     );
-    assert.equal(hp(), 4, `started from ${290 + start}`);
+    assert.equal(hp(), 9, `started from ${290 + start}`);
   }
 });
 
@@ -206,34 +168,6 @@ test("they sit just above the ranger's head and leave three equal gaps, twice hi
   assert.equal(a, 320 - b - w, 'symmetric');
   assert.ok(Math.abs(a - (b - a - w)) <= 1, 'in the middle as at the sides');
   assert.ok(a >= 64);
-});
-
-test("Gorm's chest stays in reach even while he goes to crush a barricade", () => {
-  const { run } = field({ wave: 18 });
-  for (const x of [0, 288]) {
-    run(`heroX = ${x}`);
-    const goal = run('gormGoal()');
-    assert.ok(
-      run('!walls.some((k) => hit({ x: gormGoal() - 3, y: 0, w: 6, h: 400 }, k))'),
-      `axis at ${goal}`,
-    );
-  }
-});
-
-test("from the gaps you can hit Grizzak's shadows, Vessara in all three areas, Dravok's lancers and Morvane wherever he reappears", () => {
-  const { run } = field();
-  /** How many ranger positions give a straight, free shot at a target width wide */
-  const free = (center, width) =>
-    run(`Array.from({ length: W - 31 }, (_, x) => ({ x: x + 13, y: 0, w: 6, h: 400 }))
-      .filter((arrow) => hit(arrow, { x: ${center} - ${width} / 2, y: 0, w: ${width}, h: 400 }) && !walls.some((k) => hit(arrow, k))).length`);
-  for (const i of [0, 1, 2]) {
-    assert.ok(free(run(`SPOTS[${i}]`), run('BOSSES[0].w')) >= 18, `shadow ${i}`);
-    assert.ok(free(run(`AREAS[${i}]`), run('BOSSES[VESSARA].w')) >= 18, `area ${i}`);
-  }
-  for (const i of [0, 1])
-    assert.ok(free(run(`LANCER_SPOTS[${i}]`), run('LANCER_BOX.w')) >= 18, `lancer ${i}`);
-  for (const x of JSON.parse(run('JSON.stringify([...HAUNTS.map(([x]) => x), ...VISE_SPOTS])')))
-    assert.ok(free(x, run('BOSSES[MORVANE].w')) >= 18, `Morvane at ${x}`);
 });
 
 test('the bonuses come down only in the gaps: never above a barricade, and an arrow from below catches them', () => {

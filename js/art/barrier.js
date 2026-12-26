@@ -11,10 +11,6 @@ const WALL_LOOK = {
   stone: ['#474c62', '#626984', '#848da6', '#a4adc4', '#c8d0e0'],
   moss: ['#3f6b45', '#5f9c55', '#8fca72'],
 };
-const WALL_ALARM = {
-  stone: ['#6a1424', '#a82638', '#d8404c', '#f0686a', '#ffa496'],
-  moss: ['#a82638', '#f0686a', '#ffb8a6'],
-};
 
 /** The stones: [x, y, width, height, how light]. Wide slabs on top, smaller stones set back below */
 const WALL_STONES = [
@@ -81,5 +77,34 @@ function drawBarrier(p, { stone, moss }) {
   p.map(52, 12, ['.G...', '.GG.G', 'gGgGg'], green);
 }
 
-/** Each look is painted only once */
-const barrierArt = (look) => (look.art ??= sculpt(WALL_ART_W, WALL_ART_H, (p) => drawBarrier(p, look)));
+const CHIPS = [8, 8, 10, 9, 11, 10, 9, 10, 11, 9, 8, 7]; // a cracked stone, column by column: the first row left
+const RAGGED = [0, 1, 1, -1, 0, 2, 1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 0, 0]; // the edge of a hole, row by row
+
+/** Rubs out what has worn away: the stones gone and the top of the cracked ones. sculpt then outlines the broken edges */
+function wearDown(p, stones) {
+  const width = WALL_W / stones.length;
+  for (let y = 0; y < WALL_ART_H; y++) {
+    for (let x = 0; x < WALL_ART_W; x++) {
+      const at = clamp(x - WALL_ART_X + RAGGED[y], 0, WALL_W - 1);
+      const left = stones[Math.floor(at / width)];
+      if (left === 0 || (left === 1 && y < CHIPS[Math.floor(at % width)])) p.dot(x, y, null);
+    }
+  }
+}
+
+const wornWalls = new Map();
+
+/** stones: the strength left in each, from left to right. Each state is painted only once */
+function barrierArt(stones) {
+  const worn = stones.map(Math.ceil);
+  const key = worn.join('');
+  if (!wornWalls.has(key))
+    wornWalls.set(
+      key,
+      sculpt(WALL_ART_W, WALL_ART_H, (p) => {
+        drawBarrier(p, WALL_LOOK);
+        wearDown(p, worn);
+      }),
+    );
+  return wornWalls.get(key);
+}

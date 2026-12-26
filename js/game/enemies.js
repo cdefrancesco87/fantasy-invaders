@@ -360,7 +360,7 @@ function moveBlobs(dt) {
     }
     const wall = standing(b);
     if (wall) {
-      damageWall(wall, 1);
+      damageWall(wall, 1, b.x + b.w / 2);
       b.dead = true;
     } else if (hit(b, { x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 }) && hurtTimer <= 0) {
       b.dead = true;
@@ -477,7 +477,7 @@ function moveRollers(dt) {
     }
     const wall = standing(r);
     if (wall) {
-      damageWall(wall, 1);
+      damageWall(wall, 1, r.x + r.w / 2);
       boom(r.x + 10, r.y + 10, '#8a93aa');
       r.dead = true;
     } else if (hit(r, { x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 }) && hurtTimer <= 0) {
@@ -659,10 +659,7 @@ function nextDrake() {
 const drakeTime = () => !!hatch || !!breath || divers.length > 0 || (drakeWait <= 0 && !!nextDrake());
 
 /** How far the column reaches: a standing barricade stops it */
-const breathFloor = () => {
-  const cover = walls.find((k) => k.hp > 0 && heroX + 16 > k.x && heroX + 16 < k.x + k.w);
-  return cover ? cover.y : H;
-};
+const breathFloor = () => (coverAt(heroX + 16) ? WALL_Y : H);
 
 function moveCourt(dt) {
   for (const d of divers) {
@@ -670,7 +667,7 @@ function moveCourt(dt) {
     d.y += d.vy * dt;
     const wall = standing(d);
     if (wall) {
-      damageWall(wall, 1);
+      damageWall(wall, 1, d.x + d.w / 2);
       boom(d.x + 10, d.y + 9, '#ffb12a');
       d.dead = true;
     } else if (hit(d, { x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 }) && hurtTimer <= 0) {

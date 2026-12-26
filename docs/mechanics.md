@@ -61,29 +61,27 @@ One scene per wave, three per boss: two on the way and the lair. Approved by Cla
 - **Time:** anything that fades or accumulates is computed with `dt`, never per frame: screens run from 30 to 120 Hz and beyond.
 
 ## Barricades (`js/game/barriers.js`)
-Two (asked by Claudio on 2026-12-26: with three you could not attack), 60×8, centres 97 and 223, at height 320: just above the ranger's head. That leaves three equal gaps, 67 at the sides and 66 in the middle (Claudio, 2026-12-26: at first the middle one was 100 and the sides 50, unbalanced). Drawing in `js/art/barrier.js`: the usual mossy stone, refined (Claudio, 2026-12-26). They stay whole while they hold, then collapse at once. They give no points.
-- **Strength:** 5. From half down (2.5 or less) they flash red.
-- **Return:** 10 s after collapsing the barricade comes back whole, if the spot is free (in the last second you see it rising). A merely damaged one does not heal. At every wave, boss waves included, they are all whole.
-- **Ranger's arrows:** they stop there without damaging it; the combo resets. The explosive arrow bursts under the barricade, without harming it.
+Two (asked by Claudio on 2026-12-26: with three you could not attack), 60×8, centres 97 and 223, at height 320: just above the ranger's head. That leaves three equal gaps, 67 at the sides and 66 in the middle (Claudio, 2026-12-26). Drawing in `js/art/barrier.js`: the usual mossy stone, refined. They give no points.
+New rules asked by Claudio on 2026-12-26 because the barricades got in the way of shooting:
+- **Ranger's shots:** arrows and explosive go through them, without damaging them.
+- **They wear away where they are hit:** each is a row of 5 stones 12 wide, 2 hits each (10 in all). The first hit cracks a stone, the second breaks it and opens a hole that shots pass through. What one stone cannot take falls on the nearest one still up.
+- **No return during the wave.** At every wave, boss waves included, they are all whole. Only the Stone bonus rebuilds them earlier.
 
 | What hits | Strength removed |
 |---|---|
-| Monster shot | 1 |
-| Normal boss shot: Grizzak's knife, Kaelen's aimed arrow, Dravok's spear, Morvane's skull flame, Gorm's boulder | 2.5 |
-| Splash of Vessara's drop (one spit makes three) | 1.5 |
-| Each shot of a special move | 1 |
-| Kaelen's explosive arrow | all |
-| Dravok's slash | all |
+| Monster shot; each shot of a boss's special move | 1 |
+| Normal boss shot: Grizzak's knife, Kaelen's aimed arrow, Dravok's spear, Morvane's skull flame; splash of Vessara's drop (one spit makes three) | 2: a stone |
+| Dravok's slash, Gorm's boulder, Nyxaroth's breath | 4: two stones |
 | Morvane's wall of souls | 1, however many souls hit it |
-| Gorm's stomp | all, and it returns after 20 s instead of 10 (only one at a time) |
 | Minion walking through it | 1, once only |
-| Horde or boss touching it | all |
+| Horde or boss touching it, Nyxaroth's dive | the stones touched |
+| Kaelen's explosive arrow, Gorm's stomp | the whole barricade |
 
 ## Ranger (`js/game/update.js`)
 - Moves at 140/s. One arrow every 0.34 s, at most 3 in flight (9 with triple arrow), 270/s.
 - Arrows also destroy enemy shots and pick up bonuses.
 - **Triple arrow:** 10 s. **Magic shield:** 8 s of invulnerability.
-- **Stone:** rebuilds all barricades at once. It only drops if at least one is damaged or down.
+- **Stone:** rebuilds all barricades at once. It only drops if at least one is worn.
 - The three bonuses drop from monsters (1.2% each, never two of the same kind within 25 s) and from a boss at half health (one at random), but not if the effect is already active or the same one is on the field. Those of the thief Grizzak follow their own rules.
 - **Where bonuses fall:** all of them, including boss and Grizzak ones, slide quickly (160/s) to the nearest gap between barricades and fall there at 35/s, swaying without ever ending up above a barricade, standing or collapsed (Claudio, 2026-12-26; `dropLane`).
 - **Explosive arrow:** charged by 30 hits. Radius 70, clears all enemy shots, takes 4 hits off a boss. It also bursts on minions, eggs and shield spiders, and sweeps away those nearby. If it bursts near Grizzak while he is vanishing, reappearing or roaring, the charge comes back full.
@@ -206,7 +204,7 @@ Simulation after the sidestep was added (2026-12-26): wins 86 / 95 / 100%, about
 ### Attacks
 - **Venom:** a big drop, 110/s, aimed. At height 240 it splits in three (145/s, ±45). Hit before that, it disappears entirely. From 25% she spits two.
 - **Webs:** three at a time, each toward where the ranger is, with the rhythm of Grizzak's traps (0-1-2 or 0-1-1 s). 190/s, can be destroyed in flight. On the ground they last 4 s; within 36 of the centre your speed and rate of fire are halved. They do not wound; the magic shield cancels them.
-- **Eggs:** 4 (5 from 25%), large, scattered in mid-air (never fully hidden by a barricade), 2 arrows each. After 3 s they open: an aimed drop (115/s) and a spider that climbs to her in 0.8 s.
+- **Eggs:** 4 (5 from 25%), large, scattered in mid-air, 2 arrows each. After 3 s they open: an aimed drop (115/s) and a spider that climbs to her in 0.8 s.
 - **Spider shield:** a half circle around her, on the ranger's side; each spider stops one arrow and dies. For 5 s acid rains: a drop every 0.7 s at a random point, 105/s.
 - **Assault:** after those 5 s the rain stops and the remaining spiders set off toward the ranger, one every 1.4 s, nearest first, at 110/s. One arrow kills them; touching one wounds.
 - The explosive arrow sweeps away nearby eggs and spiders.
@@ -258,7 +256,7 @@ Nobody can strike. Music starts with the announcement. The laugh (`knightLaughSc
 ### Movement
 Back and forth on the gallery: he overshoots the ranger's line by 30 and turns. 80/s, 100 from 55%, 120 from 25% (80 while the lancers are there). He keeps moving during pauses; he stands still only while preparing or delivering a blow, and when stunned.
 
-Pause between attacks: 0.7 s (0.5 from 55%; 0.3 from 25%; 1.2 with the lancers), but 1.3 s after slashes, 2 s if they were on barricades. Warning 0.45 s; fan 0.6.
+Pause between attacks: 0.7 s (0.5 from 55%; 0.3 from 25%; 1.2 with the lancers), but 1.3 s after slashes. Warning 0.45 s; fan 0.6.
 
 ### Moves by health left
 | Health | Spear | Fan | Slash | Charge | Thrown shield |
@@ -275,7 +273,7 @@ Pause between attacks: 0.7 s (0.5 from 55%; 0.3 from 25%; 1.2 with the lancers),
 ### Attacks
 - **Spear:** 230/s, leads your movement. Two in a row, 0.35 s apart; each aims again.
 - **Fan:** raises three spears together (0.6 s), then five fly at 230/s. The middle one aims, the others spread by 55/s: on the ground they are about 58 apart and you can pass between them.
-- **Slash:** a crescent 70 wide, 180/s. With barricades standing he throws one per barricade, diagonally, nearest first and 0.45 s apart: he brings them all down and does not aim at the ranger. With no barricades he throws one, straight. Five arrows break it (the more damaged, the more it fades). The first barricade it touches stops it whole and falls.
+- **Slash:** a crescent 70 wide, 180/s. Two in a row, 0.9 s apart, each toward where the ranger is when it sets off, without correcting its aim (Claudio, 2026-12-26; before, one for each barricade). Five arrows break it (the more damaged, the more it fades). The first barricade it touches stops it whole and loses two stones.
 - **Charge:** the horse arrives at a gallop (0.9 s), Dravok mounts and rides to the far edge at 230/s. The hooves knock loose stones every 48, one in line with the ranger (150/s): you are safe between one and the next. From 55% there and back. It only starts on a clear field.
 - **Thrown shield:** he detaches the lowest shield and throws it (190/s). For 2.5 s it bounces off the edges, the ground and the tops of barricades, then returns. Broken in flight, it is lost.
 
@@ -355,8 +353,8 @@ From 25% he comes down 14 at every attack, on a slab of rock held up by the rune
 
 ### Attacks
 - **Boulder:** lifts it 0.7 s, then throws it aimed, 105/s. Three arrows crumble it. It stops on a barricade.
-- **Stomp:** fist raised 0.9 s with its shadow on the ground, over the standing barricade nearest the ranger (with one already crushed, where the ranger is). It brings it down and wounds whoever is underneath; if it was already down, the 20 s restart. The fist stays 1.2 s at rubble height: that is the moment to hit it.
-- **Rockslide:** 1.4 s of dust, then rocks over the whole field (260/s) except a gap 69 wide, one of the three gaps, marked in blue. It can be reached from any point. A whole barricade gives cover.
+- **Stomp:** fist raised 0.9 s with its shadow on the ground, over the standing barricade nearest the ranger (once he has crushed one, always where the ranger is). It brings the whole barricade down until the next wave and wounds whoever is underneath. The fist stays 1.2 s at rubble height: that is the moment to hit it.
+- **Rockslide:** 1.4 s of dust, then rocks over the whole field (260/s) except a gap 69 wide, one of the three gaps, marked in blue. It can be reached from any point. The stones of a barricade give cover.
 - **Core:** opens his chest for 1.5 s; after 0.6 he throws a fan of 11 shards (125/s) with two holes. While it is open, hits to the chest count double.
 
 ## Boss 7: Mimeth, the Faceless (`js/game/mimeth.js`, wave 21)
@@ -416,10 +414,24 @@ On the last hit everything on the field disappears (shots, shields, eggs, traps,
 | Gorm | 4.6 s | The runes go out, the arms fall, he collapses into a heap of boulders (if on the slab, down to the ground). The core beats one last time and the gem at the centre of the backdrop cracks and goes dark. |
 
 ## Simulations
-Win rates of the automatic player, with 3 hearts and, except in the first and last tables, the earlier three barricades. The levels are rough estimates: they serve to compare bosses and versions, not to say how often a person will win.
+Win rates of the automatic player, with 3 hearts and, except where written, the earlier three barricades. Except in the table right below (after), the barricades still stopped the ranger's arrows and came back after 10 s. The levels are rough estimates: they serve to compare bosses and versions, not to say how often a person will win.
 The automatic players differ: **the tables cannot be compared with each other**.
 
-**All bosses together** (2026-12-26, two barricades, current rules). This is the table to compare them: the same player for all, who knows every move. Script: `difficolta-boss.js` in the project files, folder `simulazione`.
+**Barricades that wear away** (40 duels per level, 2026-12-26). Average wounds, beginner / average / expert, before and after; same player for both, who afterwards also shoots from under cover. Script: `difficolta-boss-barricate.js`, same folder. Nyxaroth is missing: this player does not know his moves.
+
+| Boss | Wounds before | Wounds after | Length before | after |
+|---|---|---|---|---|
+| Grizzak | 0.7 / 0.2 / 0.1 | 0.2 / 0.1 / 0.0 | 32–43 s | 25–33 s |
+| Vessara | 1.1 / 0.8 / 0.4 | 0.9 / 0.7 / 0.2 | 46–50 s | 41–43 s |
+| Kaelen | 1.6 / 0.9 / 0.5 | 1.4 / 0.8 / 0.4 | 66–89 s | 55–84 s |
+| Dravok | 1.2 / 0.6 / 0.5 | 1.0 / 0.6 / 0.4 | 88–96 s | 77–82 s |
+| Morvane | 1.7 / 0.6 / 0.3 | 1.5 / 0.6 / 0.3 | 74–77 s | 72–79 s |
+| Gorm | 1.1 / 0.7 / 1.1 | 1.1 / 0.7 / 0.9 | 61–67 s | 56–61 s |
+| Mimeth | 1.1 / 0.5 / 0.1 | 0.8 / 0.4 / 0.1 | 90–93 s | 80–83 s |
+
+Duels are up to a quarter shorter and wounds stay the same or drop a little: Grizzak gets the easiest.
+
+**All bosses together** (2026-12-26, two barricades, rules of then). This is the table to compare them: the same player for all, who knows every move. Script: `difficolta-boss.js` in the project files, folder `simulazione`.
 The duel is played to the end counting wounds; with 3 hearts you win with fewer than 3. The index is the average number of wounds over the three levels and over two ways of seeing shots (200 and 100 duels per level). Wins: first / second way. Length: medians, without entrance or finale.
 
 | Boss | Index | Beginner | Average | Expert | Length |
@@ -556,16 +568,16 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 - **The young, at 70 hits** (Claudio, 2026-12-26; it was 60: too many new things in 15 seconds)**:** he roars and three eggs of the nest open, one after the other (2 s). Three wyrmlings, 2 hits each, hover at height 224, in the way of the arrows, and each spits an aimed ember every 3.6 s; their jaws glow 0.6 s before. Only once per duel; the explosive arrow burns those nearby; they vanish with him.
 - **Lava jets, from 45 hits:** they debut at once.
 - Wind debuts right after the take-off, then the dive. Never the same move twice in a row, except fireballs.
-- **Darkness, from 30 hits to the end:** the crater goes dark; eyes, throat, fire and the cracks in the eggs of the nest remain, and his silhouette for an instant when he is hit. Ranger, barricades, shots and warnings are always visible: the standing barricades have a pale halo, and where one has collapsed its rubble shows until it comes back. Of the young, only the eyes (Claudio). The explosive arrow lights everything for 2 s.
+- **Darkness, from 30 hits to the end:** the crater goes dark; eyes, throat, fire and the cracks in the eggs of the nest remain, and his silhouette for an instant when he is hit. Ranger, barricades, shots and warnings are always visible: the standing stones have a pale halo, and rubble shows where one has fallen. Of the young, only the eyes (Claudio). The explosive arrow lights everything for 2 s.
 
 #### Attacks
 | Move | What it does | To barricades |
 |---|---|---|
-| Fireballs | three in sequence, aimed, 130/s; where they land the ground burns 1.5 s, 24 wide. An arrow puts them out | 2.5 each |
-| Breath | inhales 1.2 s turning his head to the starting side, then a column of fire sweeps three quarters of the field at 100/s (120 in flight). A standing barricade shelters | 2.5 |
+| Fireballs | three in sequence, aimed, 130/s; where they land the ground burns 1.5 s, 24 wide. An arrow puts them out | 2 each |
+| Breath | inhales 1.2 s turning his head to the starting side, then a column of fire sweeps three quarters of the field at 100/s (120 in flight). The stones still up shelter; through the holes it wounds | 4, once per sweep |
 | Lava jets (from half health) | he slams his wings down: three jets, 0.6 s apart, each where the ranger is. For 1.2 s the lane lights up to the sky between two dashed lines, with a sign above the barricades, and the ground swells and boils; then the lava erupts for 0.8 s and thins out in 0.45 s without wounding | 0 |
 | Wind (flight only) | for 2.5 s pushes the ranger sideways (60/s) and bends his arrows, while about twenty embers fall (one every 0.13 s, 190/s, drifting 95/s with the wind; Claudio, 2026-12-26: they were few and slow) | 0.5 per ember |
-| Dive (flight only) | leaves the screen, his shadow warns for 1 s, then he swoops where the ranger was. Then he glides 1.5 s without attacking | all, if touched |
+| Dive (flight only) | leaves the screen, his shadow warns for 1 s, then he swoops where the ranger was. Then he glides 1.5 s without attacking | the stones touched |
 
 **Look of the attacks (Claudio, 2026-12-26):** fireballs are comets with three tongues streaming behind, slanting the way they fly, and the wind's embers are small ones (`js/art/flames.js`); the burning ground is a pool of melted earth with hooked flames that catch and die out; the jets are geysers (`js/art/lava.js`): lava runs over a mound of earth and shoots up to the sky in climbing gobs, in one mass with its foot and as wide as the lane that wounds, the same width all the way; at the end it gets thinner until it is gone. Rejected: trickles running down, a stem that frays at the top, twisted strands, glossy lava with bubbles. The dive has its own pose: wings gathered and both paws thrown forward with the claws open, wings wide over the prey, then hard beats to climb back; he leans along the way. On the ground his shadow grows between two marks as wide as the lane that wounds; the claws leave hot furrows, only to look at.
 

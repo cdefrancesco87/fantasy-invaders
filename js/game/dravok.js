@@ -62,7 +62,8 @@ const SLASH_DEPTH = 15; // how far the belly sits below his height
 const SLASH_SPEED = 180;
 const SLASH_HITS = 5;
 const SLASH_CUTS = 7; // the part that wounds follows the curve, in segments
-const RAZE_GAP = 0.45; // between one slash and the next, on the barricades
+const SLASH_COUNT = 2;
+const SLASH_GAP = 0.9; // between one slash and the next: the time to step out of the first
 
 const BECKON_TIME = 0.9; // the hooves drawing closer
 const CHARGE_SPEED = 230;
@@ -88,11 +89,9 @@ const KNIGHT_DEBUTS = [
   ['charge', 0.75],
 ];
 
-// After the slashes the ranger catches his breath: more if he has no barricades left
-const BREATHER = 1.3;
-const RAZED_BREATHER = 2;
+const BREATHER = 1.3; // after the slashes the ranger catches his breath
 function marchTime() {
-  if (boss.last === 'slash') return boss.razed ? RAZED_BREATHER : BREATHER;
+  if (boss.last === 'slash') return BREATHER;
   if (boss.lancers.length) return LANCED_PAUSE;
   return desperate() ? 0.3 : life() <= 0.55 ? 0.5 : 0.7;
 }
@@ -107,8 +106,8 @@ function enterDravok() {
     shields: [], // { hp, slot, of, t, fly }: slot is the place in the turn, fly when it is thrown
     spin: 0,
     rebuilt: 0, // how many times he has already rebuilt the barrier
-    slashes: [], // { x, y, hp, vx }: vx until it is at the height of the barricades
-    swings: [], // { at, wall }: the slashes still to be dealt; wall is the barricade to bring down, if there is one
+    slashes: [], // { x, y, hp, vx }
+    swings: [], // at which second each of the slashes still to be dealt sets off
     lances: [], // at which second each of those still to be thrown sets off
     called: false, // he has already called the lancers
     lancers: [], // { x, from, hp, t, mark, warn, thrown }: mark is the column marked on the ground
@@ -197,7 +196,8 @@ const KNIGHT_ACTS = {
     boss.struck = 0; // when the last slash set off
     if (boss.move === 'lance') boss.lances = [0, LANCE_GAP];
     else if (boss.move === 'fan') throwFan();
-    else if (boss.move === 'slash') boss.swings = planSwings();
+    else if (boss.move === 'slash')
+      boss.swings = Array.from({ length: SLASH_COUNT }, (_, i) => i * SLASH_GAP);
     else hurlShield();
     throwLances();
     throwSwings();
@@ -390,30 +390,20 @@ function throwFan() {
   playSound(520, 0.25, 'sawtooth', 110);
 }
 
-/** With barricades standing one for each, nearest first; otherwise a single one, straight at the ranger */
-function planSwings() {
-  const far = (wall) => Math.abs(wall.x + wall.w / 2 - bossCenter());
-  const targets = walls.filter((wall) => wall.hp > 0).sort((a, b) => far(a) - far(b));
-  boss.razed = targets.length > 0;
-  if (boss.razed) return targets.map((wall, i) => ({ at: i * RAZE_GAP, wall }));
-  return [{ at: 0, wall: null }];
-}
-
 function throwSwings() {
-  while (boss.swings.length && boss.swings[0].at <= boss.clock) {
-    const { at, wall } = boss.swings.shift();
-    boss.struck = at;
-    swing(wall);
+  while (boss.swings.length && boss.swings[0] <= boss.clock) {
+    boss.struck = boss.swings.shift();
+    swing();
   }
 }
 
-/** x is its left edge. It comes straight down, or diagonally to the barricade */
-function swing(wall) {
+/** x is its left edge. It flies to where the ranger is now, without correcting its aim */
+function swing() {
   const y = boss.y + boss.h;
   boss.slashes.push({
     x: bossCenter() - SLASH_W / 2,
     y,
-    vx: wall ? ((wall.x + wall.w / 2 - bossCenter()) * SLASH_SPEED) / (WALL_Y - SLASH_DEPTH - y) : 0,
+    vx: ((heroX + 16 - bossCenter()) * SLASH_SPEED) / (HERO_Y - SLASH_DEPTH - y),
     hp: SLASH_HITS,
   });
   playSound(900, 0.3, 'sawtooth', 160);
@@ -429,21 +419,19 @@ const slashBoxes = ({ x, y }) =>
     h: 7,
   }));
 
-/** It breaks on the first barricade it touches and brings it down: only one, the one hit most squarely */
+/** It breaks on the first barricade it touches and wears it at the point struck most squarely */
 function moveSlashes(dt) {
   for (const slash of boss.slashes) {
     slash.y += SLASH_SPEED * dt;
-    if (slash.y < WALL_Y - SLASH_DEPTH) slash.x += slash.vx * dt;
-    const struck = slashBoxes(slash).map(standing).filter(Boolean);
-    if (struck.length) {
-      const taken = (wall) => struck.filter((o) => o === wall).length;
-      damageWall(
-        struck.reduce((best, wall) => (taken(wall) > taken(best) ? wall : best)),
-        WALL_HP,
-      );
-      boom(slash.x + SLASH_W / 2, slash.y + 8, '#ff5a4a');
+    slash.x += slash.vx * dt;
+    const cuts = slashBoxes(slash);
+    const wall = cuts.map(standing).find(Boolean);
+    if (wall) {
+      const middle = slash.x + SLASH_W / 2;
+      damageWall(wall, HEAVY_FORCE, middle);
+      boom(middle, slash.y + 8, '#ff5a4a');
       slash.hp = 0;
-    } else if (vulnerable() && slashBoxes(slash).some((cut) => hit(cut, heroBox()))) hurt();
+    } else if (vulnerable() && cuts.some((cut) => hit(cut, heroBox()))) hurt();
   }
   boss.slashes = boss.slashes.filter((slash) => slash.hp > 0 && slash.y < H);
 }
@@ -495,7 +483,7 @@ function moveHurled(dt) {
       fly.x += fly.vx * dt;
       fly.y += fly.vy * dt;
       const wall = fly.vy > 0 && standing(shieldBox(iron));
-      if (wall) damageWall(wall, 1);
+      if (wall) damageWall(wall, 1, fly.x);
       const bounced = wall || (fly.vy > 0 ? fly.y > HERO_Y + 18 : fly.y < HURL_ROOF);
       if (bounced) fly.vy = -fly.vy;
       const side = fly.x < SHIELD_W / 2 ? 1 : fly.x > W - SHIELD_W / 2 ? -1 : 0;

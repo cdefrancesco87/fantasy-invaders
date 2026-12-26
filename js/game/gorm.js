@@ -38,9 +38,7 @@ const PRY_TIME = 0.3; // lifts it off the ground, up to the height of the rubble
 const HAUL_TIME = 0.35;
 const FIST_GROUND = 363;
 const FIST_STUCK = 306;
-const CRUSHED_BACK = 20; // seconds before a barricade he crushed comes back
 const CHEST_LEAN = 18; // how far he moves from the centre toward the barricade
-const CRUSHED_MAX = 1;
 
 const ROCKFALL_WARN = 1.4;
 const ROCKFALL_GAPS = [33.5, 160, 286.5]; // the three gaps between the barricades
@@ -362,7 +360,7 @@ function moveBoulders(dt) {
     const box = aroundPoint(boulder, BOULDER_SIZE);
     const wall = standing(box);
     if (wall) {
-      damageWall(wall, BOSS_FORCE);
+      damageWall(wall, HEAVY_FORCE, boulder.x);
       shatter(boulder);
     } else if ((hurtTimer <= 0 || shield > 0) && hit(box, heroBox())) {
       shatter(boulder);
@@ -373,22 +371,18 @@ function moveBoulders(dt) {
 
 // ----- Stomp -----
 
-const crushed = () => walls.filter((k) => k.crushed);
-
-/** On the barricade that shelters the ranger; with one already crushed, or none standing, where he is */
+/** On the barricade that shelters the ranger: only once, then always where he is */
 const poundMark = () =>
   clamp(
-    crushed().length < CRUSHED_MAX && shelter() ? wallCenter(shelter()) : heroX + 16,
+    shelter() && !walls.some((k) => k.crushed) ? wallCenter(shelter()) : heroX + 16,
     FIST_W / 2,
     W - FIST_W / 2,
   );
 
-/** Brought down by the fist: it comes back later, but never more than two together */
+/** Brought down whole by the fist, until the next wave */
 function crushWall(wall) {
   damageWall(wall, WALL_HP);
-  if (!wall.crushed && crushed().length >= CRUSHED_MAX) return;
   wall.crushed = true;
-  wall.back = CRUSHED_BACK;
 }
 
 function slam() {
@@ -398,7 +392,7 @@ function slam() {
     w: FIST_W,
     h: FIST_GROUND + FIST_H / 2 - WALL_Y + 10,
   };
-  for (const wall of walls) if (hit(box, wall)) crushWall(wall);
+  for (const wall of walls) if (stoneHit(wall, box)) crushWall(wall);
   for (const dx of [-14, 0, 14]) boom(boss.mark + dx, HERO_Y + 24, '#a89a88');
   rumble(0.35, 1);
   if (vulnerable() && hit(box, heroBox())) hurt();

@@ -111,29 +111,16 @@ function drawFade() {
   if (dark > 0) cover(`rgba(5,7,20,${Math.min(1, dark)})`);
 }
 
-const WALL_RISE = 1; // in the last second before coming back it rises from the ground
-
-/** Stone barricades: always whole, flashing red when about to give way. The second one is mirrored */
+/** The stones still up, each as worn as it is. The second barricade is mirrored */
 function drawWalls() {
   walls.forEach((wall, i) => {
-    if (wall.hp <= 0 && wall.back > WALL_RISE) return;
-    const alarm = failing(wall) && Math.floor(Date.now() / 160) % 2;
-    const shown = wall.hp > 0 ? 1 : 1 - clamp(wall.back, 0, WALL_RISE) / WALL_RISE;
-    drawWall(wall, barrierArt(alarm ? WALL_ALARM : WALL_LOOK), Math.round(shown * WALL_ART_H), i % 2);
+    if (wall.hp <= 0) return;
+    g.save();
+    g.translate(wall.x + (i % 2 ? WALL_W + WALL_ART_X : -WALL_ART_X), wall.y - WALL_ART_Y);
+    if (i % 2) g.scale(-1, 1);
+    g.drawImage(barrierArt(i % 2 ? [...wall.stones].reverse() : wall.stones), 0, 0);
+    g.restore();
   });
-}
-
-/** rise: how many rows have already come out of the ground, starting from the top */
-function drawWall(wall, art, rise, mirrored) {
-  if (rise < 1) return;
-  g.save();
-  g.translate(
-    wall.x + (mirrored ? WALL_W + WALL_ART_X : -WALL_ART_X),
-    wall.y - WALL_ART_Y + WALL_ART_H - rise,
-  );
-  if (mirrored) g.scale(-1, 1);
-  g.drawImage(art, 0, 0, WALL_ART_W, rise, 0, 0, WALL_ART_W, rise);
-  g.restore();
 }
 
 function drawHero() {

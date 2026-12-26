@@ -305,17 +305,18 @@ test('the little slime touching the ranger wounds him', () => {
 });
 
 test('the fan sets off only with a barricade standing', () => {
-  const { run, pass } = crypt(13, 'barrageWait = 0; walls.forEach((k) => (k.hp = 0, k.back = 3))');
+  const { run, pass } = crypt(13, 'barrageWait = 0; walls.forEach((k) => damageWall(k, WALL_HP))');
   pass(2);
   assert.equal(flames(run), 0);
-  pass(2.5); // they come back
+  run('buildWalls()');
+  pass(2);
   assert.ok(flames(run) > 0);
 });
 
 test('the little flames stop on the barricades without damaging them', () => {
   const { run, pass } = crypt(13, 'barrageWait = 0');
   pass(6);
-  assert.equal(run('walls.map((k) => k.hp).join()'), '5,5');
+  assert.equal(run('walls.map((k) => k.hp).join()'), '10,10');
 });
 
 test('while the fan is on nobody does anything else', () => {
@@ -398,7 +399,7 @@ test('the boulder shatters on the barricade and takes a hit off it', () => {
   );
   pass(0.3);
   assert.equal(run('rollers.length'), 0);
-  assert.equal(run('walls[0].hp'), 4);
+  assert.equal(run('walls[0].hp'), 9);
 });
 
 /** Wave 19 standing still, with the copies' move ready */
@@ -512,7 +513,7 @@ test('the breath is dodged by moving, and a barricade stops it without being dam
   b.run('lives = 3');
   b.pass(1.6);
   assert.equal(b.run('lives'), 3);
-  assert.equal(b.run('walls[0].hp'), 5);
+  assert.equal(b.run('walls[0].hp'), 10);
 });
 
 test('hatching and breath alternate, and meanwhile the horde does not shoot', () => {
@@ -543,7 +544,7 @@ test("the slinger's stone sets off after the warning, rises, clears the barricad
   assert.ok(run('fireballs[0].vy') < 0, 'parte verso l’alto');
   tick(3);
   assert.equal(run('lives'), 2);
-  assert.equal(run('walls[0].hp'), 5);
+  assert.equal(run('walls[0].hp'), 10);
 });
 
 test('whoever moves avoids the stone, and an arrow breaks it', () => {

@@ -421,7 +421,7 @@ function moveRow(dt) {
     const wall = standing(soulBox(soul));
     if (wall) {
       // a wall takes 1 off each barricade, however many souls hit it
-      if (!boss.row.struck.includes(wall)) damageWall(wall, 1);
+      if (!boss.row.struck.includes(wall)) damageWall(wall, 1, (soul.i + 0.5) * SOUL_W);
       boss.row.struck.push(wall);
       boom(wall.x + WALL_W / 2, wall.y, '#7be030');
     }

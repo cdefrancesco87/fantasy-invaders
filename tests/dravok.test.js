@@ -311,31 +311,43 @@ test('the slash breaks with five arrows and wounds the ranger', () => {
   assert.equal(run('lives'), 2);
 });
 
-test('on the barricade the slash stops whole and brings it down', () => {
-  for (const [x, standing] of [
-    [45, '0,5'],
-    [100, '0,5'],
-    [180, '5,0'],
+test('on the barricade the slash stops whole and breaks two stones where it lands', () => {
+  for (const [x, hp] of [
+    [45, '6,10'],
+    [100, '6,10'],
+    [180, '10,6'],
   ]) {
     const { run, wait } = dravok();
     run(
-      `boss.clock = -99; buildWalls(); heroX = 280; swing(); boss.slashes[0].x = ${x}; boss.slashes[0].y = 280`,
+      `boss.clock = -99; buildWalls(); swing(); Object.assign(boss.slashes[0], { x: ${x}, y: 280, vx: 0 }); heroX = 280`,
     );
     wait(0.4);
     assert.equal(run('boss.slashes.length'), 0, `from ${x}`);
-    assert.equal(run('walls.map((k) => k.hp).join()'), standing);
+    assert.equal(run('walls.map((k) => k.hp).join()'), hp);
+    assert.equal(run('lives'), 3);
   }
 });
 
-test('without barricades a single slash, at any health; then a pause to breathe', () => {
-  for (const hp of [45, 33, 15]) {
-    const { run, until, force, wait } = dravok({ hp });
+test('two slashes, 0.9 s apart, each toward where the ranger is; then a pause to breathe', () => {
+  for (const setup of ['walls = []', 'buildWalls()']) {
+    const { run, until, force, wait } = dravok({ hp: 33 });
+    run(setup);
     force('slash');
     until('windup');
-    run('total = 0; swing = ((old) => (wall) => { old(wall); total++; })(swing)');
+    run('boss.x = 143; heroX = 60');
     until('strike');
+    const lands = () =>
+      run(
+        '(() => { const o = boss.slashes.at(-1); return o.x + SLASH_W / 2 + (o.vx * (HERO_Y - SLASH_DEPTH - o.y)) / SLASH_SPEED; })()',
+      );
+    assert.ok(Math.abs(lands() - 76) < 1);
+    run('heroX = 240; hurtTimer = 99');
+    wait(0.8);
+    assert.equal(run('boss.swings.length'), 1, 'the time to step out');
+    wait(0.15);
+    assert.equal(run('boss.swings.length'), 0);
+    assert.ok(Math.abs(lands() - 256) < 1);
     until('walk');
-    assert.equal(run('total'), 1);
     force('lance');
     wait(1.2);
     assert.equal(run('boss.act'), 'walk');
@@ -344,26 +356,21 @@ test('without barricades a single slash, at any health; then a pause to breathe'
   }
 });
 
-test('with barricades standing he throws one slash for each, brings them all down and does not wound the ranger', () => {
-  for (const down of [[], [0], [1]]) {
-    for (const x of [4, 143, 282]) {
-      const { run, until, force, wait } = dravok({ hp: 15 });
-      run(`buildWalls(); for (const i of ${JSON.stringify(down)}) damageWall(walls[i], 5)`);
-      force('slash');
-      until('windup');
-      run(
-        `boss.x = ${x}; hurtTimer = 0; lives = 3; total = 0; swing = ((old) => (wall) => { old(wall); total++; })(swing)`,
-      );
-      until('strike');
-      run('hurtTimer = 0');
-      force('lance');
-      wait(2.2);
-      assert.equal(run('total'), 2 - down.length);
-      assert.equal(run('walls.some((k) => k.hp > 0)'), false, `from ${x}, on the ground ${down}`);
-      assert.equal(run('boss.slashes.length'), 0);
-      assert.equal(run('lives'), 3);
-      assert.equal(run('fireballs.length'), 0, 'the ranger has time to breathe');
+test('whoever keeps moving dodges both slashes, whoever stands still in the open is hit', () => {
+  for (const [dodge, lives] of [
+    [true, 3],
+    [false, 2],
+  ]) {
+    const { run, until, force, wait } = dravok();
+    force('slash');
+    until('strike');
+    run('hurtTimer = 0; heroX = 144; pickKnightMove = () => "lance"');
+    for (let i = 0; i < 60 * 2.2; i++) {
+      if (dodge) run('heroX = Math.min(288, heroX + 70 / 60)');
+      run('hurtTimer -= 1 / 60; lives = Math.max(2, lives)');
+      wait(1 / 60);
     }
+    assert.equal(run('lives'), lives);
   }
 });
 

@@ -292,13 +292,11 @@ test('it copies Gorm: the arms can be hit and count for the strings, the boulder
   assert.equal(run('boss.act'), 'stunned');
 });
 
-test('the copied stomp crushes the barricade for 20 s', () => {
+test('the copied stomp crushes the barricade', () => {
   const { run, until } = mimeth({ form: 'gorm' });
-  run(
-    "walls = [{ x: heroX, y: WALL_Y, w: WALL_W, h: WALL_H, hp: WALL_HP, back: 0 }]; startGormMove('pound')",
-  );
+  run("walls = [newWall(heroX)]; startGormMove('pound')");
   until('planted');
-  assert.equal(run('walls[0].hp <= 0 && walls[0].back > 19'), true);
+  assert.equal(run('walls[0].hp === 0'), true);
 });
 
 test("Morvane with Gorm's hands: two boulders at a time, then it vanishes", () => {

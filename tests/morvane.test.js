@@ -115,7 +115,7 @@ test('he attacks with the skulls he has: the more there are, the more flames; wh
     }
     assert.equal(run('fired.length'), flames, `${skulls} skulls`);
     assert.equal(run('fired[0].vy'), speed);
-    assert.equal(run('fired[0].force'), 2.5);
+    assert.equal(run('fired[0].force'), 2);
     assert.ok(open);
   }
 });
@@ -211,7 +211,7 @@ test('the whole wall wounds; a barricade shelters and loses a hit', () => {
   safe.run('hurtTimer = 0; boss.clock = -99; heroX = 64');
   safe.wait(4.5);
   assert.equal(safe.run('lives'), 3);
-  assert.equal(safe.run('walls.map((k) => k.hp).join()'), '4,4');
+  assert.equal(safe.run('walls.map((k) => k.hp).join()'), '9,9');
 });
 
 test('the Vice leaves the gap under him safe, wounds outside and does not touch the barricades', () => {
@@ -239,7 +239,7 @@ test('the Vice leaves the gap under him safe, wounds outside and does not touch 
     until('fade');
     assert.equal(run('boss.vise'), null);
     assert.ok(run('boss.archers.every((o) => !o.down)'));
-    assert.equal(run('walls.map((k) => k.hp).join()'), '5,5');
+    assert.equal(run('walls.map((k) => k.hp).join()'), '10,10');
   }
 });
 

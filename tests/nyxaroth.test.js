@@ -231,7 +231,7 @@ test('three fireballs; the ground burns where they land, for a second and a half
   assert.equal(run('boss.burning.length'), 0);
 });
 
-test('the breath sweeps three quarters of the field: it wounds in the open, a barricade shelters and gives way afterwards', () => {
+test('the breath sweeps three quarters of the field: it wounds in the open, a barricade shelters and wears afterwards', () => {
   const open = nyxaroth();
   open.run('walls = []; heroX = 30');
   open.force('inhale'); // from the left edge
@@ -245,11 +245,17 @@ test('the breath sweeps three quarters of the field: it wounds in the open, a ba
   far.wait(4);
   assert.equal(far.run('lives'), 3, 'the last quarter is safe');
   const behind = nyxaroth();
-  behind.run('heroX = 74; walls[0].hp = 2.5');
+  behind.run('heroX = 74');
   behind.force('inhale');
   behind.wait(4);
   assert.equal(behind.run('lives'), 3, 'sheltered');
-  assert.equal(behind.run('walls[0].hp'), 0, 'then it falls');
+  assert.equal(behind.run('walls[0].hp'), 6, 'then two stones fall');
+  const holed = nyxaroth();
+  holed.run('heroX = 81; walls[0].stones = [2, 0, 0, 0, 2]');
+  holed.force('inhale');
+  holed.wait(4);
+  assert.equal(holed.run('lives'), 2, 'through the hole it wounds');
+  assert.equal(holed.run('walls[0].hp'), 0, 'one sweep, one blow');
 });
 
 test('from half health the lava bursts where the ranger was, after a long warning', () => {
@@ -319,7 +325,7 @@ test('the wind pushes the ranger and bends his arrows, without making him walk',
   assert.equal(run('fireballs[0].force'), 0.5);
 });
 
-test('the dive: off the screen, the shadow, then it wounds whoever stands still and brings down the barricades', () => {
+test('the dive: off the screen, the shadow, then it wounds whoever stands still and brings down the stones it touches', () => {
   const { run, force, until, wait } = nyxaroth({ flying: true });
   run('heroX = 60');
   force('climb');
@@ -329,7 +335,8 @@ test('the dive: off the screen, the shadow, then it wounds whoever stands still 
   run('hurtTimer = 0');
   wait(1.8);
   assert.equal(run('lives'), 2);
-  assert.equal(run('walls.map((k) => k.hp).join()'), '0,5');
+  assert.equal(run('walls[0].stones.join()'), '0,0,0,0,2');
+  assert.equal(run('walls[1].hp'), 10);
   assert.equal(run('state'), 'play');
   until('glide');
   until('rest');
