@@ -578,8 +578,8 @@ const ROAD_TO_NYXAROTH = (() => {
     }
   }
 
-  function embers(T) {
-    for (let i = 0; i < 46; i++) {
+  function embers(T, count = 46) {
+    for (let i = 0; i < count; i++) {
       const x = X0 + ((i * 151 + Math.sin(T / 700 + i) * 10 + 4000) % WIDE),
         y = 400 - ((i * 67 + T * 0.018 * (1 + (i % 3))) % 400);
       box(i % 3 ? '#d8541e' : '#ffb12a', x | 0, y | 0, i % 4 ? 1 : 2, i % 4 ? 1 : 2);
@@ -1265,31 +1265,6 @@ const ROAD_TO_NYXAROTH = (() => {
     embers(T);
   }
 
-  /** Dragon egg: scales and lit cracks */
-  function egg(p, x, y, s, amb) {
-    const E = dim(['#2a1020', '#4a1c30', '#6e2c40', '#9a4a54'], 0.08, amb);
-    p.ball(x, y - s * 0.75, s * 0.78, s, E);
-    for (let j = 0; j < 4; j++)
-      for (let i = -2; i <= 2; i++) {
-        const a = x + i * s * 0.28 + (j % 2) * s * 0.14,
-          b = y - s * 1.35 + j * s * 0.36;
-        if (((a - x) / (s * 0.66)) ** 2 + ((b - y + s * 0.75) / (s * 0.85)) ** 2 < 1) {
-          p.line(a - 2, b, a, b + 2, E[0]);
-          p.line(a, b + 2, a + 2, b, E[0]);
-        }
-      }
-    const c = [
-      [-0.1, -1.6],
-      [0.1, -1.2],
-      [-0.15, -0.95],
-      [0.12, -0.6],
-    ];
-    for (let i = 1; i < c.length; i++)
-      p.line(x + c[i - 1][0] * s, y + c[i - 1][1] * s, x + c[i][0] * s, y + c[i][1] * s, '#ff9030');
-    p.line(x + 0.1 * s, y - 1.2 * s, x + 0.4 * s, y - 1.05 * s, '#ff9030');
-    p.ball(x - s * 0.3, y - s * 1.2, s * 0.14, s * 0.22, [E[3]], false);
-  }
-
   function coins(p, r, x, y, w, h, G, n) {
     for (let i = 0; i < n; i++) {
       const a = r() * 2 - 1,
@@ -1300,9 +1275,9 @@ const ROAD_TO_NYXAROTH = (() => {
 
   // ----- The crater's lava: it flows and boils. Drawn on a strip of its own, cut out where the nest and the rocks cover it -----
 
-  const LAVA_TOP = 266; // the strip starts above the lava, to leave room for the splashes
+  const LAVA_TOP = 280; // the strip starts just above the lava
   const LAVA_SHORE = 284;
-  const LAVA_H = 40;
+  const LAVA_H = 26;
   const lavaStrip = lazy(() => {
     const strip = document.createElement('canvas');
     strip.width = WIDE;
@@ -1352,7 +1327,7 @@ const ROAD_TO_NYXAROTH = (() => {
     box(color, (x | 0) + 3, y + sway + tall, w - 11, 1);
   }
 
-  /** A bubble swells, bursts and throws three drops; each time somewhere else */
+  /** A bubble swells, bursts and leaves a ring; each time somewhere else. No drops: too many particles (Claudio) */
   function bubble(T, i) {
     const life = 1500 + ((i * 370) % 1400),
       turn = Math.floor((T + i * 613) / life),
@@ -1377,11 +1352,6 @@ const ROAD_TO_NYXAROTH = (() => {
         box('#ffd834', x + ring - 4, y, 4, 1);
         box('#ffd834', x - ring + 4, y + 1, ring * 2 - 8, 1);
       }
-      for (const side of [-1, 0, 1]) {
-        const rise = (big * 9 + side * 4) * u * (1 - u) * 1.6;
-        if (u < 0.95)
-          box(side ? '#ffb12a' : '#fff0a0', Math.round(x + side * u * 9), Math.round(y - 1 - rise), 2, 2);
-      }
     }
   }
 
@@ -1396,7 +1366,7 @@ const ROAD_TO_NYXAROTH = (() => {
     }
     for (let i = 0; i < 46; i++) drift(T, i, i % 3 ? '#ffc040' : '#f08a28', 1 + (i % 2));
     for (let i = 0; i < 26; i++) drift(T, i + 50, i % 4 ? '#a83418' : '#6e1c14', 2);
-    for (let i = 0; i < 58; i++) bubble(T, i);
+    for (let i = 0; i < 22; i++) bubble(T, i);
   }
 
   function craterLive(T) {
@@ -1414,13 +1384,18 @@ const ROAD_TO_NYXAROTH = (() => {
       g.drawImage(strip, X0, LAVA_TOP);
     }
     glints(T);
-    embers(T);
+    embers(T, 20);
   }
 
   /** The gold winks here and there */
   function glints(T) {
     const spots = [
       [84, 296],
+      [12, 307],
+      [38, 304],
+      [286, 306],
+      [306, 300],
+      [262, 309],
       [214, 300],
       [128, 303],
       [180, 308],
@@ -1624,53 +1599,270 @@ const ROAD_TO_NYXAROTH = (() => {
     p.line(x, y - 8, x, y - 6, K);
   }
 
+  /** Tall two-handled vase with a painted band */
+  function vase(p, x, y, G, stone) {
+    for (const e of [-1, 1]) {
+      p.line(x + e * 4, y - 27, x + e * 10, y - 24, G[1], 2);
+      p.line(x + e * 10, y - 24, x + e * 9, y - 16, G[1], 2);
+    }
+    p.ball(x, y - 12, 10, 11, G);
+    PG(
+      p,
+      [
+        [x - 4, y - 21],
+        [x + 4, y - 21],
+        [x + 3, y - 29],
+        [x - 3, y - 29],
+      ],
+      G,
+    );
+    p.ball(x, y - 30, 5.5, 1.8, G);
+    p.line(x - 4, y - 30, x + 4, y - 30, G[0]);
+    PG(
+      p,
+      [
+        [x - 10, y - 15],
+        [x + 10, y - 15],
+        [x + 10, y - 9],
+        [x - 10, y - 9],
+      ],
+      [stone[0]],
+    );
+    for (const a of [-7, -2, 3])
+      PG(
+        p,
+        [
+          [x + a, y - 10],
+          [x + a + 2.5, y - 14],
+          [x + a + 5, y - 10],
+        ],
+        [G[3]],
+      );
+  }
+
+  /** Golden dragon on a pedestal, with ruby eyes; s: size */
+  function goldDragon(p, x, y, G, stone, s = 1) {
+    const at = (list, e = 1) =>
+      PG(
+        p,
+        list.map(([a, b]) => [x + a * e * s, y - b * s]),
+        G,
+      );
+    for (const e of [-1, 1]) {
+      at(
+        [
+          [4, 20],
+          [8, 33],
+          [17, 30],
+          [15, 25],
+          [16, 19],
+          [12, 19],
+          [11, 13],
+          [5, 11],
+        ],
+        e,
+      );
+      for (const [a, b] of [
+        [15, 25],
+        [12, 19],
+      ])
+        p.line(x + 8 * e * s, y - 31 * s, x + a * e * s, y - b * s, G[1]);
+    }
+    p.ball(x, y - 12 * s, 6.5 * s, 8 * s, G);
+    for (const k of [0, 3, 6]) p.line(x - 3 * s, y - (15 - k) * s, x + 3 * s, y - (15 - k) * s, G[0]);
+    p.limb(x, y - 18 * s, 3.6 * s, x, y - 25 * s, 3.2 * s, G);
+    for (const e of [-1, 1]) p.limb(x + e * 3 * s, y - 30 * s, 1.6 * s, x + e * 6 * s, y - 38 * s, 0.6, G);
+    at([
+      [-5, 32],
+      [5, 32],
+      [3, 23],
+      [-3, 23],
+    ]);
+    p.dot(x - 2 * s, y - 29 * s, stone[1], 2);
+    p.dot(x + 3 * s, y - 29 * s, stone[1], 2);
+    RC(p, x - 10 * s, y - 5 * s, 20 * s, 5 * s, G);
+    RC(p, x - 12 * s, y - 1, 24 * s, 4, G);
+  }
+
+  /** Bars of gold, stacked */
+  function ingots(p, x, y, G) {
+    for (const [a, b] of [
+      [-15, 0],
+      [0, 0],
+      [15, 0],
+      [-7.5, -7],
+      [7.5, -7],
+      [0, -14],
+    ]) {
+      PG(
+        p,
+        [
+          [x + a - 7, y + b],
+          [x + a - 5, y + b - 6],
+          [x + a + 5, y + b - 6],
+          [x + a + 7, y + b],
+        ],
+        [G[1], G[2], G[3]],
+      );
+      p.line(x + a - 4, y + b - 5, x + a + 4, y + b - 5, G[3]);
+      p.line(x + a - 2, y + b - 2, x + a + 2, y + b - 2, G[0]);
+    }
+  }
+
+  /** Dragon egg: pointed at the top, overlapping scales; tilt leans it; crack: lit from inside, 0 none, 1 or 2 which one */
+  function scalyEgg(p, x, y, s, tilt, amb, hue, crack = 0) {
+    const E = dim(hue, 0.06, amb),
+      [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
+    // design coordinates: base at 0, tip at -2.1, half width 0.78
+    const at = (a, b) => [x + (a * cos - b * sin) * s, y + (a * sin + b * cos) * s];
+    const half = (b) => {
+      const t = b < -0.8 ? (b + 0.8) / -1.35 : (b + 0.8) / 0.82;
+      return 0.8 * Math.sqrt(Math.max(0, 1 - t * t)) * (b < -0.8 ? 1 - 0.3 * t * t : 1);
+    };
+    const side = Array.from({ length: 15 }, (_, i) => -2.1 + (i * 2.1) / 14);
+    PG(p, [...side.map((b) => at(half(b), b)), ...side.reverse().map((b) => at(-half(b), b))], [E[1]]);
+    // from the base up: every row rests on the one below
+    const step = 3.6 / s;
+    for (let b = -0.12, row = 0; b > -1.95; b -= step, row++)
+      for (let a = -0.8 + (row % 2) * step * 0.6; a < 0.8; a += step * 1.2) {
+        const room = half(b) - Math.abs(a);
+        if (room < 0.1) continue;
+        // light from the top left
+        const light = -a * 0.9 - (b + 1) * 0.55,
+          tone = light > 0.62 ? 3 : light > -0.1 ? 2 : 1,
+          [u, v] = at(a, b);
+        p.ball(u, v, 2.5, 2.7, [E[0]], false);
+        p.ball(u, v - 0.8, 2, 2, [E[tone]], false);
+        if (tone === 3) p.dot(u - 0.5, v - 1.6, E[4]);
+      }
+    if (!crack) return;
+    const paths =
+      crack === 1
+        ? [
+            [
+              [-0.3, -1.62],
+              [-0.08, -1.36],
+              [-0.24, -1.12],
+              [0.08, -0.86],
+              [-0.02, -0.66],
+            ],
+            [
+              [-0.08, -1.36],
+              [0.24, -1.2],
+              [0.3, -1.02],
+            ],
+          ]
+        : [
+            [
+              [0.34, -1.4],
+              [0.1, -1.16],
+              [0.26, -0.9],
+              [0.06, -0.7],
+            ],
+            [
+              [0.1, -1.16],
+              [-0.16, -1.06],
+            ],
+          ];
+    for (const path of paths)
+      for (let i = 1; i < path.length; i++) p.line(...at(...path[i - 1]), ...at(...path[i]), '#5e1410', 3);
+    for (const path of paths)
+      for (let i = 1; i < path.length; i++) p.line(...at(...path[i - 1]), ...at(...path[i]), '#ff8a28');
+    for (const path of paths) for (const q of path.slice(1, -1)) p.dot(...at(...q), '#ffe08a');
+  }
+
+  /** The clutch: five eggs close together, in a ring of charred branches */
+  function clutch(p, r, x, y, amb) {
+    const WINE = ['#210a18', '#4a1a2c', '#75293c', '#a04a50', '#d08070'],
+      PLUM = ['#190c22', '#362040', '#573260', '#805082', '#b488a8'],
+      wood = dim(T_BARK, 0.24, amb);
+    for (const [a, b, c, d] of [
+      [-38, 4, -30, -14],
+      [36, 5, 33, -13],
+      [-32, 6, -42, -8],
+      [30, 6, 43, -7],
+    ])
+      p.limb(x + a, y + b, 2.6, x + c, y + d, 1, wood);
+    scalyEgg(p, x - 16, y - 4, 17, -0.2, amb, PLUM);
+    scalyEgg(p, x + 18, y - 4, 15, 0.26, amb, PLUM, 2);
+    scalyEgg(p, x + 1, y, 21, 0.03, amb, WINE, 1);
+    scalyEgg(p, x - 20, y + 6, 12.5, -0.34, amb, WINE, 2);
+    scalyEgg(p, x + 20, y + 6, 11, 0.4, amb, WINE);
+    for (let i = 0; i < 11; i++) {
+      const a = -40 + i * 7.6,
+        dip = 7 - (a / 40) ** 2 * 5;
+      p.limb(
+        x + a,
+        y + dip + int(r, 0, 2),
+        2.2,
+        x + a + int(r, 12, 18) * (i % 2 ? 1 : -1),
+        y + dip - int(r, 1, 6),
+        1,
+        wood,
+      );
+      if (i % 4 === 1) p.dot(x + a, y + dip - 1, '#ff9030', 2);
+    }
+  }
+
   function hoard(p, r, m, G, amb) {
+    if (m + 200 < X0 || m - 200 > X1) return; // a copy out of the scene
     const RUBY = ['#5e1022', '#c02c40', '#ff8a8a'],
       SAPPHIRE = ['#1c3a7a', '#3a70d0', '#a8d0ff'],
       EMERALD = ['#0e4a30', '#2a9a5a', '#a0f0b0'],
       AMETHYST = ['#3a1c60', '#7a44b8', '#d0a8f8'],
       red = dim(T_RED, 0.12, amb);
-    // the heap: base, then coins laid one over the other from the top down
-    const top = (a) => 316 - 26 * Math.sqrt(Math.max(0, 1 - a * a)) - 2 * Math.sin(a * 9);
+    // the heap runs from one side of the scene to the other: high under the eggs, in low dunes at the sides, where the
+    // lava stays in sight. It repeats every 380, so its ends meet
+    const top = (x) =>
+      304 -
+      12 * Math.exp(-((x / 52) ** 2)) -
+      9 * Math.exp(-(((x - 96) / 34) ** 2)) +
+      2.2 * Math.cos((x * Math.PI) / 38) +
+      1.4 * Math.sin((x * Math.PI) / 19);
     const outline = [];
-    for (let i = 0; i <= 16; i++) outline.push([m - 104 + i * 13, top(-1 + i / 8)]);
-    // what stands behind and sinks into the gold
-    sword(p, m - 84, 306, -12, G, RUBY);
-    sword(p, m + 100, 308, 13, G, SAPPHIRE);
-    goblet(p, m + 50, 298, G, EMERALD);
-    PG(p, [...outline, [m + 104, 318], [m - 104, 318]], [G[1]]);
-    for (let y = 290; y < 318; y += 3)
-      for (let x = -100 + ((y / 3) % 2) * 3; x < 102; x += 6) {
+    for (let x = -190; x <= 190; x += 10) outline.push([m + x, top(x)]);
+    // what stands behind and sinks into the gold. Nothing is mirrored: weapons to the left, the great pieces to the right
+    sword(p, m - 92, 307, -12, G, RUBY);
+    goblet(p, m - 117, 307, G, EMERALD);
+    goldDragon(p, m + 112, 301, G, RUBY, 1.1);
+    vase(p, m + 146, 307, G, SAPPHIRE);
+    goblet(p, m + 177, 308, G, AMETHYST);
+    PG(p, [...outline, [m + 190, 319], [m - 190, 319]], [G[1]]);
+    for (let y = 289; y < 320; y += 3)
+      for (let x = -190 + ((y / 3) % 2) * 3; x < 190; x += 6) {
         const yy = y + int(r, -1, 1);
-        if (yy > top(x / 104) + 1) coin(p, m + x + int(r, -1, 1), yy, G, r() < 0.3);
+        if (yy > top(x) + 1) coin(p, m + x + int(r, -1, 1), yy, G, r() < 0.3);
       }
-    crown(p, m - 74, 304, G, red, [RUBY, SAPPHIRE, EMERALD]);
-    roundShield(p, m - 50, 301, G, red);
-    chest(p, r, m + 76, 313, G, amb);
-    pile(p, m + 50, 312, 4, G);
-    pile(p, m + 41, 314, 2, G);
-    pile(p, m - 93, 316, 3, G);
-    for (const [x, y, s] of [
-      [-28, 302, 14],
-      [30, 303, 14],
-      [0, 296, 19],
-    ])
-      egg(p, m + x, y, s, amb);
-    // a string of pearls slides down between the eggs
-    for (let i = 0; i <= 12; i++) {
-      const a = i / 12,
-        [x, y] = [Math.round(m - 19 + a * 38), Math.round(302 + Math.sin(a * Math.PI) * 9)];
+    ingots(p, m - 150, 314, G);
+    crown(p, m - 72, 306, G, red, [RUBY, SAPPHIRE, EMERALD]);
+    roundShield(p, m - 48, 304, G, red);
+    chest(p, r, m + 74, 310, G, amb);
+    pile(p, m - 176, 315, 3, G);
+    pile(p, m - 105, 315, 2, G);
+    pile(p, m + 50, 313, 3, G);
+    pile(p, m + 128, 313, 5, G);
+    pile(p, m + 137, 315, 3, G);
+    pile(p, m + 166, 316, 2, G);
+    clutch(p, r, m, 303, amb);
+    // a string of pearls spills out of the chest
+    for (let i = 0; i <= 11; i++) {
+      const a = i / 11,
+        [x, y] = [Math.round(m + 82 + a * 34), Math.round(298 + Math.sin(a * 2.4) * 15)];
       p.dot(x, y + 1, '#7a6a5a', 3);
       p.dot(x, y, '#f4eee0', 2);
     }
     for (const [x, y, s, ramp] of [
-      [-62, 311, 3.4, SAPPHIRE],
-      [-36, 311, 3, EMERALD],
-      [-12, 306, 3, AMETHYST],
-      [20, 309, 3.4, RUBY],
-      [34, 311, 2.8, SAPPHIRE],
-      [-82, 312, 2.8, AMETHYST],
-      [60, 315, 2.8, EMERALD],
+      [-62, 314, 3.4, SAPPHIRE],
+      [-30, 316, 3, EMERALD],
+      [-84, 313, 2.8, AMETHYST],
+      [-128, 313, 3.2, RUBY],
+      [-184, 313, 2.8, AMETHYST],
+      [36, 315, 3, RUBY],
+      [60, 316, 2.8, EMERALD],
+      [98, 304, 3.4, AMETHYST],
+      [104, 315, 3, RUBY],
+      [158, 314, 3.4, EMERALD],
+      [182, 314, 2.8, SAPPHIRE],
     ])
       gem(p, m + x, y, s, ramp);
   }
@@ -1750,7 +1942,8 @@ const ROAD_TO_NYXAROTH = (() => {
               if (i % 4 === 1) p.dot(ex, ey, '#ff9030', 2);
             }
           }
-          coins(p, r, m, 317, 84, 7, G, 44);
+          coins(p, r, m - 95, 321, 95, 6, G, 34);
+          coins(p, r, m + 95, 321, 95, 6, G, 34);
         });
       },
       K,
@@ -1765,15 +1958,7 @@ const ROAD_TO_NYXAROTH = (() => {
     yield* layer(
       (p) => {
         rep((d) => {
-          // rock fangs at the sides
-          for (const [a, h, w] of [
-            [-30, 236, 34],
-            [-60, 170, 24],
-          ]) {
-            crag(p, r, d + a, 332, w, h, V);
-          }
           ribs(p, d + 70, 357, 0.95, B);
-          dragonSkull(p, d + 278, 355, 1.25, B, -1);
           for (const [x, w] of [
             [30, 20],
             [222, 16],

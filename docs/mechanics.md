@@ -47,7 +47,7 @@ One scene per wave, three per boss: two on the way and the lair. Approved by Cla
 
 - **In the distance you only see the place that comes right after.** What lies beyond is discovered later. Exception: the mirrors do not show the volcano (Claudio, 2026-12-26: no volcano there); the middle one holds the faceless jester.
 - Graveyard, ruined chapel, crypt, mirrors and the three Nyxaroth scenes were redrawn on 2026-12-26 at Claudio's request, waiting for his approval.
-- **Crater** (Claudio, 2026-12-26): no trickles of lava on the rocks; the lava behind the nest flows and boils (`craterLive`), on a strip cut out where nest and rocks cover it; rich, detailed hoard (`hoard`). `front` draws the nest again, for what falls into the lava behind it.
+- **Crater** (Claudio, 2026-12-26): no trickles of lava on the rocks; the lava behind the nest flows and boils (`craterLive`), on a strip cut out where nest and rocks cover it; rich, detailed hoard (`hoard`) from one side of the scene to the other, asymmetric, with a single sword; the five eggs huddle in one clutch (`clutch`); no giant skull. `front` draws the nest again, for what falls into the lava behind it.
 - 24 waves, one scene each. The placeholder dragon is in the crater.
 - Foot height: 118 for Grizzak's walkway, Kaelen's walls and the ledges of the throne room, crypt, heart of the mountain and mirrors. Bosses of those lairs must be drawn there. Nyxaroth's crater has no ledge.
 - No decoration that could be mistaken for shots, bonuses or targets.
@@ -542,7 +542,7 @@ Names and order are approved. Nyxaroth is still to be programmed.
 ### Nyxaroth, to be programmed
 **90 hits, plus 32 of armour.** Does not dodge. The only boss with real armour, which breaks piece by piece (Claudio). About 100 s, the hardest boss, but every attack is announced. The old drawing in `js/art/nyxaroth.js` is to be replaced: the new one was approved by Claudio on 2026-12-26 (slender, short horns).
 
-**Agreed with Claudio (2026-12-26):** armour that falls apart under the hits; damage only where there is no armour; half damage on the wings; first phase standing still on a column at the centre of the arena; without armour he flies and lets out all his fury; in flight the wings beat and the hind legs are stretched; legs close together, one paw more bent than the other, both seated and in flight (in flight the bent one comes forward, knee toward us). The rest is Claude's proposal, waiting for his approval.
+**Agreed with Claudio (2026-12-26):** armour that falls apart under the hits; damage only where there is no armour; half damage on the wings; first phase standing still on a column at the centre of the arena; without armour he flies and lets out all his fury; in flight the wings beat and the hind legs are stretched; seated, the tail hangs over the edge of the column; legs close together, one paw more bent than the other, both seated and in flight (in flight the bent one comes forward, knee toward us, and the arms are held differently: one folded, one reaching out). The rest is Claude's proposal, waiting for his approval.
 
 - **Approach:** armour as four targets with their own hits, like Gorm's arms. Rejected: one armour bar (you would not aim), and armour tied to health thresholds (pieces would fall without being hit).
 - **Entrance:** the music stops, a shadow of wings crosses the field twice; he lands on the column, closes the wings and roars. Then announcement and music. Nobody can strike.
@@ -559,7 +559,7 @@ He does not move. Wings folded: arrows pass behind them, otherwise they would be
 
 - An arrow on a piece takes one hit off it, no health, and keeps the combo. At half its hits the piece cracks from the point of impact; at the last one the cracks flash, it breaks into shards and the shards crumble into grains (Claudio: no piece may fall whole or split in two). The explosive arrow takes 4 hits off the piece it touches.
 - Where a piece has fallen the damage is full.
-- **Take-off:** when all four pieces are gone, or at 60 hits of health: what is left of the armour bursts off, he roars, opens the wings and the column cracks and collapses block by block into the lava (1.5 s, nobody can strike).
+- **The wrath (asked by Claudio, about 4.5 s, nobody can strike):** when all four pieces are gone, or at 60 hits of health (what is left of the armour crumbles then). Arrows in flight vanish and the ranger cannot shoot. He lowers his head on his bare chest, roars with open wings while the arena shakes, draws in his breath with belly and throat glowing, and spits fire at the screen until it fills it. The fire opens from the centre and he is in flight; under him the column cracks and collapses block by block into the lava.
 - Pauses 1 s. Fireballs 40, breath 30, geysers 30.
 
 #### Phase 2: the fury
