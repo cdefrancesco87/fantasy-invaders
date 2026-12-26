@@ -22,10 +22,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
       pages: write
     steps:
+      # The deploy key is the only one the "published" ruleset lets through: nobody pushes there by hand
       - uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.PUBLISH_KEY }}
       - name: Stamp and push the published branch
         run: |
           version=$(git rev-parse --short HEAD)
