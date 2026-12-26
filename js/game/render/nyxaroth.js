@@ -283,7 +283,6 @@ function drawColumn() {
 
 const HOT = ['#a02c08', '#e8641a', '#ffb12a', '#fff0a0']; // fire and eyes
 const lights = new WeakMap();
-const shadows = new WeakMap();
 
 /** Only what gives light in a drawing: eyes, throat, jaws */
 function lightOf(image) {
@@ -299,24 +298,6 @@ function lightOf(image) {
     lights.set(image, canvas);
   }
   return lights.get(image);
-}
-
-/** The silhouette of a drawing, in one colour */
-function shadeOf(image, color) {
-  if (!shadows.has(image)) shadows.set(image, new Map());
-  const kept = shadows.get(image);
-  if (!kept.has(color)) {
-    const { width, height } = image;
-    const canvas = document.createElement('canvas');
-    Object.assign(canvas, { width, height });
-    const pen = canvas.getContext('2d');
-    pen.drawImage(image, 0, 0);
-    pen.globalCompositeOperation = 'source-in';
-    pen.fillStyle = color;
-    pen.fillRect(0, 0, width, height);
-    kept.set(color, canvas);
-  }
-  return kept.get(color);
 }
 
 /** How dark it is now: the explosive arrow brings the light back for a while, and his last hit for good */

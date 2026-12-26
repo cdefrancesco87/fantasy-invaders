@@ -20,7 +20,7 @@ function draw() {
   // the boulder about to break loose shakes
   for (const f of foes)
     drawSprite(
-      FOE_ART[shielded(f) ? 'guardup' : f.kind][walkFrame],
+      foeArt(f),
       f.x - 4 + (f === rollNext?.f || f === hatch?.f ? Math.sin(T / 25) * 2 : 0),
       f.y - 3,
     );
@@ -32,20 +32,10 @@ function draw() {
     drawSprite(FOE_ART.boulder[0], -15, -15);
     g.restore();
   }
-  if (sling && Math.floor(T / 90) % 2) glow(sling.f.x + 11, sling.f.y + 11, 16, 'rgba(255,220,120,.85)');
-  if (shardCaster && Math.floor(T / 90) % 2)
-    glow(shardCaster.f.x + 11, shardCaster.f.y + 11, 16, 'rgba(200,140,255,.8)');
-  // The copy about to echo lights up white
-  if (echo && Math.floor(T / 90) % 2) glow(echo.f.x + 11, echo.f.y + 11, 16, 'rgba(235,230,255,.85)');
-  if (hatch && Math.floor(T / 90) % 2) glow(hatch.f.x + 11, hatch.f.y + 11, 16, 'rgba(255,170,40,.85)');
+  drawWindups();
   for (const d of divers) drawSprite(FOE_ART.wyrmling[walkFrame], d.x - 5, d.y - 5);
   if (breath) drawBreath();
-  // Before the wall the macemen's maces flash
-  if (maceWall && Math.floor(T / 90) % 2)
-    for (const { f } of maceWall.list) if (foes.includes(f)) glow(f.x, f.y + 20, 9, 'rgba(255,220,120,.8)');
   for (const b of blobs) drawSprite(FOE_ART.blob[walkFrame], b.x - 2, b.y - 3);
-  // Before the flames the archer lights up
-  if (barrage && Math.floor(T / 90) % 2) glow(barrage.f.x + 11, barrage.f.y + 11, 16, 'rgba(120,255,80,.75)');
   if (boss) drawBossFight();
   else if (fallen?.last) drawFinale(fallen.last, clearTime);
   for (const imp of imps) {
@@ -90,6 +80,65 @@ function draw() {
     winScreen('won', score, best, beaten);
     drawParticles();
   }
+}
+
+const foeArt = (f) => FOE_ART[shielded(f) ? 'guardup' : f.kind][walkFrame];
+
+const RIM = [
+  [-2, 0],
+  [2, 0],
+  [0, -2],
+  [0, 2],
+  [-1, -1],
+  [1, 1],
+  [-1, 1],
+  [1, -1],
+];
+
+/** Whoever in the horde is about to attack: [who, seconds left, how long its warning lasts] */
+const windups = () =>
+  [
+    [sling, SLING_WARN],
+    [barrage, BARRAGE_WARN],
+    [shardCaster, SHARD_WARN],
+    [rollNext, ROLL_WARN],
+    [echo, ECHO_WARN],
+    [hatch, HATCH_WARN],
+  ]
+    .filter(([move]) => move)
+    .map(([{ f, t }, total]) => [f, t, total])
+    .concat(maceWall ? maceWall.list.map(({ f, at }) => [f, at - maceWall.t, MACE_WARN]) : [])
+    .filter(([f, left, total]) => foes.includes(f) && left <= total);
+
+/** They all light up the same way: a rim in the colour of the alarm around the monster (Claudio, 2026-12-27) */
+function drawWindups() {
+  for (const [f, left, total] of windups()) {
+    const art = foeArt(f);
+    const x = f.x - 4 + (f === rollNext?.f || f === hatch?.f ? Math.sin(Date.now() / 25) * 2 : 0);
+    const rim = shadeOf(art, alarmColor(Math.max(0, total - left), total));
+    for (const [dx, dy] of RIM) drawSprite(rim, x + dx, f.y - 3 + dy);
+    drawSprite(art, x, f.y - 3);
+  }
+}
+
+const shadows = new WeakMap();
+
+/** The silhouette of a drawing, in one colour */
+function shadeOf(image, color) {
+  if (!shadows.has(image)) shadows.set(image, new Map());
+  const kept = shadows.get(image);
+  if (!kept.has(color)) {
+    const { width, height } = image;
+    const canvas = document.createElement('canvas');
+    Object.assign(canvas, { width, height });
+    const pen = canvas.getContext('2d');
+    pen.drawImage(image, 0, 0);
+    pen.globalCompositeOperation = 'source-in';
+    pen.fillStyle = color;
+    pen.fillRect(0, 0, width, height);
+    kept.set(color, canvas);
+  }
+  return kept.get(color);
 }
 
 /** One scene per wave; once the game is won you go back to the path of the start */

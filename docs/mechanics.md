@@ -581,6 +581,8 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 
 **One alarm for the whole game (Claudio, 2026-12-26, `js/game/alarm.js`):** every trap and every attack aimed at a spot has an exclamation mark above the place, over the barricades. It goes from yellow to red faster and faster (from 3 to 16 changes a second) and is red when it strikes. Used by Grizzak's traps, Vessara's drop, Kaelen's rain, Dravok's lancers, Gorm's fist, Nyxaroth's geysers, dive and breath, the crossbowman and the wyrmling's breath. The drawing on the ground belongs to each attack.
 
+**Who is about to attack (Claudio, 2026-12-27, `drawWindups`):** in the hordes slingers, macemen, archers, crystal golems, boulders, Mimeth's copies and eggs all warn the same way: a rim around the monster in the colours of the alarm, yellow to red faster and faster.
+
 **One fire for the whole game (Claudio, 2026-12-26):** every fire shot is a comet and every breath the same flame, all in `js/art/flames.js`: the shots of the hordes in every wave, the wyrmling's column in waves 22-23 (it leaves its jaws and bends down onto the marked strip), Nyxaroth's own. The green fire of Morvane and of his archers stays apart: it is made of souls.
 
 **No shot is a plain ball (Claudio, 2026-12-27, `js/art/items.js`):** what falls turns over as it does: squared rocks in Gorm's rockslide, flakes of plaster and brick under Dravok's horse, small stones from the goblins' slings. Venom is a drop with its tail.
