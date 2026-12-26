@@ -525,7 +525,7 @@ Title screen: the theme has an intro that does not repeat, then loops; it starts
 Notes are prepared 1 s ahead, so a momentary freeze of the phone leaves no holes.
 
 ## Sounds (`js/core/audio.js`, `js/core/chip.js`, `js/core/beast.js`)
-- Short effects: `playSound`, one oscillator. Boss voices: `chipSteps`, which imitates the NES chip (two square waves, a triangle, a noise). Nyxaroth's: `beastSteps`, in the manner of the SNES (moving filters, 16 kHz, 8 bits, short echo): Claudio rejected the chip ones on 2026-12-26 and asked for a roar halfway between "Titan" and "Predator" and a burst of fire halfway between "Flamethrower" and "Dragon's breath".
+- Short effects: `playSound`, one oscillator. Boss voices: `chipSteps`, which imitates the NES chip (two square waves, a triangle, a noise). Nyxaroth's: `beastSteps`, in the manner of the SNES (moving filters, 16 kHz, 8 bits, short echo): Claudio rejected the chip ones on 2026-12-26 and asked for a roar halfway between "Titan" and "Predator" and a burst of fire halfway between "Flamethrower" and "Dragon's breath"; both approved by him the same day.
 - Voices in the game: Grizzak's laugh (`playLaugh`), Vessara's roar (`playRoar`), Dravok's laugh (`playKnightLaugh`), the toll for Morvane (`playToll`), Gorm's roar (`playGolemRoar`), Nyxaroth's roar, breath and fireballs (`playDragonRoar`, `playBlaze`, `playPuff`). Kaelen has none of his own.
 
 ## Boss 8: Nyxaroth, the Wing of Night (`js/game/nyxaroth.js`)
