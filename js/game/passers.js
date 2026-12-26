@@ -110,9 +110,14 @@ function payGold(o) {
 function freeHeart(o) {
   o.dead = 1;
   heartLuck = 1; // enough for this wave
+  gainHeart(o.x + 11, o.y);
+}
+
+/** One more heart, seen rising from that point */
+function gainHeart(x, y) {
   lives = Math.min(MAX_LIVES, lives + 1);
-  notes.push({ x: o.x + 11, y: o.y, t: NOTE_TIME });
-  boom(o.x + 11, o.y + 11, '#ff5a64');
+  notes.push({ x, y, t: NOTE_TIME });
+  boom(x, y + 11, '#ff5a64');
   playSound(500, 0.5, 'triangle', 1500);
 }
 

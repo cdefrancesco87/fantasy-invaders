@@ -36,7 +36,7 @@ const STOKE_TIME = 0.9; // he draws in his breath
 const BLAZE_TIME = 1.1; // the fire fills the screen
 const PART_TIME = 0.95; // and opens from the centre
 
-const HATCH_AT = 60; // hits left when he calls his young: three eggs open
+const HATCH_AT = 70; // hits left when he calls his young: three eggs open
 const ERUPT_AT = 45; // and from here on the lava bursts out of the ground
 const NIGHT_AT = 30; // hits left when the crater goes dark
 const NIGHT_FALL = 1.2;
@@ -121,6 +121,7 @@ function enterNyxaroth() {
     h: 68,
     steel: ARMOUR_HITS,
     armour: Object.fromEntries(plates),
+    released: false, // the shot, since the scene to skip began
     hatched: 0, // how many eggs have opened
     young: [], // { x, y, t, hp, hurt, from, home, wait }
     flying: false,
@@ -152,7 +153,7 @@ function moveNyxaroth(dt) {
   if (boss.ruin !== null) boss.ruin += dt;
   for (const plate of Object.values(boss.armour)) if (plate.at !== null) plate.at += dt;
   boss.night = clamp(boss.night + (inNight() ? dt : -dt) / NIGHT_FALL, 0, 1);
-  if (NYX_SCENES[boss.act]) return NYX_SCENES[boss.act](was, dt);
+  if (NYX_SCENES[boss.act]) return wantsToSkip() ? skipScene() : NYX_SCENES[boss.act](was, dt);
   moveBurning(dt);
   moveGeysers(dt);
   moveYoung(dt);
@@ -160,6 +161,42 @@ function moveNyxaroth(dt) {
 }
 
 // ----- What happens by itself: entrance and wrath -----
+
+/** Once seen whole, each can be skipped with the shot. The save keys, and the poses that can be cut */
+const SCENES_SEEN = {
+  fantasyNyxEntrance: ['omen', 'land', 'fold', 'howl'],
+  fantasyNyxWrath: ['gloom', 'rage', 'kindle', 'blaze'],
+};
+const sceneNow = () => Object.keys(SCENES_SEEN).find((key) => SCENES_SEEN[key].includes(boss.act));
+const skippable = () => Boolean(sceneNow()) && load(sceneNow()) === 1;
+
+/** Whoever was already shooting must let go first, or the scene would vanish by mistake */
+function wantsToSkip() {
+  const pressed = keys.f || keys.u;
+  if (!pressed) boss.released = true;
+  return Boolean(pressed) && boss.released && skippable();
+}
+
+function skipScene() {
+  if (sceneNow() === 'fantasyNyxWrath') return takeOff();
+  boss.y = boss.base;
+  showNyxaroth();
+}
+
+function showNyxaroth() {
+  save('fantasyNyxEntrance', 1);
+  act('reveal');
+  bannerTimer = 1.8;
+  flash = 0.2;
+}
+
+/** Behind the fire he has taken off */
+function takeOff() {
+  save('fantasyNyxWrath', 1);
+  boss.flying = true;
+  boss.ruin = 0;
+  act('part');
+}
 
 const NYX_SCENES = {
   omen(was) {
@@ -180,10 +217,7 @@ const NYX_SCENES = {
   },
   howl() {
     if (boss.clock > 0.15 && boss.clock < HOWL_TIME - 0.2) quake = 0.05;
-    if (boss.clock < HOWL_TIME) return;
-    act('reveal');
-    bannerTimer = 1.8;
-    flash = 0.2;
+    if (boss.clock >= HOWL_TIME) showNyxaroth();
   },
   reveal() {
     if (boss.clock >= PROUD_TIME) act('rest');
@@ -207,10 +241,7 @@ const NYX_SCENES = {
   blaze(was) {
     quake = 0.05;
     for (let i = 0; i < 6; i++) if (passes(was, i * 0.18)) playThud(0.9 - i * 0.1);
-    if (boss.clock < BLAZE_TIME) return;
-    boss.flying = true; // behind the fire he has taken off
-    boss.ruin = 0;
-    act('part');
+    if (boss.clock >= BLAZE_TIME) takeOff();
   },
   part(was, dt) {
     for (const at of [0.2, 0.45, 0.7]) if (passes(was, at)) rumble(0.15, 0.8);
@@ -589,7 +620,7 @@ function breakPlate(name) {
   playSound(900, 0.45, 'square', 90);
 }
 
-/** The armour is all gone, and everything on the field stops */
+/** The armour is all gone, and everything on the field stops. Whoever has lost hearts gets one back */
 function startWrath() {
   if (boss.flying || entering()) return;
   boss.steel = 0;
@@ -597,7 +628,8 @@ function startWrath() {
   shots = [];
   fireballs = [];
   bomb = null;
-  Object.assign(boss, { burning: [], geysers: [], scorched: null, gaze: 0 });
+  Object.assign(boss, { burning: [], geysers: [], scorched: null, gaze: 0, released: false });
+  if (lives < START_LIVES) gainHeart(heroX + 16, HERO_Y - 14);
   act('gloom');
 }
 

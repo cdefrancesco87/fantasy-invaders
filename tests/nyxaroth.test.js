@@ -3,8 +3,8 @@ const assert = require('node:assert');
 const { loadGame } = require('./harness');
 
 /** Nyxaroth at wave 24, already on the column unless intro; flying: past the wrath, without armour */
-function nyxaroth({ intro = false, flying = false, hp } = {}) {
-  const game = loadGame();
+function nyxaroth({ intro = false, flying = false, hp, disk } = {}) {
+  const game = loadGame(disk);
   game.goto(24);
   const { run } = game;
   const until = (act) => {
@@ -130,6 +130,51 @@ test('without armour the wrath starts: nobody strikes, then he is in flight with
   assert.equal(run('entering()'), false);
 });
 
+test('the armour gives a heart back when it is gone, but only to whoever has lost some', () => {
+  for (const [before, after] of [
+    [1, 2],
+    [2, 3],
+    [3, 3],
+    [5, 5],
+  ]) {
+    const { run } = nyxaroth();
+    run(`lives = ${before}; notes = []; startWrath()`);
+    assert.equal(run('lives'), after);
+    assert.equal(run('notes.length'), after - before, 'and a heart is seen');
+  }
+});
+
+test('entrance and wrath can be skipped with the shot, from the second time on', () => {
+  const press = 'keys.f = 0; moveBoss(1 / 60); keys.f = 1; moveBoss(1 / 60); keys.f = 0';
+  const first = nyxaroth({ intro: true });
+  first.run(press);
+  assert.equal(
+    first.run('[boss.act, skippable()].join()'),
+    'omen,false',
+    'the first time it is watched whole',
+  );
+  first.until('rest');
+  first.run(`startWrath(); ${press}`);
+  assert.equal(first.run('boss.act'), 'gloom');
+  first.until('rest');
+
+  const again = nyxaroth({ intro: true, disk: first.disk }); // the page has been reloaded
+  assert.equal(again.run('skippable()'), true);
+  again.run('keys.f = 1; for (let i = 0; i < 30; i++) moveBoss(1 / 60)');
+  assert.equal(again.run('boss.act'), 'omen', 'a shot already held down does not count');
+  again.run(press);
+  assert.equal(again.run('boss.act'), 'reveal');
+  assert.equal(again.run('boss.y'), again.run('boss.base'));
+  assert.ok(again.run('bannerTimer') > 0);
+  assert.equal(again.run('skippable()'), false);
+  again.until('rest');
+  again.run('keys.f = 1; startWrath(); for (let i = 0; i < 30; i++) moveBoss(1 / 60)');
+  assert.equal(again.run('boss.act'), 'gloom');
+  again.run(press);
+  assert.equal(again.run('[boss.act, boss.flying, boss.ruin >= 0].join()'), 'part,true,true');
+  again.until('rest');
+});
+
 test('in flight: full damage to the body, half to the wings', () => {
   const { run, shoot } = nyxaroth({ flying: true });
   assert.equal(run('boss.hp'), 90);
@@ -229,7 +274,7 @@ test('from half health the lava bursts where the ranger was, after a long warnin
 });
 
 test('before the night three eggs open, once; the young stop the arrows, spit and die after two hits', () => {
-  const { run, wait } = nyxaroth({ flying: true, hp: 60 });
+  const { run, wait } = nyxaroth({ flying: true, hp: 70 });
   run("boss.opened = {}; boss.debuts = ['gust']; heroX = 0");
   assert.equal(run('pickNyxMove()'), 'hatch');
   assert.notEqual(run('pickNyxMove()'), 'hatch');
@@ -244,8 +289,8 @@ test('before the night three eggs open, once; the young stop the arrows, spit an
     );
   assert.equal(shoot(), 3);
   assert.equal(shoot(), 2);
-  assert.equal(run('boss.hp'), 60, 'they shield him');
-  run('damageBoss(60)');
+  assert.equal(run('boss.hp'), 70, 'they shield him');
+  run('damageBoss(70)');
   assert.equal(run('boss.young.length'), 0, 'they vanish with him');
 });
 

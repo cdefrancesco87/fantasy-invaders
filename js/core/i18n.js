@@ -10,6 +10,7 @@ const TEXTS = {
     wake: ['Premi Spazio', 'Tocca lo schermo'],
     start: ['Premi Spazio per cominciare', 'Tocca per cominciare'],
     proceed: ['Spazio per continuare', 'Tocca per continuare'],
+    skip: ['Spazio per saltare', 'Tocca per saltare'],
     retry: ['Spazio per riprovare', 'Tocca per riprovare'],
     retryFrom: [
       (n) => `Spazio per ripartire dall'ondata ${n}`,
@@ -76,6 +77,7 @@ const TEXTS = {
     wake: ['Press Space', 'Tap the screen'],
     start: ['Press Space to start', 'Tap to start'],
     proceed: ['Space to continue', 'Tap to continue'],
+    skip: ['Space to skip', 'Tap to skip'],
     retry: ['Space to try again', 'Tap to try again'],
     retryFrom: [(n) => `Space to restart from wave ${n}`, (n) => `Tap to restart from wave ${n}`],
     replay: ['Space to play again', 'Tap to play again'],

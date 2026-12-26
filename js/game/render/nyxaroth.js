@@ -531,6 +531,7 @@ function drawNyxAir() {
   const mouth = [W / 2, PERCH_Y + 72];
   if (boss.act === 'blaze') drawInferno(...mouth, boss.clock);
   if (boss.act === 'part') drawInferno(...mouth, BLAZE_TIME + boss.clock, boss.clock + 0.01);
+  if (skippable()) text(trInput('skip'), H - 6, 11, '#cdd9ff');
 }
 
 // ----- Duel -----

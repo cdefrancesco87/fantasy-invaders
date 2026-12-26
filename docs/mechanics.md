@@ -535,11 +535,13 @@ Notes are prepared 1 s ahead, so a momentary freeze of the phone leaves no holes
 
 - **Revised by Claudio after reading the rules (2026-12-26):** one armour bar, thin and grey under the health, that any arrow lowers wherever it lands; the second phase starts when it is empty. Lava jets from half health, easier to see coming. Before the darkness the eggs open and the young help him. (Before: four pieces with their own hits.)
 - **Entrance:** the music stops, a shadow of wings crosses the field twice; he lands on the column, closes the wings and roars. Then announcement and music. Nobody can strike.
+- **Skipping** (Claudio, 2026-12-26): once seen whole, the entrance and the wrath can each be cut with the shot (`SCENES_SEEN`, kept in the browser); a line at the bottom says so. Whoever was already shooting must let go first.
 - **The throat rule, valid throughout:** while he charges the breath, belly and throat glow; arrows on the chest count double.
 
 #### Phase 1: the column
 He does not move. **Armour: 48 hits, a single reserve** (Claudio asked for more on 2026-12-26; it was 32). Every arrow that touches him, folded wings included, lowers it by one and keeps the combo; his health cannot go down yet. The explosive arrow takes 4.
 - Every 12 hits a piece falls, in this order (Claudio): helm, one shoulder with its greave, the other, breastplate. From the first arrow all of them crack little by little, the next to fall faster than the others; then the piece breaks into shards and the shards crumble into grains (Claudio: no piece may fall whole or split in two).
+- **A heart back** when the armour is finished, only to whoever has 1 or 2 (Claudio, 2026-12-26).
 - **The wrath (asked by Claudio, about 5.5 s, nobody can strike):** when the armour is finished. His health is still full. Arrows in flight vanish and the ranger cannot shoot. He lowers his head on his bare chest, roars with open wings while the arena shakes, draws in his breath with belly and throat glowing, and spits fire at the screen, with its own burst of sound: wreaths of flame tongues, drawn one by one, born in the throat and growing until they fill it (a single blaze with all its licks climbing was tried and rejected: it did not come at us). The tongues part from the centre and he is in flight; under him the column cracks and collapses block by block into the lava.
 - Pauses 1 s. Fireballs 55, breath 45.
 
@@ -551,7 +553,7 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 | 90–46 | 30 | 25 | 20 | 25 | |
 | 45–1 | 25 | 25 | 10 | 20 | 20 |
 
-- **The young, at 60 hits:** he roars and three eggs of the nest open, one after the other (2 s). Three wyrmlings, 2 hits each, hover at height 224, in the way of the arrows, and each spits an aimed ember every 3.6 s; their jaws glow 0.6 s before. Only once per duel; the explosive arrow burns those nearby; they vanish with him.
+- **The young, at 70 hits** (Claudio, 2026-12-26; it was 60: too many new things in 15 seconds)**:** he roars and three eggs of the nest open, one after the other (2 s). Three wyrmlings, 2 hits each, hover at height 224, in the way of the arrows, and each spits an aimed ember every 3.6 s; their jaws glow 0.6 s before. Only once per duel; the explosive arrow burns those nearby; they vanish with him.
 - **Lava jets, from 45 hits:** they debut at once.
 - Wind debuts right after the take-off, then the dive. Never the same move twice in a row, except fireballs.
 - **Darkness, from 30 hits to the end:** the crater goes dark; eyes, throat, fire and the cracks in the eggs of the nest remain, and his silhouette for an instant when he is hit. Ranger, barricades, shots and warnings are always visible: the standing barricades have a pale halo, and where one has collapsed its rubble shows until it comes back. Of the young, only the eyes (Claudio). The explosive arrow lights everything for 2 s.
@@ -569,4 +571,4 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 
 If the duel drags, the first lever is the hits of the armour, then the health.
 
-**Automatic player** (2026-12-26, 100 duels per level; `simulazione-nyxaroth.js` in the project files): wins 45% as a beginner, 55% average, 75% expert, about 80 s, wrath included, entrance excluded: the hardest boss.
+**Automatic player** (2026-12-26, 100 duels per level; `simulazione-nyxaroth.js` in the project files): wins 53% as a beginner, 72% average, 74% expert, about 80 s, wrath included, entrance excluded: the hardest boss.
