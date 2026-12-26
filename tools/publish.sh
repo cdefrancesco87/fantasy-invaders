@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 git fetch origin main published
-git checkout -B published origin/main
+git checkout --no-track -B published origin/main
 node tools/stamp.js # removes a stamp left on main by mistake
 node --test tests/*.test.js
 version=$(git rev-parse --short HEAD)
