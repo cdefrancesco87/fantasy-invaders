@@ -1,22 +1,40 @@
-// The jet of lava that bursts out of the ground up to the sky: thick as slime, it boils, and trickles run down its sides
-// like wax down a candle (Claudio, 2026-12-26)
+// The geyser of lava: from a mouth of rock the lava shoots up to the sky, thick as slime, in gobs with their head upward;
+// some is flung out to the sides and curves down (Claudio, 2026-12-26: a pillar with trickles running down looked as if
+// it came from above)
 
-const drawLava = (() => {
-  const WIDE = 72;
+const drawGeyserArt = (() => {
+  const WIDE = 200;
   const MIDDLE = WIDE / 2;
+  const ROCK = 12; // height of the mouth
+  const CLIMB = 560; // how fast the gobs of the stem rise
+  const STEP = 8; // between one gob and the next
+  const RISE = 0.2; // seconds to reach the sky
+  const PULL = 900; // gravity on what is flung out
   const [INK, DARK, BODY, WARM, LIGHT, GLINT] = [
     '#3a0a0e',
     '#9c1f0c',
-    '#dc4a14',
-    '#f57a1e',
-    '#ffb12a',
-    '#fff0a0',
+    '#dc4614',
+    '#fb7a1c',
+    '#ffb833',
+    '#fff3b0',
   ].map(pack);
+  const [STONE, STONE_LIGHT, STONE_DARK] = ['#54383c', '#806058', '#2c1a22'].map(pack);
+  /** The tones of a gob, from the edge to the core: how wide each one is */
+  const LAYERS = [
+    [DARK, 1],
+    [BODY, 0.84],
+    [WARM, 0.62],
+    [LIGHT, 0.38],
+    [GLINT, 0.15],
+  ];
 
   let canvas;
   let sheet;
   let ink;
   let tall;
+  let starts; // the painted stretch of every row: the outline looks only there
+  let ends;
+  let base; // no drawing below the mouth, while the lava is painted
 
   function prepare(floor) {
     if (canvas) return;
@@ -26,100 +44,187 @@ const drawLava = (() => {
     canvas.height = tall;
     sheet = canvas.getContext('2d').createImageData(WIDE, tall);
     ink = new Uint32Array(sheet.data.buffer);
+    starts = new Int16Array(tall);
+    ends = new Int16Array(tall);
   }
 
   function row(y, from, to, tone) {
-    if (y < 0 || y >= tall) return;
+    if (y < 0 || y > base) return;
     const [a, b] = [clamp(Math.round(from), 1, WIDE - 1), clamp(Math.round(to), 1, WIDE - 1)];
-    if (b > a) ink.fill(tone, y * WIDE + a, y * WIDE + b);
+    if (b <= a) return;
+    ink.fill(tone, y * WIDE + a, y * WIDE + b);
+    if (a < starts[y]) starts[y] = a;
+    if (b > ends[y]) ends[y] = b;
   }
 
-  function disc(x, y, rx, ry, tone) {
-    for (let dy = -Math.ceil(ry); dy <= ry; dy++) {
-      const reach = rx * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2));
-      row(Math.round(y + dy), x - reach, x + reach, tone);
+  function disc(x, y, r, tone, ry = r) {
+    for (let at = Math.ceil(y - ry); at <= y + ry; at++) {
+      const reach = r * Math.sqrt(Math.max(0, 1 - ((at - y) / ry) ** 2));
+      row(at, x - reach, x + reach, tone);
     }
   }
 
-  /** How far the edge is from the axis: slow swellings that climb. side: -1 left, 1 right */
-  const edge = (y, t, half, side) =>
-    half * (0.86 + 0.13 * Math.sin(y * 0.055 + t * 8 + side) + 0.08 * Math.sin(y * 0.13 + t * 11 - side * 2));
+  /** Always the same number for the same gob */
+  const chance = (i, salt) => ((((i * 7919 + salt * 104729) % 1009) + 1009) % 1009) / 1009;
 
-  /** A bubble that swells as it climbs, then opens */
-  function bubble(i, t, top, floor, half) {
-    const v = (t * (0.7 + (i % 3) * 0.2) + i * 0.381) % 1;
-    const y = floor - 8 - ((i * 67) % 340) - v * 46;
-    if (y < top + 8) return;
-    const x = MIDDLE + Math.sin(i * 2.4) * half * 0.5;
-    const r = 1.5 + (2 + (i % 3)) * v;
-    disc(x, y, r + 1, r + 1, DARK);
-    disc(x, y, r, r, v > 0.86 ? BODY : LIGHT);
-    if (v < 0.86) disc(x - r * 0.3, y - r * 0.3, r * 0.4, r * 0.4, GLINT);
+  /**
+   * Gobs that climb: round head on top, long tail below, leaning toward the axis. They are painted one tone at a time, so
+   * they melt into one stream, with the heads standing out along its edges. gobs: { x, y, r, long, hot }
+   */
+  function climb(gobs) {
+    LAYERS.forEach(([tone, share], i) => {
+      for (const { x, y, r, long, hot } of gobs) {
+        if (i > 2 && !hot) continue;
+        const [w, tail, head] = [r * share, long * (0.3 + 0.7 * share), y + r * (1 - share) * 0.8];
+        for (let at = Math.ceil(head - w); at < head + tail; at++) {
+          const d = at - head;
+          const half = d < 0 ? Math.sqrt(Math.max(0, w * w - d * d)) : w * (1 - d / tail) ** 0.8;
+          const axis = MIDDLE + x * (1 - Math.max(0, d) / (long * 2.2));
+          row(at, axis - half, axis + half, tone);
+        }
+      }
+    });
   }
 
-  /** A trickle of wax: a thread that runs down the edge and swells into a drop */
-  function trickle(i, t, top, floor, half) {
-    const side = i % 2 ? 1 : -1;
-    const from = ((i * 83) % 400) - 40;
-    const v = (t * 0.9 + i * 0.29) % 1;
-    const start = Math.max(from, top + 6);
-    const end = Math.min(floor - 3, from + 24 + (50 + (i % 4) * 16) * v);
-    if (end < start + 4) return;
-    const x = MIDDLE + side * (half + 2 + (i % 3));
-    for (let y = Math.round(start); y < end; y++) {
-      const near = MIDDLE + side * half * 0.6; // attached to the body at the top, it comes away lower down
-      const join = Math.max(0, 1 - (y - start) / 12);
-      row(
-        y,
-        Math.min(x - 2, x + (near - x) * join),
-        Math.max(x + 2, x + (near - x) * join),
-        side < 0 ? WARM : BODY,
+  /** A gob flung out, with its tail behind along the way it is going */
+  function flung(x, y, vx, vy, r) {
+    const speed = Math.hypot(vx, vy) || 1;
+    for (const [tone, share] of LAYERS)
+      for (let i = 5; i >= 0; i--) {
+        const size = r * share * (1 - i * 0.15);
+        const back = i * r * 0.55 * (0.4 + 0.6 * share);
+        if (size > 0.6) disc(x - (vx / speed) * back, y - (vy / speed) * back, size, tone);
+      }
+  }
+
+  /** The stem: slender at the mouth, it opens as it climbs */
+  function stem(t, top, mouth, force) {
+    // the head of the jet, while it rises
+    const gobs = t < RISE ? [{ x: 0, y: top + 24, r: 14, long: 80, hot: true }] : [];
+    for (let i = Math.floor((t * CLIMB) / STEP); ; i--) {
+      const risen = t * CLIMB - i * STEP;
+      const y = mouth - risen;
+      if (y < top + (t < RISE ? 20 : -20)) break;
+      const k = risen / mouth;
+      const x = (chance(i, 2) * 2 - 1) * (4 + 15 * k ** 1.4) * force;
+      const r = (5 + 7 * chance(i, 1)) * (0.85 + 0.6 * k) * force;
+      gobs.push({ x, y, r, long: 26 + 44 * chance(i, 3), hot: Math.abs(x) < 4 + 7 * k && i % 3 !== 0 });
+    }
+    climb(gobs);
+  }
+
+  /**
+   * What is flung out goes on in turn: count gobs in the air, each for life seconds. start(n) says where the n-th leaves
+   * from, how fast and how big it is
+   */
+  function fountain(t, count, life, start) {
+    for (let i = 0; i < count; i++) {
+      const age = t - (i / count) * life;
+      if (age < 0) continue;
+      const v = age % life;
+      const n = i + count * Math.floor(age / life);
+      const { x, y, vx, vy, r } = start(n, n % 2 ? 1 : -1);
+      flung(
+        MIDDLE + x + vx * v,
+        y + vy * v + (PULL * v * v) / 2,
+        vx,
+        vy + PULL * v,
+        r * (1 - 0.5 * (v / life)),
       );
     }
-    disc(x, end, 3.4, 5, side < 0 ? WARM : BODY);
-    disc(x - 1, end - 0.5, 1.2, 2, LIGHT);
+  }
+
+  /** From the mouth, fanning out: they climb to half the field and curve */
+  const fan = (t, mouth) =>
+    fountain(t, 16, 0.72, (n, side) => ({
+      x: side * 6,
+      y: mouth,
+      vx: side * (35 + 65 * chance(n, 4)),
+      vy: -420 - 230 * chance(n, 5),
+      r: 3.5 + 2.5 * chance(n, 6),
+    }));
+
+  /** High up, where the push is spent: bigger ones, that roll outward */
+  const crown = (t) =>
+    fountain(t, 16, 0.5, (n, side) => ({
+      x: side * 8,
+      y: 74 + 30 * chance(n, 7),
+      vx: side * (60 + 85 * chance(n, 8)),
+      vy: -220 - 90 * chance(n, 9),
+      r: 6 + 6 * chance(n, 10),
+    }));
+
+  /** The mouth of rock, with the lava that wells up in it and runs over the rim. swell: from 0 to 1 */
+  function mouthOfRock(floor, t, swell) {
+    const rim = floor - ROCK;
+    base = tall - 1;
+    disc(MIDDLE, rim, 13, STONE_DARK, 3);
+    if (swell < 1) {
+      // before it bursts: the lava swells and boils, and spits higher and higher
+      const beat = Math.sin(t * (14 + 20 * swell));
+      for (const [tone, share] of LAYERS)
+        disc(MIDDLE - (1 - share) * 2, rim, 11.5 * share, tone, (3 + 9 * swell + beat * 1.5) * share);
+      fountain(t, 7, 0.36, (n, side) => ({
+        x: side * 4 * chance(n, 11),
+        y: rim - 4,
+        vx: side * (12 + 50 * chance(n, 12)),
+        vy: -110 - 170 * swell * (0.5 + 0.5 * chance(n, 13)),
+        r: 2 + 1.6 * chance(n, 14),
+      }));
+    }
+    for (let y = 0; y <= ROCK; y++) {
+      const half = 13 + y * 0.8 + (y % 4 === 1 ? 1 : 0);
+      row(rim + y, MIDDLE - half, MIDDLE + half, STONE);
+      row(rim + y, MIDDLE + half * 0.45, MIDDLE + half, STONE_DARK);
+      if (y < 2 || y % 5 === 0) row(rim + y, MIDDLE - half + 1, MIDDLE - half * 0.3, STONE_LIGHT);
+    }
+    for (const [dx, long] of [
+      [-8, 8],
+      [5, 5],
+    ]) {
+      const run = 1 + long * Math.min(1, swell * 1.4);
+      for (let y = -1; y < run; y++) row(rim + y, MIDDLE + dx - 1, MIDDLE + dx + 1, WARM);
+      disc(MIDDLE + dx, rim + run, 2, WARM);
+      disc(MIDDLE + dx - 0.5, rim + run - 0.5, 1, LIGHT);
+    }
   }
 
   /** A crisp dark line all around */
   function outline() {
-    for (let i = WIDE; i < ink.length - WIDE; i++) {
-      if (ink[i]) continue;
-      const touches = [i - 1, i + 1, i - WIDE, i + WIDE].some((n) => ink[n] && ink[n] !== INK);
-      if (touches) ink[i] = INK;
+    const near = (n) => ink[n] && ink[n] !== INK;
+    for (let y = 1; y < tall - 1; y++) {
+      const from = Math.max(1, Math.min(starts[y - 1], starts[y] - 1, starts[y + 1]));
+      const to = Math.min(WIDE - 1, Math.max(ends[y - 1], ends[y] + 1, ends[y + 1]));
+      for (let i = y * WIDE + from; i < y * WIDE + to; i++)
+        if (!ink[i] && (near(i - 1) || near(i + 1) || near(i - WIDE) || near(i + WIDE))) ink[i] = INK;
     }
   }
 
-  /** From the ground up to top; half: half its width; t: seconds, for the boiling */
-  return function (exact, floor, top, half, t) {
+  /**
+   * swell: from 0 to 1 while it is about to burst, then 1. since: seconds from the burst; sunk: from 0 to 1 when the push
+   * runs out and what is in the air falls back
+   */
+  return function (exact, floor, { t, swell, since, sunk }) {
     prepare(floor);
     ink.fill(0);
-    const high = floor - top;
-    if (high > 60) for (let i = 0; i < 12; i++) trickle(i, t, top, floor, half);
-    const round = Math.min(half, high);
-    for (let y = Math.max(0, Math.round(top)); y < floor; y++) {
-      const dome = Math.sqrt(1 - Math.max(0, 1 - (y - top) / round) ** 2);
-      const flare = 1 + 0.7 * Math.max(0, 1 - (floor - y) / 16) ** 2; // it spreads at the foot
-      const left = MIDDLE - edge(y, t, half, -1) * dome * flare;
-      const right = MIDDLE + edge(y, t, half, 1) * dome * flare;
-      const w = right - left;
-      row(y, left, right, BODY);
-      row(y, right - w * 0.2, right, DARK);
-      row(y, left, left + w * 0.52, WARM);
-      const vein = Math.sin(y * 0.04 + t * 7);
-      row(y, left + w * (0.14 + 0.04 * vein), left + w * (0.34 + 0.07 * vein), LIGHT);
-      if (Math.sin(y * 0.09 + t * 9) > 0.55) row(y, left + w * 0.19, left + w * 0.19 + 2, GLINT);
+    starts.fill(WIDE);
+    ends.fill(0);
+    base = floor - ROCK + 1;
+    if (swell >= 1) {
+      const mouth = floor - ROCK;
+      const top = Math.max(mouth * (1 - since / RISE), (mouth - 10) * sunk ** 1.5) - 20;
+      if (since > 0.05 && sunk < 0.6) fan(since - 0.05, mouth);
+      if (since > RISE && sunk < 0.5) crown(since - RISE);
+      stem(since, top, mouth, 1 - 0.6 * sunk);
+      if (sunk > 0)
+        for (let i = 0; i < 14; i++) {
+          const y = 40 + chance(i, 15) * 180 + 240 * sunk ** 1.6;
+          flung(MIDDLE + (chance(i, 16) - 0.5) * 130, y, 0, 1, (3 + 4 * chance(i, 17)) * (1 - 0.6 * sunk));
+        }
     }
-    if (high > 60) for (let i = 0; i < 14; i++) bubble(i, t, top, floor, half);
-    // the pool it comes from, with its own bubbles
-    disc(MIDDLE, floor, half * 1.7, 4, WARM);
-    disc(MIDDLE - 2, floor - 1, half * 1.2, 1.6, LIGHT);
-    for (let i = 0; i < 4; i++) {
-      const v = (t * 2.2 + i * 0.27) % 1;
-      disc(MIDDLE + (i - 1.5) * half * 0.85, floor - 2 - v * 2, 1 + 3 * v, 1 + 3 * v, v > 0.8 ? DARK : WARM);
-    }
+    mouthOfRock(floor, t, swell);
     outline();
-    const pen = canvas.getContext('2d');
-    pen.putImageData(sheet, 0, 0);
+    canvas.getContext('2d').putImageData(sheet, 0, 0);
     drawSprite(canvas, Math.round(exact) - MIDDLE, 0);
   };
 })();

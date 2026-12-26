@@ -58,7 +58,7 @@ const ERUPT_JETS = [0.5, 1.1, 1.7];
 const ERUPT_TIME = 2;
 const GEYSER_WARN = 1.2;
 const GEYSER_TIME = 0.8;
-const GEYSER_FALL = 0.35; // then it sinks back, and no longer wounds
+const GEYSER_FALL = 0.45; // then the lava falls back, and no longer wounds
 const GEYSER_W = 28;
 
 const HATCH_TIME = 2;

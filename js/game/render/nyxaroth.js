@@ -373,7 +373,7 @@ function drawGeyserWarning(x, t, floor) {
   const run = Math.floor(t * 60) % 14;
   for (const edge of [x - half - 2, x + half])
     for (let y = floor - run; y > 0; y -= 14) box(lit ? '#fff0a0' : '#ff8a28', edge, y - 8, 2, 8);
-  drawLava(x, floor, floor - 4 - 14 * k - lit * 2, half * (0.5 + 0.5 * k), t);
+  drawGeyserArt(x, floor, { t, swell: k });
   // the sign, above the barricades
   const sign = WALL_Y - 40;
   box('#1a0608', x - 5, sign, 10, 20);
@@ -381,16 +381,17 @@ function drawGeyserWarning(x, t, floor) {
   box(lit ? '#fff0a0' : '#ffb12a', x - 2, sign + 14, 4, 4);
 }
 
-/** It shoots up to the sky, stays there boiling, then sinks back */
-function drawGeyser({ x: exact, t }) {
-  const x = Math.round(exact);
+/** It shoots up to the sky, then the push runs out and the lava falls back */
+function drawGeyser({ x, t }) {
   const floor = HERO_Y + 28;
-  if (t < GEYSER_WARN) return drawGeyserWarning(x, t, floor);
+  if (t < GEYSER_WARN) return drawGeyserWarning(Math.round(x), t, floor);
   const since = t - GEYSER_WARN;
-  const up = Math.min(1, since / 0.14);
-  const sunk = clamp((since - GEYSER_TIME) / GEYSER_FALL, 0, 1);
-  const top = sunk > 0 ? (floor - 4) * sunk ** 1.6 : (floor + 20) * (1 - up) - 20;
-  drawLava(x, floor, top, (GEYSER_W / 2 + 1) * (1 - 0.35 * sunk), t);
+  drawGeyserArt(x, floor, {
+    t: since,
+    swell: 1,
+    since,
+    sunk: clamp((since - GEYSER_TIME) / GEYSER_FALL, 0, 1),
+  });
 }
 
 function drawSwoopShadow() {
