@@ -80,17 +80,6 @@ function drawHearts(count, right = W - 5, y = 4) {
   for (let i = 0; i < count; i++) drawSprite(HEART, right - 12 - i * 14, y);
 }
 
-const ball = (core, edge) =>
-  pixel(
-    12,
-    12,
-    () => {
-      oval(6, 6, 5, 5, edge, 1.4);
-      oval(5, 5, 2.6, 2.6, core, 0);
-    },
-    2,
-  );
-
 /** Only the blade, point up: the one that pokes out of the ground */
 const TRAP_BLADE = sculpt(9, 31, (p) => {
   p.map(
@@ -102,6 +91,178 @@ const TRAP_BLADE = sculpt(9, 31, (p) => {
 });
 
 /** Look and glow of each enemy shot */
+// Things that fall and turn over: each shape is a list of corners [x, y] around its centre
+const TUMBLE_TURNS = 8;
+const TUMBLE_SIZE = 23; // side of the drawing, with room for the corners as it turns
+
+/** Every shape in every turn: [shape][turn]. The light always comes from the top left; scars: scratches [x1, y1, x2, y2] */
+const spinning = (shapes, { tones, scar, ink, face }) =>
+  shapes.map(({ corners, scars, side = [] }) =>
+    Array.from({ length: TUMBLE_TURNS }, (_, i) =>
+      sculpt(
+        TUMBLE_SIZE,
+        TUMBLE_SIZE,
+        (p) => {
+          const a = (i / TUMBLE_TURNS) * Math.PI * 2;
+          const c = TUMBLE_SIZE / 2;
+          const at = (x, y) => [c + Math.cos(a) * x - Math.sin(a) * y, c + Math.sin(a) * x + Math.cos(a) * y];
+          const path = (points) =>
+            points
+              .map(([x, y]) =>
+                at(x, y)
+                  .map((v) => v.toFixed(1))
+                  .join(' '),
+              )
+              .join('L');
+          p.poly(path(corners), tones, 0, false);
+          if (side.length) p.poly(path(side), face, 0, false);
+          for (const [x1, y1, x2, y2] of scars) p.line(...at(x1, y1), ...at(x2, y2), scar);
+        },
+        { ink },
+      ),
+    ),
+  );
+
+// The rocks of Gorm's vault: big, squared, split by a crack
+const CRAGS = spinning(
+  [
+    {
+      corners: [
+        [-8, -2],
+        [-4, -7],
+        [3, -7],
+        [8, -3],
+        [7, 4],
+        [2, 8],
+        [-5, 6],
+      ],
+      scars: [
+        [-3, -5, 0, 0],
+        [0, 0, -2, 5],
+        [0, 0, 5, 1],
+      ],
+    },
+    {
+      corners: [
+        [-7, -5],
+        [1, -8],
+        [7, -5],
+        [8, 2],
+        [4, 7],
+        [-4, 7],
+        [-8, 2],
+      ],
+      scars: [
+        [4, -5, 1, -1],
+        [1, -1, 3, 4],
+        [1, -1, -5, 1],
+      ],
+    },
+    {
+      corners: [
+        [-6, -6],
+        [5, -7],
+        [8, 0],
+        [5, 6],
+        [-2, 8],
+        [-8, 3],
+      ],
+      scars: [
+        [-5, -1, 0, -2],
+        [0, -2, 4, -5],
+        [0, -2, 1, 5],
+      ],
+    },
+  ],
+  { tones: ['#2b2527', '#443b3a', '#6d625c', '#93867b', '#b9aca0'], scar: '#2b2527', ink: '#0f0b10' },
+);
+
+// Flakes of wall, plaster on one side and brick on the other: Dravok's gallery coming apart
+const PLASTER = spinning(
+  [
+    {
+      corners: [
+        [-9, -1],
+        [-5, -6],
+        [5, -5],
+        [9, 1],
+        [4, 6],
+        [-6, 5],
+      ],
+      side: [
+        [-9, -1],
+        [-6, 5],
+        [4, 6],
+        [5, 2],
+        [-4, 1],
+      ],
+      scars: [[0, -4, 2, 0]],
+    },
+    {
+      corners: [
+        [-6, -4],
+        [1, -6],
+        [7, -2],
+        [5, 3],
+        [-1, 6],
+        [-7, 2],
+      ],
+      side: [
+        [7, -2],
+        [5, 3],
+        [-1, 6],
+        [0, 2],
+        [4, -1],
+      ],
+      scars: [[-4, -3, -1, 0]],
+    },
+    {
+      corners: [
+        [-7, 3],
+        [-5, -4],
+        [0, -3],
+        [3, -6],
+        [7, 2],
+        [0, 5],
+      ],
+      side: [
+        [-7, 3],
+        [0, 5],
+        [7, 2],
+        [3, 1],
+        [-3, 1],
+      ],
+      scars: [[3, -4, 1, 0]],
+    },
+  ],
+  {
+    tones: ['#77707c', '#a09a9e', '#c6beb4', '#e4dccc'],
+    face: ['#4a2c28', '#7e4c3a', '#a56a4c'],
+    scar: '#77707c',
+    ink: '#1a1020',
+  },
+);
+
+// The goblins' sling stones
+const PEBBLES = spinning(
+  [
+    {
+      corners: [
+        [-4, -1],
+        [-1, -4],
+        [3, -3],
+        [5, 1],
+        [1, 4],
+        [-3, 3],
+      ],
+      scars: [[-1, -2, 1, 1]],
+    },
+  ],
+  { tones: ['#3a3f52', '#6a7088', '#9aa2b6', '#c8cedb'], scar: '#3a3f52', ink: '#141420' },
+);
+
+const VENOM_TILT = 0.2; // between one slant and the next, as for every slanted shot (DARK_ARROW_TILT)
+
 const SHOT_LOOKS = {
   knife: {
     // a real knife, drawn in eight positions as it spins
@@ -169,7 +330,29 @@ const SHOT_LOOKS = {
     inset: [0, 2],
     glow: 'rgba(190,130,255,.4)',
   },
-  venom: { sprite: ball('#e8ff9a', '#6cc420'), glow: 'rgba(150,255,60,.5)' },
+  // a spit of venom: a fat drop with its tail behind and a droplet that comes off
+  venom: {
+    tilts: Array.from({ length: 9 }, (_, i) =>
+      sculpt(
+        21,
+        21,
+        (p) => {
+          const a = (i - 4) * VENOM_TILT;
+          const at = (along, side = 0) => [
+            10 + Math.sin(a) * along + Math.cos(a) * side,
+            10 + Math.cos(a) * along - Math.sin(a) * side,
+          ];
+          const tail = [at(-6), at(2, 3.4), at(2, -3.4)].map((point) => point.join(' ')).join('L');
+          p.poly(tail, ['#4f9a1c'], 0, false);
+          p.ball(...at(3), 3.8, 3.8, ['#2c7a14', '#6cc420', '#b4f04a'], false);
+          p.dot(...at(2, -1), '#f2ffd0', 2);
+          p.dot(...at(-9, 1), '#6cc420', 2);
+        },
+        { ink: '#12300c' },
+      ),
+    ),
+    glow: 'rgba(150,255,60,.5)',
+  },
   // acid rain: a long thin drop
   acid: {
     sprite: sculpt(8, 16, (p) => {
@@ -189,5 +372,7 @@ const SHOT_LOOKS = {
     inset: [5, 5],
     glow: 'rgba(150,255,60,.6)',
   },
-  rock: { sprite: ball('#b8bfd0', '#6a7088'), glow: 'rgba(200,210,240,.3)' },
+  rock: { tumble: PEBBLES, glow: 'rgba(200,210,240,.3)' },
+  crag: { tumble: CRAGS, glow: 'rgba(200,180,160,.25)' },
+  plaster: { tumble: PLASTER, crumbs: ['#c6beb4', '#7e4c3a', '#a09a9e'], glow: 'rgba(235,225,240,.3)' },
 };

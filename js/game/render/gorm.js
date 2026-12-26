@@ -156,7 +156,7 @@ function drawGormGround() {
   }
   if (!boss.slide) {
     // once the rocks are on their way, the gravel under each stays until it lands
-    const rocks = fireballs.filter((b) => b.look === 'rock' && !b.vx);
+    const rocks = fireballs.filter((b) => b.look === 'crag');
     if (rocks.length)
       drawPile(GRAVEL_PILE, (x) => rocks.some((b) => Math.abs(b.x + 3 - x) <= ROCKFALL_EVERY / 2));
     return;

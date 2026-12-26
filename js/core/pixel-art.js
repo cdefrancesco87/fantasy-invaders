@@ -24,20 +24,6 @@ function facet(points, fill, width = 1.8) {
   shape(`M${points}Z`, fill, width);
 }
 
-function oval(x, y, rx, ry, fill, width = 1.8, rot = 0) {
-  g.beginPath();
-  g.ellipse(x, y, rx, ry, rot, 0, 7);
-  if (fill) {
-    g.fillStyle = fill;
-    g.fill();
-  }
-  if (width) {
-    g.lineWidth = width;
-    g.strokeStyle = INK;
-    g.stroke();
-  }
-}
-
 function box(color, x, y, w, h) {
   g.fillStyle = color;
   g.fillRect(x, y, w, h);

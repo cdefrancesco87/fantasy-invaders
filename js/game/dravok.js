@@ -448,7 +448,7 @@ function dropRubble(from, to) {
   const [left, right] = [Math.min(from, to), Math.max(from, to)];
   const first = Math.floor((left - boss.column) / RUBBLE_GAP) + 1;
   for (let x = boss.column + first * RUBBLE_GAP; x <= right; x += RUBBLE_GAP) {
-    throwFireball(x - 3, GALLERY_Y, 0, RUBBLE_SPEED, 'rock');
+    throwFireball(x - 3, GALLERY_Y, 0, RUBBLE_SPEED, 'plaster');
     playSound(95, 0.08, 'square', 60);
   }
 }

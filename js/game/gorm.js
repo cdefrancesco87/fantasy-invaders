@@ -406,7 +406,7 @@ function dropSlide() {
   boss.slide = null;
   for (let x = 2; x < W; x += ROCKFALL_EVERY) {
     if (x + 6 > gap - ROCKFALL_GAP_W / 2 && x < gap + ROCKFALL_GAP_W / 2) continue;
-    throwFireball(x, -10 - Math.random() * 60, 0, ROCKFALL_SPEED, 'rock');
+    throwFireball(x, -10 - Math.random() * 60, 0, ROCKFALL_SPEED, 'crag');
   }
   playSound(130, 0.8, 'sawtooth', 40);
 }

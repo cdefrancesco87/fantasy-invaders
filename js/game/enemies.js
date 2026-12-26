@@ -720,7 +720,7 @@ function moveCourt(dt) {
   else breath = { f, x: clamp(heroX + 16 - BREATH_W / 2, 0, W - BREATH_W), t: 0 };
 }
 
-/** look: look of the enemy shot: 'fire', 'venom', 'blob' (venom that splits), 'rock', 'soul' or 'bone'; force: how much it damages a barricade */
+/** look: look of the enemy shot: 'fire', 'venom', 'blob' (venom that splits), 'rock' (sling stone), 'crag', 'plaster', 'soul' or 'bone'; force: how much it damages a barricade */
 function throwFireball(x, y, vx = 0, vy = Math.min(190, 95 + wave * 8), look = 'fire', force = 1) {
   fireballs.push({ x, y, w: 6, h: 6, vx, vy, look, force });
 }

@@ -273,14 +273,27 @@ function drawBreath() {
   });
 }
 
-/** The crossbowman's aim: a dashed line that flashes */
+/** The crossbowman's aim: the same line as Dravok's lancers (Claudio, 2026-12-26) */
 function drawAim() {
   const { f, x, t } = aimer;
-  const [fx, fy] = [f.x + 11, f.y + 22];
-  g.fillStyle = alarmColor(t, BOLT_AIM);
-  for (let y = fy + 4; y < HERO_Y; y += 8)
-    g.fillRect(Math.round(fx + ((x - fx) * (y - fy)) / (HERO_Y - fy)), y, 1, 4);
+  drawAimLine(f.x + 11, f.y + 26, x, HERO_Y + 26, t, BOLT_AIM);
   drawAlarm(x, t, BOLT_AIM);
+}
+
+/** A stone in flight: its column says which shape it is and which way it turns, its height how far it has turned */
+function drawTumble({ tumble, crumbs = [] }, b) {
+  const seed = b.vx ? 1 : Math.abs(Math.round(b.x * 7)); // a lobbed one changes column as it flies
+  const turn = Math.floor(b.y / 14 + seed);
+  const spin = seed % 2 ? turn : -turn;
+  const art = tumble[seed % tumble.length][((spin % TUMBLE_TURNS) + TUMBLE_TURNS) % TUMBLE_TURNS];
+  // the dust it leaves behind
+  for (const [i, tone] of crumbs.entries()) {
+    const size = 3 - (i >> 1);
+    const sway = Math.round(Math.sin(b.y / 9 + i * 2.1 + seed) * 4);
+    box('#1a1020', b.x + 2 + sway, b.y - 11 - i * 7, size + 2, size + 2);
+    box(tone, b.x + 3 + sway, b.y - 10 - i * 7, size, size);
+  }
+  drawSprite(art, Math.round(b.x + 3) - (TUMBLE_SIZE >> 1), Math.round(b.y + 3) - (TUMBLE_SIZE >> 1));
 }
 
 function drawFireballs() {
@@ -288,7 +301,8 @@ function drawFireballs() {
     const look = SHOT_LOOKS[b.look];
     glow(b.x + 3, b.y + 3, 11, look.glow);
     const [left, above] = look.inset || [3, 3];
-    if (look.comets) {
+    if (look.tumble) drawTumble(look, b);
+    else if (look.comets) {
       const comet = cometOf(look, b);
       drawSprite(comet, Math.round(b.x + 3 - comet.width / 2), Math.round(b.y + 3 - comet.height / 2));
     } else if (look.tilts) {
