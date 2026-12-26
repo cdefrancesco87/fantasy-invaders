@@ -1,5 +1,6 @@
 # Brings main to the site: CI first, then the published branch becomes main plus one commit with the stamp.
-# Started by tools/publish.sh, only when Claudio asks to publish. GitHub Pages serves the published branch.
+# Started by tools/publish.sh, only when Claudio asks to publish. GitHub Pages serves the published branch and
+# rebuilds the site by itself after the push.
 name: Publish
 
 on:
@@ -23,7 +24,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pages: write
     steps:
       # The deploy key is the only one the "published" ruleset lets through: nobody pushes there by hand
       - uses: actions/checkout@v7
@@ -38,7 +38,3 @@ jobs:
           git commit -am "Published version $version"
           git push --force origin HEAD:published
           echo "Published version $version" >> "$GITHUB_STEP_SUMMARY"
-      - name: Ask GitHub Pages to rebuild
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
