@@ -208,7 +208,7 @@ Simulation after the sidestep was added (2026-12-26): wins 86 / 95 / 100%, about
 - **Spider shield:** a half circle around her, on the ranger's side; each spider stops one arrow and dies. For 5 s acid rains: a drop every 0.7 s at a random point, 105/s.
 - **Assault:** after those 5 s the rain stops and the remaining spiders set off toward the ranger, one every 1.4 s, nearest first, at 110/s. One arrow kills them; touching one wounds.
 - The explosive arrow sweeps away nearby eggs and spiders.
-- **Drop:** the thread marks the ranger's position for 0.9 s, then she plunges to just above the barricades (0.4 s) and stays 1.4 s. After 0.6 s four drops to the sides (right under her you are safe), after 1.15 s three in the middle. Three hits while she hangs snap the thread: stunned 1.5 s. Then she climbs back: in 0.4 s after a stun, otherwise in 1 s.
+- **Drop:** the thread and her shadow, which spreads its legs, mark the ranger's position for 0.9 s, then she plunges to just above the barricades (0.4 s) and stays 1.4 s. After 0.6 s four drops to the sides (right under her you are safe), after 1.15 s three in the middle. Three hits while she hangs snap the thread: stunned 1.5 s. Then she climbs back: in 0.4 s after a stun, otherwise in 1 s.
 
 ## Boss 3: Kaelen, the Fallen Ranger (`js/game/kaelen.js`, wave 9)
 **45 hits.** An even duel: he never dodges, but to hit him you must be in his line of fire.

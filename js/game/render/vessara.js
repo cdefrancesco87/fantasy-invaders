@@ -75,13 +75,15 @@ function drawFlyingWebs() {
   for (const web of boss.webs) if (!web.stuck) drawSprite(WEB_BALL, web.x - 10, web.y - 10);
 }
 
-/** The thread that marks where she will drop, and the one that holds her */
+/** The thread and her growing shadow mark where she will drop (Claudio, 2026-12-26); then the thread holds her */
 function drawPlungeThread() {
   if (boss.act === 'mark') {
-    const reach = Math.min(1, boss.clock / 0.35);
-    drawThread(boss.mark, 0, (HERO_Y + 26) * reach);
-    glow(boss.mark, HERO_Y + 26, 18, `rgba(140,255,60,${0.35 + 0.25 * Math.sin(boss.clock * 25)})`);
-    drawAlarm(boss.mark, boss.clock, MARK_TIME);
+    const ground = HERO_Y + 26;
+    const x = Math.round(boss.mark);
+    const step = Math.min(SHADE_STEPS - 1, Math.floor((boss.clock / MARK_TIME) * SHADE_STEPS));
+    drawThread(x, 0, ground * Math.min(1, boss.clock / 0.3));
+    drawSprite(spiderShade[step](), x - SHADE_W / 2, ground - SHADE_H / 2);
+    drawAlarm(x, boss.clock, MARK_TIME);
   } else if (['plunge', 'hang', 'climb'].includes(boss.act)) drawThread(bossCenter(), 0, boss.y + 4);
 }
 

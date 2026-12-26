@@ -421,3 +421,42 @@ const WEB_PATCH = sculpt(
   },
   { ink: '#3a3658' },
 );
+
+// ----- Her shadow, before she drops -----
+
+const SHADE_STEPS = 8; // sizes of her shadow, each painted on first use
+const SHADE_W = 72;
+const SHADE_H = 26;
+/** Half of her legs, in the shadow: knee and tip */
+const SHADE_LEGS = [
+  [14, -7, 24, -3],
+  [19, -4, 32, 0],
+  [19, 2, 31, 5],
+  [13, 5, 22, 8],
+];
+
+/** Her shadow on the ground, seen from below: the legs spread as she gets nearer, and the eyes light up */
+const spiderShade = Array.from({ length: SHADE_STEPS }, (_, step) =>
+  lazy(() =>
+    sculpt(
+      SHADE_W,
+      SHADE_H,
+      (p) => {
+        const k = step / (SHADE_STEPS - 1);
+        const s = 0.35 + 0.65 * k;
+        const [cx, cy, dark] = [SHADE_W / 2, SHADE_H / 2, ['#0a0512']];
+        p.mirror(cx, () => {
+          for (const [kx, ky, x, y] of SHADE_LEGS) {
+            p.limb(cx, cy, 1.6, cx - kx * s, cy + ky * s, 1.4, dark, false);
+            p.limb(cx - kx * s, cy + ky * s, 1.3, cx - x * s, cy + y * s, 0.6, dark, false);
+          }
+        });
+        p.ball(cx, cy, 12 * s, 4.4 * s, dark, false);
+        p.ball(cx, cy - 1, 7 * s, 4 * s, dark, false);
+        const eyes = k > 0.35 ? '#a8ff4a' : '#4a8a20';
+        for (const dx of [-5, -2, 2, 5]) p.dot(cx + dx, cy - (Math.abs(dx) > 3 ? 1 : 0), eyes, 2);
+      },
+      { ink: '#0a0512' },
+    ),
+  ),
+);
