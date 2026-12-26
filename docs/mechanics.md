@@ -536,26 +536,51 @@ Notes are prepared 1 s ahead, so a momentary freeze of the phone leaves no holes
 ## Agreed but not built
 The eight bosses, in the approved order: Grizzak, Vessara, Kaelen, Dravok (black knight), Morvane (necromancer), Gorm (golem, instead of the troll), Mimeth, Nyxaroth (dragon). They come in one at a time, when ready.
 Names and order are approved. Nyxaroth is still to be programmed.
-- **Nyxaroth, the Wing of Night:** proposal discussed with Claudio on 2026-12-26, below. The numbers are starting points.
+- **Nyxaroth, the Wing of Night:** redesigned from scratch on 2026-12-26 at Claudio's request, below. The numbers are starting points.
 
 ### Nyxaroth, to be programmed
-**90 hits.** Does not dodge. The drawing is in `js/art/nyxaroth.js`, not yet in `index.html`.
+**90 hits, plus 32 of armour.** Does not dodge. The only boss with real armour, which breaks piece by piece (Claudio). About 100 s, the hardest boss, but every attack is announced. The old drawing in `js/art/nyxaroth.js` is to be replaced: the new one was approved by Claudio on 2026-12-26 (slender, short horns).
 
-- **Entrance:** the music stops, a shadow of wings crosses the field twice; it descends, a burst of flame lights its snout, it roars. Then announcement and music. Nobody can strike.
-- **Movement:** flies slowly in a wide figure eight at the top of the field. Between attacks 1 s (0.8 from 50%; 0.6 from 33%).
+**Agreed with Claudio (2026-12-26):** armour that falls apart under the hits; damage only where there is no armour; half damage on the wings; first phase standing still on a column at the centre of the arena; without armour he flies and lets out all his fury; in flight the wings beat and the hind legs are stretched. The rest is Claude's proposal, waiting for his approval.
+
+- **Approach:** armour as four targets with their own hits, like Gorm's arms. Rejected: one armour bar (you would not aim), and armour tied to health thresholds (pieces would fall without being hit).
+- **Entrance:** the music stops, a shadow of wings crosses the field twice; he lands on the column, closes the wings and roars. Then announcement and music. Nobody can strike.
+- **The throat rule, valid throughout:** while he charges the breath, belly and throat glow; arrows on the bare chest count double.
+
+#### Phase 1: the column
+He does not move. Wings folded: arrows pass behind them, otherwise they would be a way around the armour.
+
+| Piece | Hits | Notes |
+|---|---|---|
+| Breastplate | 10 | covers chest and neck |
+| Shoulder and greave, left and right | 8 each | |
+| Helm | 6 | arrows fly straight up and the chest covers it: it can be hit only while he lowers his head for fireballs and breath |
+
+- An arrow on a piece takes one hit off it, no health, and keeps the combo. At half its hits the piece cracks. The explosive arrow takes 4 hits off the piece it touches.
+- Where a piece has fallen the damage is full.
+- **Take-off:** when all four pieces are gone, or at 60 hits of health: what is left of the armour bursts off, he roars, opens the wings and the column sinks into the lava (1.5 s, nobody can strike).
+- Pauses 1 s. Fireballs 40, breath 30, geysers 30.
+
+#### Phase 2: the fury
+Flies in a wide figure eight, wings beating (six frames). Body full damage, wings half. Pauses 0.7 s; 0.5 in the dark.
 
 | Health | Fireballs | Breath | Wind | Dive |
 |---|---|---|---|---|
-| above 75% (90–68) | 60 | 40 | - | - |
-| 75–50% (67–46) | 45 | 25 | 30 | - |
-| 50–33% (45–31) | 30 | 25 | 20 | 25 |
-| below 33% (30–1), in the dark | 30 | 30 | 15 | 25 |
+| 60–31 | 30 | 25 | 20 | 25 |
+| 30–1, in the dark | 30 | 30 | 15 | 25 |
 
-Each new move debuts as soon as it passes the threshold; never the same special move twice in a row.
+- Wind debuts right after the take-off, then the dive. Never the same move twice in a row, except fireballs.
+- **Darkness, from 30 hits to the end:** the crater goes dark; eyes, throat, fire and the cracks in the eggs of the nest remain, and his silhouette for an instant when he is hit. Ranger, barricades, shots and warnings are always visible. The explosive arrow lights everything for 2 s.
 
-- **Fireballs:** three in sequence, aimed, 130/s. Where they land the ground burns 1.5 s. An arrow puts them out.
-- **Breath:** inhales 1.2 s turning its head to the starting side, then a column sweeps three quarters of the field at 100/s (120 from 50%). Barricades give cover but get damaged. While it inhales, belly and throat glow and every arrow counts double.
-- **Wind:** for 2.5 s pushes the ranger sideways (60/s) and bends his arrows, while embers fall.
-- **Dive:** leaves the screen, its shadow warns for 1 s, then it swoops in an arc where the ranger was and climbs on the other side. Then it glides 1.5 s without attacking.
-- **Darkness, from 33% to the end:** only the eyes remain, and the silhouette for an instant when it is hit. Ranger, barricades, flames and the dive shadow are always visible. The explosive arrow lights everything for 2 s. When it dies, dawn breaks.
-- **To decide while writing it:** how much strength breath, fireballs and dive take from the two barricades (5 hits, back after 10 s).
+#### Attacks
+| Move | What it does | To barricades |
+|---|---|---|
+| Fireballs | three in sequence, aimed, 130/s; where they land the ground burns 1.5 s. An arrow puts them out | 2.5 each |
+| Breath | inhales 1.2 s turning his head to the starting side, then a column of fire sweeps three quarters of the field at 100/s (120 in flight). A standing barricade shelters | 2.5 |
+| Geysers (column only) | claws strike the column: three jets of lava, 0.5 s apart, each where the ranger is; the ground glows 0.9 s before | 0 |
+| Wind (flight only) | for 2.5 s pushes the ranger sideways (60/s) and bends his arrows, while embers fall | 0.5 per ember |
+| Dive (flight only) | leaves the screen, his shadow warns for 1 s, then he swoops where the ranger was. Then he glides 1.5 s without attacking | all, if touched |
+
+**Finale (6 s, nothing can wound):** he falls into the crater, the volcano erupts, dawn breaks.
+
+If the duel drags, the first lever is the hits of the armour, then the health.
