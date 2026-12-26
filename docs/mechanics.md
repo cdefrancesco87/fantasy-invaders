@@ -575,4 +575,4 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 
 If the duel drags, the first lever is the hits of the armour, then the health.
 
-**Automatic player** (2026-12-26, 80 duels per level; `simulazione-nyxaroth.js` in the project files): wins 67% as a beginner, 74% average, 76% expert, about 67 s, wrath included, entrance excluded. It aims only at the chest. Shorter than the 100 s intended.
+**Automatic player** (2026-12-26, 150 duels per level; `simulazione-nyxaroth.js` in the project files): wins 67% as a beginner, 74% average, 76% expert, about 67 s, wrath included, entrance excluded. It aims only at the chest. Shorter than the 100 s intended.
