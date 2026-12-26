@@ -1,0 +1,299 @@
+// Kaelen, the Fallen Ranger: an even duel. He walks like the ranger, stops to draw his bow and never dodges
+
+const KAELEN = 2; // its place in BOSSES
+
+const SHADOW_TIME = 1.7; // from behind, in the dark
+const TURN_TIME = 1.7; // he turns, the eyes light up, he plants an arrow in the ground
+const EYES_AT = 0.35;
+const PLANT_AT = 0.95;
+const PLANT_FLIGHT = 0.35;
+const DUEL_TIME = 1; // flash, announcement and music
+const PLANTED_FOR = 4; // then the arrow in the ground fades
+
+const KAELEN_PACE = 120; // the ranger does 140
+const OVERSHOOT = 30; // how far he goes past the ranger's line before turning back
+const IN_LINE = 24; // from here inward he is in line, and shoots
+const PATIENCE = 0.8; // if he cannot get in line, he shoots anyway
+const DRAW_TIME = 0.5;
+const LOOSE_TIME = 0.3;
+
+const ARROW_SPEED = 270; // like the ranger's arrows
+const SECOND_ARROW = 0.25;
+const TRIPLE_SPEED = 220;
+const TRIPLE_FAN = [-55, 0, 55];
+
+const RAIN_COUNT = 5;
+const RAIN_WARN = 1;
+const RAIN_FALL = 460;
+
+const RUN_SPEED = 260;
+const RUN_ARROWS = 5;
+const RUN_LEAD = 0.5; // when running he half aims: the arrows stay scattered
+const TIRED_TIME = 1.2;
+
+// Explosive arrow: it charges with time and sets off as soon as the current move ends
+const FUSE_TIME = 12;
+const BOLT_SPEED = 110;
+const BOLT_HITS = 3; // arrows that make it burst in flight
+const BOLT_SIZE = 16;
+const BOLT_BLAST = 34; // how far it wounds the ranger
+const BOLT_BACKFIRE = 70; // burst in flight: how close to him it wounds him
+
+/** Weight of each move by health left: aimed aimed, triple triple, rain rain, run run */
+const ARCHER_TABLE = [
+  { above: 0.75, aimed: 65, triple: 35 },
+  { above: 0.5, aimed: 45, triple: 25, rain: 30 },
+  { above: 0.25, aimed: 35, triple: 20, rain: 25, run: 20 },
+  { above: -1, aimed: 25, triple: 20, rain: 25, run: 30 },
+];
+const ARCHER_DEBUTS = [
+  ['run', 0.5],
+  ['rain', 0.75],
+];
+
+const paceTime = () => (desperate() ? 0.3 : secondPhase() ? 0.45 : 0.6);
+
+function enterKaelen() {
+  bannerTimer = 0; // the announcement comes when he shows himself
+  Object.assign(boss, {
+    h: 36, // standing: taller than wide
+    dir: 1,
+    planted: null, // the arrow planted in the ground during the entrance
+    quiver: [], // at which second each of the arrows still to be loosed sets off
+    rain: [], // shadows on the ground: where an arrow will fall
+    runFrom: 0,
+    runTo: 0,
+    fuse: 0,
+    bolt: null, // the explosive arrow in flight
+  });
+  act('shadow');
+  playSound(55, SHADOW_TIME, 'triangle', 82);
+}
+
+function moveKaelen(dt) {
+  const was = boss.clock;
+  boss.hurt -= dt;
+  boss.clock += dt;
+  if (boss.planted) boss.planted.t += dt;
+  if (boss.act === 'shadow') {
+    if (boss.clock >= SHADOW_TIME) act('turn');
+    return;
+  }
+  if (boss.act === 'turn') {
+    if (was < EYES_AT && boss.clock >= EYES_AT) playSound(110, 0.8, 'sawtooth', 55);
+    if (was < PLANT_AT && boss.clock >= PLANT_AT) {
+      boss.planted = { x: clamp(heroX + 16, 20, W - 20), t: 0 };
+      playSound(900, 0.12, 'square', 260);
+    }
+    if (boss.clock < TURN_TIME) return;
+    act('reveal');
+    bannerTimer = 1.8;
+    flash = 0.2;
+    return playSound(140, 0.7, 'sawtooth', 560);
+  }
+  if (boss.act === 'reveal') {
+    if (boss.clock >= DUEL_TIME) act('walk');
+    return;
+  }
+
+  boss.fuse += dt;
+  if (boss.planted?.t > PLANTED_FOR) boss.planted = null;
+  moveRain(dt);
+  moveBolt(dt);
+  if (boss) ARCHER_ACTS[boss.act](dt); // his own arrow may have brought him down
+}
+
+const ARCHER_ACTS = {
+  /** He goes back and forth across the ranger's line */
+  walk(dt) {
+    const off = bossCenter() - heroX - 16;
+    if (off * boss.dir > OVERSHOOT) boss.dir = -boss.dir;
+    stride(KAELEN_PACE * dt);
+    if (boss.fuse >= FUSE_TIME) return bend('bolt');
+    if (boss.clock < paceTime()) return;
+    if (Math.abs(bossCenter() - heroX - 16) > IN_LINE && boss.clock < paceTime() + PATIENCE) return;
+    boss.last = chooseMove(pickArcherMove);
+    bend(boss.last);
+  },
+  draw() {
+    if (boss.clock < DRAW_TIME) return;
+    if (boss.move === 'run') return startRun();
+    act('loose');
+    if (boss.move === 'aimed') boss.quiver = secondPhase() ? [0, SECOND_ARROW] : [0];
+    else if (boss.move === 'triple') shootFan();
+    else if (boss.move === 'rain') startRain();
+    else throwBolt();
+    looseQuiver();
+  },
+  loose() {
+    looseQuiver();
+    if (!boss.quiver.length && boss.clock >= LOOSE_TIME) act('walk');
+  },
+  /** From one side to the other: the arrows set off at equal distances */
+  run(dt) {
+    const length = Math.abs(boss.runTo - boss.runFrom);
+    const before = Math.abs(boss.x - boss.runFrom);
+    stride(RUN_SPEED * dt);
+    const after = Math.min(length, Math.abs(boss.x - boss.runFrom));
+    for (let i = 0; i < RUN_ARROWS; i++) {
+      const at = (length * (i + 0.5)) / RUN_ARROWS;
+      if (before < at && after >= at) shootArrow(ARROW_SPEED, 0, RUN_LEAD);
+    }
+    if (Math.abs(boss.x - boss.runTo) < 1) act('tired');
+  },
+  tired() {
+    if (boss.clock >= TIRED_TIME) act('walk');
+  },
+};
+
+/** He advances toward dir; at the edges he turns */
+function stride(step) {
+  boss.walked += step;
+  boss.x += step * boss.dir;
+  const [left, right] = [4, W - boss.w - 4];
+  if (boss.x > left && boss.x < right) return;
+  boss.x = clamp(boss.x, left, right);
+  boss.dir = boss.x === left ? 1 : -1;
+}
+
+/** He stops and draws the bow: that is the warning of every move */
+function bend(move) {
+  boss.move = move;
+  act('draw');
+  playSound(move === 'bolt' ? 160 : 300, DRAW_TIME, 'triangle', move === 'bolt' ? 900 : 620);
+}
+
+function pickArcherMove() {
+  const debut = ARCHER_DEBUTS.find(
+    ([move, at]) => !boss.opened[move] && life() <= at && !(move === 'rain' && boss.rain.length),
+  );
+  if (debut) {
+    boss.opened[debut[0]] = true;
+    return debut[0];
+  }
+  const { above, ...table } = ARCHER_TABLE.find((r) => life() > r.above);
+  // never the same special move twice in a row
+  if (boss.last !== 'aimed') delete table[boss.last];
+  if (boss.rain.length) delete table.rain;
+  return weighted(table);
+}
+
+// ----- Arrows -----
+
+const bowTip = () => [bossCenter() - 3, boss.y + boss.h - 4];
+
+/** follow: how much it follows the aim, from 0 (straight) to 1 */
+function shootArrow(speed, off = 0, follow = 1, force = 1) {
+  const [x, y] = bowTip();
+  throwFireball(x, y, aimAt(x, y, speed) * speed * follow + off, speed, 'arrow', force);
+  playSound(700, 0.08, 'square', 240);
+}
+
+function looseQuiver() {
+  while (boss.quiver.length && boss.quiver[0] <= boss.clock) {
+    boss.quiver.shift();
+    shootArrow(ARROW_SPEED, 0, 1, BOSS_FORCE);
+  }
+}
+
+const shootFan = () => TRIPLE_FAN.forEach((off) => shootArrow(TRIPLE_SPEED, off));
+
+function startRun() {
+  boss.dir = bossCenter() < W / 2 ? 1 : -1;
+  boss.runFrom = boss.x;
+  boss.runTo = boss.dir > 0 ? W - boss.w - 4 : 4;
+  act('run');
+  playSound(260, 0.35, 'square', 780);
+}
+
+// ----- Rain: a shadow on the ground per arrow; one is always where the ranger is -----
+
+function startRain() {
+  const slot = W / RAIN_COUNT;
+  const spot = heroX + 16;
+  for (let i = 0; i < RAIN_COUNT; i++) {
+    const own = Math.floor(spot / slot) === i;
+    boss.rain.push({ x: own ? spot : (i + 0.2 + Math.random() * 0.6) * slot, t: 0 });
+  }
+  playSound(400, 0.4, 'square', 1500);
+}
+
+function moveRain(dt) {
+  for (const drop of boss.rain) {
+    drop.t += dt;
+    if (drop.t >= RAIN_WARN) throwFireball(drop.x - 3, -10, 0, RAIN_FALL, 'arrow');
+  }
+  const waiting = boss.rain.filter((drop) => drop.t < RAIN_WARN);
+  if (waiting.length < boss.rain.length) playSound(1300, 0.35, 'triangle', 300);
+  boss.rain = waiting;
+}
+
+// ----- Explosive arrow: slow, it brings down the barricade it hits; three arrows make it burst in flight -----
+
+/** x and y are the centre */
+function throwBolt() {
+  const [x, y] = bowTip();
+  boss.fuse = 0;
+  boss.bolt = { x: x + 3, y: y + 6, vx: aimAt(x, y, BOLT_SPEED) * BOLT_SPEED, hp: BOLT_HITS };
+  playSound(200, 0.4, 'sawtooth', 700);
+}
+
+function moveBolt(dt) {
+  const { bolt } = boss;
+  if (!bolt) return;
+  bolt.x = clamp(bolt.x + bolt.vx * dt, 8, W - 8);
+  bolt.y += BOLT_SPEED * dt;
+  const box = aroundPoint(bolt, BOLT_SIZE);
+  const wall = standing(box);
+  const landed = bolt.y >= HERO_Y + 20 || wall || hit(box, { x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 });
+  if (!landed) return;
+  burstBolt();
+  if (wall) damageWall(wall, WALL_HP);
+  const gap = Math.hypot(
+    Math.max(0, Math.abs(heroX + 16 - bolt.x) - 10),
+    Math.max(0, Math.abs(HERO_Y + 13 - bolt.y) - 11),
+  );
+  if (gap < BOLT_BLAST && hurtTimer <= 0 && shield <= 0) hurt();
+}
+
+function burstBolt() {
+  const { x, y } = boss.bolt;
+  boss.bolt = null;
+  for (let i = 0; i < 6; i++) boom(x + Math.cos(i) * 18, y + Math.sin(i) * 18, i % 2 ? '#ffd23f' : '#ff4b3a');
+  playSound(90, 0.6, 'sawtooth', 30);
+}
+
+/** Did our arrow hit his explosive? */
+function hitBolt(shot) {
+  if (!boss.bolt || !hit(shot, aroundPoint(boss.bolt, BOLT_SIZE))) return false;
+  const { bolt } = boss;
+  shot.dead = 1;
+  good(shot, 5);
+  playSound(500, 0.07, 'square', 150);
+  if (--bolt.hp > 0) {
+    boom(bolt.x, bolt.y, '#ff8a1e');
+    return true;
+  }
+  burstBolt();
+  const dx = Math.max(boss.x - bolt.x, 0, bolt.x - boss.x - boss.w);
+  const dy = Math.max(boss.y - bolt.y, 0, bolt.y - boss.y - boss.h);
+  if (Math.hypot(dx, dy) < BOLT_BACKFIRE) damageBoss(BOMB_DMG);
+  return true;
+}
+
+// ----- The sheet -----
+
+const kaelenBoss = {
+  w: 30,
+  hp: 45,
+  y: 82,
+  song: 'fallen',
+  enter: enterKaelen,
+  move: moveKaelen,
+  entrance: ['shadow', 'turn', 'reveal'],
+  arrowStops: [hitBolt],
+  bombStops: [],
+  blast() {
+    if (boss.bolt) burstBolt();
+  },
+};

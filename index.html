@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="version" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fantasy Invaders: il ranger contro il drago nero</title>
+    <meta
+      name="description"
+      content="Sparatutto fantasy in pixel art: un ranger contro schiere di mostri, fino al drago nero."
+    />
+    <meta name="theme-color" content="#070b1c" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="top">
+      <button id="btn-menu">☰ Menu</button>
+      <button id="btn-language" aria-label="Lingua: italiano o inglese">
+        <span data-language="it">IT</span>
+        <span data-language="en">EN</span>
+      </button>
+      <button id="btn-pause" aria-label="Pausa">❚❚</button>
+      <button id="btn-music" aria-label="Musica sì o no">♫</button>
+    </header>
+
+    <main id="stage">
+      <canvas id="screen" width="960" height="1200"></canvas>
+    </main>
+
+    <nav id="pad" aria-label="Comandi di gioco">
+      <button id="pad-left" data-key="l" aria-label="Sinistra">◀</button>
+      <button id="pad-right" data-key="r" aria-label="Destra">▶</button>
+      <button id="pad-bomb" data-key="b" aria-label="Freccia esplosiva">💣</button>
+      <button id="pad-action" data-key="f" aria-label="Scocca">🏹</button>
+    </nav>
+
+    <script src="js/core/screen.js"></script>
+    <script src="js/core/pixel-art.js"></script>
+    <script src="js/core/sculpt.js"></script>
+    <script src="js/core/warm.js"></script>
+    <script src="js/core/storage.js"></script>
+    <script src="js/core/i18n.js"></script>
+    <script src="js/core/chip.js"></script>
+    <script src="js/core/audio.js"></script>
+    <script src="js/music/songs.js"></script>
+    <script src="js/music/circus.js"></script>
+    <script src="js/music/player.js"></script>
+    <script src="js/music/theme.js"></script>
+    <script src="js/art/ranger.js"></script>
+    <script src="js/art/items.js"></script>
+    <script src="js/art/barrier.js"></script>
+    <script src="js/art/monsters.js"></script>
+    <script src="js/art/goblins.js"></script>
+    <script src="js/art/spiders.js"></script>
+    <script src="js/art/burnt.js"></script>
+    <script src="js/art/knights.js"></script>
+    <script src="js/art/passers.js"></script>
+    <script src="js/art/grizzak.js"></script>
+    <script src="js/art/vessara.js"></script>
+    <script src="js/art/kaelen.js"></script>
+    <script src="js/art/dravok.js"></script>
+    <script src="js/art/morvane.js"></script>
+    <script src="js/art/crypt.js"></script>
+    <script src="js/art/gorm.js"></script>
+    <script src="js/art/golems.js"></script>
+    <script src="js/art/mimeth.js"></script>
+    <script src="js/art/copies.js"></script>
+    <script src="js/art/court.js"></script>
+    <script src="js/art/dragon.js"></script>
+    <script src="js/art/scenes/kit.js"></script>
+    <script src="js/art/scenes/camp.js"></script>
+    <script src="js/art/scenes/grizzak.js"></script>
+    <script src="js/art/scenes/vessara.js"></script>
+    <script src="js/art/scenes/kaelen.js"></script>
+    <script src="js/art/scenes/knight.js"></script>
+    <script src="js/art/scenes/morvane.js"></script>
+    <script src="js/art/scenes/gorm.js"></script>
+    <script src="js/art/scenes/mimeth.js"></script>
+    <script src="js/art/scenes/nyxaroth.js"></script>
+    <script src="js/art/backgrounds.js"></script>
+    <script src="js/game/state.js"></script>
+    <script src="js/game/barriers.js"></script>
+    <script src="js/game/enemies.js"></script>
+    <script src="js/game/bosses.js"></script>
+    <script src="js/game/grizzak.js"></script>
+    <script src="js/game/vessara.js"></script>
+    <script src="js/game/kaelen.js"></script>
+    <script src="js/game/dravok.js"></script>
+    <script src="js/game/morvane.js"></script>
+    <script src="js/game/gorm.js"></script>
+    <script src="js/game/mimeth.js"></script>
+    <script src="js/game/dragon.js"></script>
+    <script src="js/game/roster.js"></script>
+    <script src="js/game/finales.js"></script>
+    <script src="js/game/powerups.js"></script>
+    <script src="js/game/combo.js"></script>
+    <script src="js/game/passers.js"></script>
+    <script src="js/game/interlude.js"></script>
+    <script src="js/game/savegame.js"></script>
+    <script src="js/game/update.js"></script>
+    <script src="js/game/render.js"></script>
+    <script src="js/game/render/passers.js"></script>
+    <script src="js/game/render/grizzak.js"></script>
+    <script src="js/game/render/vessara.js"></script>
+    <script src="js/game/render/kaelen.js"></script>
+    <script src="js/game/render/dravok.js"></script>
+    <script src="js/game/render/morvane.js"></script>
+    <script src="js/game/render/gorm.js"></script>
+    <script src="js/game/render/mimeth.js"></script>
+    <script src="js/game/render/dragon.js"></script>
+    <script src="js/game/render/views.js"></script>
+    <script src="js/game/render/finales.js"></script>
+    <script src="js/ui/screens.js"></script>
+    <script src="js/ui/summary.js"></script>
+    <script src="js/ui/title.js"></script>
+    <script src="js/ui/input.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/ui/refresh.js"></script>
+  </body>
+</html>

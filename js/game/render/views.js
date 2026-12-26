@@ -1,0 +1,29 @@
+// The bosses' drawings, in the same order as roster.js.
+//
+// Each sheet sits at the bottom of its boss's file, in this folder:
+//   glow                       the colour of its glow
+//   figure(pose, cx, cy, hurt) the boss in that pose; cx, cy: centre of the hittable part
+//   jobs()                     the drawings to prepare in advance, one per function
+//   sound                      its voice, to render in advance (CHIP_SOUNDS in js/core/audio.js)
+//   floor()                    what lies on the ground, under everything else
+//   fight()                    the boss, from its entrance on, with the health bar
+//   air()                      what flies above the ranger
+//   announce(), hud(blink)     only if the announcement or the texts at the top are not the usual ones
+//   stone()                    the stones of its arms, for Gorm and whoever copies him
+
+const BOSS_VIEWS = [
+  grizzakView,
+  vessaraView,
+  kaelenView,
+  dravokView,
+  morvaneView,
+  gormView,
+  mimethView,
+  dragonView,
+];
+
+/** Everything needed to draw a boss, one small job at a time */
+function bossJobs(tier) {
+  const { jobs, sound } = BOSS_VIEWS[tier];
+  return sound ? [...jobs(), chipJob(sound)] : jobs();
+}

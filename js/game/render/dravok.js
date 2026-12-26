@@ -1,0 +1,148 @@
+// Dravok, drawn: the throne, the circling shields, the slash, the warhorse
+
+/** Which drawing of Dravok to show */
+function dravokPose() {
+  const { act: pose, clock, move } = boss;
+  if (pose === 'throne') return 'asleep';
+  if (pose === 'gaze') return clock < 0.3 ? 'asleep' : 'gaze';
+  if (pose === 'rise') return clock < 0.3 ? 'rise' : 'stand';
+  if (pose === 'laugh') return `laugh${Math.floor(clock / 0.12) % 2}`;
+  if (pose === 'leap') return clock < LEAP_CROUCH ? 'crouch' : 'leap';
+  if (pose === 'reveal') return clock < 0.12 ? 'crouch' : 'raise';
+  if (pose === 'call') return 'raise';
+  if (pose === 'stunned') return 'dazed';
+  if (pose === 'charge') return `ride${boss.dir < 0 ? 'L' : 'R'}${Math.floor(boss.walked / 20) % 4}`;
+  if (pose === 'windup')
+    return { lance: 'aim', fan: 'fan', slash: 'heave', charge: 'beckon', hurl: 'raise' }[move];
+  if (pose === 'strike')
+    return {
+      lance: boss.lances.length ? 'aim' : 'thrown',
+      fan: 'thrown',
+      slash: boss.swings.length && boss.clock > boss.struck + 0.25 ? 'heave' : 'slash',
+      hurl: 'hurled',
+    }[move];
+  return `walk${Math.floor(boss.walked / 9) % 2}`;
+}
+
+/** Seated on the throne in the half-light; he looks up, rises, laughs and leaps onto the gallery */
+function drawThroneScene() {
+  const { act: pose, clock } = boss;
+  const dark =
+    pose === 'throne'
+      ? Math.min(0.5, clock)
+      : pose === 'leap'
+        ? 0.5 * (1 - Math.min(1, clock / LEAP_TIME))
+        : 0.5;
+  cover(`rgba(3,2,8,${dark})`);
+  const cx = bossCenter();
+  if (pose !== 'leap') glow(cx, boss.y + 14, 60, 'rgba(255,90,60,.28)'); // a glow, so the figure can be read
+  const shake = pose === 'laugh' ? Math.sin(clock * 50) * 0.8 : 0;
+  drawDravok(dravokPose(), cx + shake, boss.y + boss.h);
+  if (pose !== 'gaze' || clock < 0.3) return;
+  // the slit lights up all at once, then calms down
+  const flare = 1 - Math.min(1, (clock - 0.3) / 0.6);
+  for (const dx of [-4, 4]) glow(cx + dx, boss.y + 8, 5 + flare * 7, `rgba(255,50,30,${0.15 + flare * 0.4})`);
+}
+
+/** Ordered by depth: half the turn passes behind him, half in front. In flight always in front */
+function drawShields(front) {
+  for (const iron of boss.shields) {
+    const { x, y } = shieldSpot(iron);
+    if ((iron.fly || y >= boss.y + boss.h / 2) !== front) continue;
+    if (iron.fly) glow(x, y, 20, 'rgba(255,80,50,.6)');
+    // thrown, it spins: it narrows and widens
+    const turn = iron.fly ? Math.abs(Math.cos(iron.fly.t * 16)) * 0.75 + 0.25 : 1;
+    const w = Math.round(KITE_W * turn);
+    g.drawImage(
+      KITES[iron.hp < SHIELD_HITS ? 1 : 0],
+      Math.round(x - w / 2),
+      Math.round(y - KITE_H / 2),
+      w,
+      KITE_H,
+    );
+  }
+}
+
+function drawSlashes() {
+  for (const slash of boss.slashes) {
+    glow(slash.x + SLASH_W / 2, slash.y + 8, 40, 'rgba(255,60,40,.35)');
+    g.globalAlpha = 0.35 + (0.65 * slash.hp) / SLASH_HITS; // the more damaged, the more it fades
+    g.drawImage(SLASH_ART(), Math.round(slash.x), Math.round(slash.y) - 2);
+    g.globalAlpha = 1;
+  }
+}
+
+/** The warhorse arrives at a gallop from the edge behind him */
+function drawSteed() {
+  const k = Math.min(1, boss.clock / BECKON_TIME);
+  const from = boss.dir > 0 ? view.left - RIDE_W / 2 : view.right + RIDE_W / 2;
+  const x = from + (bossCenter() - from) * k;
+  drawDravok(`steed${boss.dir < 0 ? 'L' : 'R'}${Math.floor(boss.clock / 0.09) % 4}`, x, boss.y + boss.h);
+}
+
+/** They wake up on the pedestal, leap onto the gallery and throw in turn */
+function drawLancers() {
+  for (const lancer of boss.lancers) {
+    const { x, y } = lancerFeet(lancer);
+    const { t, warn, thrown } = lancer;
+    const pose =
+      t < LANCER_WAKE
+        ? 'stand'
+        : !landed(lancer)
+          ? 'leap'
+          : warn
+            ? 'aim'
+            : thrown < 0.35
+              ? 'thrown'
+              : 'stand';
+    drawSprite(LANCER_ART[pose], x - LANCER_W / 2, y - LANCER_FEET);
+    const flare = t < CALL_TIME ? Math.sin((t / CALL_TIME) * Math.PI) : warn ? 0.6 : 0;
+    if (flare) glow(x, y - 47, 9 + flare * 12, `rgba(255,50,30,${flare * 0.7})`);
+  }
+}
+
+/** Where a lancer's spear is about to fall: a narrowing circle, with a point in the middle */
+function drawMarks() {
+  const ground = HERO_Y + 26;
+  for (const { mark, warn } of boss.lancers) {
+    if (!warn) continue;
+    const k = 1 - warn / LANCER_MARK;
+    const color = Math.floor(warn * 10) % 2 ? '#ff4b3a' : '#ffd23f';
+    g.strokeStyle = color;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.ellipse(mark, ground, 22 - k * 10, 7 - k * 3, 0, 0, 7);
+    g.stroke();
+    glow(mark, ground, 16, `rgba(255,70,50,${0.25 + k * 0.4})`);
+    for (const [w, y] of [
+      [5, 9],
+      [3, 7],
+      [1, 5],
+    ])
+      box(color, mark - w / 2, ground - y, w, 2);
+  }
+}
+
+// ----- The sheet -----
+
+const dravokView = {
+  glow: 'rgba(255,60,40,.3)',
+  figure: (pose, cx, cy, hurt) => drawDravok(pose, cx, cy + DRAVOK_H / 2 + (hurt ? 2 : 0)),
+  sound: 'knightLaugh',
+  jobs: () => [...posesOf(DRAVOK_ART), ...posesOf(LANCER_ART)],
+  floor: drawMarks,
+  fight() {
+    if (KNIGHT_ENTRANCE[boss.act]) return drawThroneScene();
+    drawLancers();
+    drawShields(false);
+    if (boss.act === 'windup' && boss.move === 'charge') drawSteed();
+    drawHalo();
+    drawBody(dravokPose());
+    drawShields(true);
+    if (boss.act === 'stunned') drawDaze(bossCenter(), boss.y - 4);
+    const bar = { marks: REBUILD_AT.map((at) => 59 + 200 * at) }; // where he rebuilds the barrier
+    if (boss.act === 'charge') bar.name = () => {}; // on horseback he is tall: the name would end up on his face
+    drawBossBar(bar);
+  },
+  air: drawSlashes,
+};
