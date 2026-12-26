@@ -20,6 +20,13 @@ const drawPiece = ({ image, x, y }, ax, ay) => drawSprite(image, ax + x, ay + y)
 
 // ----- The figure -----
 
+/** The dive, k from 0 to 1: wings gathered on the way down, wide open over the prey, then hard beats to climb back */
+function diveBeat(k) {
+  if (k < 0.36) return { wings: 'stoop', open: 6 };
+  if (k < 0.58) return { wings: 'high', open: 13 };
+  return { wings: k < 0.72 ? 'down' : k < 0.86 ? 'lift' : 'up', open: 6 };
+}
+
 /** wings, lit (from 0 to 1), look, dip, open jaws, legs (k), shut eyes: how he is now */
 function nyxLook() {
   const { act: pose, clock, gaze } = boss;
@@ -66,7 +73,7 @@ function nyxLook() {
       open: 5,
     },
     climb: { ...BEAT[Math.floor(clock / 0.06) % BEAT.length] },
-    swoop: { wings: clock < SWOOP_TIME / 2 ? 'up' : 'level', open: 10, look: 0 },
+    swoop: { ...diveBeat(clock / SWOOP_TIME), bob: 0, look: 0, dip: 6 },
     glide: { look: idle },
     gloom: { dip: Math.min(7, Math.round(clock * 14)) },
     rage: clock < 0.12 ? { open: 5, wings: 'lift' } : { dip: -3, open: roar, wings: flap },
@@ -85,6 +92,35 @@ function nyxLook() {
 
 const bareSides = () => [wearing('left') ? 0 : 1, wearing('right') ? 0 : -1].filter(Boolean);
 
+const LEAN_AXIS = 100; // the height, in his drawing, that stays put when he leans
+const leaned = new WeakMap();
+
+/** How much he leans in the dive: claws ahead on the way down, upright over the prey, head ahead on the way up */
+function diveLean() {
+  const k = Math.min(1, boss.clock / SWOOP_TIME);
+  return (boss.side * Math.round((1 - 2 * k) * 4)) / 10;
+}
+
+/** A piece leaning to one side: every row of pixels slides by a whole step, so that the drawing stays crisp */
+function leaning(piece, lean) {
+  if (!lean) return piece;
+  if (!leaned.has(piece)) leaned.set(piece, new Map());
+  const kept = leaned.get(piece);
+  if (!kept.has(lean)) {
+    const { width, height } = piece.image;
+    const slide = (row) => Math.round((piece.y + row - LEAN_AXIS) * lean);
+    const [first, last] = [slide(0), slide(height - 1)];
+    const left = Math.min(first, last);
+    const canvas = document.createElement('canvas');
+    Object.assign(canvas, { width: width + Math.abs(first - last), height });
+    const pen = canvas.getContext('2d');
+    for (let row = 0; row < height; row++)
+      pen.drawImage(piece.image, 0, row, width, 1, slide(row) - left, row, width, 1);
+    kept.set(lean, { image: canvas, x: piece.x + left, y: piece.y });
+  }
+  return kept.get(lean);
+}
+
 /** The pieces he is made of now, from the farthest to the nearest, with where they go */
 function nyxPieces() {
   const { x, y } = nyxOrigin();
@@ -92,6 +128,15 @@ function nyxPieces() {
   const airborne = boss.flying || boss.act === 'land';
   const top = airborne ? y + bob : y;
   const head = NYX_ART.face({ look, open, lit: fire ? 1 : lit, helm: wearing('helm') });
+  if (boss.act === 'swoop') {
+    const lean = diveLean();
+    const climbing = boss.clock > SWOOP_TIME * 0.72; // the legs stretch out again
+    return [
+      [leaning(NYX_ART.wings(wings), lean), x, top],
+      [leaning(climbing ? NYX_ART.flying({ dip }) : NYX_ART.diving({ dip }), lean), x, top],
+      [leaning(head, lean), x + Math.round(dip * lean), top + dip],
+    ];
+  }
   const body = boss.flying
     ? NYX_ART.flying({ look, dip, lit, k })
     : NYX_ART.perched({ look, dip, lit, chest: wearing('chest'), lost: bareSides() });
@@ -394,23 +439,82 @@ function drawGeyser({ x, t }) {
   });
 }
 
+/** Before the dive: his shadow, wings gathered, grows on the ground inside the marks of the lane he will strike */
 function drawSwoopShadow() {
-  if (boss.act !== 'stoop') return;
-  const k = boss.clock / STOOP_WARN;
-  const half = Math.round(12 + 34 * k);
-  const floor = HERO_Y + 26;
-  const { image, x, y } = NYX_ART.wings('high');
+  if (boss.act !== 'stoop' && !(boss.act === 'swoop' && boss.clock < SWOOP_TIME / 2)) return;
+  const k = boss.act === 'swoop' ? 1 : boss.clock / STOOP_WARN;
+  const x = Math.round(boss.mark);
+  const floor = HERO_Y + 27;
+  const size = 0.3 + 0.55 * k;
   g.save();
-  g.globalAlpha = 0.45 + 0.4 * k;
-  g.translate(Math.round(boss.mark), floor);
-  g.scale(half / 100, 0.13);
-  g.drawImage(shadeOf(image, '#050308'), x, y - 60);
+  g.globalAlpha = 0.5 + 0.35 * k;
+  g.translate(x, floor);
+  g.scale(size, size * 0.2);
+  for (const { image, x: dx, y: dy } of [NYX_ART.wings('high'), NYX_ART.diving({}), NYX_ART.face({})])
+    g.drawImage(shadeOf(image, '#050308'), dx, dy - LEAN_AXIS);
   g.restore();
-  g.strokeStyle = Math.floor(boss.clock * 10) % 2 ? '#ff4b3a' : '#ffd23f';
-  g.lineWidth = 2;
-  g.beginPath();
-  g.ellipse(Math.round(boss.mark), floor, SWOOP_REACH, 7, 0, 0, 7);
-  g.stroke();
+  if (boss.act === 'swoop') return;
+  const lit = Math.floor(boss.clock * (6 + 12 * k)) % 2;
+  const color = lit ? '#ffd23f' : '#ff4b3a';
+  const half = SWOOP_REACH + Math.round(10 * (1 - k)); // the marks close in on the lane
+  for (const side of [-1, 1]) {
+    const edge = x + side * half;
+    box(color, edge - 1, floor - 9, 2, 16);
+    for (const y of [floor - 9, floor + 5]) box(color, side < 0 ? edge : edge - 7, y, 8, 2);
+  }
+  const sign = WALL_Y - 40;
+  box('#1a0608', x - 5, sign, 10, 20);
+  box(color, x - 2, sign + 2, 4, 10);
+  box(color, x - 2, sign + 14, 4, 4);
+}
+
+const SCAR_LIFE = 1.3;
+const CLODS = Array.from({ length: 16 }, (_, i) => ({
+  dx: ((i * 37) % 60) - 30,
+  vx: (((i * 53) % 100) - 50) * 1.7,
+  vy: -(90 + ((i * 71) % 110)),
+  size: 2 + (i % 3),
+}));
+
+/** Where the claws struck: furrows still hot that cool and close, and clods of earth thrown up */
+function drawScars() {
+  const since =
+    boss.act === 'swoop'
+      ? boss.clock - SWOOP_TIME / 2
+      : boss.act === 'glide'
+        ? boss.clock + SWOOP_TIME / 2
+        : -1;
+  if (since < 0 || since > SCAR_LIFE) return;
+  const floor = HERO_Y + 28;
+  const cool = since / SCAR_LIFE;
+  const open = Math.min(1, since / 0.12);
+  const hot = cool < 0.12 ? '#ffb12a' : cool < 0.5 ? '#e8641a' : '#a02c08';
+  for (const [dx, long] of [
+    [-24, 20],
+    [-13, 26],
+    [-2, 20],
+    [10, 22],
+    [21, 17],
+  ]) {
+    // each furrow runs the way he was going
+    const x = Math.round(boss.mark + dx);
+    const run = Math.round(long * open);
+    for (let i = 0; i < run; i++) {
+      const wide = Math.round(4 * Math.sin((Math.PI * (i + 1)) / (long + 1)) * (1 - cool ** 3));
+      if (wide < 1) continue;
+      const left = x + boss.side * (i - long / 2);
+      const y = floor - 6 + Math.round(i * 0.45);
+      box('#120a0c', left, y - 1, 1, wide + 2);
+      if (wide > 1) box(hot, left, y, 1, wide - 1);
+    }
+  }
+  for (const { dx, vx, vy, size } of CLODS) {
+    const y = floor - 4 + vy * since + 230 * since * since;
+    if (y > floor) continue;
+    const x = boss.mark + dx + (vx + boss.side * 40) * since;
+    box('#1a1014', x - 1, y - 1, size + 2, size + 2);
+    box(size > 3 ? '#8a6256' : '#66463f', x, y, size, size);
+  }
 }
 
 /** Before the breath: from which edge it starts and how far it goes */
@@ -435,6 +539,7 @@ function drawNyxGround() {
   drawNight();
   drawBreathWarning();
   drawSwoopShadow();
+  drawScars();
   for (const { x, t } of boss.burning) drawPyre(x, HERO_Y + 28, t, BURN_TIME - t);
   boss.geysers.forEach(drawGeyser);
 }

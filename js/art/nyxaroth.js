@@ -63,6 +63,13 @@ const NYX_ART = (() => {
       .map(([x, y, c]) => [-x, y, c]),
   ];
 
+  /** The claws of the dive, for each toe: where it is on the paw and how long the claw is */
+  const CLAWS = [
+    [-11, 0, 21],
+    [11, 0, 21],
+    [0, 7, 23],
+  ];
+
   /** Half a wing for each pose: elbow, wrist, the tips of the fingers and where the membrane ends on the flank */
   const WINGS = {
     folded: {
@@ -100,6 +107,13 @@ const NYX_ART = (() => {
       wrist: [51, 36],
       tips: dots('92 62, 94 92, 80 114, 56 124'),
       end: [24, 122],
+    },
+    // the dive: arms drawn back over his shoulders, membrane gathered behind them
+    stoop: {
+      elbow: [37, 60],
+      wrist: [45, 16],
+      tips: dots('78 -23, 87 10, 80 46, 60 78'),
+      end: [24, 108],
     },
   };
   function wing(p, w) {
@@ -754,6 +768,48 @@ const NYX_ART = (() => {
       );
     });
   }
+  /** The dive: both legs thrown at us, short shins and huge open claws, one a little ahead of the other */
+  function strikingLegs(p) {
+    p.mirror(CX, (which) => {
+      const low = which > 0 ? 7 : 0,
+        d = 20,
+        y = 158 + low;
+      side(p, dots('2 126, 14 120, 25 124, 29 134, 22 144, 9 146, 3 139'), HUE.dark);
+      side(
+        p,
+        [
+          [10, 134],
+          [27, 134],
+          [27, 146],
+          [26, y],
+          [14, y],
+          [12, 146],
+        ],
+        HUE.hide,
+      );
+      // toes spread wide, each with its long hooked claw
+      for (const [dx, dy, reach] of CLAWS) {
+        const x = CX - d - dx,
+          top = y + 5 + dy,
+          hook = -dx * 0.35;
+        p.poly(
+          smooth([
+            [x - 4.4, top, 1],
+            [x + 4.4, top, 1],
+            [x + 4 + hook * 0.2, top + reach * 0.5],
+            [x + hook, top + reach, 1],
+            [x - 4 + hook * 0.2, top + reach * 0.5],
+          ]),
+          HUE.horn,
+        );
+        p.limb(CX - d - dx * 0.3, y - 1, 6, x, top, 5, HUE.hide);
+        p.line(x - 3, top - 3, x + 2, top - 3, HUE.hide[1]);
+      }
+      p.ball(CX - d, y - 2, 9, 7, HUE.hide);
+      p.line(CX - d - 5, y + 1, CX - d + 5, y + 1, HUE.hide[1]);
+      side(p, dots('8 126, 18 121, 28 126, 30 136, 20 143, 10 137'), HUE.snout);
+    });
+  }
   function tuckedArms(p, k = 0) {
     p.mirror(CX, () => {
       p.poly(
@@ -953,6 +1009,17 @@ const NYX_ART = (() => {
       s,
     );
 
+  /** Diving, claws first */
+  const diving = ({ look = 0, dip = 0, lit = 0 }) =>
+    piece(`diving ${[look, dip, lit]}`, [-58, 40, 116, 162], (p) => {
+      const o = { look, dip, lit };
+      torso(p);
+      neck(p, o, CX + look * 6, 42 + dip);
+      chest(p, o);
+      tuckedArms(p);
+      strikingLegs(p);
+    });
+
   /** The head by itself: it is moved by look and dip when it is drawn */
   const face = ({ look = 0, open = 0, lit = 0, helm = false, shut = false }, s) => {
     const o = { look, open, lit, helm, shut };
@@ -961,7 +1028,7 @@ const NYX_ART = (() => {
 
   const pillar = lazy(() => sculpt(COLUMN_W, COLUMN_H, column));
 
-  return { wings, tail: hangingTail, perched, flying, face, column: pillar };
+  return { wings, tail: hangingTail, perched, flying, diving, face, column: pillar };
 })();
 
 /** The shells of the three eggs that open, over those of the backdrop: the back wall stays up. x, y: where they are drawn */
