@@ -1,6 +1,7 @@
 // Sound effects
 
 let audioCtx;
+// eslint-disable-next-line prefer-const -- the tests switch it
 let quiet = false; // silences the effects while the rules are shown
 
 function playSound(f, d, type = 'square', to) {

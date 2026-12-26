@@ -186,12 +186,12 @@ The end of the road. The dragon flies in a wide figure eight above the crater, t
 
 ## Development
 - **Try a wave:** open `index.html?wave=6` to start from it, for example a boss (3, 6, 9, 12, 15, 18, 21, 24). The record and the saved game are not touched.
-- **Tests:** `node --test tests/*.test.js`
+- **Checks:** `npm install` once, then `npm test` (Node's test runner) and `npm run lint` (ESLint and Prettier; `npm run format` fixes the formatting). GitHub Actions runs both on every push and pull request.
 - **Rules and numbers:** [docs/mechanics.md](docs/mechanics.md).
 - **Code:** `js/game/` rules, `js/art/` sprites and backdrops, `js/music/` music, `js/core/` engine, `js/ui/` screens and controls.
-- **Publishing:** the site is served by GitHub Pages from the `published` branch. `tools/publish.sh` rebuilds it as `main` plus one commit that stamps the version (tests first), then returns to `main`. An open page reloads by itself on the title screen or between waves (`js/ui/refresh.js`).
+- **Publishing:** the site is served by GitHub Pages from the `published` branch. `tools/publish.sh` starts the Publish workflow: it runs the checks on `main` and, only if they pass, rebuilds `published` as `main` plus one commit that stamps the version. Only that workflow can write to `published`. An open page reloads by itself on the title screen or between waves (`js/ui/refresh.js`).
 - **Link preview:** `index.html` carries Open Graph tags, so a pasted link shows the title screen. The two pictures in `images/` (`preview.png` in Italian for the link, `title-screen.png` in English for this page) are taken with `tools/preview.sh`, which needs Google Chrome: run it again when the title screen changes.
 - **Boss pictures:** the GIFs and the gothic names in `images/bosses/` come from the real game: `tools/boss-gif.sh` (all of them) or `tools/boss-gif.sh gorm` (one), with Google Chrome, ffmpeg and ImageMagick. `tools/capture.mjs` runs the game on a fake clock and saves frames: handy for any GIF of a visual change.
-- **History:** linear, with no merge commits. Rebase a branch onto `main` and merge it with `--ff-only`.
+- **History:** linear, with no merge commits. Rebase a branch onto `main` and merge it with `--ff-only`. `main` cannot be force-pushed or deleted.
 
 The sprites are drawn pixel by pixel from code (`js/core/sculpt.js`) and the sounds are synthesised like on the NES (`js/core/chip.js`). Engine taken from [xmas-games-2026](https://github.com/cdefrancesco87/xmas-games-2026). Jersey 10 and Jacquard 24 fonts (SIL OFL licence, in `fonts/`).

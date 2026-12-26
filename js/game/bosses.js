@@ -95,6 +95,7 @@ function blastBody(near) {
 // ----- Health and choice of moves -----
 
 /** The chance behind its choices: tests freeze it */
+// eslint-disable-next-line prefer-const -- the tests replace it
 let roll = () => Math.random();
 
 const life = () => boss.hp / boss.max;

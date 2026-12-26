@@ -1,0 +1,41 @@
+# Brings main to the site: CI first, then the published branch becomes main plus one commit with the stamp.
+# Started by tools/publish.sh, only when Claudio asks to publish. GitHub Pages serves the published branch.
+name: Publish
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Stamp and push the published branch
+        run: |
+          version=$(git rev-parse --short HEAD)
+          node tools/stamp.js "$version"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "Published version $version"
+          git push --force origin HEAD:published
+          echo "Published version $version" >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask GitHub Pages to rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent

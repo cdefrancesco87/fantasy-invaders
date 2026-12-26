@@ -1,0 +1,30 @@
+# Checks: formatting, lint and tests. On every push and pull request, and before every publish (publish.yml)
+name: CI
+
+on:
+  push:
+    branches-ignore: [published]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: No stamp left on main
+        run: |
+          node tools/stamp.js
+          git diff --exit-code index.html
