@@ -101,27 +101,14 @@ function drawLancers() {
   }
 }
 
-/** Where a lancer's spear is about to fall: a narrowing circle, with a point in the middle */
+/** Where a lancer's spear is about to fall: the line of aim starts from the spear, so you can see who throws (Claudio, 2026-12-26) */
 function drawMarks() {
   const ground = HERO_Y + 26;
-  for (const { mark, warn } of boss.lancers) {
-    if (!warn) continue;
-    const t = LANCER_MARK - warn;
-    const k = t / LANCER_MARK;
-    const color = alarmColor(t, LANCER_MARK);
-    drawAlarm(mark, t, LANCER_MARK);
-    g.strokeStyle = color;
-    g.lineWidth = 2;
-    g.beginPath();
-    g.ellipse(mark, ground, 22 - k * 10, 7 - k * 3, 0, 0, 7);
-    g.stroke();
-    glow(mark, ground, 16, `rgba(255,70,50,${0.25 + k * 0.4})`);
-    for (const [w, y] of [
-      [5, 9],
-      [3, 7],
-      [1, 5],
-    ])
-      box(color, mark - w / 2, ground - y, w, 2);
+  for (const lancer of boss.lancers) {
+    if (!lancer.warn) continue;
+    const t = LANCER_MARK - lancer.warn;
+    drawAimLine(lancer.x + 7, LEDGE_FEET - 26, lancer.mark, ground, t, LANCER_MARK);
+    drawAlarm(lancer.mark, t, LANCER_MARK);
   }
 }
 

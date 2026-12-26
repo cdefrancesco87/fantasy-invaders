@@ -223,6 +223,27 @@ function drawAlarm(x, t, total) {
   drawSprite(ALARM_ART[red](), Math.round(x) - 6, WALL_Y - 42 - red * 2);
 }
 
+/** The line of a shot about to come, dash after dash, and a sight that closes on the point where it lands */
+function drawAimLine(fromX, fromY, toX, toY, t, total) {
+  const k = Math.min(1, t / total);
+  const color = alarmColor(t, total);
+  const x = Math.round(toX);
+  const end = fromY + (toY - fromY) * Math.min(1, k * 3);
+  for (let y = fromY + (Math.floor(t * 70) % 10); y < end; y++)
+    if ((y - fromY - Math.floor(t * 70)) % 10 < 6)
+      box(color, Math.round(fromX + ((toX - fromX) * (y - fromY)) / (toY - fromY)), y, 2, 1);
+  const far = Math.round(16 - 6 * k);
+  const ticks = [
+    [x - far, toY - 1, 6, 2],
+    [x + far - 5, toY - 1, 6, 2],
+    [x - 1, toY - 7, 2, 4],
+    [x - 1, toY + 3, 2, 3],
+  ];
+  for (const [left, top, w, h] of ticks) box('#0c0812', left - 1, top - 1, w + 2, h + 2);
+  for (const tick of ticks) box(color, ...tick);
+  box(color, x - 1, toY - 1, 2, 2);
+}
+
 /** The wyrmling's breath: first the strip on the ground, then the same fire as Nyxaroth's, which bends down onto the strip */
 function drawBreath() {
   const { f, x, t } = breath;

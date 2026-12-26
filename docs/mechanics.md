@@ -280,7 +280,7 @@ Pause between attacks: 0.7 s (0.5 from 55%; 0.3 from 25%; 1.2 with the lancers),
 ### The lancer knights
 At 25%, once only (if stunned, when he recovers). Dravok raises his sword (1.4 s): the eyes of the two suits of armour beside the throne light up, they leap onto the gallery and stand still at both sides, 38 from the edges. The pedestal stays in the backdrop.
 - 3 arrows each (100 points for the last one); the explosive brings them down. They do not come back.
-- They take turns, one every 1.5 s: they mark on the ground the column where the ranger is (0.75 s), then throw a spear there that does not correct its aim.
+- They take turns, one every 1.5 s: a dashed line of aim from the spear marks the column where the ranger is (0.75 s), then throw a spear there that does not correct its aim.
 - Mimeth does not call them.
 
 ## Boss 5: Morvane, the Graveless (`js/game/morvane.js`, wave 15)
