@@ -529,7 +529,7 @@ Notes are prepared 1 s ahead, so a momentary freeze of the phone leaves no holes
 - Voices in the game: Grizzak's laugh (`playLaugh`), Vessara's roar (`playRoar`), Dravok's laugh (`playKnightLaugh`), the toll for Morvane (`playToll`), Gorm's roar (`playGolemRoar`), Nyxaroth's roar, breath and fireballs (`playDragonRoar`, `playBlaze`, `playPuff`). Kaelen has none of his own.
 
 ## Boss 8: Nyxaroth, the Wing of Night (`js/game/nyxaroth.js`)
-**32 hits of armour, then 90 of health.** Does not dodge. The only boss with real armour, which breaks piece by piece (Claudio). Every attack is announced. Drawing in `js/art/nyxaroth.js`, in layers (wings, tail, body, head) painted on first use; shards in `js/art/shards.js`, the fire on the screen in `js/art/blaze.js`.
+**48 hits of armour, then 90 of health.** Does not dodge. The only boss with real armour, which breaks piece by piece (Claudio). Every attack is announced. Drawing in `js/art/nyxaroth.js`, in layers (wings, tail, body, head) painted on first use; shards in `js/art/shards.js`, the fire on the screen in `js/art/blaze.js`.
 
 **Agreed with Claudio (2026-12-26):** armour that falls apart under the hits; damage only where there is no armour; half damage on the wings; first phase standing still on a column at the centre of the arena; without armour he flies and lets out all his fury; in flight the wings beat and the hind legs are stretched; the tail hangs behind him, never to one side, and swings like a pendulum (seated it shows on either side of the column); legs close together, one paw more bent than the other, both seated and in flight (in flight the bent one comes forward, knee toward us; the arms are both folded against the chest). When he draws breath the glow climbs in one go from the belly to the throat, plate by plate, and reaches the mouth last. His roars shake the arena: no rings of air. The rest is Claude's proposal, still to be tried by Claudio.
 
@@ -538,8 +538,8 @@ Notes are prepared 1 s ahead, so a momentary freeze of the phone leaves no holes
 - **The throat rule, valid throughout:** while he charges the breath, belly and throat glow; arrows on the chest count double.
 
 #### Phase 1: the column
-He does not move. **Armour: 32 hits, a single reserve.** Every arrow that touches him, folded wings included, lowers it by one and keeps the combo; his health cannot go down yet. The explosive arrow takes 4.
-- Every 8 hits a piece falls (breastplate, two shoulders with greaves, helm): the one the arrows are cracking, or another if that is already gone. It cracks more and more from the point of impact, then breaks into shards and the shards crumble into grains (Claudio: no piece may fall whole or split in two).
+He does not move. **Armour: 48 hits, a single reserve** (Claudio asked for more on 2026-12-26; it was 32). Every arrow that touches him, folded wings included, lowers it by one and keeps the combo; his health cannot go down yet. The explosive arrow takes 4.
+- Every 12 hits a piece falls, in this order (Claudio): helm, one shoulder with its greave, the other, breastplate. From the first arrow all of them crack little by little, the next to fall faster than the others; then the piece breaks into shards and the shards crumble into grains (Claudio: no piece may fall whole or split in two).
 - **The wrath (asked by Claudio, about 5.5 s, nobody can strike):** when the armour is finished. His health is still full. Arrows in flight vanish and the ranger cannot shoot. He lowers his head on his bare chest, roars with open wings while the arena shakes, draws in his breath with belly and throat glowing, and spits fire at the screen, with its own burst of sound: wreaths of flame tongues, drawn one by one, born in the throat and growing until they fill it (a single blaze with all its licks climbing was tried and rejected: it did not come at us). The tongues part from the centre and he is in flight; under him the column cracks and collapses block by block into the lava.
 - Pauses 1 s. Fireballs 55, breath 45.
 
@@ -554,7 +554,7 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 - **The young, at 60 hits:** he roars and three eggs of the nest open, one after the other (2 s). Three wyrmlings, 2 hits each, hover at height 224, in the way of the arrows, and each spits an aimed ember every 3.6 s; their jaws glow 0.6 s before. Only once per duel; the explosive arrow burns those nearby; they vanish with him.
 - **Lava jets, from 45 hits:** they debut at once.
 - Wind debuts right after the take-off, then the dive. Never the same move twice in a row, except fireballs.
-- **Darkness, from 30 hits to the end:** the crater goes dark; eyes, throat, fire and the cracks in the eggs of the nest remain, and his silhouette for an instant when he is hit. Ranger, barricades, shots and warnings are always visible. The explosive arrow lights everything for 2 s.
+- **Darkness, from 30 hits to the end:** the crater goes dark; eyes, throat, fire and the cracks in the eggs of the nest remain, and his silhouette for an instant when he is hit. Ranger, barricades, shots and warnings are always visible: the standing barricades have a pale halo, and where one has collapsed its rubble shows until it comes back. Of the young, only the eyes (Claudio). The explosive arrow lights everything for 2 s.
 
 #### Attacks
 | Move | What it does | To barricades |
@@ -569,4 +569,4 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 
 If the duel drags, the first lever is the hits of the armour, then the health.
 
-**Automatic player** (2026-12-26, 150 duels per level; `simulazione-nyxaroth.js` in the project files): wins 55% as a beginner, 65% average, 73% expert, about 74 s, wrath included, entrance excluded: the hardest boss.
+**Automatic player** (2026-12-26, 100 duels per level; `simulazione-nyxaroth.js` in the project files): wins 45% as a beginner, 55% average, 75% expert, about 80 s, wrath included, entrance excluded: the hardest boss.

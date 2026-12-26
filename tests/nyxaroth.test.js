@@ -73,31 +73,41 @@ test('every arrow lowers the armour, wherever it lands, and never his health', (
     [62, 100],
   ])
     assert.equal(shoot(dx, dy), true);
-  assert.equal(run('[boss.steel, boss.hp].join()'), '26,90');
+  assert.equal(run('[boss.steel, boss.hp].join()'), '42,90');
   assert.equal(run('combo'), 6, 'the combo grows on the armour too');
   assert.equal(shoot(120, 100), false);
 });
 
-test('every quarter of the armour a piece falls, first the one being hit', () => {
+test('every quarter of the armour a piece falls: helm, one arm, the other, breastplate', () => {
   const { shoot, worn, run } = nyxaroth();
-  for (let i = 0; i < 7; i++) shoot(32, 100);
-  assert.equal(worn(), 'left,right,helm,chest');
-  assert.equal(run('boss.target'), 'right');
-  shoot(0, 100); // the piece already cracked is the one that falls
-  assert.equal(worn(), 'left,helm,chest');
-  for (let i = 0; i < 8; i++) shoot(0, 100);
-  assert.equal(worn(), 'left,helm');
-  for (let i = 0; i < 8; i++) shoot(0, 100);
-  assert.equal(worn(), 'helm', 'where there is nothing left, another one gives way');
+  const twelve = () => {
+    for (let i = 0; i < 12; i++) shoot(0, 100);
+  };
+  assert.equal(run("crackedBy('helm')"), 0);
+  for (let i = 0; i < 6; i++) shoot(32, 100);
+  assert.equal(
+    run("[crackedBy('helm'), crackedBy('chest')].join()"),
+    '0.5,0.125',
+    'they crack little by little',
+  );
+  for (let i = 0; i < 6; i++) shoot(32, 100);
+  assert.equal(worn(), 'left,right,chest');
+  twelve();
+  assert.equal(worn(), 'right,chest');
+  twelve();
+  assert.equal(worn(), 'chest');
+  twelve();
+  assert.equal(run('boss.act'), 'gloom');
 });
 
 test('the explosive arrow takes 4 hits off the armour', () => {
   const { run, worn } = nyxaroth();
   const bomb = () => run('bomb = { x: 152, y: 170, w: 16, h: 16 }; stopsBomb(bomb) && explode()');
   bomb();
-  assert.equal(run('[boss.steel, boss.hp].join()'), '28,90');
+  assert.equal(run('[boss.steel, boss.hp].join()'), '44,90');
   bomb();
-  assert.equal(worn(), 'left,right,helm');
+  bomb();
+  assert.equal(worn(), 'left,right,chest');
 });
 
 test('without armour the wrath starts: nobody strikes, then he is in flight with all his health', () => {
@@ -141,7 +151,7 @@ test('while he charges the breath the chest counts double', () => {
   const armoured = nyxaroth();
   armoured.run("act('inhale')");
   armoured.shoot(0, 130);
-  assert.equal(armoured.run('boss.steel'), 30, 'on the armour too');
+  assert.equal(armoured.run('boss.steel'), 46, 'on the armour too');
 });
 
 test('wind and dive debut right after the take-off, and only the fireballs repeat', () => {

@@ -16,12 +16,12 @@ const FOLD_TIME = 0.4;
 const HOWL_TIME = 1.8;
 const PROUD_TIME = 1;
 
-// Armour: a single reserve, that any arrow lowers. Every quarter of it a piece falls, first the one being hit
-const ARMOUR_HITS = 32;
+// Armour: a single reserve, that any arrow lowers. Every quarter of it a piece falls, in this order (Claudio)
+const ARMOUR_HITS = 48;
 const ARMOUR = {
+  helm: { dx: 0, dy: 32 },
   left: { dx: -30, dy: 100 },
   right: { dx: 30, dy: 100 },
-  helm: { dx: 0, dy: 32 },
   chest: { dx: 0, dy: 104 },
 };
 const STEEL_STEP = ARMOUR_HITS / Object.keys(ARMOUR).length;
@@ -120,7 +120,6 @@ function enterNyxaroth() {
   Object.assign(boss, {
     h: 68,
     steel: ARMOUR_HITS,
-    target: null, // the piece that is cracking
     armour: Object.fromEntries(plates),
     hatched: 0, // how many eggs have opened
     young: [], // { x, y, t, hp, hurt, from, home, wait }
@@ -534,8 +533,9 @@ function hitYoung(shot) {
 const wearing = (name) => boss.armour[name].at === null;
 const piecesLeft = () => Object.keys(ARMOUR).filter(wearing);
 
-/** How cracked the piece about to fall is, from 0 to 1 */
-const crackedBy = () => piecesLeft().length - boss.steel / STEEL_STEP;
+/** How cracked a piece is, from 0 to 1: they all wear out from the first arrow, the next to fall faster */
+const crackedBy = (name) =>
+  Math.min(1, (ARMOUR_HITS - boss.steel) / STEEL_STEP / (Object.keys(ARMOUR).indexOf(name) + 1));
 
 /** Which part of him that box touches: chest, left, right, helm, body or wing */
 function nyxPart(box) {
@@ -567,19 +567,15 @@ function hitNyxaroth(shot) {
   good(shot, 0);
   boom(shot.x + 3, shot.y, '#aab5d2');
   playSound(1100, 0.06, 'square', 420);
-  hurtSteel(shot.pow * nyxForce(shot), part);
+  hurtSteel(shot.pow * nyxForce(shot));
   return true;
 }
 
-function hurtSteel(damage, part) {
+function hurtSteel(damage) {
   if (untouchable() || boss.flying) return;
   boss.hurt = 0.1;
   boss.steel = Math.max(0, boss.steel - damage);
-  boss.target ??= piecesLeft().includes(part) ? part : piecesLeft()[0];
-  if (piecesLeft().length > Math.ceil(boss.steel / STEEL_STEP)) {
-    breakPlate(boss.target);
-    boss.target = null; // the next arrow chooses the next one
-  }
+  if (piecesLeft().length > Math.ceil(boss.steel / STEEL_STEP)) breakPlate(piecesLeft()[0]);
   if (!boss.steel) startWrath();
 }
 
@@ -613,10 +609,9 @@ function nyxForce(shot) {
 
 /** Our explosive: four hits to the armour, or to him if he no longer has it */
 function blastNyxaroth(near, box) {
-  const part = nyxPart(box);
-  if (!part && !near(boss)) return;
+  if (!nyxPart(box) && !near(boss)) return;
   if (boss.flying) damageBoss(BOMB_DMG);
-  else hurtSteel(BOMB_DMG, part);
+  else hurtSteel(BOMB_DMG);
 }
 
 /** The blast also lights up the night and burns the young nearby */

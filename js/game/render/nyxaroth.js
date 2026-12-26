@@ -150,22 +150,24 @@ function shardSpot(shard, v, left, top) {
   ];
 }
 
-/** The piece being hit cracks from where the blows land, more and more; the fallen ones are shards */
-function drawArmour() {
+/** The cracks of a piece still on, spreading little by little from where the blows land */
+function drawCracks(name) {
+  const worn = crackedBy(name);
+  if (!wearing(name) || !worn) return;
   const { look, dip } = nyxLook();
-  const palette = ['#cc942a', '#6c7696', '#414862'];
+  const { x: left, y: top, cracks, reach } = shardsOf(name);
+  const [dx, dy] = name === 'helm' ? [look * 6, dip] : [0, 0];
+  for (const { x, y, far } of cracks)
+    if (far < reach * worn) box('#12101a', W / 2 + left + x + dx, PERCH_Y + top + y + dy, 1, 1);
+}
+
+/** The pieces that have fallen, in shards */
+function drawFallen() {
   for (const { name, at } of Object.values(boss.armour)) {
-    if (at === null ? name !== boss.target : at > 2.6) continue;
+    if (at === null || at > 2.6) continue;
     const pieces = shardsOf(name);
-    const head = name === 'helm' && at === null;
-    const left = W / 2 + pieces.x + (head ? look * 6 : 0);
-    const top = PERCH_Y + pieces.y + (head ? dip : 0);
-    if (at !== null) {
-      drawShards(pieces, at, (shard, v) => shardSpot(shard, v, left, top), palette);
-      continue;
-    }
-    const reach = pieces.reach * (0.25 + 0.75 * crackedBy());
-    for (const { x, y, far } of pieces.cracks) if (far < reach) box('#12101a', left + x, top + y, 1, 1);
+    const spot = (shard, v) => shardSpot(shard, v, W / 2 + pieces.x, PERCH_Y + pieces.y);
+    drawShards(pieces, at, spot, ['#cc942a', '#6c7696', '#414862']);
   }
 }
 
@@ -307,6 +309,17 @@ function drawNight() {
   g.globalAlpha = dark;
   if (!boss.hatched) drawSprite(canvas, left, top);
   g.globalAlpha = 1;
+  drawNightWalls(dark);
+}
+
+/** The barricades never get lost in the dark: a pale halo on those standing, the rubble of those to come back */
+function drawNightWalls(dark) {
+  for (const { x, y, w, hp } of walls) {
+    if (hp > 0)
+      for (const at of [0.2, 0.5, 0.8]) glow(x + w * at, y + 4, 22, `rgba(170,200,255,${0.4 * dark})`);
+    else
+      for (let i = 0; i < 8; i++) box(i % 3 ? '#4a5268' : '#717b96', x + 2 + i * 7.5, y + 5 - (i % 2), 4, 3);
+  }
   drawWalls();
 }
 
@@ -534,7 +547,10 @@ function drawSteelBar() {
 
 function drawNyxaroth() {
   const dark = darkness();
-  for (const [{ image, x, y }, ax, ay] of nyxPieces()) {
+  const pieces = nyxPieces();
+  pieces.forEach(([{ image, x, y }, ax, ay], i) => {
+    // the head goes over the cracks of the breastplate
+    if (!boss.flying && i === pieces.length - 1) ['left', 'right', 'chest'].forEach(drawCracks);
     if (dark < 1) {
       g.globalAlpha = 1 - dark;
       drawSprite(image, ax + x, ay + y);
@@ -544,13 +560,15 @@ function drawNyxaroth() {
       if (boss.hurt > 0) drawSprite(shadeOf(image, '#3c3750'), ax + x, ay + y); // the blow shows him for an instant
       drawSprite(lightOf(image), ax + x, ay + y);
     }
-  }
+  });
+  if (boss.flying) return;
+  drawCracks('helm');
+  drawFallen();
 }
 
 function drawNyxFight() {
   if (boss.act !== 'omen' && !absent()) {
     drawNyxaroth();
-    if (!boss.flying) drawArmour();
   }
   boss.young.forEach(drawYoung);
   if (entering() && boss.act !== 'reveal' && boss.act !== 'part') return;
@@ -570,11 +588,20 @@ function drawShells() {
   });
 }
 
+/** In the dark, like him, only the eyes are left; a blow shows them for an instant */
 function drawYoung(one) {
   const sprite = FOE_ART.wyrmling[Math.floor(one.t * 7) % 2];
   const [x, y] = [Math.round(one.x) - 15, Math.round(one.y) - 14];
-  if (darkness() > 0) glow(one.x, one.y, 24, 'rgba(255,120,40,.45)');
-  drawSprite(one.hurt > 0 ? shadeOf(sprite, '#f4ecff') : sprite, x, y);
+  const dark = darkness();
+  if (dark < 1) {
+    g.globalAlpha = 1 - dark;
+    drawSprite(one.hurt > 0 ? shadeOf(sprite, '#f4ecff') : sprite, x, y);
+    g.globalAlpha = 1;
+  }
+  if (dark > 0) {
+    if (one.hurt > 0) drawSprite(shadeOf(sprite, '#3c3750'), x, y);
+    drawSprite(lightOf(sprite), x, y);
+  }
   if (one.wait < YOUNG_WARN && Math.floor(one.t * 14) % 2) glow(one.x, one.y + 3, 13, 'rgba(255,190,70,.95)');
 }
 
