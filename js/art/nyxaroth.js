@@ -1089,3 +1089,42 @@ const NYX_SHELLS = (() => {
   );
   return Object.assign(shells, { x: X, y: Y });
 })();
+
+// ----- The shadow of the dive -----
+
+const DIVE_SHADE_DARK = '#0a070d';
+const DIVE_SHADE_W = 72; // the half it covers is the half that wounds, plus the wing tips
+const DIVE_SHADE_H = 42;
+const DIVE_SHADE_SIZES = [0.45, 0.6, 0.75, 0.9, 1];
+
+/** The dragon seen from below: neck, horns, wings and a tail that curls. One for each size, from far to near */
+const DIVE_SHADES = DIVE_SHADE_SIZES.map((s) =>
+  lazy(() =>
+    sculpt(
+      DIVE_SHADE_W * s,
+      DIVE_SHADE_H * s,
+      (p) => {
+        const part = (d) => p.poly(d, [DIVE_SHADE_DARK], 0, false);
+        const mirrored = (d) =>
+          d
+            .split('L')
+            .map((corner) => corner.split(' ').map(Number))
+            .map(([x, y]) => `${DIVE_SHADE_W - x} ${y}`)
+            .join('L');
+        part('36 14L40 17L40 24L37 30L35 30L32 24L32 17'); // body
+        part('34.5 16L34.5 8L37.5 8L37.5 16'); // neck
+        part('36 2L39 6L38 10L36 11.5L34 10L33 6'); // head
+        for (const d of [
+          '34 9L30 5L28.5 1L32 4L35 6.5', // horn
+          '33 16L24 8L15 6L4 17L10 16.5L12 23L18 18.5L21 26L26 20L30 25L33 23', // wing
+        ]) {
+          part(d);
+          part(mirrored(d));
+        }
+        part('34.5 28L37.5 28L38 33L42 36L48 35L52 31L51 37L46 40L39 39L35 35'); // tail
+        part('50 33L55 27L54 34'); // its tip
+      },
+      { s, ink: null },
+    ),
+  ),
+);

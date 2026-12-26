@@ -579,7 +579,21 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 | Wind (flight only) | for 2.5 s pushes the ranger sideways (60/s) and bends his arrows, while about twenty embers fall (one every 0.13 s, 190/s, drifting 95/s with the wind; Claudio, 2026-12-26: they were few and slow) | 0.5 per ember |
 | Dive (flight only) | leaves the screen, his shadow warns for 1 s, then he swoops where the ranger was. Then he glides 1.5 s without attacking | the stones touched |
 
-**One alarm for the whole game (Claudio, 2026-12-26, `js/game/alarm.js`):** every trap and every attack aimed at a spot has an exclamation mark above the place, over the barricades. It goes from yellow to red faster and faster (from 3 to 16 changes a second) and is red when it strikes. Used by Grizzak's traps, Vessara's drop, Kaelen's rain, Dravok's lancers, Gorm's fist, Nyxaroth's geysers, dive and breath, the crossbowman and the wyrmling's breath. The drawing on the ground belongs to each attack.
+**One alarm for the whole game (Claudio, 2026-12-26, `js/game/alarm.js`):** every trap and every attack aimed at a spot has an exclamation mark above the place, over the barricades. It goes from yellow to red faster and faster (from 3 to 16 changes a second) and is red when it strikes. Used by Grizzak's traps, Vessara's drop, Kaelen's rain, Dravok's lancers, Morvane's Vice, Gorm's fist and rockslide, Nyxaroth's geysers, dive and breath, the crossbowman and the wyrmling's breath. The drawing on the ground belongs to each attack, all chosen by Claudio (closed on 2026-12-27):
+
+| Attack | Its mark |
+|---|---|
+| Grizzak's traps | broken ground, the blades poking out |
+| Vessara's drop | the spider's shadow |
+| Kaelen's rain | archery targets |
+| Dravok's lancers, crossbowmen | dashed line of aim (`drawAimLine`) |
+| Morvane's Vice | one thin crack that opens over green fire, as far as the flames will reach |
+| Gorm's fist | the shadow of the fist |
+| Gorm's rockslide | gravel that piles up; the gap stays clean |
+| Nyxaroth's jets | lane lit up to the sky between dashed lines (steam, lava thread and cinders rejected) |
+| Nyxaroth's dive | the dragon's shadow |
+| Nyxaroth's breath, wyrmlings | the ground heats up (`drawScorch`) |
+| Monsters of the hordes | a rim around whoever is about to attack |
 
 **Who is about to attack (Claudio, 2026-12-27, `drawWindups`):** in the hordes slingers, macemen, archers, crystal golems, boulders, Mimeth's copies and eggs all warn the same way: a rim around the monster in the colours of the alarm, yellow to red faster and faster.
 
@@ -587,7 +601,7 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 
 **No shot is a plain ball (Claudio, 2026-12-27, `js/art/items.js`):** what falls turns over as it does: squared rocks in Gorm's rockslide, flakes of plaster and brick under Dravok's horse, small stones from the goblins' slings. Venom is a drop with its tail.
 
-**Look of the attacks (Claudio, 2026-12-26):** fireballs are comets with three tongues streaming behind, slanting the way they fly, and the wind's embers are small ones (`js/art/flames.js`); the burning ground is a pool of melted earth with hooked flames that catch and die out; the jets are geysers (`js/art/lava.js`): lava runs over a mound of earth and shoots up to the sky in climbing gobs, in one mass with its foot and as wide as the lane that wounds, the same width all the way; at the end it gets thinner until it is gone. Rejected: trickles running down, a stem that frays at the top, twisted strands, glossy lava with bubbles. The dive has its own pose: wings gathered and both paws thrown forward with the claws open, wings wide over the prey, then hard beats to climb back; he leans along the way. On the ground his shadow grows between two marks as wide as the lane that wounds; the claws leave hot furrows, only to look at. The breath leaves the jaws narrow and opens on the way down, with tongues of flame running along its edges; it breaks on the ground or on the barricade, and leaves the ground black for 1.4 s, harmless. Its warning: arrows of embers along the stretch it will sweep and a sign at the edge where it starts. The wyrmlings spit the same small comets as the hordes.
+**Look of the attacks (Claudio, 2026-12-26):** fireballs are comets with three tongues streaming behind, slanting the way they fly, and the wind's embers are small ones (`js/art/flames.js`); the burning ground is a pool of melted earth with hooked flames that catch and die out; the jets are geysers (`js/art/lava.js`): lava runs over a mound of earth and shoots up to the sky in climbing gobs, in one mass with its foot and as wide as the lane that wounds, the same width all the way; at the end it gets thinner until it is gone. Rejected: trickles running down, a stem that frays at the top, twisted strands, glossy lava with bubbles. The dive has its own pose: wings gathered and both paws thrown forward with the claws open, wings wide over the prey, then hard beats to climb back; he leans along the way. On the ground his shadow (neck, horns, wings, curled tail) grows as wide as the blow, its rim in the colours of the alarm; the claws leave hot furrows, only to look at. The breath leaves the jaws narrow and opens on the way down, with tongues of flame running along its edges; it breaks on the ground or on the barricade, and leaves the ground black for 1.4 s, harmless. Its warning: the whole stretch it will sweep heats up from the edge where it starts, as for the wyrmlings, with a sign there. The wyrmlings spit the same small comets as the hordes.
 
 **Finale (asked by Claudio, about 9 s, nothing can wound):** he backs away, smaller in the distance; tries to light the fire in his chest, but it flickers and dies in puffs of smoke; roars in pain; slumps with his eyes closed and falls into the lava behind the nest, which rises in a crown. Then dawn breaks: the colours of the night sky change into those of the morning.
 

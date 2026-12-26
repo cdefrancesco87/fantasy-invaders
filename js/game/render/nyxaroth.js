@@ -377,52 +377,15 @@ function drawOmen() {
   }
 }
 
-const STEAM_RISE = 0.5; // how long it takes to reach the sky
-const STEAM_HOT = 0.6; // from this share of the warning the steam glows with the lava below
-const STEAM_CURL = [
-  [-6, 3],
-  [-7, 0],
-  [-5, -4],
-  [-1, -5],
-  [3, -3],
-  [3, 1],
-  [0, 2],
-];
-
-/** A column of steam up to the sky, as wide as the jet that is coming, with curls that climb along it */
-function drawSteam(x, t, k, floor) {
-  const top = Math.max(0, floor - (t / STEAM_RISE) * floor);
-  const body = k > STEAM_HOT ? 'rgba(236,150,96,.5)' : 'rgba(196,170,168,.42)';
-  for (let y = floor - 4; y > top; y--) {
-    const half = Math.round(GEYSER_W / 2 - 2 + Math.sin(y / 11 + t * 14) * 2.5);
-    const sway = Math.round(Math.sin(y / 31 + t * 5) * 2);
-    box('rgba(60,38,44,.6)', x - half - 1 + sway, y, half * 2 + 2, 1);
-    box(body, x - half + sway, y, half * 2, 1);
-    box('rgba(255,235,215,.3)', x - half + 2 + sway, y, 5, 1);
-  }
-  const climb = floor + 44;
-  for (let i = 0; i < 10; i++) {
-    const y = Math.round(floor - ((t * 210 + i * 44) % climb));
-    if (y < top + 6) continue;
-    const side = i % 2 ? 1 : -1;
-    for (let j = 0; j + 1 < STEAM_CURL.length; j++) {
-      const [[x1, y1], [x2, y2]] = [STEAM_CURL[j], STEAM_CURL[j + 1]];
-      for (let step = 0; step < 4; step++)
-        box(
-          'rgba(74,44,48,.7)',
-          Math.round(x + side * (x1 + ((x2 - x1) * step) / 4)),
-          Math.round(y + y1 + ((y2 - y1) * step) / 4),
-          2,
-          1,
-        );
-    }
-  }
-}
-
-/** Warning: the ground swells and boils, and steam shoots up to the sky where the jet will burst (Claudio, 2026-12-27) */
+/** Warning: the ground swells and boils, and a column of light up to the sky shows where the jet will burst, faster and faster */
 function drawGeyserWarning(x, t, floor) {
   const k = t / GEYSER_WARN;
-  drawSteam(Math.round(x), t, k, floor);
+  const half = GEYSER_W / 2;
+  const lit = !alarmRed(t, GEYSER_WARN);
+  box(lit ? 'rgba(255,177,42,.3)' : 'rgba(232,100,26,.2)', x - half, 0, GEYSER_W, floor);
+  const run = Math.floor(t * 60) % 14;
+  for (const edge of [x - half - 2, x + half])
+    for (let y = floor - run; y > 0; y -= 14) box(lit ? '#fff0a0' : '#ff8a28', edge, y - 8, 2, 8);
   drawGeyserArt(x, floor, { t, swell: k });
   drawAlarm(x, t, GEYSER_WARN);
 }
@@ -440,28 +403,19 @@ function drawGeyser({ x, t }) {
   });
 }
 
-/** Before the dive: his shadow, wings gathered, grows on the ground inside the marks of the lane he will strike */
+/** Before the dive: his shadow grows on the ground, as wide as the blow, with its rim in the colour of the alarm (Claudio, 2026-12-27) */
 function drawSwoopShadow() {
   if (boss.act !== 'stoop' && !(boss.act === 'swoop' && boss.clock < SWOOP_TIME / 2)) return;
-  const k = boss.act === 'swoop' ? 1 : boss.clock / STOOP_WARN;
+  const t = boss.act === 'swoop' ? STOOP_WARN : boss.clock;
   const x = Math.round(boss.mark);
-  const floor = HERO_Y + 27;
-  const size = 0.3 + 0.55 * k;
-  g.save();
-  g.globalAlpha = 0.5 + 0.35 * k;
-  g.translate(x, floor);
-  g.scale(size, size * 0.2);
-  for (const { image, x: dx, y: dy } of [NYX_ART.wings('high'), NYX_ART.diving({}), NYX_ART.face({})])
-    g.drawImage(shadeOf(image, '#050308'), dx, dy - LEAN_AXIS);
-  g.restore();
+  const size = Math.min(DIVE_SHADES.length - 1, Math.floor((t / STOOP_WARN) * (DIVE_SHADES.length + 0.5)));
+  const shade = DIVE_SHADES[size]();
+  const left = Math.round(x - shade.width / 2);
+  const top = Math.round(HERO_Y + 27 - shade.height / 2);
+  const rim = shadeOf(shade, alarmColor(t, STOOP_WARN));
+  for (const [dx, dy] of RIM) g.drawImage(rim, left + dx, top + dy);
+  g.drawImage(shade, left, top);
   if (boss.act === 'swoop') return;
-  const color = alarmColor(boss.clock, STOOP_WARN);
-  const half = SWOOP_REACH + Math.round(10 * (1 - k)); // the marks close in on the lane
-  for (const side of [-1, 1]) {
-    const edge = x + side * half;
-    box(color, edge - 1, floor - 9, 2, 16);
-    for (const y of [floor - 9, floor + 5]) box(color, side < 0 ? edge : edge - 7, y, 8, 2);
-  }
   drawAlarm(x, boss.clock, STOOP_WARN);
 }
 
@@ -514,21 +468,19 @@ function drawScars() {
   }
 }
 
-/** Before the breath: arrows of embers run along the stretch it will sweep, from the edge where it starts */
+const SWEEP_PATCHES = 6;
+const SWEEP_LAG = 0.09; // each patch starts a little after the one before
+
+/** Before the breath: the whole stretch it will sweep heats up, from the edge where it starts, as for the wyrmlings (Claudio, 2026-12-27) */
 function drawBreathWarning() {
   if (boss.act !== 'inhale') return;
-  const floor = HERO_Y + 27;
   const reach = W * SWEEP_REACH;
   const way = -boss.side;
   const start = boss.side < 0 ? 0 : W;
-  const run = Math.floor(boss.clock * 12);
-  box('#3a0a0e', boss.side < 0 ? 0 : W - reach, floor - 1, reach, 3);
-  for (let i = 0; i * 16 < reach - 8; i++) {
-    const hot = (((i - run) % 5) + 5) % 5;
-    const tone = hot === 0 ? FIRE_TONES[3] : hot === 4 ? FIRE_TONES[2] : FIRE_TONES[0];
-    const x = start + way * (i * 16 + 4);
-    for (let d = 0; d < 5; d++)
-      for (const y of [floor - 4 + d, floor + 4 - d]) box(tone, way > 0 ? x + d : x - d - 2, y, 2, 1);
+  for (let i = SWEEP_PATCHES - 1; i >= 0; i--) {
+    const heat = clamp((boss.clock / INHALE_TIME) * 1.5 - i * SWEEP_LAG, 0, 1);
+    if (heat)
+      drawScorch(start + (way * (i + 0.5) * reach) / SWEEP_PATCHES, HERO_Y + 26 + (i % 2), boss.clock, heat);
   }
   drawAlarm(start + way * 14, boss.clock, INHALE_TIME);
 }
