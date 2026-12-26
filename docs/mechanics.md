@@ -541,7 +541,7 @@ Names and order are approved. Nyxaroth is still to be programmed.
 ### Nyxaroth, to be programmed
 **90 hits, plus 32 of armour.** Does not dodge. The only boss with real armour, which breaks piece by piece (Claudio). About 100 s, the hardest boss, but every attack is announced. The old drawing in `js/art/nyxaroth.js` is to be replaced: the new one was approved by Claudio on 2026-12-26 (slender, short horns).
 
-**Agreed with Claudio (2026-12-26):** armour that falls apart under the hits; damage only where there is no armour; half damage on the wings; first phase standing still on a column at the centre of the arena; without armour he flies and lets out all his fury; in flight the wings beat and the hind legs are stretched. The rest is Claude's proposal, waiting for his approval.
+**Agreed with Claudio (2026-12-26):** armour that falls apart under the hits; damage only where there is no armour; half damage on the wings; first phase standing still on a column at the centre of the arena; without armour he flies and lets out all his fury; in flight the wings beat and the hind legs are stretched; legs close together, one paw more bent than the other, both seated and in flight. The rest is Claude's proposal, waiting for his approval.
 
 - **Approach:** armour as four targets with their own hits, like Gorm's arms. Rejected: one armour bar (you would not aim), and armour tied to health thresholds (pieces would fall without being hit).
 - **Entrance:** the music stops, a shadow of wings crosses the field twice; he lands on the column, closes the wings and roars. Then announcement and music. Nobody can strike.
@@ -556,7 +556,7 @@ He does not move. Wings folded: arrows pass behind them, otherwise they would be
 | Shoulder and greave, left and right | 8 each | |
 | Helm | 6 | arrows fly straight up and the chest covers it: it can be hit only while he lowers his head for fireballs and breath |
 
-- An arrow on a piece takes one hit off it, no health, and keeps the combo. At half its hits the piece cracks. The explosive arrow takes 4 hits off the piece it touches.
+- An arrow on a piece takes one hit off it, no health, and keeps the combo. At half its hits the piece cracks from the point of impact; at the last one the cracks flash, it breaks into shards and the shards crumble into grains (Claudio: no piece may fall whole or split in two). The explosive arrow takes 4 hits off the piece it touches.
 - Where a piece has fallen the damage is full.
 - **Take-off:** when all four pieces are gone, or at 60 hits of health: what is left of the armour bursts off, he roars, opens the wings and the column sinks into the lava (1.5 s, nobody can strike).
 - Pauses 1 s. Fireballs 40, breath 30, geysers 30.
