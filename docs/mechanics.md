@@ -354,7 +354,7 @@ From 25% he comes down 14 at every attack, on a slab of rock held up by the rune
 ### Attacks
 - **Boulder:** lifts it 0.7 s, then throws it aimed, 105/s. Three arrows crumble it. It stops on a barricade.
 - **Stomp:** fist raised 0.9 s while its shadow, knuckles and all, grows on the ground, over the standing barricade nearest the ranger (once he has crushed one, always where the ranger is). It brings the whole barricade down until the next wave and wounds whoever is underneath. The fist stays 1.2 s at rubble height: that is the moment to hit it.
-- **Rockslide:** 1.4 s of dust, then rocks over the whole field (260/s) except a gap 69 wide, one of the three gaps, marked in blue. It can be reached from any point. The stones of a barricade give cover.
+- **Rockslide:** 1.4 s of gravel falling and piling up with the sign over each side, then rocks over the whole field (260/s) except a gap 69 wide, one of the three gaps, which stays clean. It can be reached from any point. The stones of a barricade give cover.
 - **Core:** opens his chest for 1.5 s; after 0.6 he throws a fan of 11 shards (125/s) with two holes. While it is open, hits to the chest count double.
 
 ## Boss 7: Mimeth, the Faceless (`js/game/mimeth.js`, wave 21)

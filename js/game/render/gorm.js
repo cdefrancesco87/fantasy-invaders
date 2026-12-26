@@ -100,7 +100,50 @@ function drawGormEntrance() {
   });
 }
 
-/** The fist's shadow and the dust that announces the rockslide, except in the gap */
+const GRAVEL_TONES = ['#6d625c', '#a3968b'];
+const GRAVEL_TOP = 118; // it comes loose from the height of the ledge
+const GRAVEL_FALL = 0.7; // share of each pebble's turn spent falling, then it bounces
+const GRAVEL_PILE = 64;
+const GRAVEL_RAIN = 44;
+
+function drawPebble(x, y, size) {
+  box('#0a070d', x - 1, y - size - 1, size + 2, size + 2);
+  box(GRAVEL_TONES[0], x, y - size, size, size);
+  box(GRAVEL_TONES[1], x, y - size, size - 1, 1);
+}
+
+const scatter = (i) => ((i * 7919) % 97) / 97;
+
+/** The gravel on the ground: how many pebbles, and where they may lie */
+function drawPile(count, here) {
+  for (let i = 0; i < count; i++) {
+    const x = Math.round((i * 5.03 + scatter(i) * 4) % W);
+    if (here(x)) drawPebble(x, HERO_Y + 32 - (i % 3) * 5, 2 + (i % 4));
+  }
+}
+
+/** Before the rockslide: gravel falls, bounces and piles up wherever rocks will come; the gap stays clean */
+function drawGravel(left, right, t) {
+  const ground = HERO_Y + 26;
+  const clean = (x) => x > left - 5 && x < right + 1;
+  drawPile(GRAVEL_PILE * Math.min(1, (t / ROCKFALL_WARN) * 1.2), (x) => !clean(x));
+  for (let i = 0; i < GRAVEL_RAIN; i++) {
+    const x = (i * 47 + 9) % W;
+    // nothing hangs in mid-air at the start: each pebble comes in on its own first turn
+    const turns = t * 1.25 - scatter(i) * 0.6;
+    if (clean(x) || turns < 0) continue;
+    const turn = turns % 1;
+    const bounce = (turn - GRAVEL_FALL) / (1 - GRAVEL_FALL);
+    const y =
+      bounce < 0
+        ? GRAVEL_TOP + (turn / GRAVEL_FALL) ** 2 * (ground - GRAVEL_TOP)
+        : ground - Math.sin(bounce * Math.PI) * 16;
+    const roll = bounce < 0 ? 0 : Math.round(bounce * (i % 2 ? 6 : -6));
+    if (!clean(x + roll)) drawPebble(x + roll, Math.round(y), 3 + (i % 3));
+  }
+}
+
+/** The fist's shadow, and the gravel that announces the rockslide */
 function drawGormGround() {
   const ground = HERO_Y + 26;
   if (boss.act === 'heave' || boss.act === 'strike') {
@@ -111,24 +154,23 @@ function drawGormGround() {
     g.drawImage(shade, Math.round(boss.mark - shade.width / 2), Math.round(ground + 1 - shade.height / 2));
     drawAlarm(boss.mark, t, total);
   }
-  if (!boss.slide) return;
+  if (!boss.slide) {
+    // once the rocks are on their way, the gravel under each stays until it lands
+    const rocks = fireballs.filter((b) => b.look === 'rock' && !b.vx);
+    if (rocks.length)
+      drawPile(GRAVEL_PILE, (x) => rocks.some((b) => Math.abs(b.x + 3 - x) <= ROCKFALL_EVERY / 2));
+    return;
+  }
   const { gap } = boss.slide;
   const left = gap - ROCKFALL_GAP_W / 2;
   const right = gap + ROCKFALL_GAP_W / 2;
-  const blink = Math.floor(boss.clock * 8) % 2;
-  g.fillStyle = `rgba(200,70,40,${blink ? 0.5 : 0.3})`;
-  g.fillRect(0, ground - 5, left, 9);
-  g.fillRect(right, ground - 5, W - right, 9);
-  // the gap: two posts of light and the pale ground
-  g.fillStyle = `rgba(110,225,255,${blink ? 0.4 : 0.28})`;
-  g.fillRect(left, ground - 5, right - left, 9);
-  for (const x of [left, right]) glow(x, ground, 16, 'rgba(110,225,255,.6)');
-  for (let i = 0; i < 60; i++) {
-    const x = (i * 47 + 9 + (i >> 3) * 5) % W;
-    if (x > left && x < right) continue;
-    const y = (boss.clock * (150 + (i % 5) * 30) + i * 61) % (HERO_Y - 40);
-    box(i % 3 ? '#c2b39e' : '#8d8072', x, y, i % 4 ? 2 : 4, 3 + (i % 3));
-  }
+  drawGravel(left, right, boss.clock);
+  // a sign over each side; under a gap at the edge of the field there is nothing to mark there
+  for (const [from, to] of [
+    [0, left],
+    [right, W],
+  ])
+    if (to - from > 40) drawAlarm((from + to) / 2, boss.clock, ROCKFALL_WARN);
 }
 
 function drawBoulders() {
