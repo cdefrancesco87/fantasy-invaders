@@ -52,6 +52,8 @@ const INHALE_TIME = 1.2;
 const SWEEP_REACH = 0.75; // of the field
 const SWEEP_SPEED = 100;
 const SWEEP_FAST = 120; // in flight
+const CHAR_TIME = 1.4; // the ground stays black behind the breath, and harmless
+const CHAR_STEP = 6;
 const FLAME_W = 28; // the column of fire on the ground
 
 const ERUPT_JETS = [0.5, 1.1, 1.7];
@@ -133,6 +135,7 @@ function enterNyxaroth() {
     spread: 0, // how wide the eight is: it opens after the take-off
     from: null, // where the glide starts from
     gaze: 0, // -1 left, 1 right
+    charred: [], // where the breath has passed: { x, t }, only to look at
     side: 1, // from which edge the breath or the dive starts
     sweep: 0, // how far the flame has gone
     scorched: null, // the barricade that is stopping the flame
@@ -154,6 +157,8 @@ function moveNyxaroth(dt) {
   boss.clock += dt;
   quake -= dt;
   boss.flare -= dt;
+  for (const spot of boss.charred) spot.t += dt;
+  boss.charred = boss.charred.filter((spot) => spot.t < CHAR_TIME);
   if (boss.ruin !== null) boss.ruin += dt;
   for (const plate of Object.values(boss.armour)) if (plate.at !== null) plate.at += dt;
   boss.night = clamp(boss.night + (inNight() ? dt : -dt) / NIGHT_FALL, 0, 1);
@@ -279,6 +284,7 @@ const NYX_ACTS = {
   sweep(was, dt) {
     if (boss.flying) fly(dt * 0.5);
     boss.sweep += (boss.flying ? SWEEP_FAST : SWEEP_SPEED) * dt;
+    boss.gaze = Math.sign(Math.trunc((flameGround() - bossCenter()) / 45));
     burnWithBreath();
     if (boss.sweep < W * SWEEP_REACH) return;
     leaveScorched();
@@ -452,11 +458,13 @@ function burnWithBreath() {
   if (boss.seared && (x < boss.seared.x - FLAME_REACH || x > boss.seared.x + WALL_W + FLAME_REACH))
     leaveScorched();
   boss.scorched = coverAt(x, FLAME_REACH) || null;
-  if (boss.scorched) boss.seared = boss.scorched;
-  else if (
-    vulnerable() &&
-    hit(heroBox(), { x: flameAt(HERO_Y + 12) - FLAME_W / 2, y: HERO_Y, w: FLAME_W, h: 30 })
-  )
+  if (boss.scorched) {
+    boss.seared = boss.scorched;
+    return;
+  }
+  const last = boss.charred[boss.charred.length - 1];
+  if (!last || Math.abs(last.x - flameGround()) >= CHAR_STEP) boss.charred.push({ x: flameGround(), t: 0 });
+  if (vulnerable() && hit(heroBox(), { x: flameAt(HERO_Y + 12) - FLAME_W / 2, y: HERO_Y, w: FLAME_W, h: 30 }))
     hurt();
 }
 
@@ -534,7 +542,7 @@ function moveYoung(dt) {
     if (one.wait > 0) continue;
     one.wait = YOUNG_EVERY;
     const [x, y] = [one.x - 3, one.y + 6];
-    throwFireball(x, y, aimAt(x, y, YOUNG_SPEED) * YOUNG_SPEED, YOUNG_SPEED, 'ember');
+    throwFireball(x, y, aimAt(x, y, YOUNG_SPEED) * YOUNG_SPEED, YOUNG_SPEED, 'spark');
     playSound(620, 0.12, 'sawtooth', 240);
   }
 }
@@ -630,7 +638,15 @@ function startWrath() {
   shots = [];
   fireballs = [];
   bomb = null;
-  Object.assign(boss, { burning: [], geysers: [], scorched: null, seared: null, gaze: 0, released: false });
+  Object.assign(boss, {
+    burning: [],
+    charred: [],
+    geysers: [],
+    scorched: null,
+    seared: null,
+    gaze: 0,
+    released: false,
+  });
   if (lives < START_LIVES) gainHeart(heroX + 16, HERO_Y - 14);
   act('gloom');
 }

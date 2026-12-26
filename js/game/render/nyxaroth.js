@@ -61,7 +61,7 @@ function nyxLook() {
       lit: clock / (INHALE_TIME - 0.1),
       wings: boss.flying ? beat.wings : 'lift',
     },
-    sweep: { look: Math.sign(Math.trunc((flameGround() - bossCenter()) / 45)), dip: lower, lit: 1, open: 12 },
+    sweep: { look: boss.gaze, dip: lower, lit: 1, open: 12 },
     erupt: {
       look: idle,
       open: 6,
@@ -396,26 +396,6 @@ function drawOmen() {
   }
 }
 
-/** A tongue of flame standing on the ground */
-function drawTongue(x, floor, wide, tall, seed) {
-  const t = Date.now() / 90 + seed * 3;
-  for (const [part, color] of [
-    [1, '#a02c08'],
-    [0.78, '#e8641a'],
-    [0.52, '#ffb12a'],
-    [0.26, '#fff0a0'],
-  ]) {
-    g.fillStyle = color;
-    const high = Math.round(tall * (0.35 + 0.65 * part) * (0.85 + 0.15 * Math.sin(t)));
-    for (let y = 0; y < high; y += 2) {
-      const k = y / high;
-      const half = Math.round(wide * part * 0.5 * Math.min(1, 0.7 + k * 1.5) * (1 - k) ** 0.8);
-      if (half > 0)
-        g.fillRect(Math.round(x + Math.sin(t + k * 4) * 3 * k) - half, floor - y - 2, half * 2, 2);
-    }
-  }
-}
-
 /** Warning: the ground swells and boils, and a column of light up to the sky shows where the jet will burst, faster and faster */
 function drawGeyserWarning(x, t, floor) {
   const k = t / GEYSER_WARN;
@@ -524,19 +504,28 @@ function drawScars() {
   }
 }
 
-/** Before the breath: from which edge it starts and how far it goes */
+/** Before the breath: arrows of embers run along the stretch it will sweep, from the edge where it starts */
 function drawBreathWarning() {
   if (boss.act !== 'inhale') return;
   const floor = HERO_Y + 27;
+  const k = boss.clock / INHALE_TIME;
   const reach = W * SWEEP_REACH;
-  const run = Math.floor(boss.clock * 14);
-  for (let i = 0; i * 12 < reach; i++) {
-    const far = i * 12;
-    const hot = (i - run) % 6 === 0;
-    box(hot ? '#ffb12a' : '#7a2410', (boss.side < 0 ? far : W - far - 8) + 0, floor, 8, 2);
+  const way = -boss.side;
+  const start = boss.side < 0 ? 0 : W;
+  const lit = Math.floor(boss.clock * (6 + 12 * k)) % 2;
+  const run = Math.floor(boss.clock * 12);
+  box('#3a0a0e', boss.side < 0 ? 0 : W - reach, floor - 1, reach, 3);
+  for (let i = 0; i * 16 < reach - 8; i++) {
+    const hot = (((i - run) % 5) + 5) % 5;
+    const tone = hot === 0 ? FIRE_TONES[3] : hot === 4 ? FIRE_TONES[2] : FIRE_TONES[0];
+    const x = start + way * (i * 16 + 4);
+    for (let d = 0; d < 5; d++)
+      for (const y of [floor - 4 + d, floor + 4 - d]) box(tone, way > 0 ? x + d : x - d - 2, y, 2, 1);
   }
-  const edge = boss.side < 0 ? 0 : W - 30;
-  if (run % 2) box('#e8641a', edge, floor - 3, 30, 3);
+  const sign = start + way * 14;
+  box('#1a0608', sign - 5, WALL_Y - 40, 10, 20);
+  box(lit ? '#fff0a0' : '#ffb12a', sign - 2, WALL_Y - 38, 4, 10);
+  box(lit ? '#fff0a0' : '#ffb12a', sign - 2, WALL_Y - 26, 4, 4);
 }
 
 function drawNyxGround() {
@@ -547,39 +536,78 @@ function drawNyxGround() {
   drawBreathWarning();
   drawSwoopShadow();
   drawScars();
+  drawCharred();
   for (const { x, t } of boss.burning) drawPyre(x, HERO_Y + 28, t, BURN_TIME - t);
   boss.geysers.forEach(drawGeyser);
 }
 
 // ----- In the air: breath, wind, fire on the screen -----
 
-/** The column of fire, slanting from the mouth to the ground, or to the barricade that stops it */
+/** The breath: it leaves the jaws narrow and opens on the way down, with tongues of flame that run along the edges */
 function drawFlame() {
   const mouth = nyxMouth();
   const floor = boss.scorched ? WALL_Y : HERO_Y + 28;
   const grow = Math.min(1, boss.clock / 0.15);
   const end = mouth.y + (floor - mouth.y) * grow;
   const t = Date.now() / 1000;
-  for (const [inset, color] of [
-    [0, '#a02c08'],
-    [0.2, '#e8641a'],
-    [0.45, '#ffb12a'],
-    [0.75, '#fff0a0'],
-  ]) {
-    g.fillStyle = color;
-    for (let y = Math.round(mouth.y); y < end; y += 2) {
-      const k = (y - mouth.y) / (HERO_Y + 28 - mouth.y);
-      // licks running down the edges, one side and then the other
-      const run = y * 0.11 - t * 26;
-      const half = (5 + 11 * k) * (1 - inset);
-      const left = Math.round(half + Math.max(0, Math.sin(run)) * 5 * (1 - inset) * (0.4 + k));
-      const right = Math.round(half + Math.max(0, Math.sin(run + 2.4)) * 5 * (1 - inset) * (0.4 + k));
-      g.fillRect(Math.round(flameAt(y) + Math.sin(run * 0.5) * 1.5) - left, y, left + right, 2);
+  const top = Math.round(mouth.y) - 3;
+  const lick = (y, shift) => lickAt((((y / LICK - t * 6 + shift) % 1) + 1) % 1);
+  for (const { tone, half, lick: out, grown } of BREATH) {
+    g.fillStyle = tone;
+    for (let y = top; y < end + grown; y++) {
+      const k = clamp((y - top) / (HERO_Y + 28 - top), 0, 1);
+      const open = 0.24 + 0.76 * k ** 0.7;
+      const x = flameAt(y) + Math.sin(y * 0.05 - t * 16) * 2.5 * k;
+      const left = Math.round((half + out * lick(y, 0)) * open + grown);
+      const right = Math.round((half + out * lick(y, 0.55)) * open + grown);
+      g.fillRect(Math.round(x) - left, y, left + right, 1);
     }
   }
+  // flakes of fire torn from the edges
+  for (let i = 0; i < 9; i++) {
+    const v = (t * 1.9 + i * 0.37) % 1;
+    const y = mouth.y + (end - mouth.y) * (0.15 + 0.8 * v);
+    const x = flameAt(y) + (i % 2 ? 1 : -1) * (9 + 17 * v + (i % 3) * 3);
+    const size = 1 + (i % 3);
+    box(FIRE_TONES[1 + (i % 2)], Math.round(x), Math.round(y), size, size);
+  }
   if (grow < 1) return;
-  const x = flameAt(floor);
-  for (const dx of [-16, 14, -7, 5]) drawTongue(x + dx, floor + 1, 14, 26 - Math.abs(dx) * 0.6, dx);
+  // it breaks on what it hits and spreads to both sides
+  const x = Math.round(flameAt(floor));
+  const beat = Math.floor(t * 14);
+  for (const [dx, size] of [
+    [-14, 1],
+    [14, 1],
+    [-4, 2],
+    [5, 2],
+  ]) {
+    const image = PYRES[size][(beat + Math.abs(dx)) % FLAME_BEATS]();
+    drawSprite(image, x + dx - PYRE_W / 2, floor - PYRE_H + 6);
+  }
+  for (let i = 0; i < 6; i++) {
+    const v = (t * 3.1 + i * 0.21) % 1;
+    const far = (i % 2 ? 1 : -1) * (14 + 26 * v);
+    box(FIRE_TONES[2], Math.round(x + far), Math.round(floor - 5 - (30 + i * 5) * v * (1 - v) * 2), 2, 2);
+  }
+}
+
+/** The ground where the breath has passed: black, with embers that go out one after the other */
+function drawCharred() {
+  const floor = HERO_Y + 28;
+  for (const { x, t } of boss.charred) {
+    const left = 1 - t / CHAR_TIME;
+    const seed = Math.round(x * 7);
+    const wide = Math.round((9 + (seed % 5)) * Math.min(1, left * 2.5));
+    box('#140a0e', Math.round(x) - (wide >> 1), floor - 3 + (seed % 3), wide, 3);
+    if (left > 0.25 + (seed % 7) * 0.08)
+      box(
+        left > 0.75 ? FIRE_TONES[2] : FIRE_TONES[1],
+        Math.round(x) - 1 + (seed % 4),
+        floor - 2 + (seed % 3),
+        2,
+        1,
+      );
+  }
 }
 
 /** Embers sucked toward the mouth */

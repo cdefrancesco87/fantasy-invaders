@@ -297,7 +297,7 @@ test('before the night three eggs open, once; the young stop the arrows, spit an
   wait(1.9);
   assert.equal(run('[boss.hatched, boss.young.length].join()'), '3,3');
   wait(1.8, 'boss.act === "rest" && (boss.clock = 0)');
-  assert.ok(run("fireballs.some((ball) => ball.look === 'ember')"), 'they spit');
+  assert.ok(run("fireballs.some((ball) => ball.look === 'spark')"), 'they spit');
   const shoot = () =>
     run(
       'fireballs = []; shots = [{ x: boss.young[0].x - 3, y: boss.young[0].y, w: 6, h: 14, pow: 1 }]; hitWithShots(); boss.young.length',
@@ -323,6 +323,24 @@ test('the wind pushes the ranger and bends his arrows, without making him walk',
   assert.ok(run('walkTimer') <= 0);
   assert.ok(run('fireballs.length') >= 7, 'embers fall thick');
   assert.equal(run('fireballs[0].force'), 0.5);
+});
+
+test('the breath leaves from the jaws, which follow it, and blackens the ground only where no barricade stops it', () => {
+  const { run, force, until, wait } = nyxaroth({ flying: true });
+  force('inhale');
+  run('boss.side = boss.gaze = -1');
+  until('sweep');
+  const gazes = new Set();
+  for (let i = 0; i < 400 && run('boss.act') === 'sweep'; i++) {
+    wait(1 / 60);
+    gazes.add(run('boss.gaze'));
+    if (run('boss.act') === 'sweep')
+      assert.equal(run('boss.gaze'), run('Math.sign(Math.trunc((flameGround() - bossCenter()) / 45))'));
+  }
+  assert.ok(gazes.has(-1) && gazes.has(0));
+  assert.ok(run('boss.charred.length') > 3);
+  wait(1.5);
+  assert.equal(run('boss.charred.length'), 0, 'the ground cools');
 });
 
 test('the dive: off the screen, the shadow, then it wounds whoever stands still and brings down the stones it touches', () => {

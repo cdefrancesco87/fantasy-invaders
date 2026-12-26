@@ -1,4 +1,4 @@
-// Nyxaroth's fire: the balls he spits, with their tail of flames, the embers of his wind and the ground left burning
+// Nyxaroth's fire: the balls he spits, with their tail of flames, the embers of his wind, the ground left burning and his breath
 // (Claudio, 2026-12-26: the plain round ball and the three little flames did not suit him)
 
 const FIRE_TONES = ['#9c1f0c', '#e4551a', '#ffa928', '#fff0a0'];
@@ -56,6 +56,7 @@ const comets = (head, tail) =>
 Object.assign(SHOT_LOOKS, {
   dragonfire: { comets: comets(6.5, 24), glow: 'rgba(255,110,30,.5)' },
   cinder: { comets: comets(3, 13), glow: 'rgba(255,120,30,.4)' },
+  spark: { comets: comets(4.5, 11), glow: 'rgba(255,170,50,.5)' }, // from the wyrmlings: short and stubby
 });
 
 /** The drawing of a comet in flight, by where it is going and by the time */
@@ -150,6 +151,23 @@ function drawPyre(x, floor, t, left) {
       );
   }
 }
+
+// ----- The breath -----
+
+const BREATH = [
+  // half width near the ground, how far the licks stick out, their length and speed
+  { tone: FIRE_INK, half: 14, lick: 11, grown: 1 },
+  { tone: FIRE_TONES[0], half: 14, lick: 11, grown: 0 },
+  { tone: FIRE_TONES[1], half: 11, lick: 9, grown: 0 },
+  { tone: FIRE_TONES[2], half: 7, lick: 7, grown: 0 },
+  { tone: FIRE_TONES[3], half: 2.5, lick: 4.5, grown: 0 },
+];
+const LICK = 46; // from one lick to the next, on the same side
+
+/** How far a lick sticks out, v from 0 (its thin tail, toward the mouth) to 1 (its round head, toward the ground) */
+const lickAt = (v) => (v < 0.8 ? (v / 0.8) ** 1.7 : Math.sqrt(Math.max(0, (1 - v) / 0.2)));
+
+// ----- Painted in advance -----
 
 const flameJobs = () => [
   ...Object.values(SHOT_LOOKS).flatMap((look) => look.comets?.flat() || []),
