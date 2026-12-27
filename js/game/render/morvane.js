@@ -48,7 +48,7 @@ function drawFireField(from, to) {
   g.rect(from, 0, to - from, H);
   g.clip();
   g.fillStyle = 'rgba(12,60,50,.42)';
-  g.fillRect(from, 50, to - from, ground - 50);
+  g.fillRect(from, fromTop(50), to - from, ground - fromTop(50));
   const first = Math.floor(from / 24);
   for (const [lift, shift, size] of [
     [7, 12, 0.5],

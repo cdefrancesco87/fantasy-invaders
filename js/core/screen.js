@@ -1,13 +1,11 @@
 // Game canvas and basic drawing
 //
-// The playfield is always 320x400 units, in the middle. On wide screens the canvas shows more scene at the sides:
+// The playfield (js/core/field.js) is in the middle. On wide screens the canvas shows more scene at the sides:
 // view says which x are visible, from view.left (negative) to view.right. Only the title screen, on phones, is also
-// taller than 400: it reaches view.height. During the game, where there is room at the sides, the field is seen through
+// taller than the field: it reaches view.height. During the game, where there is room at the sides, the field is seen through
 // a window (js/art/window.js): its beams take view.sill units above and below the field.
 
 const canvas = document.getElementById('screen');
-const W = 320;
-const H = 400;
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 
 const screenPen = canvas.getContext('2d');
@@ -34,15 +32,16 @@ function fit() {
 
   const area = document.getElementById('stage').getBoundingClientRect();
   if (!area.width || !area.height) return;
+  const field = tall ? SCENE_H : H; // camp and feast are drawn for the whole height
   const sideFor = (height) => Math.ceil((Math.min(MAX_WIDTH, (area.width / area.height) * height) - W) / 2);
-  view.sill = !tall && sideFor(H) >= POST ? SILL : 0;
-  const shown = H + view.sill * 2; // height that must fit: field and beams
+  view.sill = !tall && sideFor(field) >= POST ? SILL : 0;
+  const shown = field + view.sill * 2; // height that must fit: field and beams
   const side = sideFor(shown);
   view.left = -Math.max(0, side);
   view.right = W - view.left;
   view.width = view.right - view.left;
-  const scale = side > 0 ? area.height / shown : Math.min(area.width / W, area.height / H);
-  view.height = tall ? clamp(Math.floor(area.height / scale), H, MAX_HEIGHT) : H;
+  const scale = side > 0 ? area.height / shown : Math.min(area.width / W, area.height / field);
+  view.height = tall ? clamp(Math.floor(area.height / scale), field, MAX_HEIGHT) : H;
   pixels = Math.min(maxPixels, clamp(Math.ceil(scale * devicePixelRatio), 2, 3));
   const height = view.height + view.sill * 2;
   if (canvas.width !== view.width * pixels || canvas.height !== height * pixels) {

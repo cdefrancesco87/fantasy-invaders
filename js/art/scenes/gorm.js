@@ -1571,7 +1571,7 @@ const ROAD_TO_GORM = (() => {
   return [
     { paint: quarry, live: quarryLive, glow: '180,200,230' },
     { paint: mine, live: mineLive, glow: '255,170,60' },
-    { paint: heart, live: heartLive, glow: '255,170,60' },
+    { paint: heart, live: heartLive, glow: '255,170,60', ledge: 131 },
   ];
 })();
 

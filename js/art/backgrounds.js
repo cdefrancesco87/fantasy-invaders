@@ -4,9 +4,10 @@
 
 /**
  * paint draws the scene in steps (a generator), live adds what moves, front draws again what stands before the boss, glow is the colour of fireflies and embers.
+ * ledge: where the strip with the boss's walkway ends, if there is one.
  * step takes one step and says whether the scene is finished; image completes it if needed and returns it; release throws it away.
  */
-function makeScene({ paint, live = () => {}, front = () => {}, glow }) {
+function makeScene({ paint, live = () => {}, front = () => {}, glow, ledge = 0 }) {
   const { WIDE, OFF } = SceneKit;
   let canvas = null;
   let steps = null;
@@ -17,7 +18,7 @@ function makeScene({ paint, live = () => {}, front = () => {}, glow }) {
     if (!canvas) {
       canvas = document.createElement('canvas');
       canvas.width = WIDE;
-      canvas.height = H;
+      canvas.height = SCENE_H;
       canvas.getContext('2d').translate(OFF, 0);
       steps = paint();
     }
@@ -44,7 +45,7 @@ function makeScene({ paint, live = () => {}, front = () => {}, glow }) {
 
   const held = () => canvas !== null;
 
-  return { step, image, release, held, live, front, glow };
+  return { step, image, release, held, live, front, glow, ledge };
 }
 
 const SCENES = [
@@ -71,4 +72,26 @@ function keepScenes(wave) {
     const needed = i === 0 || (wave > 0 && (i === wave - 1 || i === wave));
     if (!needed) scene.release();
   });
+}
+
+/** Draws in the coordinates of the backdrops, 320 units wide and SCENE_H tall, with their ground on the field's */
+function inScene(draw) {
+  g.save();
+  const { ledge } = currentScene();
+  if (SMALL && ledge) {
+    g.beginPath();
+    g.rect(view.left, ledge - LIFT, view.width, H); // the walkway is in front
+    g.clip();
+  }
+  g.translate(fromMiddle(0), -RISE);
+  draw();
+  g.restore();
+}
+
+/** On the short field the middle of the backdrop is missing: the strip with the walkway comes down to cover the cut */
+function placeScene(image, left, ledge) {
+  const strip = (from, to, y) =>
+    g.drawImage(image, 0, from, image.width, to - from, left, y, image.width, to - from);
+  strip(RISE, RISE + H, 0);
+  if (ledge) strip(LIFT, ledge, 0);
 }

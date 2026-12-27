@@ -1412,6 +1412,6 @@ const ROAD_TO_MIMETH = (() => {
   return [
     { paint: pass, live: (T) => snowFlakes(T, '#c8dcec', 90, 0.03), glow: '140,210,255' },
     { paint: lake, live: (T) => snowFlakes(T, '#c8dcec', 34, 0.016), glow: '140,210,255' },
-    { paint: mirrors, live: mirrorsLive, glow: '140,210,255' },
+    { paint: mirrors, live: mirrorsLive, glow: '140,210,255', ledge: 141 },
   ];
 })();

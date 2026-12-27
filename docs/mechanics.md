@@ -2,6 +2,7 @@
 
 What the code does, not what we would like. If you change a number in the code, update it here. Ideas not built yet are at the bottom.
 Units: the playfield is 320×400; times are in seconds; speeds are units per second.
+The numbers below are those of the web game. The handheld console has a field of its own: see "The console's short field".
 "Claudio" is the project owner; his requests and approvals are dated.
 
 ## A run
@@ -30,6 +31,15 @@ Units: the playfield is 320×400; times are in seconds; speeds are units per sec
 - Hitting a boss gives no points, but keeps the combo alive and charges the explosive arrow.
 - The record is saved even if you quit halfway (not in `?wave=` runs). "New record!" appears only if the old one was beaten.
 - When a run is over, only the action button restarts (Space, Enter, 🏹 or a tap), not the movement keys.
+
+## The console's short field (`js/core/field.js`)
+On the 3.5" screen of the RG35XX H the whole field was too small to see (Claudio, 2026-12-27). There the field is 360×270 (4:3) and everything looks one and a half times as big; he chose this size over a tighter one. `SMALL` is true only there; on the web nothing changes.
+- **Hordes:** always 3 rows of 9 instead of 3 to 5 rows of 8 (Claudio: wider rather than more rows). With 4 or 5 kinds, two of them take turns in the same row (`formation`). They come down 6 at every edge instead of 10.
+- **Heights:** what stands on the ground is 118 higher (`fromGround`), bosses and their ledges 24 higher (`fromTop`). The backdrop loses its middle: the strip with the ledge covers the cut (`ledge` in the scene, `placeScene`).
+- **Pace:** the way to go is about half, so enemy shots, boulders, webs and rolling monsters move at 0.7 of their speed (`PACE`); Dravok's slash 100 instead of 180.
+- **Barricades:** three gaps of 80.
+- **Nyxaroth:** no column, he sits on the nest; in flight he is drawn, and hit, at 0.76 of his size, or he would touch the ranger.
+- New heights and distances in the code go through the functions of `field.js`. Difficulty measured with the automatic player: close to the web one, Dravok and Morvane a little harder.
 
 ## Backdrops (`js/art/backgrounds.js`, `js/art/scenes/`)
 One scene per wave, three per boss: two on the way and the lair. Approved by Claudio on 2026-12-25.

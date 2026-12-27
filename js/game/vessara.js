@@ -8,7 +8,7 @@ const ROAR_AT = 0.7;
 const SHOW_TIME = 1; // she shows herself: flash, announcement and music
 const LURK_DROP = 170; // how far above her height she starts coming down
 
-const AREAS = [52, 160, 268]; // centres: left, centre, right
+const AREAS = SMALL ? [58, 180, 302] : [52, 160, 268]; // centres: left, centre, right
 const JUMP_TIME = 0.5;
 const JUMP_HEIGHT = 26;
 const LEAP_EVERY = 0.2; // she jumps only at every 20% of health lost
@@ -19,11 +19,11 @@ const POISE_TIME = 0.4; // the warning before every attack
 const SPIT_PAUSE = 0.8; // after the attack, before going back to rest
 
 const VENOM_SPEED = 110;
-const SPLIT_Y = 240; // above the barricades the drop splits
+const SPLIT_Y = SMALL ? 150 : 240; // above the barricades the drop splits
 const SPLIT_SPEED = 145;
 const SECOND_SPIT = 0.5;
 
-const WEB_SPEED = 190;
+const WEB_SPEED = 190 * PACE;
 const WEB_FLOOR = HERO_Y + 20;
 const WEB_TIME = 4;
 const WEB_REACH = 36; // distance between the centre of the web and the centre of the ranger within which he stays stuck
@@ -64,7 +64,7 @@ const TORN_TIME = 1.2; // how long she stays stunned when the cocoon tears
 
 const MARK_TIME = 0.9; // the thread marks where she will drop
 const PLUNGE_TIME = 0.4;
-const PLUNGE_Y = 225; // the bottom of the silhouette stays above the barricades
+const PLUNGE_Y = fromGround(225); // the bottom of the silhouette stays above the barricades
 const HANG_TIME = 1.4;
 const CLIMB_TIME = 1;
 const FAST_CLIMB = 0.4; // after the stun
@@ -425,11 +425,11 @@ const heroPace = () => (snared() ? WEB_PACE : 1);
 
 function layEggs() {
   const count = EGG_COUNT + (desperate() ? 1 : 0);
-  const slot = 270 / count;
+  const slot = (W - 50) / count;
   for (let i = 0; i < count; i++) {
     boss.eggs.push({
       x: 25 + (i + 0.2 + Math.random() * 0.6) * slot,
-      y: 165 + Math.random() * 60,
+      y: SMALL ? 110 + Math.random() * 35 : 165 + Math.random() * 60,
       t: 0,
       hp: EGG_HITS,
       angle: SHIELD_TILT + ((Math.PI - 2 * SHIELD_TILT) * i) / (count - 1), // the place of its spider
@@ -513,7 +513,7 @@ function hitSilk(shot) {
 const vessaraBoss = {
   w: 62,
   hp: 45,
-  y: 76,
+  y: fromTop(76),
   song: 'march',
   enter: enterVessara,
   move: moveVessara,

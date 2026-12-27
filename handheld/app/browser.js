@@ -91,6 +91,7 @@ function openPage({ width, height, root, saves, wave }) {
 
   const page = {
     window: globalThis,
+    SMALL_SCREEN: true, // the shorter field: js/core/field.js
     innerWidth: width,
     innerHeight: height,
     devicePixelRatio: 1,

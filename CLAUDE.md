@@ -18,7 +18,7 @@ Wave shooter in pixel art, JavaScript with no libraries and no build (`index.htm
 - New game ideas are proposed and agreed before they are written.
 
 ## Handheld console (`handheld/`)
-Port for Claudio's Anbernic RG35XX H with Knulli (asked on 2026-12-27; it started as a GBA demo, he left the choice of the platform open). It runs the scripts of `js/` unchanged, without a browser: see `handheld/README.md`. Package: `handheld/build.sh`. Still to be tried on the real console. If the game uses something new of the browser (a kind of audio node, a page element), add it to `handheld/app/`.
+Port for Claudio's Anbernic RG35XX H with Knulli (asked on 2026-12-27; it started as a GBA demo, he left the choice of the platform open). It runs the scripts of `js/` without a browser, on a shorter 4:3 field with bigger figures (`js/core/field.js`; Claudio, 2026-12-27, on a separate branch): see `handheld/README.md`. Package: `handheld/build.sh`. Still to be tried on the real console. If the game uses something new of the browser (a kind of audio node, a page element), add it to `handheld/app/`.
 
 ## Style
 - 16-bit Japanese RPG pixel art (reference: Final Fantasy Tactics): big head, strong eyes, flat tones, crisp outlines. **No fake 3D**, gradients or dithering.

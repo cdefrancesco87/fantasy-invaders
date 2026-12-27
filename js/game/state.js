@@ -1,7 +1,7 @@
 // Fantasy Invaders: game state, waves, walls and lives
 
-const HERO_Y = 352; // height of the ranger
-const FOES_Y = 59; // the first row: above it stays the fairy's corridor (passers.js)
+const HERO_Y = fromGround(352); // height of the ranger
+const FOES_Y = SMALL ? 48 : 59; // the first row: above it stays the fairy's corridor (passers.js)
 const START_LIVES = 3;
 const MAX_LIVES = 5;
 
@@ -45,7 +45,7 @@ function newGame(from = null) {
   beaten = false;
   lives = from?.lives ?? START_LIVES;
   wave = (from?.wave ?? firstWave) - 1;
-  heroX = 144;
+  heroX = W / 2 - 16;
   lastHeroX = heroX;
   heroFacing = 1;
   walkTimer = 0;
@@ -117,8 +117,10 @@ function nextWave() {
     bannerTimer = 2.2;
     bossCard().enter();
   } else {
-    waveRows(wave).forEach((kind, r) => {
-      for (let c = 0; c < 8; c++) foes.push({ x: 20 + c * 32, y: FOES_Y + r * 28, w: 22, h: 22, r, c, kind });
+    formation(wave).forEach((row, r) => {
+      row.forEach((kind, c) =>
+        foes.push({ x: 20 + c * FOE_GAP, y: FOES_Y + r * 28, w: 22, h: 22, r, c, kind }),
+      );
     });
   }
   resetGoblins();

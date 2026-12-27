@@ -101,7 +101,7 @@ function drawGormEntrance() {
 }
 
 const GRAVEL_TONES = ['#6d625c', '#a3968b'];
-const GRAVEL_TOP = 118; // it comes loose from the height of the ledge
+const GRAVEL_TOP = fromTop(118); // it comes loose from the height of the ledge
 const GRAVEL_FALL = 0.7; // share of each pebble's turn spent falling, then it bounces
 const GRAVEL_PILE = 64;
 const GRAVEL_RAIN = 44;

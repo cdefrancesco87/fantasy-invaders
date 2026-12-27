@@ -74,48 +74,48 @@ function drawLogo(words, { y, size }, row) {
 /** Title screen: the title over the camp and, in the middle, the instructions panel.
  * menu, if there is a game to resume, takes its place: two entries [name, explanation]; the instructions go to the bottom. */
 function home({ title, hints, record, menu, notice }) {
-  const { row, floor, logo, items, panel } = titleLayout();
+  const { big, row, floor, logo, items, panel } = titleLayout();
   const end = view.height;
   Camp.draw(floor, Date.now());
   drawLogo(title, logo, row);
   const asleep = titleAsleep();
   if (menu) {
-    drawTitleMenu(menu, items);
-    text(trInput(asleep ? 'wake' : 'choose'), row ? 370 : end - 64, 13, '#fff');
-    if (row) text(hints.join(', '), 389, 11, '#cdd9ff');
+    drawTitleMenu(menu, { items, big });
+    text(trInput(asleep ? 'wake' : 'choose'), row ? 368 : end - 64, 13 * big, '#fff');
+    if (row) text(hints.join(', '), 389, fitSize(hints.join(', '), 11 * big, view.width - 16), '#cdd9ff');
     else hints.forEach((hint, i) => text(hint, end - 48 + i * 14, 11, '#cdd9ff'));
   } else {
     drawPanel(panel.x, panel.y, panel.w, panel.h);
-    hints.forEach((hint, i) => text(hint, panel.y + 24 + i * 19, 12, '#dbe4ff'));
+    hints.forEach((hint, i) => text(hint, panel.y + (24 + i * 19) * big, 12 * big, '#dbe4ff'));
     const blink = Math.floor(Date.now() / 500) % 2;
-    text(trInput(asleep ? 'wake' : 'start'), row ? 378 : end - 46, 17, blink ? '#fff' : '#ffd23f');
+    text(trInput(asleep ? 'wake' : 'start'), row ? 378 : end - 46, 17 * big, blink ? '#fff' : '#ffd23f');
   }
-  if (row) text(tr('record', record), 26, 13, '#ffd23f', view.left + 14, 'left');
+  if (row) text(tr('record', record), 26, 13 * big, '#ffd23f', view.left + 14, 'left');
   else text(tr('record', record), end - 5, 11, '#ffd23f');
   if (notice) text(notice, row ? 396 : end - 24, 11, '#ff6a72');
 }
 
-function drawTitleMenu(menu, items) {
+function drawTitleMenu(menu, { items, big }) {
   menu.forEach(([name, note], i) => {
     const { x, y, w, h } = items[i];
     const active = i === chosen;
     drawPanel(x, y, w, h, active);
-    text(name, y + (note ? 21 : 29), 17, active ? '#ffd23f' : '#fff');
-    if (note) text(note, y + 37, 12, '#dbe4ff');
+    text(name, y + (note ? 21 : 29) * big, 17 * big, active ? '#ffd23f' : '#fff');
+    if (note) text(note, y + 37 * big, 12 * big, '#dbe4ff');
   });
 }
 
 /** The defeat. beaten: the record has just been beaten; from: where to restart from, if not from scratch */
 function endScreen(title, points, record, beaten, from) {
   cover('rgba(5,7,20,.72)');
-  drawPanel(28, 122, 264, 158);
-  text(title, 156, 20, '#ff6a72');
-  text(tr('points', points), 192, 20, '#fff');
-  text(beaten ? tr('newRecord') : tr('record', record), 217, 14, '#ffd23f');
+  drawPanel(fromMiddle(28), half(122), 264, 158);
+  text(title, half(156), 20, '#ff6a72');
+  text(tr('points', points), half(192), 20, '#fff');
+  text(beaten ? tr('newRecord') : tr('record', record), half(217), 14, '#ffd23f');
   const again = from ? trInput('retryFrom', from.wave) : trInput('retry');
-  text(again, from ? 240 : 246, fitSize(again, 14, 244), '#fff');
-  if (from) text(tr('resumeNote', from.score, from.lives), 254, 11, '#ffd23f');
-  text(trInput('toMenu'), from ? 270 : 266, 11, '#cdd9ff');
+  text(again, half(from ? 240 : 246), fitSize(again, 14, 244), '#fff');
+  if (from) text(tr('resumeNote', from.score, from.lives), half(254), 11, '#ffd23f');
+  text(trInput('toMenu'), half(from ? 270 : 266), 11, '#cdd9ff');
 }
 
 const FEAST_FLOOR = 286;
@@ -126,11 +126,16 @@ function winScreen(points, record, beaten) {
   drawLogo([tr('won')], { y: 12, size: 50 });
   text(points.toLocaleString(language), 100, 24, '#fff');
   text(beaten ? tr('newRecord') : tr('record', record.toLocaleString(language)), 119, 14, '#ffd23f');
-  text(trInput('replay'), 377, 14, Math.floor(Date.now() / 500) % 2 ? '#fff' : '#ffd23f');
-  text(trInput('toMenu'), 393, 11, '#cdd9ff');
+  text(
+    trInput('replay'),
+    SMALL ? 372 : 377,
+    SMALL ? 18 : 14,
+    Math.floor(Date.now() / 500) % 2 ? '#fff' : '#ffd23f',
+  );
+  text(trInput('toMenu'), 393, SMALL ? 15 : 11, '#cdd9ff');
 }
 
 function drawPause() {
   cover('rgba(5,7,20,.55)');
-  text(tr('pause'), 205, 30, '#fff');
+  text(tr('pause'), half(205), 30, '#fff');
 }

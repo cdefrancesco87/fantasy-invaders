@@ -5,13 +5,15 @@ const ROW_WIDTH = 500; // from this width the title fits on a single line
 /** Where everything goes: floor is the camp's ground; between the title and the ranger, items the panels of the two entries and panel the instructions one */
 function titleLayout() {
   const end = view.height;
+  const big = SMALL ? 1.35 : 1; // the texts, on the console's little screen
   const row = view.width >= ROW_WIDTH;
   const roomy = end >= 600;
   const logo = row ? { y: 8, size: 72 } : roomy ? { y: 34, size: 72 } : { y: 4, size: 48 };
   const floor = row ? 308 : end - (roomy ? 140 : 124);
   const middle = Math.round((logo.y + logo.size * (row ? 1.35 : 2.1) + floor - 56) / 2);
-  const items = [-50, 4].map((dy) => ({ x: 16, y: middle + dy, w: 288, h: 46 }));
-  return { row, floor, logo, items, panel: { x: 16, y: middle - 39, w: 288, h: 78 } };
+  const [w, h] = SMALL ? [380, 56] : [288, 46];
+  const items = [-4 - h, 4].map((dy) => ({ x: W / 2 - w / 2, y: middle + dy, w, h }));
+  return { big, row, floor, logo, items, panel: { x: W / 2 - w / 2, y: middle - 39 * big, w, h: 78 * big } };
 }
 
 let titleSave = { status: 'empty', data: null }; // read only once at every return here

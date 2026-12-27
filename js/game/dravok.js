@@ -4,7 +4,7 @@ const DRAVOK = 3; // its place in BOSSES
 const DRAVOK_H = 48; // the hittable part; the bottom is the height of the feet
 
 // Entrance: on the backdrop's throne, then a leap onto the gallery
-const THRONE_FEET = 282;
+const THRONE_FEET = fromGround(282);
 const SEATED_TIME = 1.5;
 const GAZE_TIME = 1.1; // he looks up: the slit lights up
 const RISE_TIME = 0.7;
@@ -44,8 +44,8 @@ const FAN_TIME = 0.6; // the warning, with the three spears in the fist
 const FAN_SPREAD = 55; // how far they spread: on the ground you can pass between one and the next
 
 // The lancer knights: the two suits of armour of the hall, which take the field only once
-const SUIT_SPOTS = [84, 236]; // where they stand in the backdrop (js/art/scenes/knight.js)
-const SUIT_FEET = 342;
+const SUIT_SPOTS = [84, 236].map(fromMiddle); // where they stand in the backdrop (js/art/scenes/knight.js)
+const SUIT_FEET = fromGround(342);
 const LANCER_SPOTS = [38, W - 38];
 const LANCER_HITS = 3;
 const LANCER_POINTS = 100;
@@ -60,7 +60,7 @@ let suitsAwake = false; // the pedestals are empty
 
 const SLASH_W = 70;
 const SLASH_DEPTH = 15; // how far the belly sits below his height
-const SLASH_SPEED = 180;
+const SLASH_SPEED = SMALL ? 100 : 180;
 const SLASH_HITS = 5;
 const SLASH_CUTS = 7; // the part that wounds follows the curve, in segments
 const SLASH_COUNT = 2;
@@ -70,12 +70,12 @@ const BECKON_TIME = 0.9; // the hooves drawing closer
 const CHARGE_SPEED = 230;
 const RUBBLE_GAP = 48; // distance between two stones: you fit between one and the next
 const RUBBLE_SPEED = 150;
-const GALLERY_Y = 122;
+const GALLERY_Y = fromTop(122);
 
-const HURL_SPEED = 190;
+const HURL_SPEED = 190 * PACE;
 const HURL_TIME = 2.5;
 const HURL_RETURN = 320;
-const HURL_ROOF = 135;
+const HURL_ROOF = fromTop(135);
 
 /** Weight of each move by health left: lance spear, fan fan, slash slash, charge charge, hurl thrown shield */
 const KNIGHT_TABLE = [
@@ -587,7 +587,7 @@ function hitLancer(shot) {
 const dravokBoss = {
   w: 34,
   hp: 60,
-  y: 70,
+  y: fromTop(70),
   song: 'throne',
   enter: enterDravok,
   move: moveDravok,

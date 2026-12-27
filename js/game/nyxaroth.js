@@ -3,11 +3,12 @@
 
 const NYXAROTH = 7; // its place in BOSSES
 
-const PERCH_Y = 52; // height of the drawing's origin when he sits; everything of his is measured from there
+const PERCH_Y = fromTop(52); // height of the drawing's origin when he sits; everything of his is measured from there
 const NYX_BODY = 76; // from the origin to the top of the hittable body
 const NYX_HALF = 26; // half the width of the body
 const NYX_WINGSPAN = 104; // how far from the axis the wings can be hit
-const FLIGHT_Y = 62;
+const NYX_SIZE = SMALL ? 0.76 : 1; // in flight: on the short field he is further away, or he would touch the ranger
+const FLIGHT_Y = fromTop(62);
 
 // Entrance
 const OMEN_TIME = 2.4; // the shadow of the wings crosses the field twice
@@ -66,14 +67,14 @@ const GEYSER_W = 28;
 const HATCH_TIME = 2;
 /** Where the eggs that open are, when, and where their wyrmlings go to hover */
 const CLUTCH = [
-  { x: 161, y: 282, at: 0.7, home: 160 },
-  { x: 182, y: 284, at: 1.1, home: 268 },
-  { x: 136, y: 296, at: 1.5, home: 52 },
+  { x: fromMiddle(161), y: fromGround(282), at: 0.7, home: W / 2 },
+  { x: fromMiddle(182), y: fromGround(284), at: 1.1, home: W - 52 },
+  { x: fromMiddle(136), y: fromGround(296), at: 1.5, home: 52 },
 ];
 const YOUNG_HP = 2;
 const YOUNG_W = 22;
 const YOUNG_H = 20;
-const YOUNG_Y = 224;
+const YOUNG_Y = SMALL ? 150 : 224;
 const YOUNG_RISE = 1; // how long they take to reach their place
 const YOUNG_EVERY = 3.6; // between one spit and the next
 const YOUNG_WARN = 0.6; // their jaws glow before
@@ -91,7 +92,7 @@ const SOAR_TIME = 0.7;
 const STOOP_WARN = 1; // his shadow on the ground
 const STOOP_LOCK = 0.35; // it follows the ranger only at the start
 const SWOOP_TIME = 0.6;
-const SWOOP_LOW = 176; // height of the origin at the lowest point
+const SWOOP_LOW = SMALL ? 104 : 176; // height of the origin at the lowest point
 const SWOOP_RUN = 170; // how far to the sides it starts and ends
 const SWOOP_REACH = 28;
 const GLIDE_TIME = 1.5;
@@ -115,7 +116,8 @@ const throatLit = () => ['inhale', 'sweep'].includes(boss.act);
 
 function nyxMouth() {
   const { x, y } = nyxOrigin();
-  return { x: x + (boss.gaze || 0) * 11, y: y + (headLow() ? 100 : 74) };
+  const size = boss.flying ? NYX_SIZE : 1;
+  return { x: x + (boss.gaze || 0) * 11 * size, y: y + (headLow() ? 100 : 74) * size };
 }
 
 function enterNyxaroth() {
@@ -203,6 +205,7 @@ function showNyxaroth() {
 function takeOff() {
   save('fantasyNyxWrath', 1);
   boss.flying = true;
+  boss.h = 68 * NYX_SIZE;
   boss.ruin = 0;
   act('part');
 }
@@ -585,9 +588,10 @@ function nyxPart(box) {
   const middle = box.x + box.w / 2 - x;
   const inside = (reach, top, bottom) =>
     Math.abs(middle) < reach + box.w / 2 && box.y < y + bottom && box.y + box.h > y + top;
+  const s = NYX_SIZE;
   if (boss.flying) {
-    if (inside(NYX_HALF, 40, 190)) return 'body';
-    return inside(NYX_WINGSPAN, 30, 112) ? 'wing' : null;
+    if (inside(NYX_HALF * s, 40 * s, 190 * s)) return 'body';
+    return inside(NYX_WINGSPAN * s, 30 * s, 112 * s) ? 'wing' : null;
   }
   if (headLow() && inside(15, 60, 150)) return 'helm';
   if (inside(PLATE_HALF, 60, 144)) return 'chest';

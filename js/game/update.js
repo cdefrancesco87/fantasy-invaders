@@ -73,7 +73,8 @@ function countMisses() {
 }
 
 /** The second-phase blades bounce once off the edges */
-function moveFireballs(dt) {
+function moveFireballs(time) {
+  const dt = time * PACE;
   for (const b of fireballs) {
     if (b.lob) b.vy += b.lob * dt;
     b.x += b.vx * dt;
@@ -156,6 +157,8 @@ function shoot() {
   playSound(520, 0.08, 'square', 900);
 }
 
+const DESCENT = SMALL ? 6 : 10; // at every edge
+
 function moveFoes(dt) {
   stepTimer -= dt;
   if (stepTimer <= 0) {
@@ -163,7 +166,7 @@ function moveFoes(dt) {
     walkFrame ^= 1;
     const atEdge = foes.some((f) => (direction > 0 ? f.x + f.w + 6 > W - 4 : f.x - 6 < 4));
     for (const f of foes) {
-      if (atEdge) f.y += 10;
+      if (atEdge) f.y += DESCENT;
       else f.x += 6 * direction;
     }
     if (atEdge) {
@@ -180,7 +183,7 @@ function moveBomb(dt) {
   bomb.y -= 220 * dt;
   razeStones(bomb); // it opens its own way through the barricade
   if (
-    bomb.y < 40 ||
+    bomb.y < fromTop(40) ||
     [...foes, ...blobs, ...rollers, ...divers, ...imps, ...passers].some((f) => hit(bomb, f)) ||
     stopsBomb(bomb)
   )

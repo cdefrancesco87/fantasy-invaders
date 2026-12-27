@@ -1,7 +1,7 @@
 // Nyxaroth, drawn: the column, the armour in shards, the flight, the fire, the night, the dawn
 
-const COLUMN_TOP = 201; // where the column's drawing starts
-const LAVA_EDGE = 296; // whoever falls behind the nest disappears below here
+const COLUMN_TOP = fromTop(201); // where the column's drawing starts
+const LAVA_EDGE = fromGround(296); // whoever falls behind the nest disappears below here
 const LOW_HEAD = 26; // how far he lowers his head over his chest
 const WING_BEAT = 95; // milliseconds for each of the six positions
 const BEAT = [
@@ -98,7 +98,7 @@ function nyxLook() {
 
 const bareSides = () => [wearing('left') ? 0 : 1, wearing('right') ? 0 : -1].filter(Boolean);
 
-const LEAN_AXIS = 100; // the height, in his drawing, that stays put when he leans
+const LEAN_AXIS = 100 * NYX_SIZE; // the height, in his drawing, that stays put when he leans
 const leaned = new WeakMap();
 
 /** How much he leans in the dive: claws ahead on the way down, upright over the prey, head ahead on the way up */
@@ -133,24 +133,25 @@ function nyxPieces() {
   const { wings, look, dip, lit, open, k, bob, fire } = nyxLook();
   const airborne = boss.flying || boss.act === 'land';
   const top = airborne ? y + bob : y;
-  const head = NYX_ART.face({ look, open, lit: fire ? 1 : lit, helm: wearing('helm') });
+  const size = boss.flying ? NYX_SIZE : 1;
+  const head = NYX_ART.face({ look, open, lit: fire ? 1 : lit, helm: wearing('helm') }, size);
   if (boss.act === 'swoop') {
     const lean = diveLean();
     const climbing = boss.clock > SWOOP_TIME * 0.72; // the legs stretch out again
     return [
-      [leaning(NYX_ART.wings(wings), lean), x, top],
-      [leaning(climbing ? NYX_ART.flying({ dip }) : NYX_ART.diving({ dip }), lean), x, top],
-      [leaning(head, lean), x + Math.round(dip * lean), top + dip],
+      [leaning(NYX_ART.wings(wings, size), lean), x, top],
+      [leaning(climbing ? NYX_ART.flying({ dip }, size) : NYX_ART.diving({ dip }, size), lean), x, top],
+      [leaning(head, lean), x + Math.round(dip * size * lean), top + dip * size],
     ];
   }
   const body = boss.flying
-    ? NYX_ART.flying({ look, dip, lit, k })
+    ? NYX_ART.flying({ look, dip, lit, k }, size)
     : NYX_ART.perched({ look, dip, lit, chest: wearing('chest'), lost: bareSides() });
   return [
-    ...(boss.flying ? [[NYX_ART.tail(swingStep(Date.now() / 1000, 1.9), false), x, top]] : []),
-    [NYX_ART.wings(wings), x, top],
+    ...(boss.flying ? [[NYX_ART.tail(swingStep(Date.now() / 1000, 1.9), false, size), x, top]] : []),
+    [NYX_ART.wings(wings, size), x, top],
     [body, x, top],
-    [head, x + look * 6, top + dip],
+    [head, x + look * 6 * size, top + dip * size],
   ];
 }
 
@@ -271,7 +272,7 @@ function behindNest(draw) {
   g.clip();
   draw();
   g.restore();
-  SCENES[wave - 1].front();
+  inScene(SCENES[wave - 1].front);
   drawShells();
 }
 
@@ -343,7 +344,7 @@ function eggCracks() {
     if (r < 190 || b > 90 || green > r * 0.72) data.data[i + 3] = 0;
   }
   pen.putImageData(data, 0, 0);
-  eggLight = { canvas, left, top };
+  eggLight = { canvas, left: fromMiddle(left), top: fromGround(top) };
   return eggLight;
 }
 
@@ -407,7 +408,7 @@ function drawOmen() {
     const x = dir > 0 ? view.left - 200 + (view.width + 400) * k : view.right + 200 - (view.width + 400) * k;
     g.save();
     g.globalAlpha = 0.55;
-    g.translate(Math.round(x), 90);
+    g.translate(Math.round(x), fromTop(90));
     g.scale(size, size);
     for (const { image, x: dx, y: dy } of [NYX_ART.wings('high'), NYX_ART.flying({}), NYX_ART.face({})])
       g.drawImage(shadeOf(image, '#050308'), dx, dy);
@@ -589,7 +590,7 @@ function drawWind() {
     const speed = 260 + (i % 5) * 60;
     const run = (since * speed + i * 137) % (view.width + 80);
     const x = boss.wind > 0 ? view.left - 40 + run : view.right + 40 - run;
-    const y = 130 + ((i * 53) % 245);
+    const y = fromTop(130) + ((i * 53) % near(245));
     box(i % 3 ? 'rgba(214,206,226,.35)' : 'rgba(244,240,250,.6)', Math.round(x), y, 14 + (i % 4) * 7, 1);
   }
 }
@@ -611,10 +612,10 @@ function drawNyxAir() {
 function drawSteelBar() {
   if (boss.flying) return;
   const left = Math.round((200 * boss.steel) / ARMOUR_HITS);
-  box('#0b0712', 58, BAR_Y + 8, 204, 5);
-  box('#2c3040', 60, BAR_Y + 9, 200, 3);
-  box('#a4adc4', 60, BAR_Y + 9, left, 3);
-  box('#e2e8f6', 60, BAR_Y + 9, left, 1);
+  box('#0b0712', fromMiddle(58), BAR_Y + 8, 204, 5);
+  box('#2c3040', fromMiddle(60), BAR_Y + 9, 200, 3);
+  box('#a4adc4', fromMiddle(60), BAR_Y + 9, left, 3);
+  box('#e2e8f6', fromMiddle(60), BAR_Y + 9, left, 1);
 }
 
 function drawNyxaroth() {
@@ -655,7 +656,7 @@ function drawShells() {
   const b = boss || fallen?.last;
   if (!b) return;
   CLUTCH.forEach((egg, i) => {
-    if (i < b.hatched) drawSprite(NYX_SHELLS[i](), NYX_SHELLS.x, NYX_SHELLS.y);
+    if (i < b.hatched) drawSprite(NYX_SHELLS[i](), fromMiddle(NYX_SHELLS.x), fromGround(NYX_SHELLS.y));
     else if (b.act === 'hatch' && Math.floor(b.clock * 14) % 2) glow(egg.x, egg.y, 20, 'rgba(255,190,70,.9)');
   });
 }
@@ -679,7 +680,7 @@ function drawYoung(one) {
 
 // ----- Finale -----
 
-const FAR_SIZES = [1, 0.92, 0.84, 0.76, 0.68]; // he moves away in steps, each one painted anew
+const FAR_SIZES = [1, 0.92, 0.84, 0.76, 0.68].map((far) => far * NYX_SIZE); // he moves away in steps, each one painted anew
 
 /** Which pieces he is made of, t seconds from the last hit: also used to paint them in advance */
 function dyingLook(t, at) {
@@ -737,20 +738,20 @@ function nyxarothFinale(b, t, at) {
   const ease = away * away * (3 - 2 * away);
   const start = { x: b.from.x, y: b.from.y - b.h - NYX_BODY };
   let x = start.x + (W / 2 - start.x) * ease + 4 * Math.sin(t * 2.6) * (t < at.slump ? 1 : 0);
-  let y = start.y + (48 - start.y) * ease + 4 * Math.sin(t * 2.6);
+  let y = start.y + (fromTop(48) - start.y) * ease + 4 * Math.sin(t * 2.6);
   if (t < 0.5 || (t >= at.sputter && t < at.slump)) x += 2 * Math.sin(t * 58);
   if (t >= at.slump)
-    [x, y] = [W / 2 - 4 * span(t, at.slump, at.fall), 48 + 14 * span(t, at.slump, at.fall) ** 2];
-  if (t >= at.fall) [x, y] = [W / 2 - 4 - 8 * (t - at.fall), 62 + 380 * (t - at.fall) ** 2];
+    [x, y] = [W / 2 - 4 * span(t, at.slump, at.fall), fromTop(48) + 14 * span(t, at.slump, at.fall) ** 2];
+  if (t >= at.fall) [x, y] = [W / 2 - 4 - 8 * (t - at.fall), fromTop(62) + 380 * (t - at.fall) ** 2];
 
   behindNest(() => {
     if (t < at.splash + 0.15) {
       const { size, offset, tail, wings, body, head } = dyingPieces(t, at);
-      const top = y + 100 * (1 - size); // it shrinks around the chest
+      const top = y + 100 * (NYX_SIZE - size); // it shrinks around the chest
       for (const piece of [tail, wings, body]) drawPiece(piece, x, top);
       drawPiece(head, x + offset[0], top + offset[1]);
     }
-    const mouth = { x, y: y + 82 };
+    const mouth = { x, y: y + 82 * NYX_SIZE };
     if (t > at.away && t < at.sputter) drawIntake(mouth, 14);
     if (t > at.sputter && t < at.slump + 0.5) drawSmoke(mouth, t - at.sputter);
     drawCrown(x, span(t, at.splash - 0.15, at.splash + 1.25));
@@ -784,7 +785,7 @@ function drawCrown(x, k) {
       const a = i / 6 - 1;
       const late = Math.sin(Math.PI * Math.min(1, k * (1 + 0.12 * Math.sin(i * 3))));
       const tall = (i % 2 ? 1 : 0.55) * (1 - 0.55 * Math.abs(a)) * (78 + 12 * Math.sin(i * 5)) * late * size;
-      return [x + a * (34 + 46 * k) * (size * 0.6 + 0.4), 292 - tall];
+      return [x + a * (34 + 46 * k) * (size * 0.6 + 0.4), fromGround(292) - tall];
     });
     g.fillStyle = color;
     // column by column, so the edges stay crisp
@@ -792,7 +793,7 @@ function drawCrown(x, k) {
       const [[x1, y1], [x2, y2]] = [peaks[i], peaks[i + 1]];
       for (let px = Math.round(x1); px < Math.round(x2); px++) {
         const top = Math.round(y1 + ((y2 - y1) * (px - x1)) / (x2 - x1));
-        g.fillRect(px, top, 1, 298 - top);
+        g.fillRect(px, top, 1, fromGround(298) - top);
       }
     }
   }
@@ -842,7 +843,7 @@ function drawDawn(b) {
   const step = Math.floor(span(b.clock, from, day) * DAWN_STEPS);
   if (!step) return;
   if (dawn.step !== step || !dawn.canvas) paintDawn(step);
-  drawSprite(dawn.canvas, SceneKit.X0, 0);
+  inScene(() => drawSprite(dawn.canvas, SceneKit.X0, 0));
 }
 
 // ----- The sheet -----
@@ -850,19 +851,22 @@ function drawDawn(b) {
 /** Everything that would take time to paint in the middle of the fight */
 function nyxJobs() {
   const jobs = [];
-  for (const pose of ['folded', 'lift', 'high', 'up', 'level', 'down']) jobs.push(() => NYX_ART.wings(pose));
+  for (const pose of ['folded', 'lift', 'high', 'up', 'level', 'down'])
+    jobs.push(() => NYX_ART.wings(pose, pose === 'folded' ? 1 : NYX_SIZE));
   for (let f = 0; f < SWING; f++)
     jobs.push(
       () => NYX_ART.tail(f, true),
-      () => NYX_ART.tail(f, false),
+      () => NYX_ART.tail(f, false, NYX_SIZE),
     );
   for (const look of [-1, 0, 1]) {
     jobs.push(() => NYX_ART.perched({ look, chest: true, lost: [] }));
     jobs.push(() => NYX_ART.perched({ look, dip: LOW_HEAD, chest: true, lost: [] }));
     for (const helm of [true, false])
       for (const open of [0, 2, 10, 12])
-        jobs.push(() => NYX_ART.face({ look, open, helm, lit: open === 10 || open === 12 ? 1 : 0 }));
-    for (const k of [0, 1, 2]) jobs.push(() => NYX_ART.flying({ look, k }));
+        jobs.push(() =>
+          NYX_ART.face({ look, open, helm, lit: open === 10 || open === 12 ? 1 : 0 }, helm ? 1 : NYX_SIZE),
+        );
+    for (const k of [0, 1, 2]) jobs.push(() => NYX_ART.flying({ look, k }, NYX_SIZE));
   }
   for (const name of Object.keys(ARMOUR)) jobs.push(() => shardsOf(name));
   jobs.push(columnRuin, ...NYX_SHELLS, ...flameJobs());
@@ -873,7 +877,7 @@ function nyxJobs() {
 
 const nyxarothView = {
   glow: 'rgba(255,60,20,.4)',
-  comboY: 43, // under the bar of the armour
+  comboY: SMALL ? 38 : 43, // under the bar of the armour
   sounds: ['dragonRoar', 'blaze', 'puff'],
   jobs: nyxJobs,
   sky: drawDawn,

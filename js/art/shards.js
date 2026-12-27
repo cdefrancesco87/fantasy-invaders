@@ -95,7 +95,7 @@ function drawShards({ shards, grain }, t, spot, dust) {
       // it spins in quarter turns, so the pixels stay crisp
       const [a, b] = turn === 0 ? [dx, dy] : turn === 1 ? [-dy, dx] : turn === 2 ? [-dx, -dy] : [dy, -dx];
       if (v < off) {
-        if (y + b < H - 28)
+        if (y + b < HERO_Y + 20)
           pixelSheet.fill(
             Math.round(x + a),
             Math.round(y + b),
@@ -109,7 +109,7 @@ function drawShards({ shards, grain }, t, spot, dust) {
       if (loose > GRAIN_TIME || luck > 0.55) continue;
       const [gx, gy] = spot(shard, off);
       const fall = gy + b + 30 * loose + 170 * loose * loose;
-      if (fall < H - 28)
+      if (fall < HERO_Y + 20)
         pixelSheet.fill(
           Math.round(gx + a + drift * loose),
           Math.round(fall),

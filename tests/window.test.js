@@ -5,7 +5,9 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 
-const SCREEN = fs.readFileSync(path.join(__dirname, '..', 'js/core/screen.js'), 'utf8');
+const SCREEN = ['field', 'screen']
+  .map((name) => fs.readFileSync(path.join(__dirname, '..', `js/core/${name}.js`), 'utf8'))
+  .join('\n');
 
 /** view and canvas on a screen that size; title: on the title screen */
 function fitted(width, height, title = false) {

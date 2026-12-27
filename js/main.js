@@ -80,10 +80,15 @@ function loop(now) {
     Feast.release();
     if (place) Camp.release();
   }
+  const full = SMALL && state === 'won'; // there the feast wants the height of the camp
+  if (tall !== (state === 'title' || full)) {
+    tall = !tall;
+    fit();
+    startFrame();
+  }
   if ((state === 'title') !== shownState) {
     shownState = state === 'title';
     syncButtons();
-    tall = shownState;
     fit();
     if (shownState) prepareStart();
   }

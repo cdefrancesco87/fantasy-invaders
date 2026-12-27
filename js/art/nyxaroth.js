@@ -1010,15 +1010,20 @@ const NYX_ART = (() => {
     );
 
   /** Diving, claws first */
-  const diving = ({ look = 0, dip = 0, lit = 0 }) =>
-    piece(`diving ${[look, dip, lit]}`, [-58, 40, 116, 162], (p) => {
-      const o = { look, dip, lit };
-      torso(p);
-      neck(p, o, CX + look * 6, 42 + dip);
-      chest(p, o);
-      tuckedArms(p);
-      strikingLegs(p);
-    });
+  const diving = ({ look = 0, dip = 0, lit = 0 }, s) =>
+    piece(
+      `diving ${[look, dip, lit]}`,
+      [-58, 40, 116, 162],
+      (p) => {
+        const o = { look, dip, lit };
+        torso(p);
+        neck(p, o, CX + look * 6, 42 + dip);
+        chest(p, o);
+        tuckedArms(p);
+        strikingLegs(p);
+      },
+      s,
+    );
 
   /** The head by itself: it is moved by look and dip when it is drawn */
   const face = ({ look = 0, open = 0, lit = 0, helm = false, shut = false }, s) => {

@@ -210,17 +210,28 @@ const Feast = (() => {
     }
   }
 
+  /** The feast is drawn around x 160 */
+  function centred(paint) {
+    g.save();
+    g.translate(fromMiddle(0), 0);
+    paint();
+    g.restore();
+  }
+
   function draw(floor, T) {
-    Camp.draw(floor, T, () => {
+    const behind = () => {
       drawSprite(get('flags'), X0, floor - 146);
       for (const one of CROWD) dance(one, floor, T);
       drawTune(floor, T);
       dance(CHILDREN[1], floor, T);
       drawSprite(get('back'), X0, floor - ABOVE);
+    };
+    Camp.draw(floor, T, () => centred(behind));
+    centred(() => {
+      dance(CHILDREN[0], floor, T);
+      drawSprite(get('front'), X0, floor + 16);
+      drawGlints(floor, T);
     });
-    dance(CHILDREN[0], floor, T);
-    drawSprite(get('front'), X0, floor + 16);
-    drawGlints(floor, T);
   }
 
   return { draw, jobs, release };

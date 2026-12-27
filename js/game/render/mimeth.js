@@ -194,7 +194,7 @@ function drawUnravel(cx) {
   if (clock - heap < 0.9) drawFlyingShards(cx, 95, clock - heap, 14);
   if (clock - heap > 0.6) {
     const name = tr('bosses')[MIMETH];
-    text(name, 190, fitSize(name, 22, W - 30), '#ffd23f');
+    text(name, half(190), fitSize(name, 22, W - 30), '#ffd23f');
   }
 }
 
@@ -204,7 +204,7 @@ const mimethView = {
   glow: 'rgba(230,220,255,.28)',
   jobs: () => [MIMETH_ART, ...Object.values(FORM_ART)].flatMap(posesOf),
   stone: () => FADED_STONE,
-  announce: () => gothic(UNKNOWN, 256, 40),
+  announce: () => gothic(UNKNOWN, half(256), 40),
   floor() {
     drawWebPatches();
     if (isStone()) drawGormGround();

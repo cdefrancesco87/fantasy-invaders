@@ -1864,6 +1864,6 @@ const ROAD_TO_GRIZZAK = (() => {
   return [
     { paint: road, glow: '120,255,160' },
     { paint: forest, live: forestLive, glow: '120,255,160' },
-    { paint: village, live: villageLive, glow: '255,190,60' },
+    { paint: village, live: villageLive, glow: '255,190,60', ledge: 124 },
   ];
 })();

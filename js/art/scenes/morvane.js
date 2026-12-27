@@ -1442,6 +1442,6 @@ const ROAD_TO_MORVANE = (() => {
   return [
     { paint: graves, live: gravesLive, glow: '80,255,160' },
     { paint: chapel, live: mist('#8aa0a8', 322), glow: '80,255,160' },
-    { paint: crypt, live: cryptLive, glow: '80,255,160' },
+    { paint: crypt, live: cryptLive, glow: '80,255,160', ledge: 141 },
   ];
 })();

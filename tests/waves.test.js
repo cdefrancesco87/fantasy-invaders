@@ -607,3 +607,11 @@ test('the raised shield stops the arrow without resetting the combo', () => {
   assert.equal(run('shots[0].dead'), 1);
   assert.equal(run('combo'), 4);
 });
+
+test('the last widow left, hanging from her thread, does not stop the game', () => {
+  const { run, goto } = loadGame();
+  goto(4);
+  run("foes = foes.filter((f) => f.kind === 'weaver').slice(0, 1); foes[0].drop = 40; fireTimer = 0");
+  run('minionFire(1 / 60)');
+  assert.equal(run('fireballs.length'), 0);
+});

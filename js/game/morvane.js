@@ -5,7 +5,7 @@ const MORVANE = 4; // its place in BOSSES (only the tests use it by name)
 const MORVANE_H = 48;
 
 // Entrance: a gravestone on the ledge, three tolls, the bones reassembling, the eyes
-const LEDGE_FEET = 118; // the ledge of the crypt
+const LEDGE_FEET = fromTop(118); // the ledge of the crypt
 const TOLL_AT = [0.3, 1.2, 2.1];
 const GRAVE_TIME = 3;
 const BONES_TIME = 1.6;
@@ -19,7 +19,7 @@ const HAUNTS = [
   [286, 76],
   [144, 134],
   [176, 134],
-];
+].map(([x, y]) => [fromMiddle(x), fromTop(y)]);
 const FADE_OUT = 0.3;
 const FLAME_TIME = 0.7; // the flame that shows where he comes back
 
@@ -69,17 +69,17 @@ const RAISE_TIME = 0.8;
 
 // Wall of souls
 const SOUL_COUNT = 9;
-const SOUL_W = 320 / SOUL_COUNT;
+const SOUL_W = W / SOUL_COUNT;
 const SOUL_H = 20;
 const SOUL_HITS = 2;
-const SOUL_SPEED = 60;
-const SOUL_TOP = 140;
-const ROW_CLEAR = 300; // from here down Morvane goes back to attacking
+const SOUL_SPEED = 60 * PACE;
+const SOUL_TOP = fromTop(140);
+const ROW_CLEAR = fromGround(300); // from here down Morvane goes back to attacking
 
 // Vice: two vortices of souls; only the corridor under him is safe, in one of the three gaps
-const VISE_SPOTS = [34, 160, 286];
+const VISE_SPOTS = SMALL ? GAP_SPOTS : [34, 160, 286];
 const VISE_HALF = 34;
-const VISE_Y = 88;
+const VISE_Y = fromTop(88);
 const VISE_WARN = 0.8;
 const VISE_CLOSE = 1.8;
 const VISE_HOLD = 1.5; // how long it stays closed
@@ -89,7 +89,7 @@ const VISE_EVERY = 0.6;
 
 // Finale: everything freezes, the skull tries to recover and fails
 const DEATH = { gather: 0.9, flare: 3.1, fizzle: 4, fall: 4.7, dust: 5.6 };
-const DEATH_FLOAT = 84; // the height of the skull, above the ledge
+const DEATH_FLOAT = fromTop(84); // the height of the skull, above the ledge
 
 /** Weight of each move by health left: flames skull flames, souls wall, vise vice */
 const NECRO_TABLE = [
@@ -556,7 +556,7 @@ function fadeAway(was) {
 const morvaneBoss = {
   w: 34,
   hp: 75,
-  y: 76,
+  y: fromTop(76),
   song: 'dies',
   enter: enterMorvane,
   move: moveMorvane,

@@ -26,7 +26,7 @@ const MASK_SPEED = 130;
 const MASK_FAN = [-90, -45, 0, 45, 90];
 const COPIED_SHIELDS = 3; // one arrow each
 const COPIED_DODGE = 0.4;
-const COPIED_HAUNTS = [34, 160, 286]; // where it vanishes and reappears: only on the ledge, where the strings reach
+const COPIED_HAUNTS = [34, 160, 286].map(fromMiddle); // where it vanishes and reappears: only on the ledge, where the strings reach
 const SECOND_BOULDER = 0.35; // Morvane with Gorm's hands: how long after the first
 const STONE_REACH = 27; // how far its stone hands sit from the axis
 
@@ -558,7 +558,7 @@ function unravel(was) {
 const mimethBoss = {
   w: 30,
   hp: 50,
-  y: 62,
+  y: fromTop(62),
   song: 'clown',
   enter: enterMimeth,
   move: moveMimeth,

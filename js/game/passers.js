@@ -5,7 +5,7 @@ const HEART_CHANCE = [0, 0.7, 0.3, 0.25]; // chance that it shows up in a wave, 
 const HEART_FIRST = 4; // seconds from the start of the wave
 const HEART_RETURN = 8; // if it leaves unharmed, how long until it passes again
 const HEART_SPEED = 55;
-const HEART_Y = 32; // the corridor between the health bar and the heads of bosses and monsters
+const HEART_Y = SMALL ? 24 : 32; // the corridor between the health bar and the heads of bosses and monsters
 
 // Golden beetle: it crosses the field from right to left, below the horde, and gives points for every arrow
 const GOLD_CHANCE = 0.3; // per wave
@@ -13,8 +13,8 @@ const GOLD_FIRST = [4, 12]; // it arrives between these seconds
 const GOLD_SPEED = 45; // about 7 and a half seconds from one edge to the other
 const GOLD_BOB = 8;
 const GOLD_POINTS = 100; // per hit, multiplied by the combo
-const GOLD_FLOOR = 290; // it does not go any lower
-const GOLD_ROOM = 70; // room needed below the horde
+const GOLD_FLOOR = fromGround(290); // it does not go any lower
+const GOLD_ROOM = near(70); // room needed below the horde
 
 const NOTE_TIME = 0.8;
 
@@ -34,7 +34,7 @@ function resetPassers() {
 }
 
 /** Highest height the beetle can be at: just below the horde */
-const goldTop = () => Math.max(60, ...foes.map((f) => f.y - (f.drop || 0) + f.h + 8));
+const goldTop = () => Math.max(fromTop(60), ...foes.map((f) => f.y - (f.drop || 0) + f.h + 8));
 
 function movePassers(dt) {
   if (foes.length || (boss && !entering())) callPassers(dt);

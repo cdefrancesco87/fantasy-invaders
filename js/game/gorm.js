@@ -1,7 +1,7 @@
 // Gorm the Mountainbreaker, the Golem: slow, huge, does not dodge. He crushes the barricades; his arms can be destroyed
 
 const GORM = 5; // its place in BOSSES
-const GORM_LEDGE = 118; // the height of the feet on the ledge
+const GORM_LEDGE = fromTop(118); // the height of the feet on the ledge
 
 // Entrance
 const HEAP_TIME = 2; // the boulders fall one at a time and pile up
@@ -16,7 +16,7 @@ const TREAD = 30; // one step
 const TREAD_TIME = 0.5;
 const GORM_REACH = 58; // his axis does not get closer than this to the edges
 const SINK_STEP = 14; // below 25%, at every attack
-const SINK_FLOOR = 216; // as far as the feet reach: above the barricades
+const SINK_FLOOR = SMALL ? 136 : 216; // as far as the feet reach: above the barricades
 const SINK_SPEED = 30;
 
 const ARM_HITS = 24;
@@ -27,7 +27,7 @@ const FIST_H = 30;
 
 const LIFT_TIME = 0.7;
 const TOSS_TIME = 0.4;
-const BOULDER_SPEED = 105;
+const BOULDER_SPEED = 105 * PACE;
 const BOULDER_SIZE = 26;
 const BOULDER_HITS = 3;
 
@@ -36,13 +36,13 @@ const SLAM_TIME = 0.16;
 const PLANTED_TIME = 1.2;
 const PRY_TIME = 0.3; // lifts it off the ground, up to the height of the rubble
 const HAUL_TIME = 0.35;
-const FIST_GROUND = 363;
-const FIST_STUCK = 306;
+const FIST_GROUND = fromGround(363);
+const FIST_STUCK = fromGround(306);
 const CHEST_LEAN = 18; // how far he moves from the centre toward the barricade
 
 const ROCKFALL_WARN = 1.4;
-const ROCKFALL_GAPS = [33.5, 160, 286.5]; // the three gaps between the barricades
-const ROCKFALL_GAP_W = 69;
+const ROCKFALL_GAPS = GAP_SPOTS; // the three gaps between the barricades
+const ROCKFALL_GAP_W = SMALL ? 82 : 69;
 const ROCKFALL_EVERY = 20;
 const ROCKFALL_SPEED = 260;
 
@@ -436,7 +436,7 @@ function ringOfShards() {
 const gormBoss = {
   w: 52,
   hp: 120,
-  y: 56,
+  y: fromTop(56),
   song: 'king',
   enter: enterGorm,
   move: moveGorm,

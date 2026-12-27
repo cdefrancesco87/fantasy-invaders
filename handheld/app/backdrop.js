@@ -60,14 +60,18 @@ class RectPen {
 const refused = new WeakSet(); // scenes that need the real pen
 let plate = null; // { scene, canvas, ctx, still, image, pen, at }
 
+/** The plate is in the coordinates of the backdrops: this is the first column seen */
+const plateLeft = () => view.left - fromMiddle(0);
+
 function newPlate(scene) {
+  const left = plateLeft();
   const plateCanvas = document.createElement('canvas');
   plateCanvas.width = view.width;
-  plateCanvas.height = H;
+  plateCanvas.height = SCENE_H;
   const ctx = plateCanvas.getContext('2d');
-  ctx.drawImage(scene.image(), SceneKit.X0 - view.left, 0);
-  const image = ctx.getImageData(0, 0, view.width, H);
-  const pen = new RectPen(view.width, H, view.left);
+  ctx.drawImage(scene.image(), SceneKit.X0 - left, 0);
+  const image = ctx.getImageData(0, 0, view.width, SCENE_H);
+  const pen = new RectPen(view.width, SCENE_H, left);
   return {
     scene,
     canvas: plateCanvas,
@@ -107,7 +111,7 @@ function renewPlate(now) {
       refused.add(scene);
     }
   }
-  ctx.setTransform(1, 0, 0, 1, -view.left, 0);
+  ctx.setTransform(1, 0, 0, 1, -plateLeft(), 0);
   ctx.imageSmoothingEnabled = false;
   ctx.globalAlpha = 1;
   ctx.drawImage(scene.image(), SceneKit.X0, 0);
@@ -115,10 +119,10 @@ function renewPlate(now) {
 }
 
 drawBackdrop = (scene, still = false) => {
-  if (still) return drawSprite(scene.image(), SceneKit.X0, 0);
+  if (still) return placeScene(scene.image(), fromMiddle(SceneKit.X0), scene.ledge);
   const now = Date.now();
   const fresh = plate?.scene === scene && plate.canvas.width === view.width && scene.held();
   if (!fresh) plate = newPlate(scene);
   if (!fresh || now - plate.at >= LIVE_EVERY) renewPlate(now);
-  g.drawImage(plate.canvas, view.left, 0);
+  placeScene(plate.canvas, view.left, scene.ledge);
 };

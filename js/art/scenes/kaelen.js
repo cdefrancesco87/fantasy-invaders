@@ -1496,6 +1496,6 @@ const ROAD_TO_KAELEN = (() => {
   return [
     { paint: outRoad, live: outLive, glow: '255,140,60' },
     { paint: burnt, live: burntLive, glow: '255,110,40' },
-    { paint: castle, live: castleLive, glow: '255,70,60' },
+    { paint: castle, live: castleLive, glow: '255,70,60', ledge: 134 },
   ];
 })();

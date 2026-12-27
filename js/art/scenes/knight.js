@@ -992,6 +992,6 @@ const ROAD_TO_KNIGHT = (() => {
   return [
     { paint: yard, live: yardLive, glow: '255,190,90' },
     { paint: hall, live: torches(HTOR), glow: '255,190,90' },
-    { paint: throne, live: throneLive, glow: '255,190,90' },
+    { paint: throne, live: throneLive, glow: '255,190,90', ledge: 139 },
   ];
 })();

@@ -48,7 +48,7 @@ const PEEK_SHOT = 0.8; // when his arrow sets off
 
 // Explosive arrow: it charges with time and sets off as soon as the current move ends
 const FUSE_TIME = 12;
-const BOLT_SPEED = 110;
+const BOLT_SPEED = 110 * PACE;
 const BOLT_HITS = 3; // arrows that make it burst in flight
 const BOLT_SIZE = 16;
 const BOLT_BLAST = 34; // how far it wounds the ranger
@@ -364,7 +364,7 @@ function hitBolt(shot) {
 const kaelenBoss = {
   w: 30,
   hp: 45,
-  y: 82,
+  y: fromTop(82),
   song: 'fallen',
   enter: enterKaelen,
   move: moveKaelen,

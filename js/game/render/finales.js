@@ -98,7 +98,7 @@ function grizzakFinale(b, t, at) {
   const cx = clamp(b.from.x, 40, W - 40);
   const x = b.from.x + (cx - b.from.x) * span(t, 0, 0.4);
   // if he was coming down to steal a bonus, first he climbs back onto the walkway
-  const feet = b.from.y + (118 - b.from.y) * span(t, 0, 0.3);
+  const feet = b.from.y + (LEDGE_FEET - b.from.y) * span(t, 0, 0.3);
   const spot = { x, y: feet };
   const fallen = Math.max(0, t - at.fall);
   const bodyY = Math.min(GROUND, feet + (FALL_PULL / 2) * fallen * fallen);
@@ -400,10 +400,12 @@ function gormFinale(b, t, at) {
   const { x } = b.from;
   const sunk = gormDrop(b);
   const feet = b.from.y + sunk;
-  drawHeartstone(
-    span(t, at.crack, at.cracked),
-    span(t, at.cracked, at.out),
-    t < at.cracked ? Math.sin(span(t, at.beat, at.beat + 0.5) * Math.PI) : 0,
+  inScene(() =>
+    drawHeartstone(
+      span(t, at.crack, at.cracked),
+      span(t, at.cracked, at.out),
+      t < at.cracked ? Math.sin(span(t, at.beat, at.beat + 0.5) * Math.PI) : 0,
+    ),
   );
 
   if (b.from.y > GORM_LEDGE + 1 && feet < GROUND) drawSprite(GORM_ART.slab, x - 37, feet - 3);

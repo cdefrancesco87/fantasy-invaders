@@ -65,20 +65,20 @@ function draw() {
   if (state === 'clear') {
     drawSummary({
       time: clearTime,
-      y: fallen ? 118 : 130,
+      y: half(fallen ? 118 : 130),
       title: fallen ? tr('bosses')[fallen.tier] : tr('wave', wave),
       subtitle: fallen ? tr('bossBeaten', fallen.tier) : tr('waveCleared'),
       rows: bonus,
       leaving,
       special: Boolean(fallen),
     });
-    if (unsaved) text(tr('notSaved'), 262, 12, '#ff6a72');
+    if (unsaved) text(tr('notSaved'), half(262), 12, '#ff6a72');
   }
   drawFade();
   if (state === 'play' && bannerTimer > 0) {
     const news = boss ? tr('bossComes', tr('bosses')[boss.tier]) : tr('wave', wave);
     if (boss && bossView().announce) bossView().announce();
-    else text(news, 250, fitSize(news, boss ? 15 : 20, W - 20), '#ffd23f');
+    else text(news, half(250), fitSize(news, boss ? 15 : 20, W - 20), '#ffd23f');
   }
   if (state === 'play' && dodgeNote > 0) text(tr('dodge'), 250, 24, '#ffd23f');
   if (state === 'pause') drawPause();
@@ -226,20 +226,20 @@ const drawHalo = () => glow(bossCenter(), boss.y + boss.h / 2, boss.w * 0.8, bos
 const drawBody = (pose, shake = 0) =>
   bossView().figure(pose, bossCenter() + shake, boss.y + boss.h / 2, boss.hurt > 0);
 
-const BAR_Y = 19; // under the bar starts the fairy's corridor
+const BAR_Y = SMALL ? 14 : 19; // under the bar starts the fairy's corridor
 
 /** Name and health, at the top; marks: where to put a notch. name: if it is not the real one */
 function drawBossBar({ marks = [], name = tr('bosses')[boss.tier] } = {}) {
   g.fillStyle = '#0b0712';
-  g.fillRect(58, BAR_Y, 204, 9);
+  g.fillRect(fromMiddle(58), BAR_Y, 204, 9);
   g.fillStyle = '#4a1020';
-  g.fillRect(60, BAR_Y + 2, 200, 5);
+  g.fillRect(fromMiddle(60), BAR_Y + 2, 200, 5);
   g.fillStyle = '#ff4b55';
-  g.fillRect(60, BAR_Y + 2, (200 * boss.hp) / boss.max, 5);
+  g.fillRect(fromMiddle(60), BAR_Y + 2, (200 * boss.hp) / boss.max, 5);
   g.fillStyle = '#ffb0b6';
-  g.fillRect(60, BAR_Y + 2, (200 * boss.hp) / boss.max, 1);
-  text(name, 14, 10, '#fff');
-  for (const x of marks) box('#0b0712', x, BAR_Y + 2, 2, 5);
+  g.fillRect(fromMiddle(60), BAR_Y + 2, (200 * boss.hp) / boss.max, 1);
+  text(name, SMALL ? 11 : 14, 10, '#fff');
+  for (const x of marks) box('#0b0712', fromMiddle(x), BAR_Y + 2, 2, 5);
 }
 
 function drawDrops(T) {
@@ -403,8 +403,8 @@ function drawHud(T) {
   const blink = Math.floor(T / 250) % 2;
   document.getElementById('pad-bomb').style.opacity = ready ? 1 : 0.35;
   const label = ready ? trInput('bombReady') : tr('bombCharge', Math.floor(charge), BOMB_HITS);
-  text(label, 396, 11, ready ? (blink ? '#ffd23f' : '#fff') : '#cdd9ff', 6, 'left');
-  if (shield > 0) text(tr('shield', Math.ceil(shield)), 396, 11, '#bff0ff', W - 6, 'right');
+  text(label, H - 4, 11, ready ? (blink ? '#ffd23f' : '#fff') : '#cdd9ff', 6, 'left');
+  if (shield > 0) text(tr('shield', Math.ceil(shield)), H - 4, 11, '#bff0ff', W - 6, 'right');
   if (boss) bossView().hud?.(blink);
 
   if (combo > 1) {

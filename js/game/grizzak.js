@@ -8,7 +8,7 @@ const STALK_TIME = 0.85; // running pause between one attack and the next
 const STALK_SPEED = 70;
 const SLIDE_SPEED = 0.6; // he drags himself: a fraction of his speed
 // The three shadows: only one is him, the others twitch
-const SPOTS = [40, 160, 280]; // centres: each in front of a gap
+const SPOTS = SMALL ? GAP_SPOTS : [40, 160, 280]; // centres: each in front of a gap
 const HIDE_TIME = 3;
 const DECOY_BLADES = [-35, 0, 35];
 const STUN_TIME = 1.1; // out of the shadow, exposed
@@ -20,7 +20,7 @@ const SMASH_CHANCE = 0.5;
 const LOOT_FIRST = 5;
 const LOOT_EVERY = 20;
 const STEAL_SPEED = 130;
-const STEAL_FLOOR = 250; // lower than this he gives up
+const STEAL_FLOOR = fromGround(250); // lower than this he gives up
 // Traps on the ground: three at a time, with one of these placement rhythms (seconds)
 const TRAP_PATTERNS = [
   [0, 1, 2],
@@ -437,7 +437,7 @@ function fireVolley() {
 const grizzakBoss = {
   w: 48,
   hp: 30,
-  y: 72,
+  y: fromTop(72),
   song: 'ruins',
   enter: enterGrizzak,
   move: moveGrizzak,

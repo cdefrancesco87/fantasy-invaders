@@ -6,8 +6,9 @@ const WALL_HP = STONE_COUNT * STONE_HP;
 const WALL_W = 60;
 const WALL_H = 8;
 const STONE_W = WALL_W / STONE_COUNT;
-const WALL_X = [67, 193]; // three equal gaps: 67, 66, 67
-const WALL_Y = 320; // just above the ranger's head
+const WALL_X = SMALL ? [80, 220] : [67, 193]; // three equal gaps: 67, 66, 67 (80 each on the console)
+const GAP_SPOTS = SMALL ? [40, 180, 320] : [33.5, 160, 286.5]; // their centres
+const WALL_Y = fromGround(320); // just above the ranger's head
 
 // How much strength a shot removes; where nothing else is written it is 1
 const BOSS_FORCE = STONE_HP; // the bosses' normal shots: a whole stone

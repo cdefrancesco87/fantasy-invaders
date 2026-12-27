@@ -2,7 +2,7 @@
 //
 // Here the timings (in seconds from the last hit) and the sounds; the drawings are in render/finales.js.
 
-const GROUND = 350; // where whoever falls stops: between the barricades and the ranger
+const GROUND = fromGround(350); // where whoever falls stops: between the barricades and the ranger
 
 const FINALES = {
   // his loot falls from his cloak, he bends to pick up the crown and falls

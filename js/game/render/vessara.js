@@ -53,9 +53,9 @@ function drawEggs() {
   for (const egg of boss.eggs) {
     const ripe = egg.knot ? egg.lit > 0 : egg.t > EGG_TIME - EGG_CRACK;
     const grow = Math.min(1, egg.t / 0.15);
-    const y = 56 + (egg.y - 56) * grow; // the thread starts from under the boss's name
+    const y = fromTop(56) + (egg.y - fromTop(56)) * grow; // the thread starts from under the boss's name
     if (egg.knot) drawKnotThread(egg);
-    else drawThread(egg.x, 56, y - EGG_H / 2 + 2);
+    else drawThread(egg.x, fromTop(56), y - EGG_H / 2 + 2);
     if (ripe) glow(egg.x, egg.y, 26, `rgba(140,255,60,${0.4 + 0.3 * Math.sin(egg.t * 20)})`);
     drawSprite(
       ripe || egg.hp < (egg.knot ? KNOT_HITS : EGG_HITS) ? EGG_CRACKED : EGG,

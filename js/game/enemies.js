@@ -26,6 +26,23 @@ function waveRows(n) {
   return ROWS.slice(0, n < 19 && n % 3 === 1 ? 4 : 5);
 }
 
+const FOE_GAP = SMALL ? 34 : 32; // between one column and the next
+
+/** The horde row by row, each with who stands in its columns. On the short field at most 3 rows of 9: two kinds share a row */
+function formation(n) {
+  const kinds = waveRows(n);
+  if (!SMALL) return kinds.map((kind) => Array(8).fill(kind));
+  const rows = [[], [], []];
+  // the odd ones out go in the middle first, then at the bottom
+  const shared = { 3: [1, 1, 1], 4: [1, 2, 1], 5: [1, 2, 2] }[kinds.length];
+  let next = 0;
+  shared.forEach((count, r) => {
+    const pair = kinds.slice(next, (next += count));
+    rows[r] = Array.from({ length: 9 }, (_, c) => pair[c % count]);
+  });
+  return rows;
+}
+
 // Seconds between one step and the next: it starts from the wave and speeds up only every 3 descents
 let descents = 0;
 
@@ -80,7 +97,8 @@ function dropSling() {
   goblinWait = GOBLIN_EVERY;
 }
 
-const goblinsOf = (kind) => (wave <= 2 ? foes.filter((f) => f.kind === kind && f.y < HERO_Y - 140) : []);
+const goblinsOf = (kind) =>
+  wave <= 2 ? foes.filter((f) => f.kind === kind && f.y < HERO_Y - near(140)) : [];
 
 /** Which move can start: the one whose turn it is, or the other if someone is missing for that one */
 function nextGoblin() {
@@ -133,7 +151,7 @@ function moveGoblins(dt) {
 // In Vessara's zone one widow at a time leaves the horde: she drops on her thread, spits and climbs back
 const DANGLE_FIRST = 5; // seconds from the start of the wave
 const DANGLE_EVERY = 7;
-const DANGLE_Y = 230; // well above the barricades
+const DANGLE_Y = SMALL ? 150 : 230; // well above the barricades
 const DANGLE_SPEED = 90;
 const DANGLE_AIM = 0.6; // she stops before spitting: time to hit her or move away
 const DANGLE_STAY = 1.2;
@@ -207,7 +225,7 @@ function moveAim(dt) {
   if (!aimer) {
     aimWait -= dt;
     if (aimWait > 0) return;
-    const ready = foes.filter((f) => f.kind === 'crossbow' && f.y < HERO_Y - 120);
+    const ready = foes.filter((f) => f.kind === 'crossbow' && f.y < HERO_Y - near(120));
     if (ready.length) aimer = { f: ready[(Math.random() * ready.length) | 0], x: heroX + 16, t: 0 };
     return;
   }
@@ -248,7 +266,7 @@ function dropMaceWall() {
 }
 
 const macemen = () =>
-  foes.filter((f) => f.kind === 'maceman' && f.y < HERO_Y - 120).sort((a, b) => a.x - b.x);
+  foes.filter((f) => f.kind === 'maceman' && f.y < HERO_Y - near(120)).sort((a, b) => a.x - b.x);
 
 /** The wall is the macemen's turn (now, in flight or coming): the others keep quiet */
 const wallTime = () =>
@@ -310,7 +328,7 @@ function dropBarrage() {
   barrageWait = BARRAGE_EVERY;
 }
 
-const bowmen = () => foes.filter((f) => f.kind === 'bowman' && f.y < HERO_Y - 120);
+const bowmen = () => foes.filter((f) => f.kind === 'bowman' && f.y < HERO_Y - near(120));
 
 /** The fan wants cover: at least one barricade standing */
 const barrageReady = () => barrageWait <= 0 && walls.some((k) => k.hp > 0) && bowmen().length > 0;
@@ -376,7 +394,7 @@ const SHARD_EVERY = 6;
 const SHARD_WARN = 0.6;
 const CRYSTAL_SPEED = 95;
 const SHARD_SPREAD = 0.34; // radians between one crystal and the next
-const SHARD_SPLIT = 230; // the height at which they split
+const SHARD_SPLIT = SMALL ? 160 : 230; // the height at which they split
 const SHARD_FAN = 0.3;
 
 let shardCaster = null; // { f, t }
@@ -384,11 +402,11 @@ let shardWait = SHARD_FIRST;
 
 // Once the first three rows are gone, the living boulders break loose one at a time and roll down toward the ranger
 const FRONT_KINDS = ['slab', 'brawler', 'crystal'];
-const ROLL_ORDER = [0, 2, 7, 1, 3, 6, 4, 5]; // the columns: first, third, last, then second, fourth…
+const ROLL_ORDER = [0, 2, 7, 1, 3, 6, 4, 5, 8]; // the columns: first, third, last, then second, fourth…
 const ROLL_FIRST = 1.5;
 const ROLL_EVERY = 2.5;
 const ROLL_WARN = 0.6; // it shakes before breaking loose
-const ROLL_SPEED = 130;
+const ROLL_SPEED = 130 * PACE;
 const ROLL_HP = 3;
 
 let rollers = [];
@@ -409,7 +427,7 @@ function dropShards() {
   shardWait = SHARD_EVERY;
 }
 
-const casters = () => foes.filter((f) => f.kind === 'crystal' && f.y < HERO_Y - 140);
+const casters = () => foes.filter((f) => f.kind === 'crystal' && f.y < HERO_Y - near(140));
 
 /** It is the shards' or the boulders' turn: the horde does not shoot */
 const golemTime = () =>
@@ -460,9 +478,9 @@ function moveShards(dt) {
 /** The boulder leaves the horde and heads for where the ranger is */
 function launchRoller(f) {
   foes = foes.filter((o) => o !== f);
-  const time = Math.max(1, (HERO_Y - f.y) / 90);
+  const time = Math.max(1, (HERO_Y - f.y) / (90 * PACE));
   const vx = clamp((heroX + 16 - f.x - 11) / time, -90, 90);
-  rollers.push({ x: f.x + 1, y: f.y + 1, w: 20, h: 20, vx, vy: 40, hp: ROLL_HP });
+  rollers.push({ x: f.x + 1, y: f.y + 1, w: 20, h: 20, vx, vy: 40 * PACE, hp: ROLL_HP });
   playSound(90, 0.3, 'sawtooth', 50);
 }
 
@@ -545,7 +563,7 @@ function dropEcho() {
 }
 
 const fakes = (kind) =>
-  foes.filter((f) => (kind ? f.kind === kind : f.kind?.startsWith('false')) && f.y < HERO_Y - 140);
+  foes.filter((f) => (kind ? f.kind === kind : f.kind?.startsWith('false')) && f.y < HERO_Y - near(140));
 
 /** The masks that can be worn now: the fan wants standing cover */
 const masks = () =>
@@ -620,7 +638,7 @@ function moveMimics(dt) {
 const DRAKE_FIRST = 5;
 const DRAKE_EVERY = 6;
 const HATCH_WARN = 1.2; // the egg shakes: there is time to break it
-const DIVE_SPEED = 120;
+const DIVE_SPEED = 120 * PACE;
 const BREATH_WARN = 1;
 const BREATH_TIME = 0.6;
 const BREATH_W = 40;
@@ -648,7 +666,7 @@ function dropCourt() {
   drakeWait = DRAKE_EVERY;
 }
 
-const brood = (kind) => foes.filter((f) => f.kind === kind && f.y < HERO_Y - 140);
+const brood = (kind) => foes.filter((f) => f.kind === kind && f.y < HERO_Y - near(140));
 
 function nextDrake() {
   const can = { hatch: brood('dragonegg').length > 0, breath: brood('wyrmling').length > 0 };
@@ -750,6 +768,7 @@ function minionFire(dt) {
       return m;
     }, {}),
   );
+  if (!low.length) return; // the only one left hangs from the thread
   low.sort((a, b) => Math.abs(a.x - heroX - 5) - Math.abs(b.x - heroX - 5));
   const f = low[(Math.random() * (Math.random() < 0.7 ? Math.min(3, low.length) : low.length)) | 0];
   const x = f.x + 8;
