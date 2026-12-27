@@ -117,6 +117,43 @@ function watchSpeed(spent) {
   }
 }
 
+// ----- Times, for log.txt: which moments are slow on the real console -----
+
+const CALM_WORK = 30; // milliseconds for the drawings in advance, at every frame of a summary or of an entrance
+let kept = { wave: 0, moments: new Map() };
+
+function writeTimes() {
+  const all = [...kept.moments].map(([name, { sum, count, worst }]) => ({
+    name,
+    usual: sum / count,
+    count,
+    worst,
+  }));
+  if (!all.length) return;
+  const slowest = all
+    .sort((a, b) => b.usual - a.usual)
+    .slice(0, 6)
+    .map(({ name, usual, worst }) => `${name} ${usual.toFixed(0)} (worst ${worst.toFixed(0)})`);
+  const pictures = all.reduce((sum, { count }) => sum + count, 0);
+  const usual = all.reduce((sum, one) => sum + one.usual * one.count, 0) / pictures;
+  console.log(`wave ${kept.wave}: ${usual.toFixed(0)} ms a picture; slowest: ${slowest.join(', ')}`);
+}
+
+/** One line at the end of every wave */
+function keepTimes(spent) {
+  const [state, wave, moment] = run("[state, wave, boss ? boss.act : 'horde']");
+  if (state !== 'play') return;
+  if (wave !== kept.wave) {
+    writeTimes();
+    kept = { wave, moments: new Map() };
+  }
+  if (!kept.moments.has(moment)) kept.moments.set(moment, { sum: 0, count: 0, worst: 0 });
+  const times = kept.moments.get(moment);
+  times.sum += spent;
+  times.count++;
+  times.worst = Math.max(times.worst, spent);
+}
+
 // ----- Buttons -----
 
 const CODES = {
@@ -197,6 +234,7 @@ function rehearse(frame, spent) {
 // ----- The loop -----
 
 function finish() {
+  writeTimes();
   run('saveBest()');
   sdl.quit();
   process.exit(0);
@@ -216,7 +254,10 @@ function loop() {
   const drawn = performance.now() - start; // SDL's wait for the screen is not in it
   sdl.present(renderer);
   watchSpeed(drawn);
-  page.runIdle(drawn < FRAME * 0.6);
+  // with nothing to dodge, most of the time goes to preparing the drawings of what comes next
+  const calm = run("state !== 'play' || Boolean(boss && entering())");
+  page.runIdle(calm || drawn < FRAME * 0.6, calm ? CALM_WORK : 0);
+  keepTimes(drawn);
   const spent = performance.now() - start;
   rehearse(frame++, drawn);
   if (!open) return finish();

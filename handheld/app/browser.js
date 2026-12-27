@@ -35,10 +35,14 @@ const element = (extra) =>
 
 const jobs = [];
 
-function runIdle(free) {
-  const now = performance.now();
-  const at = jobs.findIndex((job) => free || now >= job.deadline);
-  if (at >= 0) jobs.splice(at, 1)[0].fn();
+/** One job if the frame leaves time for it, or if it has waited too long. spare: go on for that many milliseconds */
+function runIdle(free, spare = 0) {
+  const start = performance.now();
+  do {
+    const at = jobs.findIndex((job) => free || start >= job.deadline);
+    if (at < 0) return;
+    jobs.splice(at, 1)[0].fn();
+  } while (performance.now() - start < spare);
 }
 
 let nextFrame = null;

@@ -4,6 +4,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const vm = require('node:vm');
 const { diskStorage } = require('../handheld/app/saves.js');
 
 const folder = (t) => {
@@ -71,4 +72,44 @@ test('a pad that SDL knows is read once, one that it cannot open is read raw', (
     read();
     assert.deepEqual(heard, expected);
   }
+});
+
+/** The pen of the backdrops, on a field 6 wide whose first column is x = 2 */
+function rectPen() {
+  const ctx = vm.createContext({ drawBackdrop() {}, performance });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../handheld/app/backdrop.js'), 'utf8'), ctx);
+  return vm.runInContext('new RectPen(6, 4, 2)', ctx);
+}
+
+/** A drawing given as rows of 0 (empty) and 1 (full, white) */
+const drawing = (...rows) => ({
+  width: rows[0].length,
+  height: rows.length,
+  getContext: () => ({
+    getImageData: () => ({
+      data: new Uint32Array([...rows.join('')].map((dot) => (dot === '1' ? 0xffffffff : 0))),
+    }),
+  }),
+});
+
+const seen = (pen) =>
+  Array.from({ length: 4 }, (_, y) =>
+    [...pen.pixels.slice(y * 6, y * 6 + 6)].map((v) => (v ? 'x' : '.')).join(''),
+  );
+
+test('the pen of the backdrops places whole drawings, cut at the edges and with their holes', () => {
+  const pen = rectPen();
+  pen.drawImage(drawing('111', '101'), 1, 0);
+  pen.drawImage(drawing('11', '11'), 7, 3);
+  assert.deepEqual(seen(pen), ['xx....', '.x....', '......', '.....x']);
+  assert.throws(() => pen.drawImage(drawing('1'), 0, 0, 5, 5), { name: 'TypeError' });
+});
+
+test('through a mask only what falls inside it is painted', () => {
+  const pen = rectPen();
+  pen.through(drawing('0110', '0100'), 3, 1, () => {
+    pen.fillStyle = '#fff';
+    pen.fillRect(0, 0, 20, 20);
+  });
+  assert.deepEqual(seen(pen), ['......', '..xx..', '..x...', '......']);
 });

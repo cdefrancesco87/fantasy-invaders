@@ -64,6 +64,7 @@ One scene per wave, three per boss: two on the way and the lair. Approved by Cla
 - The next wave's backdrop is painted in steps during the summary. To see one: `index.html?wave=8`.
 
 ## Memory and smoothness
+- What is made of hundreds of dots or rows at every frame (shards of armour, the breath of the dragons) goes through `pixelSheet` (`js/core/sheet.js`): one drawing instead of hundreds. A moving backdrop must use only flat rectangles and whole drawings, or the console draws it the slow way (`RectPen` in `handheld/app/backdrop.js`).
 - **End of the game** (`js/art/scenes/feast.js`, asked by Claudio on 2026-12-27): once Nyxaroth's summary is confirmed you are back at the camp of the title screen, among heaps of the dragon's gold (`js/art/scenes/hoard.js`, the same pieces as the crater) and the villagers celebrating (`js/art/villagers.js`). Above, the title and the score, with the record. It is painted during the summary. No fireworks and no panel.
 - **Backdrops:** 2 MB each. `keepScenes` keeps only the title one, the current one and the next. The next is prepared during the summary in steps of about 5 ms: inside scenes, `layer`, `trail` and every function that uses them are called with `yield*`.
 - **Boss voices:** computed in advance in small steps, together with the sprites (`sounds` in the drawing sheet, `CHIP_SOUNDS` in `js/core/audio.js`).

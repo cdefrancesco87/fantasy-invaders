@@ -17,13 +17,13 @@ With PortMaster instead: copy the zip, still closed, into its `autoinstall` fold
 | Select | title screen: Italian or English; while paused or at the end of a wave: back to the title screen |
 | Start + Select | quit |
 
-Saves are in `fantasyinvaders/saves.json`, what went wrong in `fantasyinvaders/log.txt`.
+Saves are in `fantasyinvaders/saves.json`, what went wrong in `fantasyinvaders/log.txt`, with one line per wave on how many milliseconds a picture took and which moments were the slowest (16 is full speed, above 33 the game slows down).
 
 ## How it works (`app/`)
 - `main.js`: loop, picture, buttons to keys. `sdl.js` calls the console's own SDL2 through koffi; `buttons.js` reads the pad.
 - `browser.js`: the little of a browser the game needs. The canvas is Skia (`@napi-rs/canvas`).
 - `audio.js`, `speaker.js`, `mixer.js`: the piece of Web Audio the game uses, computed at 32 kHz in its own thread. If the game starts using a new kind of node, add it there. Tests in `tests/mixer.test.js`.
-- `console.js` (names of the buttons in the texts), `backdrop.js` (moving backdrops 20 times a second, same dots), `pause.js`: loaded among the game's scripts.
+- `console.js` (names of the buttons in the texts), `backdrop.js` (moving backdrops up to 20 times a second, less if the console is slow; same dots), `pause.js`: loaded among the game's scripts.
 - 640x480 has a field of its own, 360x270 units at 1.8 pixels each, so that everything can be seen on a 3.5" screen: `SMALL_SCREEN` in `app/browser.js`, rules in `js/core/field.js` and `docs/mechanics.md`. Title and victory screens use the full height, 400 units. It draws at 1 pixel per unit, or 2 if the console is fast enough (`FI_SCALE` forces it).
 
 Build with `handheld/build.sh`. To try it on a computer with SDL2: `npm ci` in `handheld`, copy or link `node_modules` into `app`, then `FI_WINDOW=1 node handheld/app/main.js` (arrows, Space, B, P, Esc).

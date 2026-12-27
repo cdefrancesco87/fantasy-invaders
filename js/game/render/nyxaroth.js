@@ -418,28 +418,48 @@ function drawOmen() {
 
 /** Warning: the ground swells and boils, and a column of light up to the sky shows where the jet will burst, faster and faster */
 function drawGeyserWarning(x, t, floor) {
-  const k = t / GEYSER_WARN;
   const half = GEYSER_W / 2;
   const lit = !alarmRed(t, GEYSER_WARN);
   box(lit ? 'rgba(255,177,42,.3)' : 'rgba(232,100,26,.2)', x - half, 0, GEYSER_W, floor);
   const run = Math.floor(t * 60) % 14;
   for (const edge of [x - half - 2, x + half])
     for (let y = floor - run; y > 0; y -= 14) box(lit ? '#fff0a0' : '#ff8a28', edge, y - 8, 2, 8);
-  drawGeyserArt(x, floor, { t, swell: k });
+  drawGeyserJet(x, t, floor);
   drawAlarm(x, t, GEYSER_WARN);
 }
 
-/** It shoots up to the sky, then the column thins out until it is gone */
+/** What the lava does t seconds after the first sign: it shoots up to the sky, then the column thins out until it is gone */
+function geyserLook(t) {
+  if (t < GEYSER_WARN) return { t, swell: t / GEYSER_WARN };
+  const since = t - GEYSER_WARN;
+  return { t: since, swell: 1, since, sunk: clamp((since - GEYSER_TIME) / GEYSER_FALL, 0, 1) };
+}
+
+const GEYSER_STEPS = 25; // drawings a second on the console, each painted once: they are all the same jet
+const GEYSER_REACH = 60; // from its axis to the edge of the drawing
+const geyserFrames = [];
+
+function geyserFrame(step) {
+  if (geyserFrames[step]) return geyserFrames[step];
+  const floor = HERO_Y + 28;
+  const frame = document.createElement('canvas');
+  Object.assign(frame, { width: GEYSER_REACH * 2, height: floor + 6 });
+  const main = g;
+  g = frame.getContext('2d');
+  drawGeyserArt(GEYSER_REACH, floor, geyserLook(step / GEYSER_STEPS));
+  g = main;
+  return (geyserFrames[step] = frame);
+}
+
+function drawGeyserJet(x, t, floor) {
+  if (SMALL) drawSprite(geyserFrame(Math.floor(t * GEYSER_STEPS)), Math.round(x) - GEYSER_REACH, 0);
+  else drawGeyserArt(x, floor, geyserLook(t));
+}
+
 function drawGeyser({ x, t }) {
   const floor = HERO_Y + 28;
-  if (t < GEYSER_WARN) return drawGeyserWarning(Math.round(x), t, floor);
-  const since = t - GEYSER_WARN;
-  drawGeyserArt(x, floor, {
-    t: since,
-    swell: 1,
-    since,
-    sunk: clamp((since - GEYSER_TIME) / GEYSER_FALL, 0, 1),
-  });
+  if (t < GEYSER_WARN) drawGeyserWarning(Math.round(x), t, floor);
+  else drawGeyserJet(x, t, floor);
 }
 
 /** Before the dive: his shadow grows on the ground, as wide as the blow, with its rim in the colour of the alarm (Claudio, 2026-12-27) */
@@ -848,6 +868,29 @@ function drawDawn(b) {
 
 // ----- The sheet -----
 
+/** The glow that climbs before the breath: every step is a drawing, and there are fourteen in a second */
+function glowJobs() {
+  const jobs = [];
+  for (let step = 1; step <= GLOW_STEPS; step++) {
+    const lit = step / GLOW_STEPS;
+    for (const look of [-1, 1]) {
+      for (const k of [0, 1, 2]) jobs.push(() => NYX_ART.flying({ look, lit, k }, NYX_SIZE));
+      jobs.push(() => NYX_ART.face({ look, lit }, NYX_SIZE));
+    }
+    for (const look of [-1, 0, 1]) {
+      jobs.push(() => NYX_ART.perched({ look, lit, dip: LOW_HEAD, chest: true, lost: [] }));
+      jobs.push(() => NYX_ART.face({ look, lit, helm: true }));
+    }
+  }
+  return jobs;
+}
+
+const geyserJobs = () =>
+  Array.from(
+    { length: Math.ceil((GEYSER_WARN + GEYSER_TIME + GEYSER_FALL) * GEYSER_STEPS) },
+    (_, step) => () => geyserFrame(step),
+  );
+
 /** Everything that would take time to paint in the middle of the fight */
 function nyxJobs() {
   const jobs = [];
@@ -870,6 +913,7 @@ function nyxJobs() {
   }
   for (const name of Object.keys(ARMOUR)) jobs.push(() => shardsOf(name));
   jobs.push(columnRuin, ...NYX_SHELLS, ...flameJobs());
+  if (SMALL) jobs.push(...glowJobs(), ...geyserJobs()); // elsewhere they are painted in time, and it saves memory
   const at = FINALES[NYXAROTH];
   for (let t = 0; t < at.splash; t += 0.11) jobs.push(() => dyingPieces(t, at));
   return jobs;
