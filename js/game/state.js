@@ -162,7 +162,7 @@ function over() {
   playSound(300, 0.8, 'sawtooth', 50);
 }
 
-/** Nyxaroth defeated, the kingdom is safe */
+/** Nyxaroth defeated, the kingdom is safe: the feast goes on until you start again (js/art/scenes/feast.js) */
 function win() {
   state = 'won';
   wait = 1;
@@ -170,11 +170,4 @@ function win() {
   drops = [];
   saveBest();
   fanfare('fanBoss', 0.125);
-}
-
-/** Fireworks until you start again */
-function celebrate(dt) {
-  fade -= dt;
-  moveParticles(dt);
-  if (Math.random() < dt * 4) launchFirework();
 }

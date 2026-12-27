@@ -1,4 +1,4 @@
-// The camp of the title screen: the ranger beside the fire, in the woods at night.
+// The camp of the title screen: the ranger beside the fire, in the woods at night. The game ends here too (feast.js).
 //
 // Heights start from the ground line (floor), because on phones the screen is taller. Everything that moves
 // depends only on the time T, in milliseconds.
@@ -195,8 +195,8 @@ const Camp = (() => {
     }
   }
 
-  /** The whole camp, with the ground at height floor */
-  function draw(floor, T) {
+  /** The whole camp, with the ground at height floor; behind draws what stands between the meadow and the fire */
+  function draw(floor, T, behind) {
     prepare();
     box('#070a14', view.left, 0, view.width, view.height);
     const f = flicker(T);
@@ -221,6 +221,7 @@ const Camp = (() => {
       disc(color, MID, floor + 30, Math.round(150 * size) + f, Math.round(28 * size) + 4);
     }
     g.drawImage(grass, X0, floor - 10);
+    behind?.();
     drawSprite(flames[flameAt(T)](), FIRE_X - FLAME_W / 2, floor + FIRE_Y - FLAME_H + 2);
     drawSprite(RANGER_BIG, MID - 84, floor - 56);
     drawSparks(floor, T);

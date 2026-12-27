@@ -4,7 +4,10 @@ function update(dt) {
   moveFlakes(dt);
   wait -= dt;
   if (state === 'clear') return updateClear(dt);
-  if (state === 'won') return celebrate(dt);
+  if (state === 'won') {
+    fade -= dt;
+    return;
+  }
   if (state !== 'play') return;
 
   tickTimers(dt);

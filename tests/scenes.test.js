@@ -42,7 +42,9 @@ function loadScenes() {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/src="(js\/[^"]+)"/g)].map((m) => m[1]);
   const wanted = scripts.filter((file) =>
-    /core\/(pixel-art|sculpt)|art\/(scenes|backgrounds|monsters|knights)|game\/render/.test(file),
+    /core\/(pixel-art|sculpt)|art\/(scenes|backgrounds|monsters|knights|ranger|villagers)|game\/render/.test(
+      file,
+    ),
   );
   for (const file of wanted) game.run(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
   return game;
@@ -56,8 +58,19 @@ test('one scene per wave, three for each of the eight bosses', () => {
     run(`state = 'play'; wave = ${wave}`);
     assert.equal(run('SCENES.indexOf(currentScene())'), wave - 1);
   }
-  run("state = 'won'");
-  assert.equal(run('SCENES.indexOf(currentScene())'), 0);
+});
+
+test('once the game is won only the feast is drawn: nothing of the crater, the barricades or the dragon', () => {
+  const { run } = loadScenes();
+  run(`var drawn = []; winScreen = () => drawn.push('feast'); drawBackdrop = () => drawn.push('backdrop');
+    drawFinale = () => drawn.push('finale'); drawWalls = () => drawn.push('walls');
+    score = best = fade = 0; beaten = false; fallen = { tier: NYXAROTH, last: {} }; state = 'won'; draw()`);
+  assert.equal(run('drawn.join()'), 'feast');
+});
+
+test('the feast is drawn at every moment of the dance', () => {
+  const { run } = loadScenes();
+  run('for (let T = 1.7e12; T < 1.7e12 + 3000; T += 70) Feast.draw(286, T); Feast.release()');
 });
 
 test('every scene is drawn in full, and the animated parts give no errors', () => {

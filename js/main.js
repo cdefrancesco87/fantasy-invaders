@@ -51,10 +51,11 @@ function prepareBoss(wave) {
   if (BOSSES[tier]) warm(bossJobs(tier));
 }
 
-/** The next wave's backdrop is drawn during the summary, or after a defeat: when there is nothing to dodge */
+/** The next wave's backdrop, or the final feast, is drawn during the summary, or after a defeat: when there is nothing to dodge */
 function prepareScene(next) {
   warmedScene = next;
   if (warmedScene <= BOSSES.length * BOSS_EVERY) warmScene(SCENES[warmedScene - 1]);
+  else warm(Feast.jobs());
 }
 
 /** On the title screen the first wave and the one to resume are already prepared */
@@ -72,14 +73,17 @@ function loop(now) {
   const dt = Math.min(0.033, (now - lastFrame) / 1000);
   lastFrame = now;
   const place = state === 'title' ? 0 : wave;
-  if (place !== scenesFor) keepScenes((scenesFor = place));
+  if (place !== scenesFor) {
+    keepScenes((scenesFor = place));
+    Feast.release();
+    if (place) Camp.release();
+  }
   if ((state === 'title') !== shownState) {
     shownState = state === 'title';
     syncButtons();
     tall = shownState;
     fit();
     if (shownState) prepareStart();
-    else Camp.release();
   }
   if (state === 'play' && wave !== warmedWave) prepareBoss(wave);
   const next = state === 'clear' ? wave + 1 : state === 'over' && restart ? restart.wave : 0;

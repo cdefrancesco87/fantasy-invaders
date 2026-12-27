@@ -105,24 +105,29 @@ function drawTitleMenu(menu, items) {
   });
 }
 
-/** beaten: the record has just been beaten; message, the line under the title, is there only when you win;
- * from: where to restart from, if not from scratch */
-function endScreen(title, points, record, beaten, message, from) {
+/** The defeat. beaten: the record has just been beaten; from: where to restart from, if not from scratch */
+function endScreen(title, points, record, beaten, from) {
   cover('rgba(5,7,20,.72)');
-  drawPanel(28, 122, 264, 158, Boolean(message));
-  text(title, message ? 150 : 156, 20, message ? '#ffd23f' : '#ff6a72');
-  if (message) text(message, 169, 12, '#fff');
-  text(tr('points', points), message ? 196 : 192, 20, '#fff');
+  drawPanel(28, 122, 264, 158);
+  text(title, 156, 20, '#ff6a72');
+  text(tr('points', points), 192, 20, '#fff');
   text(beaten ? tr('newRecord') : tr('record', record), 217, 14, '#ffd23f');
-  const again = from ? trInput('retryFrom', from.wave) : trInput(message ? 'replay' : 'retry');
+  const again = from ? trInput('retryFrom', from.wave) : trInput('retry');
   text(again, from ? 240 : 246, fitSize(again, 14, 244), '#fff');
   if (from) text(tr('resumeNote', from.score, from.lives), 254, 11, '#ffd23f');
   text(trInput('toMenu'), from ? 270 : 266, 11, '#cdd9ff');
 }
 
-function winScreen(key, points, record, beaten) {
-  const [title, message] = tr(key);
-  endScreen(title, points, record, beaten, message);
+const FEAST_FLOOR = 286;
+
+/** The victory: the feast at the camp, with title and score in the night above */
+function winScreen(points, record, beaten) {
+  Feast.draw(FEAST_FLOOR, Date.now());
+  drawLogo([tr('won')], { y: 12, size: 50 });
+  text(points.toLocaleString(language), 100, 24, '#fff');
+  text(beaten ? tr('newRecord') : tr('record', record.toLocaleString(language)), 119, 14, '#ffd23f');
+  text(trInput('replay'), 377, 14, Math.floor(Date.now() / 500) % 2 ? '#fff' : '#ffd23f');
+  text(trInput('toMenu'), 393, 11, '#cdd9ff');
 }
 
 function drawPause() {

@@ -3,12 +3,16 @@
 function draw() {
   const T = Date.now();
   if (state === 'title') return drawTitle();
+  if (state === 'won') {
+    winScreen(score, best, beaten);
+    return drawFade();
+  }
   if (boss && quake > 0 && state === 'play')
     g.translate(Math.round(Math.sin(T / 11) * 2), Math.round(Math.cos(T / 17) * 1.5));
   const scene = currentScene();
   drawBackdrop(scene, heartSpent());
   const lord = boss || fallen?.last;
-  if (lord && state !== 'won') BOSS_VIEWS[lord.tier].sky?.(lord);
+  if (lord) BOSS_VIEWS[lord.tier].sky?.(lord);
   drawFlakes(scene.glow);
 
   drawWalls();
@@ -75,11 +79,7 @@ function draw() {
     else text(news, 250, fitSize(news, boss ? 15 : 20, W - 20), '#ffd23f');
   }
   if (state === 'pause') drawPause();
-  if (state === 'over') endScreen(tr('lost'), score, best, beaten, null, restart);
-  if (state === 'won') {
-    winScreen('won', score, best, beaten);
-    drawParticles();
-  }
+  if (state === 'over') endScreen(tr('lost'), score, best, beaten, restart);
 }
 
 const foeArt = (f) => FOE_ART[shielded(f) ? 'guardup' : f.kind][walkFrame];
@@ -141,8 +141,8 @@ function shadeOf(image, color) {
   return kept.get(color);
 }
 
-/** One scene per wave; once the game is won you go back to the path of the start */
-const currentScene = () => SCENES[state === 'won' ? 0 : wave - 1];
+/** One scene per wave */
+const currentScene = () => SCENES[wave - 1];
 
 function drawTitle() {
   home({
