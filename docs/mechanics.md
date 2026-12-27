@@ -39,7 +39,7 @@ On the 3.5" screen of the RG35XX H the whole field was too small to see (Claudio
 - **Pace:** the way to go is about half, so enemy shots, boulders, webs and rolling monsters move at 0.7 of their speed (`PACE`); Dravok's slash 100 instead of 180.
 - **Barricades:** three gaps of 80.
 - **Nyxaroth:** no column, he sits on the nest; in flight he is drawn, and hit, at 0.76 of his size, or he would touch the ranger.
-- New heights and distances in the code go through the functions of `field.js`. Difficulty measured with the automatic player: close to the web one, Dravok and Morvane a little harder.
+- New heights and distances in the code go through the functions of `field.js`. Difficulty measured with the automatic player: close to the web one. Aimed shots lead the ranger by their slowed speed (`aimAt`, `target`).
 
 ## Backdrops (`js/art/backgrounds.js`, `js/art/scenes/`)
 One scene per wave, three per boss: two on the way and the lair. Approved by Claudio on 2026-12-25.
