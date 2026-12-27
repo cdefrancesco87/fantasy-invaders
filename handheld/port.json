@@ -2,17 +2,17 @@
   "version": 2,
   "name": "fantasyinvaders.zip",
   "items": ["Fantasy Invaders.sh", "fantasyinvaders"],
-  "items_opt": [],
+  "items_opt": null,
   "attr": {
     "title": "Fantasy Invaders",
     "porter": ["cdefrancesco87"],
     "desc": "A fantasy wave shooter in pixel art: 24 waves of monsters, eight bosses and a black dragon to bring down with your crossbow.",
     "inst": "Ready to run.",
     "genres": ["arcade", "action"],
-    "image": null,
+    "image": {},
     "rtr": true,
     "exp": false,
-    "runtime": [],
+    "runtime": null,
     "reqs": [],
     "arch": ["aarch64"]
   }

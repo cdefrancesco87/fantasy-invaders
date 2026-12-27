@@ -5,6 +5,8 @@ A port for the Anbernic RG35XX H with Knulli, built to work also on other PortMa
 ## Install
 Unzip `fantasyinvaders.zip` into `roms/ports` on the SD card (over the network: `\\KNULLI\share\roms\ports`, after turning on System Settings, Services, SAMBA). You must end up with `Fantasy Invaders.sh` and the folder `fantasyinvaders` side by side. Then, on the console: Start, Game settings, Update gamelists. The game is under Ports.
 
+With PortMaster instead: copy the zip, still closed, into its `autoinstall` folder (Knulli: `/userdata/system/.local/share/PortMaster/autoinstall`, over the network `\\KNULLI\share\system\.local\share\PortMaster\autoinstall`) and open PortMaster.
+
 ## Buttons
 | Button | What it does |
 |---|---|
