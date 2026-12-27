@@ -88,6 +88,7 @@ function loop(now) {
   startFrame();
   update(dt);
   draw();
+  drawWindow();
   requestAnimationFrame(loop);
 }
 

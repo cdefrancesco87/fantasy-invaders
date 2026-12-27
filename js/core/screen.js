@@ -2,7 +2,8 @@
 //
 // The playfield is always 320x400 units, in the middle. On wide screens the canvas shows more scene at the sides:
 // view says which x are visible, from view.left (negative) to view.right. Only the title screen, on phones, is also
-// taller than 400: it reaches view.height.
+// taller than 400: it reaches view.height. During the game, where there is room at the sides, the field is seen through
+// a window (js/art/window.js): its beams take view.sill units above and below the field.
 
 const canvas = document.getElementById('screen');
 const W = 320;
@@ -15,7 +16,10 @@ const keys = {};
 
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-const view = { left: 0, right: W, width: W, height: H };
+const SILL = 8; // height of the window's beams
+const POST = 8; // width of its posts
+
+const view = { left: 0, right: W, width: W, height: H, sill: 0 };
 let tall = false; // the screen being shown can fill the screen in height too
 const MAX_HEIGHT = 800;
 let pixels = 3; // canvas pixels per game unit: as many as the screen needs, 2 or 3
@@ -28,19 +32,23 @@ function fit() {
 
   const area = document.getElementById('stage').getBoundingClientRect();
   if (!area.width || !area.height) return;
-  const side = Math.ceil((Math.min(MAX_WIDTH, (area.width / area.height) * H) - W) / 2);
+  const sideFor = (height) => Math.ceil((Math.min(MAX_WIDTH, (area.width / area.height) * height) - W) / 2);
+  view.sill = !tall && sideFor(H) >= POST ? SILL : 0;
+  const shown = H + view.sill * 2; // height that must fit: field and beams
+  const side = sideFor(shown);
   view.left = -Math.max(0, side);
   view.right = W - view.left;
   view.width = view.right - view.left;
-  const scale = side > 0 ? area.height / H : Math.min(area.width / W, area.height / H);
+  const scale = side > 0 ? area.height / shown : Math.min(area.width / W, area.height / H);
   view.height = tall ? clamp(Math.floor(area.height / scale), H, MAX_HEIGHT) : H;
   pixels = clamp(Math.ceil(scale * devicePixelRatio), 2, 3);
-  if (canvas.width !== view.width * pixels || canvas.height !== view.height * pixels) {
+  const height = view.height + view.sill * 2;
+  if (canvas.width !== view.width * pixels || canvas.height !== height * pixels) {
     canvas.width = view.width * pixels;
-    canvas.height = view.height * pixels;
+    canvas.height = height * pixels;
   }
   canvas.style.width = `${view.width * scale}px`;
-  canvas.style.height = `${view.height * scale}px`;
+  canvas.style.height = `${height * scale}px`;
   // The CSS uses this size to line the signature up with the canvas
   document.documentElement.style.setProperty('--unit', `${scale}px`);
 }
@@ -49,7 +57,7 @@ addEventListener('resize', fit);
 fit();
 
 function startFrame() {
-  g.setTransform(pixels, 0, 0, pixels, -view.left * pixels, 0);
+  g.setTransform(pixels, 0, 0, pixels, -view.left * pixels, view.sill * pixels);
   g.imageSmoothingEnabled = false;
 }
 

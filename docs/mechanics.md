@@ -56,6 +56,7 @@ One scene per wave, three per boss: two on the way and the lair. Approved by Cla
 ## Memory and smoothness
 - **Backdrops:** 2 MB each. `keepScenes` keeps only the title one, the current one and the next. The next is prepared during the summary in steps of about 5 ms: inside scenes, `layer`, `trail` and every function that uses them are called with `yield*`.
 - **Boss voices:** computed in advance in small steps, together with the sprites (`sounds` in the drawing sheet, `CHIP_SOUNDS` in `js/core/audio.js`).
+- **Window (asked by Claudio, 2026-12-27):** on wide screens the field is seen through a slender window of ebony between two threads of gold (`js/art/window.js`, look chosen by Claudio), the same in every scene: a frame 8 wide just outside the field, the scene at the sides in the shade. The game is drawn about 4% smaller to make room. Not on phones held upright, nor on the title screen. It does not shake with the scene.
 - **Canvas:** 2 or 3 pixels per game unit, depending on how many the screen shows (`fit` in `js/core/screen.js`).
 - **Every frame:** no repainting and no per-object text building: what does not change is painted once and reused (like `barrierArt`).
 - **Time:** anything that fades or accumulates is computed with `dt`, never per frame: screens run from 30 to 120 Hz and beyond.

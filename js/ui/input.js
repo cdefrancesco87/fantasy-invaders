@@ -112,7 +112,7 @@ stage.addEventListener('pointerdown', (e) => {
   } catch {
     // The finger has already been lifted
   }
-  drag = { id: e.pointerId, x: e.clientX, scale: canvas.getBoundingClientRect().height / H };
+  drag = { id: e.pointerId, x: e.clientX, scale: canvas.getBoundingClientRect().width / view.width };
   keys.f = 1;
 });
 
