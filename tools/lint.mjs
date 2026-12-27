@@ -6,7 +6,7 @@ import { ESLint } from 'eslint';
 import globals from 'globals';
 import prettier from 'prettier';
 
-const FOLDERS = ['js', 'css', 'tests', 'tools', '.github'];
+const FOLDERS = ['js', 'css', 'tests', 'tools', 'handheld', '.github'];
 const FILES = ['index.html', 'package.json'];
 const KINDS = /\.(js|mjs|css|html|json|ya?ml)$/;
 const fix = process.argv.includes('--fix');
@@ -16,7 +16,11 @@ const walk = (folder) =>
   fs
     .readdirSync(folder, { withFileTypes: true })
     .flatMap((entry) =>
-      entry.isDirectory() ? walk(path.join(folder, entry.name)) : path.join(folder, entry.name),
+      entry.name === 'node_modules'
+        ? []
+        : entry.isDirectory()
+          ? walk(path.join(folder, entry.name))
+          : path.join(folder, entry.name),
     );
 const files = [...FILES, ...FOLDERS.filter((folder) => fs.existsSync(folder)).flatMap(walk)].filter((file) =>
   KINDS.test(file),
@@ -48,7 +52,9 @@ const RULES = {
 
 // The game's scripts share their globals, as in the browser: they are checked together, in the order of the page
 const page = fs.readFileSync('index.html', 'utf8');
-const scripts = [...page.matchAll(/<script src="([^"?]+)/g)].map(([, src]) => src);
+// the console port adds its own at the end (handheld/)
+const IN_GAME = ['console', 'backdrop', 'pause'].map((name) => `handheld/app/${name}.js`);
+const scripts = [...page.matchAll(/<script src="([^"?]+)/g)].map(([, src]) => src).concat(IN_GAME);
 const lines = scripts.flatMap((file) =>
   fs
     .readFileSync(file, 'utf8')
@@ -76,7 +82,9 @@ const node = new ESLint({
     { files: ['**/*.mjs'], languageOptions: { sourceType: 'module' } },
   ],
 });
-const nodeFiles = files.filter((file) => /^(tests|tools)\/.*\.(js|mjs)$/.test(file));
+const nodeFiles = files.filter(
+  (file) => /^(tests|tools|handheld)\/.*\.(js|mjs)$/.test(file) && !IN_GAME.includes(file),
+);
 for (const { filePath, messages } of await node.lintFiles(nodeFiles)) {
   for (const { line, message } of messages)
     problems.push(`${path.relative('.', filePath)}:${line}: ${message}`);

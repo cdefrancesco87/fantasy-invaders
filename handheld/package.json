@@ -1,0 +1,9 @@
+{
+  "name": "fantasy-invaders-handheld",
+  "private": true,
+  "description": "What the console port needs beside the game: a canvas and a way to call the console's SDL2",
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "koffi": "3.5.1"
+  }
+}
