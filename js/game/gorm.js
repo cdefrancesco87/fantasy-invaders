@@ -339,7 +339,7 @@ function tossBoulder({ x, y } = fistSpot(boss.arms.rock)) {
   boss.boulders.push({
     x,
     y: y - 14,
-    vx: aimAt(x - 3, y, BOULDER_SPEED) * BOULDER_SPEED,
+    vx: aimAt(x - 3, y, BOULDER_SPEED, 1) * BOULDER_SPEED,
     hp: BOULDER_HITS,
     t: 0,
   });

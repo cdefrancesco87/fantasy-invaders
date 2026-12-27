@@ -312,7 +312,7 @@ function moveRain(dt) {
 function throwBolt() {
   const [x, y] = bowTip();
   boss.fuse = 0;
-  boss.bolt = { x: x + 3, y: y + 6, vx: aimAt(x, y, BOLT_SPEED) * BOLT_SPEED, hp: BOLT_HITS };
+  boss.bolt = { x: x + 3, y: y + 6, vx: aimAt(x, y, BOLT_SPEED, 1) * BOLT_SPEED, hp: BOLT_HITS };
   playSound(200, 0.4, 'sawtooth', 700);
 }
 

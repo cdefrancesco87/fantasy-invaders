@@ -35,16 +35,25 @@ console.log(`screen ${width}x${height}`);
 
 // ----- Picture -----
 
-/** Units become an odd number of real pixels (1.2 on 640x480): first they are doubled crisply, then brought to size softly */
+/** Units become an odd number of real pixels (1.8 on 640x480): first they are doubled crisply, then brought to size softly */
 const CRISP = 2;
 let texture = null;
 let doubled = null;
 let size = '';
+let place = null; // where on the screen; null: all of it
+
+/** The picture keeps its shape: on a squarer screen there are black bands above and below */
+function placeOf(shape) {
+  const [w, h] = [Math.min(width, height * shape), Math.min(height, width / shape)].map(Math.round);
+  if (width - w < 4 && height - h < 4) return null;
+  return { x: (width - w) >> 1, y: (height - h) >> 1, w, h };
+}
 
 function prepareTextures() {
   const now = `${screen.width}x${screen.height}`;
   if (now === size) return;
   size = now;
+  place = placeOf(screen.width / screen.height);
   if (texture) sdl.destroyTexture(texture);
   if (doubled) sdl.destroyTexture(doubled);
   doubled = null;
@@ -65,7 +74,7 @@ function show() {
     sdl.setTarget(renderer, null);
   }
   sdl.clear(renderer);
-  sdl.copy(renderer, doubled || texture, null, null);
+  sdl.copy(renderer, doubled || texture, null, place);
 }
 
 // ----- Detail: as much as the console can draw in time -----
@@ -76,9 +85,21 @@ let scale = Number(env.FI_SCALE) || 1;
 let trial = [];
 let slow = 0;
 
+// The game chooses its pixels by itself (title screen, victory): the console's choice comes right after, before anything is drawn
+run(`{
+  const choose = fit;
+  fit = () => {
+    choose();
+    pixels = globalThis.CONSOLE_SCALE;
+    canvas.width = view.width * pixels;
+    canvas.height = (view.height + view.sill * 2) * pixels;
+  };
+}`);
+
 function setScale(next) {
   scale = next;
-  run(`pixels = ${next}; canvas.width = view.width * pixels; canvas.height = view.height * pixels`);
+  globalThis.CONSOLE_SCALE = next;
+  run('fit()');
 }
 
 /** It starts from 1 and goes to 2 only if there is plenty of time to spare; if in play it is too slow it goes back for good */
@@ -191,7 +212,6 @@ function loop() {
   const start = performance.now();
   buttons();
   page.frame(env.FI_FRAMES ? frame * FRAME : start);
-  if (scale !== run('pixels')) setScale(scale); // the game chose again by itself (title screen, resize)
   show();
   const drawn = performance.now() - start; // SDL's wait for the screen is not in it
   sdl.present(renderer);

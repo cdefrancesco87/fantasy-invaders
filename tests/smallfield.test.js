@@ -44,3 +44,29 @@ test('on the console no boss reaches the ranger by itself, not even the dragon i
     assert.equal(run('state'), 'play', `wave ${n}`);
   }
 });
+
+test("on the console Morvane's skulls spit from above the barricades, wherever he is", () => {
+  const { run, goto } = small();
+  goto(15);
+  run("state = 'play'; for (let i = 0; i < 1500 && entering(); i++) { lives = 3; update(1 / 60) }");
+  const lowest = run(
+    'Math.max(...HAUNTS.map(([, y]) => y + boss.h)) + Math.max(...SKULL_SPREAD.map(([, dy]) => dy)) + SKULL_SIZE / 2',
+  );
+  assert.ok(lowest <= run('WALL_Y - 20'), `${lowest}`);
+});
+
+test('aimed shots lead the ranger by their real speed, slower on the console', () => {
+  for (const game of [small(), loadGame()]) {
+    const { run, goto } = game;
+    goto(1);
+    // aimAt gives sideways units per unit of height: at the ranger's height it must be where he will be
+    const error = run(`heroX = 100; heroSpeed = 100;
+      const seconds = 100 / (150 * PACE);
+      const x = 116;
+      Math.abs(aimAt(x - 3, HERO_Y - 100, 150) * 100 - 100 * KNIFE_LEAD * seconds)`);
+    assert.ok(error < 0.01, `${error}`);
+    assert.equal(run('aimAt(50, 60, 150 * PACE, 1) === aimAt(50, 60, 150)'), true); // speeds that are already slowed
+    run('wave = 20');
+    assert.ok(run('Math.abs(target(HERO_Y - 60, 200) - 116 - (100 * 0.7 * 60) / (200 * PACE))') < 0.01);
+  }
+});

@@ -35,7 +35,7 @@ module.exports = {
   hideCursor: call('ShowCursor', 'int', 'int'),
   createWindow: call('CreateWindow', 'void *', 'str', 'int', 'int', 'int', 'int', 'uint32'),
   createRenderer: call('CreateRenderer', 'void *', 'void *', 'int', 'uint32'),
-  outputSize: call('GetRendererOutputSize', 'int', 'void *', 'int *', 'int *'),
+  outputSize: call('GetRendererOutputSize', 'int', 'void *', koffi.out('int *'), koffi.out('int *')),
   createTexture: call('CreateTexture', 'void *', 'void *', 'uint32', 'int', 'int', 'int'),
   destroyTexture: call('DestroyTexture', 'void', 'void *'),
   updateTexture: call('UpdateTexture', 'int', 'void *', 'void *', 'const void *', 'int'),

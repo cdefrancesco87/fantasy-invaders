@@ -4,6 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { createCanvas, GlobalFonts, Path2D } = require('@napi-rs/canvas');
 const { AudioContext } = require('./audio.js');
+const { diskStorage } = require('./saves.js');
 
 const SKIPPED = ['js/ui/refresh.js']; // it looks for new versions on the site
 
@@ -29,35 +30,6 @@ const element = (extra) =>
     },
     extra,
   );
-
-/** localStorage in a file. It is written whole and then renamed: switching off halfway cannot spoil it */
-function diskStorage(file) {
-  let data = {};
-  try {
-    data = JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch (e) {
-    if (e.code !== 'ENOENT') console.error(`saves not read: ${e.message}`);
-  }
-  const write = () => {
-    const draft = fs.openSync(`${file}.new`, 'w');
-    fs.writeSync(draft, JSON.stringify(data));
-    fs.fsyncSync(draft);
-    fs.closeSync(draft);
-    fs.renameSync(`${file}.new`, file);
-  };
-  return {
-    getItem: (k) => (Object.hasOwn(data, k) ? data[k] : null),
-    setItem(k, v) {
-      data[k] = String(v);
-      write();
-    },
-    removeItem(k) {
-      if (!Object.hasOwn(data, k)) return;
-      delete data[k];
-      write();
-    },
-  };
-}
 
 // ----- Drawings prepared in advance: a job when the frame leaves time for it -----
 

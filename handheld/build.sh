@@ -18,6 +18,7 @@ mkdir -p "$port/runtime" "$port/game" "$port/licenses"
 cp "$here/Fantasy Invaders.sh" "$work/zip/"
 cp "$here"/{port.json,gameinfo.xml,README.md,screenshot.png} "$port/"
 cp -r "$here/app" "$port/app"
+rm -rf "$port/app/node_modules" # those of the computer, if the game was tried there
 cp -r "$root"/{index.html,js,fonts} "$port/game/"
 
 curl -fsSL "https://nodejs.org/dist/$NODE/node-$NODE-linux-arm64.tar.xz" -o "$work/node.tar.xz"

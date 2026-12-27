@@ -12,13 +12,14 @@ const BONES_TIME = 1.6;
 const KINDLE_TIME = 0.9;
 const RISEN_TIME = 1;
 
+const LOW_HAUNT = SMALL ? 110 : 134;
 // Teleport: [centre, height]. From each one he can be hit through a gap
 const HAUNTS = [
   [34, 76],
   [160, 76],
   [286, 76],
-  [144, 134],
-  [176, 134],
+  [144, LOW_HAUNT],
+  [176, LOW_HAUNT],
 ].map(([x, y]) => [fromMiddle(x), fromTop(y)]);
 const FADE_OUT = 0.3;
 const FLAME_TIME = 0.7; // the flame that shows where he comes back
@@ -36,7 +37,7 @@ const SKULL_SPREAD = [
   [-34, 62],
   [34, 62],
   [62, 40],
-]; // where they go to spit: he stays exposed
+].map(([dx, dy]) => [dx, near(dy)]); // where they go to spit: he stays exposed
 const SKULL_ASIDE = [
   [-44, 0],
   [-30, 22],

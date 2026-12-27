@@ -69,7 +69,7 @@ const drawSprite = (c, x, y) => g.drawImage(c, Math.round(x), Math.round(y));
 
 function cover(color) {
   g.fillStyle = color;
-  g.fillRect(view.left, 0, view.width, H);
+  g.fillRect(view.left, 0, view.width, Math.max(H, view.height));
 }
 
 function glow(x, y, r, col) {

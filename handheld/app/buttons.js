@@ -71,7 +71,7 @@ function readButtons({ down, up, interrupt, quit }) {
   }
 
   function open(index) {
-    if (sdl.isController(index)) known.add(sdl.openController(index) && index);
+    if (sdl.isController(index) && sdl.openController(index)) known.add(index);
     else sdl.openJoystick(index);
   }
 

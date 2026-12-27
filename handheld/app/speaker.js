@@ -50,7 +50,9 @@ const hungry = () => {
 for (;;) {
   for (let m = receiveMessageOnPort(port); m; m = receiveMessageOnPort(port))
     for (const message of m.message) mixer.apply(message);
-  while (hungry()) fill();
+  // one piece at a time: if the console cannot keep up, the game is still listened to
+  const late = hungry();
+  if (late) fill();
   if (mixer.ended.length) port.postMessage(mixer.ended.splice(0));
-  Atomics.wait(nap, 0, 0, 4);
+  if (!late) Atomics.wait(nap, 0, 0, 4);
 }

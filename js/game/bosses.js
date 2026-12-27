@@ -149,9 +149,9 @@ function slide(step) {
 const KNIFE_LEAD = 0.7; // how much it leads the ranger's movement
 
 /** Where to shoot to hit the ranger: where he is going counts, not only where he is */
-function aimAt(x, y, speed) {
+function aimAt(x, y, speed, pace = PACE) {
   const height = Math.max(60, HERO_Y - y);
-  const ahead = heroSpeed * KNIFE_LEAD * (height / speed);
+  const ahead = heroSpeed * KNIFE_LEAD * (height / (speed * pace));
   return (clamp(heroX + 16 + ahead, 16, W - 16) - x - 3) / height;
 }
 

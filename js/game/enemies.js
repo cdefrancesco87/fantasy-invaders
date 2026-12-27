@@ -66,7 +66,7 @@ let lastHeroX = 0;
 // Where the ranger will be: from wave 5 the enemies lead his movement
 function target(y, vy) {
   const lead = wave >= 5 ? Math.min(0.7, (wave - 4) * 0.12) : 0;
-  return Math.max(16, Math.min(W - 16, heroX + 16 + (heroSpeed * lead * (HERO_Y - y)) / vy));
+  return Math.max(16, Math.min(W - 16, heroX + 16 + (heroSpeed * lead * (HERO_Y - y)) / (vy * PACE)));
 }
 
 // In Grizzak's zone one slinger at a time lobs a stone in an arc, which clears the barricades. At wave 2 it

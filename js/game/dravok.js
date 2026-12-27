@@ -469,7 +469,7 @@ function hurlShield() {
   if (!ready.length) return; // broken during the warning
   const iron = ready.reduce((low, o) => (shieldSpot(o).y > shieldSpot(low).y ? o : low));
   const { x, y } = shieldSpot(iron);
-  const vx = clamp(aimAt(x - 3, y, HURL_SPEED), -1.2, 1.2) * HURL_SPEED;
+  const vx = clamp(aimAt(x - 3, y, HURL_SPEED, 1), -1.2, 1.2) * HURL_SPEED;
   iron.fly = { x, y, vx, vy: HURL_SPEED, t: 0 };
   playSound(800, 0.3, 'square', 300);
 }
