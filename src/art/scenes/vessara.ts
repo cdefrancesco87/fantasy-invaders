@@ -502,7 +502,7 @@ const ROAD_TO_VESSARA = (() => {
   }
 
   /** A big cocoon: hanging from a thread, wrapped in silk, with what is left poking out */
-  function wrapped(p: Pen, x: number, y: number, s: number, boot: boolean) {
+  function wrapped(p: Pen, x: number, y: number, s: number, boot?: boolean) {
     p.line(x, -4, x, y - s, SILK[2], 2);
     for (const a of [-0.7, 0.7]) p.line(x + a * s * 1.6, y - s * 2.1, x, y - s * 0.7, SILK[2]);
     PG(

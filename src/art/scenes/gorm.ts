@@ -530,14 +530,7 @@ const ROAD_TO_GORM = (() => {
   ] as const;
 
   /** A beam: lit on top, in shadow below, with the nails */
-  function beam(
-    p: Pen,
-    x0: number,
-    y0: string | number,
-    x1: number,
-    y1: string | number,
-    w: string | number,
-  ) {
+  function beam(p: Pen, x0: number, y0: number, x1: number, y1: number, w: number) {
     p.line(x0, y0, x1, y1, TIMBER[1], w);
     p.line(x0 - w * 0.25, y0 - w * 0.25, x1 - w * 0.25, y1 - w * 0.25, TIMBER[2], Math.max(1, w * 0.4));
     for (const [x, y] of [

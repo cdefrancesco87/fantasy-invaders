@@ -25,7 +25,8 @@ interface Pen {
   poly(points: string, ramp: Ramp, tone?: number, seam?: boolean): void;
   map(x: number, y: number, rows: readonly string[], colors: Readonly<Record<string, string>>): void;
   line(x1: number, y1: number, x2: number, y2: number, color: string, thick?: number): void;
-  dot(x: number, y: number, color: string, size?: number): void;
+  /** color null: rubs out */
+  dot(x: number, y: number, color: string | null, size?: number): void;
   mirror(axis: number, draw: (side: Side) => void): void;
   flipped(axis: number, draw: () => void): void;
 }

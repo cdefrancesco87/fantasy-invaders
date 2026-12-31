@@ -2,7 +2,7 @@
 // 30x28 (approved by Claudio on 2026-12-26)
 
 (() => {
-  const two = (look) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
+  const two = (look: (p: Pen, f: number) => void) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
   // the dragon's own tones, one step lighter to stand out from the backdrop
   const SCALE = ['#15121f', '#2e2a42', '#4a4566', '#726c94', '#9a94bc'];
   const HORN = ['#6e6250', '#a09276', '#cdc0a0', '#f0e6cc'];
@@ -34,7 +34,7 @@
     for (const x of [12, 17])
       p.poly(`${x} ${y + 2}L${x + 2} ${y + 2}L${x + 1} ${y + 4}`, ['#f0e6cc'], 0, false);
   };
-  const legs = (p: Pen, f, m: Ramp) => {
+  const legs = (p: Pen, f: number, m: Ramp) => {
     for (const s of [-1, 1]) {
       const up = s < 0 === !f ? 1 : 0;
       p.limb(15 + s * 3, 19, 2.4, 15 + s * 4.5, 24 - up, 1.9, m);

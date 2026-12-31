@@ -177,7 +177,7 @@ function longbow(p: Pen, y: number, up: number, pull: number) {
 }
 
 /** The nocked arrow; fire: the explosive one */
-function nocked(p: Pen, from: number, to: number, fire: boolean) {
+function nocked(p: Pen, from: number, to: number, fire?: boolean) {
   const way = Math.sign(to - from);
   p.line(24, from, 24, to, '#8a5a2e', 2);
   p.dot(23, from, '#a81e2c', 2);
@@ -212,7 +212,7 @@ const KAELEN_POSES = {
     p.line(36, 16, 36, 46, YEW.string);
     p.map(39, 31, ['ss', 'sS'], DUSK);
   },
-  draw(p: Pen, fire: boolean) {
+  draw(p: Pen, fire?: boolean) {
     rags(p);
     kaelenFront(p);
     longbow(p, 44, 1, 6);
@@ -260,7 +260,7 @@ const REDEEMED = { ...DUSK, s: '#e4c0a4', S: '#b08070', e: PAL.e, w: PAL.w };
 const DIMMED = { ...DUSK, e: '#3a2030', w: '#4a2c3c' };
 
 /** Kneeling, the cloak gathered around; bow: how low the head bends */
-function kneeling(p: Pen, colors, bow = 0) {
+function kneeling(p: Pen, colors: Record<string, string>, bow = 0) {
   p.poly('16 37L32 37L35 42L37 48L33 46L29 48L24 46L19 48L15 46L11 48L13 42', RAGS, 0, false);
   p.map(
     14,
@@ -317,7 +317,7 @@ function kaelenSide(p: Pen, step: number, fast: string | boolean) {
 }
 
 const KAELEN_ART: Record<string, Sprite> = {};
-const kaelenLazy = (name: string, make) =>
+const kaelenLazy = (name: string, make: () => Sprite) =>
   Object.defineProperty(KAELEN_ART, name, { get: lazy(make), enumerable: true });
 
 for (const [name, pose] of Object.entries(KAELEN_POSES))

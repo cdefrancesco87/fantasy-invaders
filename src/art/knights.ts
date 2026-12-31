@@ -2,7 +2,8 @@
 // (approved by Claudio on 2026-12-26)
 
 (() => {
-  const two = (look) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f ? 1 : 0)));
+  const two = (look: (p: Pen, f: number) => void) =>
+    [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f ? 1 : 0)));
   const DARK = '#07060c',
     SLIT = '#ff3326';
   const STEEL = ['#2c3040', '#4c5266', '#7c8498', '#b4bccc', '#eef4ff'];
@@ -12,7 +13,7 @@
   const BONE = ['#5b5148', '#a3957f', '#e4d9bd'];
   const WOOD = '#8f5524';
 
-  const legs = (p: Pen, f, m: Ramp) => {
+  const legs = (p: Pen, f: number, m: Ramp) => {
     for (const side of [-1, 1]) {
       const up = side < 0 === !f ? 1 : 0;
       p.limb(15 + side * 2.6, 20, 2.1, 15 + side * 3.6, 24 - up, 1.7, m);
@@ -25,7 +26,7 @@
     }
   };
   /** Torso with a red surcoat edged with gold and round pauldrons */
-  function body(p: Pen, f, m: Ramp, { tabard = true, pauldron = 3.4 } = {}) {
+  function body(p: Pen, f: number, m: Ramp, { tabard = true, pauldron = 3.4 } = {}) {
     p.poly('9 13L21 13L20 21L10 21', m, 0);
     if (tabard) {
       p.poly('12 14L18 14L18 22L15 24L12 22', RED.slice(0, 3), 0, false);

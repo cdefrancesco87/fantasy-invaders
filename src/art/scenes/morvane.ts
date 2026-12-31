@@ -938,7 +938,7 @@ const ROAD_TO_MORVANE = (() => {
         },
         { ox: OFF },
       );
-      const c = m.getContext('2d');
+      const c = penOf(m);
       c.globalCompositeOperation = 'destination-out';
       // the top of the wall, collapsed in steps of ashlar
       for (let x = 0; x < WIDE;) {

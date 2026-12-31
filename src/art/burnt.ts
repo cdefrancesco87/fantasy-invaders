@@ -2,7 +2,7 @@
 // (approved by Claudio on 2026-12-26)
 
 (() => {
-  const two = (look) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
+  const two = (look: (p: Pen, f: number) => void) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
   const INK = '#1c0f18',
     TOOTH = '#fff6df';
   const CAPE = ['#0c120c', '#182418', '#263626', '#3a5038', '#5a7452'];
@@ -12,7 +12,7 @@
   const OAK = ['#241208', '#44240f', '#6e3d19', '#965a27', '#c0813c'];
   const SKIN = ['#3a2420', '#6a4438', '#96685a', '#bc9080', '#dcb8a4'];
   const STRAW = ['#4a3808', '#7a5c14', '#aa8422', '#d4ac3c', '#f4d870'];
-  const legs = (p: Pen, f, ramp = LEATHER) => {
+  const legs = (p: Pen, f: number, ramp = LEATHER) => {
     const s = f ? 1.5 : -1.5;
     p.limb(12, 20, 2.2, 11 + s, 26, 1.6, ramp);
     p.limb(18, 20, 2.2, 19 - s, 26, 1.6, ramp);

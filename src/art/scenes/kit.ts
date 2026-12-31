@@ -106,7 +106,8 @@ const SceneKit = (() => {
     yield;
   }
 
-  const PG = (p: Pen, pts: number[][], ramp: Ramp) => p.poly(pts.map((q) => q.join(' ')).join('L'), ramp);
+  const PG = (p: Pen, pts: readonly (readonly number[])[], ramp: Ramp) =>
+    p.poly(pts.map((q) => q.join(' ')).join('L'), ramp);
 
   /** Rectangle; a single colour is painted in bands, so a whole wall does not block a frame */
   function RC(p: Pen, x: number, y: number, w: number, h: number, ramp: Ramp) {
@@ -298,7 +299,7 @@ const SceneKit = (() => {
   }
 
   function webP(
-    p: Pen,
+    p: Pick<Pen, 'line'>,
     cx: number,
     cy: number,
     R: number,

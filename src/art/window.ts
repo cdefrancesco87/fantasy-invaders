@@ -7,7 +7,13 @@ const SIDE_SHADE = 'rgba(6,5,14,.62)';
 // The moulding, from the field outwards
 const WINDOW_RINGS = ['#120a10', '#ffb84a', '#120a10', '#2b1d2c', '#3f2b3e', '#120a10', '#d8932e', '#120a10'];
 // ink, gold from dark to light, ebony
-const WINDOW_TONES = { k: '#120a10', d: '#8a4a1c', g: '#d8932e', h: '#ffd98a', e: '#3f2b3e' };
+const WINDOW_TONES: Record<string, string> = {
+  k: '#120a10',
+  d: '#8a4a1c',
+  g: '#d8932e',
+  h: '#ffd98a',
+  e: '#3f2b3e',
+};
 const WINDOW_CORNER = [
   '.....kk.....',
   '....khgk....',
@@ -50,7 +56,7 @@ function drawQuarter(side: number) {
   drawLetters(WINDOW_CORNER, side - 10, 0);
 }
 
-let windowArt = null;
+let windowArt: HTMLCanvasElement | null = null;
 let edges = null; // first and last row of the field
 
 function paintWindow() {

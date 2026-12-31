@@ -2,11 +2,11 @@
 // (approved by Claudio on 2026-12-26). Stone, lichens and runes are the boss's.
 
 (() => {
-  const two = (look) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
+  const two = (look: (p: Pen, f: number) => void) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
   const HOLE = '#0a0b12';
   const AMBER = ['#6a2a08', '#c05a10', '#ffa02a', '#ffe6a0'];
   const CRYS = ['#2a1250', '#4a2490', '#7a48d0', '#b090ff', '#f0e4ff'];
-  const eyes = (p: Pen, y: number, c = RUNE_GLOW, dx = 3) => {
+  const eyes = (p: Pen, y: number, c: Ramp = RUNE_GLOW, dx = 3) => {
     for (const side of [-1, 1]) {
       p.poly(
         `${15 + side * dx - 2} ${y - 1}L${15 + side * dx + 2} ${y - 1}L${15 + side * dx + 2} ${y + 2}L${15 + side * dx - 2} ${y + 2}`,
@@ -18,13 +18,13 @@
       p.dot(15 + side * dx - 0.5, y, c[2]);
     }
   };
-  const feet = (p: Pen, f) => {
+  const feet = (p: Pen, f: number) => {
     for (const side of [-1, 1]) {
       const up = side < 0 === !f ? 1 : 0;
       golemRock(p, 15 + side * 5, 24.5 - up, 8, 5.5, BASALT);
     }
   };
-  const head = (p: Pen, y: number, c: Ramp) => {
+  const head = (p: Pen, y: number, c?: Ramp) => {
     golemRock(p, 15, y, 13, 10);
     p.poly(`9 ${y - 2}L14 ${y}L16 ${y}L21 ${y - 2}L21 ${y}L16 ${y + 1.5}L14 ${y + 1.5}L9 ${y}`, SLATE);
     eyes(p, y + 1, c);
@@ -120,7 +120,7 @@
   const INK = '#1c0f18',
     TOOTH = '#fff6df';
   /** Membrane wing: arm, three fingers and scalloped edge */
-  function wing(p: Pen, up, skin: Ramp, bone: Ramp) {
+  function wing(p: Pen, up: number, skin: Ramp, bone: Ramp) {
     const t = up ? -7 : 5;
     p.poly(
       `12 12L7 ${6 + t / 2}L1 ${7 + t}L1 ${15 + t * 0.6}L4 ${14 + t * 0.5}L5 ${19 + t * 0.4}L8 ${17 + t * 0.2}L10 21L13 18`,

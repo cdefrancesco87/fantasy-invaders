@@ -143,7 +143,7 @@ const ROAD_TO_KAELEN = (() => {
   /** The cartoon smoke column: wide, smooth, with soft curves, from the pyre up to the top of the sky */
   function column(T: number, x: number, y0: number, sc: number, seed: number) {
     if (outOfView(x, 40 + 24 * sc)) return;
-    const rows = [];
+    const rows: { y: number; h: number; a: number; b: number }[] = [];
     for (let y = y0; y >= -3; y--) {
       const h = (y0 - y) / (y0 + 3),
         cx = x + 16 * h ** 1.4 + Math.sin(h * 8 - T / 650 + seed) * 13 * Math.min(1, h * 2.2),

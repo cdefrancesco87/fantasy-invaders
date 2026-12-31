@@ -674,7 +674,7 @@ const ROAD_TO_KNIGHT = (() => {
         },
         { ox: OFF },
       );
-      const c = m.getContext('2d');
+      const c = penOf(m);
       c.globalCompositeOperation = 'destination-out';
       for (const d of [0, -380, 380, -760, 760])
         for (const x of [92, 228])

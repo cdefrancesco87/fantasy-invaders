@@ -27,7 +27,7 @@ function fireTongue(
   turn: number,
   color: string,
 ) {
-  const [left, right] = [[], []];
+  const [left, right]: [string[], string[]] = [[], []];
   for (let i = 0; i <= 10; i++) {
     const t = i / 10;
     const mid = x + lean * t * t + Math.sin(t * 5 - turn) * w * 0.55 * t;
@@ -153,7 +153,7 @@ function boneArm(p: Pen, side: number, hand: Pt, dir: number[] | null) {
 }
 
 // short: the flame does not go past the crown, or up high it would end under the boss's name
-function deathStaff(p: Pen, x: number, top: number, bottom: number, flare) {
+function deathStaff(p: Pen, x: number, top: number, bottom: number, flare: number) {
   p.line(x, top + 8, x + 1, bottom, STAFF_WOOD[1], 3);
   p.line(x - 1, top + 8, x, bottom, STAFF_WOOD[2]);
   ghostFlame(p, x, top + 3, 5 + flare / 2, 11 + flare / 2, flare);
@@ -523,7 +523,7 @@ function deadHand(p: Pen, x: number, y: number, side: number, curl: number) {
 
 /** The three damned of the wall, repeating: hooded, long-haired, soldier with a broken helmet */
 const DAMNED = [
-  (p: Pen, x, y: number) => {
+  (p: Pen, x: number, y: number) => {
     p.poly(
       `${x} ${y - 16}L${x + 8} ${y - 9}L${x + 10} ${y + 3}L${x + 7} ${y + 14}L${x + 5} ${y + 2}L${x + 3} ${y - 6}L${x - 3} ${y - 6}L${x - 5} ${y + 2}L${x - 7} ${y + 14}L${x - 10} ${y + 3}L${x - 8} ${y - 9}`,
       PHANTOM.slice(0, 3),

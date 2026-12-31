@@ -43,7 +43,7 @@
   }
 
   /** Short legs and big feet: f alternates the raised foot */
-  function legs(p: Pen, f, ramp = HIDE_B) {
+  function legs(p: Pen, f: number, ramp = HIDE_B) {
     for (const side of [-1, 1]) {
       const up = side < 0 === !f ? 1 : 0;
       p.limb(15 + side * 2.5, 21, 2, 15 + side * 4, 24 - up, 1.6, ramp);
@@ -55,7 +55,7 @@
     }
   }
 
-  const two = (look) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
+  const two = (look: (p: Pen, f: number) => void) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
 
   // up: the shield raised in front of the snout, only the helmet and the eyes show
   const guardLook = (up: boolean) =>
@@ -160,7 +160,7 @@
   const PURP = ['#150c22', '#2a1a40', '#45306a', '#624894', '#9a74cc'];
   const DUSK = ['#1a0a10', '#3a1420', '#62222c', '#8e363a', '#bc5a50'];
   /** Membrane wing: arm, three fingers and scalloped edge */
-  function wing(p: Pen, up, skin: Ramp, bone: Ramp) {
+  function wing(p: Pen, up: number, skin: Ramp, bone: Ramp) {
     const t = up ? -7 : 5;
     p.poly(
       `12 12L7 ${6 + t / 2}L1 ${7 + t}L1 ${15 + t * 0.6}L4 ${14 + t * 0.5}L5 ${19 + t * 0.4}L8 ${17 + t * 0.2}L10 21L13 18`,

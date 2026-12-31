@@ -89,8 +89,8 @@ const Camp = (() => {
     p.limb(FIRE_X + 14, FIRE_Y + 1, 3, FIRE_X - 12, FIRE_Y - 6, 2.6, T_BARK);
   }
 
-  let woods = null;
-  let grass = null;
+  let woods: HTMLCanvasElement | null = null;
+  let grass: HTMLCanvasElement | null = null;
 
   function prepare() {
     woods ??= offscreen(WIDE, ABOVE + 20, () => {
@@ -204,7 +204,8 @@ const Camp = (() => {
     disc('#121b2a', MID, floor - 40, 190 + f, 170 + f);
     disc('#1c1e2b', MID, floor - 20, 134 + f, 118 + f);
     disc('#33262b', MID, floor - 10, 92 + f, 82 + f);
-    g.drawImage(woods, X0, floor - ABOVE);
+    // prepare has painted both sheets
+    g.drawImage(woods as HTMLCanvasElement, X0, floor - ABOVE);
     poly(
       K,
       GROUND.map(([x, y]) => [x, y + floor - 1]),
@@ -220,7 +221,7 @@ const Camp = (() => {
     ] as const) {
       disc(color, MID, floor + 30, Math.round(150 * size) + f, Math.round(28 * size) + 4);
     }
-    g.drawImage(grass, X0, floor - 10);
+    g.drawImage(grass as HTMLCanvasElement, X0, floor - 10);
     behind?.();
     drawSprite(flames[flameAt(T)](), FIRE_X - FLAME_W / 2, floor + FIRE_Y - FLAME_H + 2);
     drawSprite(RANGER_BIG, MID - 84, floor - 56);

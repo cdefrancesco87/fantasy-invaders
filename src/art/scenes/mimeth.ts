@@ -1058,13 +1058,13 @@ const ROAD_TO_MIMETH = (() => {
     },
     fling: DOLL_POSES.fling,
     rest: DOLL_POSES.rest1,
-  };
+  } satisfies Record<string, DollPose>;
   function puppet(
     p: Pen,
     x: number,
-    base: string | number,
-    s: string | number,
-    pose: string | number,
+    base: number,
+    s: number,
+    pose: keyof typeof PUPPET_POSES,
     amb: string,
     shade = 0.16,
   ) {
@@ -1085,7 +1085,7 @@ const ROAD_TO_MIMETH = (() => {
         },
         // small, the cracks of the face would only be noise
         line: (a, b, c, d, col, w) => col !== CRACK && p.line(X(a), Y(b), X(c), Y(d), col, w),
-      },
+      } as Partial<Pen> as Pen, // the doll draws only with these four
       PUPPET_POSES[pose],
     );
   }

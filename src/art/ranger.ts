@@ -130,14 +130,14 @@ function drawRangerFront(p: Pen) {
 }
 
 /** The four steps: where the feet rest [x, y], how far the body rises, how far the cloak goes back */
-const STRIDE = [
+const STRIDE: { near: Pt; far: Pt; rise: number; sway: number }[] = [
   { near: [25, 44], far: [14, 43], rise: 0, sway: 0 },
   { near: [21, 44], far: [18, 42], rise: 1, sway: 1 },
   { near: [15, 43], far: [25, 44], rise: 0, sway: 2 },
   { near: [18, 42], far: [21, 44], rise: 1, sway: 1 },
 ];
 
-function heroLeg(p: Pen, [foot, y], cloth: Ramp, hide: Ramp) {
+function heroLeg(p: Pen, [foot, y]: Pt, cloth: Ramp, hide: Ramp) {
   const knee = (19.5 + foot) / 2 + 1;
   p.limb(19.5, 34, 2.6, knee, 37, 2.2, cloth, false);
   p.limb(knee, 37.5, 2, foot, y - 2, 1.8, hide, false);
@@ -235,7 +235,7 @@ function drawRangerAim(p: Pen, twang = 0) {
   }
 }
 
-const hero = (draw, s = 1) => sculpt(40 * s, 46 * s, draw, { s });
+const hero = (draw: Draw, s = 1) => sculpt(40 * s, 46 * s, draw, { s });
 
 const RANGER = hero(drawRangerFront);
 /** [right, left][step] */

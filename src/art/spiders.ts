@@ -2,7 +2,7 @@
 // (approved by Claudio on 2026-12-26)
 
 (() => {
-  const two = (look) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
+  const two = (look: (p: Pen, f: number) => void) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
   const INK = '#1c0f18',
     TOOTH = '#fff6df';
   const SHELL = ['#1d100d', '#3a2014', '#5e361c', '#86542a', '#bc8440'];
@@ -13,10 +13,10 @@
   const BONEZ = ['#3c3328', '#6e6250', '#a09276', '#cdc0a0', '#f0e6cc'];
 
   /** Four legs per side, high-kneed: f alternates the pairs */
-  function legs(p: Pen, f, ramp: Ramp, thick = 1.3, top = 13) {
+  function legs(p: Pen, f: number, ramp: Ramp, thick = 1.3, top = 13) {
     p.mirror(15, (side) => {
       for (let i = 0; i < 4; i++) {
-        const lift = (i + (f ^ (side > 0))) % 2 ? 1.5 : 0;
+        const lift = (i + (f ^ Number(side > 0))) % 2 ? 1.5 : 0;
         const kx = 2.5 + i * 0.8,
           ky = 5 + i * 4.5 - lift;
         p.limb(12, top + i * 1.5, thick, kx + 1.5, ky, thick * 0.8, ramp);

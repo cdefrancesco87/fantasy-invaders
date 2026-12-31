@@ -2,7 +2,7 @@
 // (chosen by Claudio on 2026-12-26). Archer and skull are the duel's ones, redrawn small.
 
 (() => {
-  const two = (look, options: { s: number; ox: number; oy: number }) =>
+  const two = (look: (p: Pen, f: number) => void, options?: { s: number; ox: number; oy: number }) =>
     [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f), options));
   const S = 0.63;
   const small = { s: S, ox: 15 - 18 * S, oy: 0.5 };
@@ -62,7 +62,7 @@
 
   // 4: graveyard slime: it has swallowed a skull, big eyes
   const GOO = ['#10301c', '#1e5630', '#2f8444', '#52b85a', '#b8f8a0'];
-  const gooLook = (p: Pen, f) => {
+  const gooLook = (p: Pen, f: number) => {
     const w = f ? 1.5 : 0;
     const top = f ? 9 : 6;
     p.poly(

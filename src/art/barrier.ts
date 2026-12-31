@@ -45,7 +45,7 @@ const MOSS_RIGHT = [
 ];
 const MOSS_TUFT = ['.GHG.', 'GHGGG', '.g.g.'];
 
-function drawBarrier(p: Pen, { stone, moss }) {
+function drawBarrier(p: Pen, { stone, moss }: typeof WALL_LOOK) {
   const [ink, shade, , light, shine] = stone;
   for (const [x, y, w, h, tone] of WALL_STONES) {
     const [right, bottom] = [x + w - 1, y + h - 1];

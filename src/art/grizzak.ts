@@ -54,7 +54,7 @@ function knife(p: Pen, x: number, y: number, angle: number, long = 13) {
 }
 
 /** Arm from shoulder to elbow to hand; side -1 left, 1 right, sizes from the centre */
-function sleeve(p: Pen, side: number, [ex, ey], [hx, hy]) {
+function sleeve(p: Pen, side: number, [ex, ey]: Pt, [hx, hy]: Pt) {
   const x = (dx: number) => 28 + side * dx;
   p.limb(x(6), 25, 2.8, x(ex), ey, 2.4, NIGHT);
   p.limb(x(ex), ey, 2.4, x(hx), hy, 1.9, LEATHERS);
@@ -232,7 +232,7 @@ for (const side of 'LR')
 for (const hand of 'LRB') GRIZZAK_POSES.push(`hold${hand}`, `throw${hand}`);
 /** Each pose is drawn the first time it is needed (or earlier, with warm) */
 const GRIZZAK: Record<string, Sprite> = {};
-const grizzakLazy = (name: string, make) =>
+const grizzakLazy = (name: string, make: () => Sprite) =>
   Object.defineProperty(GRIZZAK, name, { get: lazy(make), enumerable: true });
 for (const pose of GRIZZAK_POSES) grizzakLazy(pose, () => sculpt(56, 56, (p) => drawGrizzakSprite(p, pose)));
 
@@ -257,7 +257,8 @@ function bending(p: Pen, reach: number) {
   });
   p.poly('21 28L35 28L34 41L22 41', LEATHERS, 0.05);
   p.line(22, 30, 33, 40, NIGHT[0], 2);
-  const arms = reach
+  // side, elbow, hand
+  const arms: [side: number, elbow: Pt, hand: Pt][] = reach
     ? [
         [-1, [17, 36], [12, 42]],
         [1, [14, 42], [15, 52]],
