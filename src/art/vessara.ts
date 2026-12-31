@@ -394,7 +394,7 @@ const COCOON = lazy(() =>
       [14, 18, 53, 34, '#a9a4c2'],
       [6, 32, 53, 56, '#a9a4c2'],
       [8, 53, 41, 72, '#a9a4c2'],
-    ]) {
+    ] as const) {
       p.line(x1, y1, x2, y2, tone);
       p.line(x1, y1 + 1, x2, y2 + 1, tone);
     }

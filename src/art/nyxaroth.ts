@@ -28,7 +28,7 @@ const NYX_ART = (() => {
       return dot.endsWith('!') ? [x, y, 1] : [x, y];
     });
   const path = (l: number[][]) => l.map((q) => q.join(' ')).join('L');
-  const between = (a: number[], b: number[], k: number) => [
+  const between = (a: number[], b: number[], k: number): [number, number] => [
     a[0] + (b[0] - a[0]) * k,
     a[1] + (b[1] - a[1]) * k,
   ];
@@ -58,7 +58,7 @@ const NYX_ART = (() => {
     });
     return path(out);
   }
-  const twin = (half: number[][]) => [
+  const twin = (half: number[][]): [number, number] => [
     ...half,
     ...half
       .filter((q) => q[0] > 0.01)
@@ -120,7 +120,7 @@ const NYX_ART = (() => {
     },
   };
   function wing(p: Pen, w) {
-    const at = ([d, y]) => [CX - d, y];
+    const at = ([d, y]): [number, number] => [CX - d, y];
     const root = [17, 84],
       { elbow, wrist, tips, end } = w;
     const bend = tips.map((t: number, i: number) => {
@@ -183,22 +183,26 @@ const NYX_ART = (() => {
     arm(elbow, wrist, 4, 2.6, 1);
     p.poly(
       path(
-        [
-          [elbow[0] - 2, elbow[1] + 3],
-          [elbow[0] + 4, elbow[1] + 1],
-          [elbow[0] + 2, elbow[1] + 13],
-        ].map(at),
+        (
+          [
+            [elbow[0] - 2, elbow[1] + 3],
+            [elbow[0] + 4, elbow[1] + 1],
+            [elbow[0] + 2, elbow[1] + 13],
+          ] as const
+        ).map(at),
       ),
       HUE.horn,
     );
     p.poly(
       path(
-        [
-          [wrist[0] - 3, wrist[1] + 1],
-          [wrist[0] + 3, wrist[1] + 1],
-          [wrist[0] + 1, wrist[1] - 6],
-          [wrist[0] - 5, wrist[1] - 14],
-        ].map(at),
+        (
+          [
+            [wrist[0] - 3, wrist[1] + 1],
+            [wrist[0] + 3, wrist[1] + 1],
+            [wrist[0] + 1, wrist[1] - 6],
+            [wrist[0] - 5, wrist[1] - 14],
+          ] as const
+        ).map(at),
       ),
       HUE.horn,
     );
@@ -861,7 +865,7 @@ const NYX_ART = (() => {
     const wide = seated ? 50 : 17,
       end = seated ? 206 : 192,
       swing = (v: number) => Math.tanh(2 * Math.sin((f / SWING) * Math.PI * 2 - v * 1.1)),
-      at = (v: number) => [
+      at = (v: number): [number, number] => [
         wide * v ** (seated ? 0.85 : 1.25) * swing(v),
         132 + (end - 132) * v - (seated ? 5 : 2) * v * swing(v) ** 2,
       ];
@@ -894,7 +898,7 @@ const NYX_ART = (() => {
       [x0, y0] = at(0.84),
       l = Math.hypot(x - x0, y - y0),
       u = [(x - x0) / l, (y - y0) / l],
-      q = (d: number, e: number) => [CX + x + u[0] * d - u[1] * e, y + u[1] * d + u[0] * e];
+      q = (d: number, e: number): [number, number] => [CX + x + u[0] * d - u[1] * e, y + u[1] * d + u[0] * e];
     p.poly(path([q(-2, -2.5), q(-2, 2.5), q(4, 7), q(9, 3.5), q(20, 0), q(9, -3.5), q(4, -7)]), HUE.horn);
     p.line(...q(1, 0), ...q(14, 0), HUE.horn[0]);
   }
@@ -1041,7 +1045,7 @@ const NYX_SHELLS = (() => {
     [161, 303, 21, 0.03, '#d08070'],
     [178, 299, 15, 0.26, '#b488a8'],
     [140, 309, 12.5, -0.34, '#d08070'],
-  ];
+  ] as const;
   const HOLLOW = [
     [-0.12, -1.86],
     [0.14, -1.6],
@@ -1067,7 +1071,7 @@ const NYX_SHELLS = (() => {
         72,
         (p) => {
           const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
-          const spot = ([a, b], k = 1) => {
+          const spot = ([a, b]: Pt, k = 1): Pt => {
             const c = (b + 1.15) * k - 1.15;
             return [x + (a * k * cos - c * sin) * s, y + (a * k * sin + c * cos) * s];
           };

@@ -77,7 +77,10 @@ function heroBoot(p: Pen, x: number, y: number, dir = 0) {
 /** Loaded crossbow: (x, y) the end of the stock, (dx, dy) where it points */
 function heroCrossbow(p: Pen, x: number, y: number, dx: number, dy: number, len: number) {
   const span = 6;
-  const to = (along: number, side = 0) => [x + dx * along - dy * side, y + dy * along + dx * side];
+  const to = (along: number, side = 0): [number, number] => [
+    x + dx * along - dy * side,
+    y + dy * along + dx * side,
+  ];
   p.line(...to(0), ...to(len), PAL.k, 3);
   p.line(...to(0), ...to(len), PAL.K);
   p.line(...to(len - 7), ...to(len + 1), PAL.q);

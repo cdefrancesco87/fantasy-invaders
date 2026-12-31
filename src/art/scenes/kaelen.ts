@@ -49,7 +49,7 @@ const ROAD_TO_KAELEN = (() => {
       ['#33383f', 236],
       ['#4a3238', 254],
       ['#6a342e', 266],
-    ])
+    ] as const)
       box(col, X0, y, WIDE, 320 - y);
     const swell = (col: string, lit: string, b: number, a: number, k: number, ph: number) => {
       for (let x = X0; x < X1; x++) {
@@ -632,7 +632,7 @@ const ROAD_TO_KAELEN = (() => {
         for (const [a, y, c] of [
           [248, 350, ['#4e0b10', '#7c141a', '#a03038']],
           [306, 353, ['#241a40', '#382a60', '#544388']],
-        ]) {
+        ] as const) {
           p.ball(d + a, y - 8, 9, 10, c);
           p.ball(d + a, y - 8, 2.6, 2.8, [I[1], I[3]]);
         }
@@ -901,7 +901,7 @@ const ROAD_TO_KAELEN = (() => {
       for (const d of [-760, -380, 0, 380, 760])
         for (const side of [1, -1]) {
           if ((d < -100 && side === -1) || (d > 100 && side === 1)) continue;
-          const at = (pts: number[][]) => pts.map(([a, b]) => [d + (side === 1 ? a : 320 - a), b]);
+          const at = (pts: number[][]) => pts.map(([a, b]): Pt => [d + (side === 1 ? a : 320 - a), b]);
           PG(
             p,
             at([

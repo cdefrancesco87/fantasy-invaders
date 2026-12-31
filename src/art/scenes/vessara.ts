@@ -49,7 +49,7 @@ const ROAD_TO_VESSARA = (() => {
   const CR = ['#173a56', '#25668a', '#48a6bc', '#b4ecec'];
 
   /** The mouth of the grotto: a profile of broken rock, narrower and lower the further in */
-  function gape(k: string | number) {
+  function gape(k: number): Pt[] {
     return [
       [62, 310],
       [70, 272],
@@ -82,7 +82,7 @@ const ROAD_TO_VESSARA = (() => {
       [7, 3, 34, 6],
       [-1, 1, 18, 5],
     ]) {
-      const at = (pts: number[][]) => pts.map(([a, b]) => [x + (dx + a + (lean * -b) / h) * s, y + b * s]);
+      const at = (pts: Pt[]) => pts.map(([a, b]): Pt => [x + (dx + a + (lean * -b) / h) * s, y + b * s]);
       PG(
         p,
         at([
@@ -192,7 +192,7 @@ const ROAD_TO_VESSARA = (() => {
       [0.2, '#1a3234'],
       [0.13, '#27503f'],
       [0.07, '#46764c'],
-    ])
+    ] as const)
       poly(col, gape(k));
     // web threads stretched across the throat: the lair is near
     for (const [x0, y0, x1, y1, d] of [
@@ -250,7 +250,10 @@ const ROAD_TO_VESSARA = (() => {
       for (let i = 0; i < e.length - 1; i++) {
         const [x0, y0] = e[i],
           [x1, y1] = e[i + 1],
-          out = (x: number, y: number, k: number) => [x + (x - 160) * k * 0.01, y - (310 - y) * k * 0.008],
+          out = (x: number, y: number, k: number): [number, number] => [
+            x + (x - 160) * k * 0.01,
+            y - (310 - y) * k * 0.008,
+          ],
           k = int(r, 12, 20);
         PG(
           p,
@@ -465,7 +468,10 @@ const ROAD_TO_VESSARA = (() => {
 
   /** A silk sheet: a band stretched between two points, sagging in the middle, with the threads in light */
   function drape(p: Pen, x0: number, y0: number, x1: number, y1: number, d: number, w: number) {
-    const at = (k: number, o: number) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + d * 4 * k * (1 - k) + o],
+    const at = (k: number, o: number): [number, number] => [
+        x0 + (x1 - x0) * k,
+        y0 + (y1 - y0) * k + d * 4 * k * (1 - k) + o,
+      ],
       ks = [...Array(13)].map((_, i) => i / 12),
       wide = (k: number) => w * (0.25 + Math.sin(Math.PI * k));
     PG(
@@ -488,7 +494,10 @@ const ROAD_TO_VESSARA = (() => {
 
   /** A thread hanging between two points, on the sheet */
   function thread(p: Pen, col: string, x0: number, y0: number, x1: number, y1: number, d: number, t = 1) {
-    const at = (k: number) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + d * 4 * k * (1 - k)];
+    const at = (k: number): [number, number] => [
+      x0 + (x1 - x0) * k,
+      y0 + (y1 - y0) * k + d * 4 * k * (1 - k),
+    ];
     for (let i = 0; i < 12; i++) p.line(...at(i / 12), ...at((i + 1) / 12), col, t);
   }
 
@@ -592,9 +601,9 @@ const ROAD_TO_VESSARA = (() => {
         [1.08, 6, '#1f183c', '#40336a'],
         [0.83, 14, '#171230', '#302754'],
         [0.6, 22, '#100d24', '#221c40'],
-      ];
+      ] as const;
       for (const [k, dx, face, lit] of rings) {
-        const pts = gape(k).map(([x, y]) => [x + dx, y]);
+        const pts = gape(k).map(([x, y]): Pt => [x + dx, y]);
         PG(p, pts, [face]);
         for (let e = 0; e < pts.length - 1; e++) p.line(...pts[e], ...pts[e + 1], lit, k > 1 ? 4 : 2);
         // silk festoons from one side of the wing to the other
@@ -619,7 +628,7 @@ const ROAD_TO_VESSARA = (() => {
       [0.24, '#1d3c34'],
       [0.16, '#2f5e40'],
       [0.09, '#569050'],
-    ])
+    ] as const)
       poly(
         col,
         gape(k).map(([x, y]) => [x + 30, y]),
@@ -954,7 +963,7 @@ const ROAD_TO_VESSARA = (() => {
         ['#6a342e', 270],
         ['#2c2230', 284],
         ['#201c27', 298],
-      ])
+      ] as const)
         for (let row = y; row < 310; row++)
           for (let x = 100; x < 222; x++) if (inside(x + 0.5 - d, row + 0.5)) box(col, x + d, row, 1, 1);
       disc('#4d8385', 186, 226, 9);
@@ -1020,7 +1029,10 @@ const ROAD_TO_VESSARA = (() => {
       for (let i = 0; i < EXIT.length - 1; i++) {
         const [x0, y0] = EXIT[i],
           [x1, y1] = EXIT[i + 1],
-          out = (x: number, y: number, k: number) => [x + (x - 160) * k * 0.018, y - (310 - y) * k * 0.012],
+          out = (x: number, y: number, k: number): [number, number] => [
+            x + (x - 160) * k * 0.018,
+            y - (310 - y) * k * 0.012,
+          ],
           k = int(r, 8, 13);
         PG(
           p,

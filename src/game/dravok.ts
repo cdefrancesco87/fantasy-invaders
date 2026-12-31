@@ -87,7 +87,7 @@ const KNIGHT_DEBUTS = [
   ['fan', 0.55],
   ['hurl', 0.55],
   ['charge', 0.75],
-];
+] as const;
 
 const BREATHER = 1.3; // after the slashes the ranger catches his breath
 function marchTime() {

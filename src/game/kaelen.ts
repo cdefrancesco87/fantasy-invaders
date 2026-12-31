@@ -62,7 +62,7 @@ const ARCHER_TABLE = [
 const ARCHER_DEBUTS = [
   ['run', 0.5],
   ['rain', 0.75],
-];
+] as const;
 
 const paceTime = () => (desperate() ? 0.3 : secondPhase() ? 0.45 : 0.6);
 
@@ -222,7 +222,7 @@ function pickArcherMove() {
 
 // ----- Arrows -----
 
-const bowTip = () => [bossCenter() - 3, boss.y + boss.h - 4];
+const bowTip = (): [number, number] => [bossCenter() - 3, boss.y + boss.h - 4];
 
 /** follow: how much it follows the aim, from 0 (straight) to 1 */
 function shootArrow(speed: number, off = 0, follow = 1, force = 1) {
@@ -377,7 +377,7 @@ const KAELEN_CUES = [
   [KAELEN_FINALE.kneel, () => playThud(0.5)],
   [KAELEN_FINALE.human, () => playSound(440, 0.5, 'triangle', 660)],
   [KAELEN_FINALE.fade, () => playSound(660, 0.9, 'triangle', 1320)],
-];
+] as const;
 
 // ----- The sheet -----
 

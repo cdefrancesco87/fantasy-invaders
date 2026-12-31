@@ -15,7 +15,10 @@ const SLIT = '#ff3326';
 
 /** A blade from (x, y) toward (dx, dy), with a golden guard and pommel */
 function greatsword(p: Pen, x: number, y: number, dx: number, dy: number, length = 38) {
-  const to = (along: number, side = 0) => [x + dx * along - dy * side, y + dy * along + dx * side];
+  const to = (along: number, side = 0): [number, number] => [
+    x + dx * along - dy * side,
+    y + dy * along + dx * side,
+  ];
   p.line(...to(-6), ...to(4), '#4a2030', 2);
   p.ball(...to(-7), 2.4, 2.4, TRIM, false);
   p.poly(
@@ -32,7 +35,10 @@ function greatsword(p: Pen, x: number, y: number, dx: number, dy: number, length
 }
 
 function spear(p: Pen, x: number, y: number, dx: number, dy: number, back = 14, front = 22) {
-  const to = (along: number, side = 0) => [x + dx * along - dy * side, y + dy * along + dx * side];
+  const to = (along: number, side = 0): [number, number] => [
+    x + dx * along - dy * side,
+    y + dy * along + dx * side,
+  ];
   p.line(...to(-back), ...to(front), '#a5794e', 2);
   p.line(...to(front - 5), ...to(front - 3), CRIMSON[2], 3);
   p.poly(
@@ -101,9 +107,9 @@ function trunk(p: Pen, y: number) {
 }
 
 /** The arm from shoulder to hand, then the pointed pauldron */
-function arm(p: Pen, side: number, y: number, hand: number[]) {
+function arm(p: Pen, side: number, y: number, hand: Pt) {
   const x = 42 + side * 13;
-  const elbow = [(x + hand[0]) / 2 + side * 3, (y + 3 + hand[1]) / 2 + 1];
+  const elbow: Pt = [(x + hand[0]) / 2 + side * 3, (y + 3 + hand[1]) / 2 + 1];
   p.limb(x, y + 3, 3.8, ...elbow, 3.4, PLATE);
   p.limb(...elbow, 3.4, ...hand, 3, STEEL);
   p.ball(...hand, 3.8, 3.6, PLATE);
@@ -624,8 +630,15 @@ const LANCER_H = 78;
 const LANCER_FEET = 70;
 const GUARD_STEEL = ['#2c3040', '#4c5266', '#7c8498', '#b4bccc'];
 
+interface LancerPose {
+  drop?: number;
+  hand?: Pt;
+  lift?: number;
+  armed?: (p: Pen) => void;
+}
+
 /** hand: the right hand; armed(p) draws the spear in front */
-function lancer(p: Pen, { drop = 0, hand = [41, 46], lift = 0, armed }) {
+function lancer(p: Pen, { drop = 0, hand = [41, 46], lift = 0, armed }: LancerPose) {
   const y = 32 + drop;
   for (const side of [-1, 1]) {
     const x = 28 + side * 5;
@@ -674,7 +687,7 @@ for (const step of [0, 1, 2, 3]) {
   for (const [name, mounted] of [
     ['ride', true],
     ['steed', false],
-  ]) {
+  ] as const) {
     const paint = (p: Pen) => {
       steed(p, step);
       if (mounted) rider(p, step);

@@ -9,20 +9,21 @@ const SPARE = 4; // units more at each side, for when the scene shakes
 
 /** A pen that only knows rectangles and whole drawings, neither turned nor resized. If a scene asks for more it fails, and that scene is drawn with the real one */
 class RectPen {
-  constructor(width, height, left) {
-    Object.assign(this, {
-      width,
-      height,
-      left,
-      globalAlpha: 1,
-      pixels: new Uint32Array(width * height),
-      tone: 0,
-      marks: 0, // how many rectangles so far
-    });
-    this.tones = new Map();
+  globalAlpha = 1;
+  pixels: Uint32Array;
+  tone = 0;
+  marks = 0; // how many rectangles so far
+  tones = new Map<string, number>();
+
+  constructor(
+    readonly width: number,
+    readonly height: number,
+    readonly left: number,
+  ) {
+    this.pixels = new Uint32Array(width * height);
   }
 
-  set fillStyle(color) {
+  set fillStyle(color: string) {
     let tone = this.tones.get(color);
     if (tone === undefined) {
       const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color)?.[1];
@@ -62,29 +63,29 @@ class RectPen {
   }
 
   /** Whether the drawing covers a pixel or leaves it alone: there are no halves in the drawings of the backdrops */
-  drawImage(image, x: number, y: number, ...resized) {
+  drawImage(image: Sprite, x: number, y: number, ...resized: number[]) {
     if (resized.length || this.globalAlpha < 1) throw new TypeError('only whole drawings');
     const ink = inkOf(image);
-    this.each(image, x, y, (at, i: number) => {
+    this.each(image, x, y, (at: number, i: number) => {
       if (ink[i] >>> 24 > 127) this.pixels[at] = ink[i];
     });
   }
 
   /** What draw paints is seen only where the mask is full */
-  through(mask, x: number, y: number, draw) {
+  through(mask: Sprite, x: number, y: number, draw: () => void) {
     const { pixels } = this;
     const ink = inkOf(mask);
     this.pixels = pixels.slice();
     draw();
     const painted = this.pixels;
     this.pixels = pixels;
-    this.each(mask, x, y, (at, i: number) => {
+    this.each(mask, x, y, (at: number, i: number) => {
       if (ink[i] >>> 24 > 127) pixels[at] = painted[at];
     });
   }
 
   /** Every pixel in view of a drawing placed there: where it falls, and which one it is */
-  each({ width, height }, x: number, y: number, act) {
+  each({ width, height }: Sprite, x: number, y: number, act: (at: number, i: number) => void) {
     const [left, top] = [Math.round(x) - this.left, Math.round(y)];
     const [from, to] = [Math.max(0, -left), Math.min(width, this.width - left)];
     for (let row = Math.max(0, -top); row < Math.min(height, this.height - top); row++)
@@ -92,26 +93,47 @@ class RectPen {
   }
 }
 
-const inks = new WeakMap();
+const inks = new WeakMap<Sprite, Uint32Array>();
 
 /** The pixels of a drawing that never changes */
-function inkOf(image) {
-  if (!inks.has(image)) {
+function inkOf(image: Sprite) {
+  let ink = inks.get(image);
+  if (!ink) {
     const { width, height } = image;
-    inks.set(image, new Uint32Array(image.getContext('2d').getImageData(0, 0, width, height).data.buffer));
+    ink = new Uint32Array(penOf(image).getImageData(0, 0, width, height).data.buffer);
+    inks.set(image, ink);
   }
-  return inks.get(image);
+  return ink;
 }
 
-const direct = new WeakSet(); // scenes drawn straight onto the canvas: few marks, or a pen that can do more is needed
-let plate = null; // the picture in use
+/** A painted backdrop (js/art/scenes/) */
+interface PlateScene {
+  image(): Sprite;
+  live(T: number): void;
+  /** Whether what it has drawn once is still in memory */
+  held(): boolean;
+}
 
-function newPlate(scene) {
+interface Plate {
+  scene: PlateScene;
+  canvas: Sprite;
+  ctx: CanvasRenderingContext2D;
+  image: ImageData;
+  pen: RectPen;
+  left: number;
+  still: Uint32Array;
+  due: number;
+}
+
+const direct = new WeakSet<PlateScene>(); // scenes drawn straight onto the canvas: few marks, or a pen that can do more is needed
+let plate: Plate | null = null; // the picture in use
+
+function newPlate(scene: PlateScene): Plate {
   const left = view.left - SPARE;
   const width = view.width + SPARE * 2;
   const canvas = document.createElement('canvas');
   Object.assign(canvas, { width, height: H });
-  const ctx = canvas.getContext('2d');
+  const ctx = penOf(canvas);
   ctx.drawImage(scene.image(), SceneKit.X0 - left, 0);
   const image = ctx.getImageData(0, 0, width, H);
   const pen = new RectPen(width, H, left);
@@ -120,9 +142,9 @@ function newPlate(scene) {
 }
 
 /** Runs fn with the game's pen replaced */
-function withPen(pen, fn) {
+function withPen(pen: RectPen, fn: () => void) {
   const main = g;
-  g = pen;
+  g = pen as unknown as CanvasRenderingContext2D; // a scene that asks for more than RectPen has fails on purpose
   try {
     fn();
   } finally {
@@ -131,7 +153,7 @@ function withPen(pen, fn) {
 }
 
 function renewPlate(T: number) {
-  const { scene, ctx, pen, still, image } = plate;
+  const { scene, ctx, pen, still, image } = plate as Plate; // drawBackdrop has just made it
   pen.pixels.set(still);
   pen.globalAlpha = 1;
   pen.marks = 0;
@@ -146,7 +168,7 @@ function renewPlate(T: number) {
 }
 
 /** The scene is already as wide as the widest screen. still: no animated parts */
-function drawBackdrop(scene, still = false) {
+function drawBackdrop(scene: PlateScene, still = false) {
   if (still || direct.has(scene)) {
     drawSprite(scene.image(), SceneKit.X0, 0);
     if (!still) scene.live(Date.now());
@@ -155,10 +177,11 @@ function drawBackdrop(scene, still = false) {
   const fresh = plate?.scene === scene && plate.pen.width === view.width + SPARE * 2 && scene.held();
   if (!fresh) plate = newPlate(scene);
   const start = performance.now();
+  if (!plate) return; // there is one by now
   if (start >= plate.due) {
     renewPlate(Date.now());
     const end = performance.now();
-    plate.due = end + Math.min(LIVE_LONGEST, (end - start) * LIVE_SHARE);
+    (plate as Plate).due = end + Math.min(LIVE_LONGEST, (end - start) * LIVE_SHARE);
   }
   if (direct.has(scene)) {
     plate = null;

@@ -14,7 +14,10 @@ const flat = (points: number[][]) => points.map(([x, y]) => `${x} ${y}`).join('L
 function comet(head: number, tail: number, beat: number, angle: number) {
   const [dx, dy] = [Math.sin(angle), Math.cos(angle)];
   const middle = tail + 3;
-  const at = ([side, back]: number[]) => [middle + dy * side - dx * back, middle - dx * side - dy * back];
+  const at = ([side, back]: number[]): [number, number] => [
+    middle + dy * side - dx * back,
+    middle - dx * side - dy * back,
+  ];
   const sway = (k: number) => Math.sin(((beat + k) / FLAME_BEATS) * Math.PI * 2);
   return sculpt(
     middle * 2,

@@ -325,7 +325,7 @@ for (const [name, pose] of Object.entries(KAELEN_POSES))
 for (const [name, fast] of [
   ['walk', false],
   ['run', true],
-]) {
+] as const) {
   for (const step of [0, 1]) {
     kaelenLazy(`${name}R${step}`, () => sculpt(KAE_W, KAE_H, (p) => kaelenSide(p, step, fast)));
     kaelenLazy(`${name}L${step}`, () =>
@@ -339,7 +339,7 @@ const DARK_ARROW_TILT = 0.2; // radians between one and the next
 const DARK_ARROWS = Array.from({ length: 9 }, (_, i) =>
   sculpt(21, 21, (p) => {
     const a = (i - 4) * DARK_ARROW_TILT;
-    const to = (along: number, side = 0) => [
+    const to = (along: number, side = 0): [number, number] => [
       10 + Math.sin(a) * along + Math.cos(a) * side,
       10 + Math.cos(a) * along - Math.sin(a) * side,
     ];

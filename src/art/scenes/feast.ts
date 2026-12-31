@@ -130,7 +130,7 @@ const Feast = (() => {
   function garland(p: Pen) {
     let n = 0;
     for (let from = 160 - SPAN * 6; from < X1; from += SPAN) {
-      let last = null;
+      let last: Pt | null = null;
       for (let i = 0; i <= 8; i++) {
         const k = i / 8;
         const [x, y] = [from + k * SPAN, 8 + SAG * 4 * k * (1 - k)];

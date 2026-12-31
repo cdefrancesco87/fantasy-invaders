@@ -66,7 +66,7 @@ function jesterHead(p: Pen, x: number, y: number, { broken = false, droop = 0 } 
   for (const [s, ramp] of [
     [-1, ROSE],
     [1, TEAL],
-  ]) {
+  ] as const) {
     p.poly(
       `${x} ${y - 18}L${x + s * 11} ${y - 15}L${x + s * 22} ${y - 4 + droop}L${x + s * 23} ${y + 3 + droop}L${x + s * 12} ${y - 3 + droop / 2}L${x} ${y - 8}`,
       ramp,
@@ -111,7 +111,7 @@ function doll(
   for (const [i, s, top, low] of [
     [0, -1, TEAL, ROSE],
     [1, 1, ROSE, TEAL],
-  ]) {
+  ] as const) {
     const [kx, ky] = knees[i];
     const [fx, fy] = feet[i];
     p.limb(at(s * 5), y(57), 4.6, at(kx), ky - 1, 3.6, top);
@@ -149,7 +149,7 @@ function doll(
   for (const [i, s, top, low] of [
     [0, -1, ROSE, TEAL],
     [1, 1, TEAL, ROSE],
-  ]) {
+  ] as const) {
     const [hx, hy] = hands[i];
     const up = hy < y(40);
     const elbow = [(s * 13 + lean + hx) / 2 + s * 3, (y(40) + hy) / 2 + (up ? 4 : 7)];

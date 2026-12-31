@@ -137,7 +137,7 @@ const Camp = (() => {
             [0.76, '#f0802a'],
             [0.52, '#ffc23a'],
             [0.28, '#fff0a0'],
-          ]) {
+          ] as const) {
             p.poly(
               edge.map(([x, y]) => `${FLAME_W / 2 + x * size} ${FLAME_H - 2 + y * size}`).join('L'),
               [color],
@@ -217,7 +217,7 @@ const Camp = (() => {
       [1, '#1c2a20'],
       [0.72, '#33382a'],
       [0.46, '#5a4a30'],
-    ]) {
+    ] as const) {
       disc(color, MID, floor + 30, Math.round(150 * size) + f, Math.round(28 * size) + 4);
     }
     g.drawImage(grass, X0, floor - 10);

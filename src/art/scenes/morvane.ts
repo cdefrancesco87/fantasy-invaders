@@ -50,7 +50,7 @@ const ROAD_TO_MORVANE = (() => {
   const GN = ['#0c1424', '#121c30', '#1c2a3c', '#2a3c48', '#4c6470', '#8a9cb0'];
 
   /** A point of the pointed arch: s is the side, r the radius, a the angle from the springing */
-  const onArch = (x: number, y: number, q: number, s: number, r: number, a: number) => [
+  const onArch = (x: number, y: number, q: number, s: number, r: number, a: number): [number, number] => [
     x + s * (q * 0.5 - r * Math.cos(a)),
     y - r * Math.sin(a),
   ];
@@ -387,7 +387,7 @@ const ROAD_TO_MORVANE = (() => {
       [337, 22, '#32443a'],
       [332, 17, '#2c4c34'],
       [328, 13, '#397038'],
-    ]) {
+    ] as const) {
       RC(p, d + 160 - a, y, a * 2, 3, [c]);
       p.line(d + 160 - a, y, d + 160 + a - 1, y, mix(c, '#b8ff90', 0.25));
     }
@@ -590,7 +590,7 @@ const ROAD_TO_MORVANE = (() => {
           [28, 18],
         ])
           for (let i = 0; i < 16; i++) {
-            const at = (k: number) => [
+            const at = (k: number): [number, number] => [
               x + Math.cos(Math.PI * (1 + k / 16)) * q,
               238 + Math.sin(Math.PI * (1 + k / 16)) * h,
             ];

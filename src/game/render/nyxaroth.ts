@@ -285,7 +285,7 @@ function drawColumn() {
         drawPiece(NYX_ART.tail(swingStep(Date.now() / 1000, quick), true), W / 2, PERCH_Y); // behind the column
       return drawSprite(NYX_ART.column(), left, COLUMN_TOP);
     }
-    const spot = (block, v: number) => [
+    const spot = (block, v: number): [number, number] => [
       left + block.x + block.vx * v,
       COLUMN_TOP + block.y + block.vy * v + (SHARD_PULL * v * v) / 2,
     ];
@@ -599,7 +599,7 @@ function drawNyxAir() {
   if (boss.act === 'inhale') drawIntake(nyxMouth());
   if (boss.act === 'kindle') drawIntake(nyxMouth(), 40);
   if (boss.act === 'gust') drawWind();
-  const mouth = [W / 2, PERCH_Y + 72];
+  const mouth: Pt = [W / 2, PERCH_Y + 72];
   if (boss.act === 'blaze') drawInferno(...mouth, boss.clock);
   if (boss.act === 'part') drawInferno(...mouth, BLAZE_TIME + boss.clock, boss.clock + 0.01);
   if (skippable()) text(trInput('skip'), H - 6, 11, '#cdd9ff');
@@ -779,7 +779,7 @@ function drawCrown(x: number, k: number) {
     [0.96, '#e8641e'],
     [0.72, '#ffa030'],
     [0.42, '#ffe08a'],
-  ]) {
+  ] as const) {
     const peaks = Array.from({ length: 13 }, (_, i) => {
       const a = i / 6 - 1;
       const late = Math.sin(Math.PI * Math.min(1, k * (1 + 0.12 * Math.sin(i * 3))));

@@ -467,7 +467,7 @@ const ROAD_TO_KNIGHT = (() => {
         for (const [u, c] of [
           [301, RED[1]],
           [268, '#12101a'],
-        ]) {
+        ] as const) {
           PG(
             p,
             [
@@ -614,7 +614,7 @@ const ROAD_TO_KNIGHT = (() => {
     for (const [list, y, c] of [
       [YTOR, 262, '#ff8a2a'],
       [FORGE, 302, '#ff6a1a'],
-    ])
+    ] as const)
       for (const x of list)
         for (const [q, a] of [
           [24, 0.07],
@@ -817,7 +817,7 @@ const ROAD_TO_KNIGHT = (() => {
           [0, '#8a5a1c'],
           [14, '#5e1622'],
           [28, '#3c2a5e'],
-        ])
+        ] as const)
           RC(p, d + 160 + a - 6, 30 + Math.abs(a) * 0.7, 12, 82 - Math.abs(a) * 0.7, [c]);
         for (const a of [-21, -7, 7, 21]) p.line(d + 160 + a, 14, d + 160 + a, 112, S2[0]);
         for (const y of [50, 80]) p.line(d + 122, y, d + 198, y, S2[0]);

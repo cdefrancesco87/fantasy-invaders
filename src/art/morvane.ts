@@ -119,9 +119,9 @@ function lichSkull(p: Pen, x: number, y: number, { eyes = true, open = false, sw
 }
 
 /** Bone forearm coming out of a narrow ragged sleeve; (dx, dy) is where the fingers point, without gripping */
-function boneArm(p: Pen, side: number, hand: number[], dir: number[] | null) {
+function boneArm(p: Pen, side: number, hand: Pt, dir: number[] | null) {
   const x = 48 + side * 10;
-  const elbow = [(x + hand[0]) / 2 + side * 3, (55 + hand[1]) / 2 + 2];
+  const elbow: Pt = [(x + hand[0]) / 2 + side * 3, (55 + hand[1]) / 2 + 2];
   p.limb(...elbow, 1.5, ...hand, 1.4, OLD_BONE);
   p.limb(x, 54, 3.4, ...elbow, 3, SHROUD);
   // the flap hanging from the elbow
@@ -176,6 +176,19 @@ function ribcage(p: Pen) {
   for (let i = 0; i < 3; i++) p.ball(48, 75 + i * 4, 1.9 - i * 0.3, 1.5, OLD_BONE);
 }
 
+interface LichPose {
+  sway?: number;
+  wide?: number;
+  open?: boolean;
+  eyes?: boolean;
+  left?: Pt;
+  point?: Pt;
+  right?: Pt;
+  staff?: [top: number, bottom: number] | null;
+  flare?: number;
+  head?: number;
+}
+
 function lich(
   p: Pen,
   {
@@ -189,7 +202,7 @@ function lich(
     staff = [31, 88],
     flare = 0,
     head = 0,
-  } = {},
+  }: LichPose = {},
 ) {
   const s = (n: number) => n + sway;
   const w = (n: number) => n * (1 + wide);
@@ -223,7 +236,10 @@ function lich(
 
 /** Scattered bones converging on the figure: k from 0 (on the ground) to 1 */
 function gatheringBones(p: Pen, k: number) {
-  const at = (x0: number, y0: number, x1: number, y1: number) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
+  const at = ([x0, y0]: readonly [number, number], [x1, y1]: readonly [number, number]): Pt => [
+    x0 + (x1 - x0) * k,
+    y0 + (y1 - y0) * k,
+  ];
   for (const [from, to, a] of [
     [[20, 90], [34, 62], 0],
     [[31, 92], [41, 74], 2],
@@ -231,8 +247,8 @@ function gatheringBones(p: Pen, k: number) {
     [[75, 90], [62, 62], 3],
     [[41, 93], [45, 80], 1],
     [[54, 93], [50, 86], 0],
-  ]) {
-    const [x, y] = at(...from, ...to);
+  ] as const) {
+    const [x, y] = at(from, to);
     const turn = a + k * 4;
     p.limb(
       x - Math.cos(turn) * 5,
@@ -245,7 +261,7 @@ function gatheringBones(p: Pen, k: number) {
     );
   }
   for (const y of [0, 1, 2, 3])
-    p.line(...at(40, 92, 42 + y, 56 + y * 4), ...at(56, 92, 54 - y, 56 + y * 4), OLD_BONE[2]);
+    p.line(...at([40, 92], [42 + y, 56 + y * 4]), ...at([56, 92], [54 - y, 56 + y * 4]), OLD_BONE[2]);
   lichSkull(p, 48, 80 - 44 * k, { eyes: false });
 }
 
@@ -634,7 +650,7 @@ const vortexMid = (y: number, turn: number) =>
 /** A soul dragged by the vortex: a is the angle around the axis, the tail follows it along the coil */
 function sweptSoul(p: Pen, y: number, a: number, turn: number) {
   const near = Math.sin(a) > 0;
-  const spot = (back: number) => {
+  const spot = (back: number): Pt => {
     const h = y + back * 10;
     return [vortexMid(h, turn) + Math.cos(a - back) * (vortexHalf(h) + 1), h + Math.sin(a - back) * 5];
   };
@@ -748,7 +764,7 @@ SHOT_LOOKS.bone = {
   tilts: Array.from({ length: 9 }, (_, i) =>
     sculpt(21, 21, (p) => {
       const a = (i - 4) * DARK_ARROW_TILT;
-      const to = (along: number, side = 0) => [
+      const to = (along: number, side = 0): [number, number] => [
         10 + Math.sin(a) * along + Math.cos(a) * side,
         10 + Math.cos(a) * along - Math.sin(a) * side,
       ];

@@ -9,7 +9,7 @@ const PLATE = fs.readFileSync(path.join(__dirname, '..', 'js/art/plate.js'), 'ut
 
 /** A field 6 wide whose first column is x = 2 */
 function rectPen() {
-  const ctx = vm.createContext({ performance });
+  const ctx = vm.createContext({ performance, penOf: (canvas) => canvas.getContext('2d') });
   vm.runInContext(PLATE, ctx);
   return vm.runInContext('new RectPen(6, 4, 2)', ctx);
 }
@@ -63,6 +63,7 @@ function renewals(cost, marks = 1000) {
     SceneKit: { X0: 0 },
     g: { fillRect() {} },
     drawSprite() {},
+    penOf: (canvas) => canvas.getContext(),
   });
   vm.runInContext(PLATE, ctx);
   const live = () => {

@@ -86,7 +86,7 @@ const WEAVER_TABLE = [
 const WEAVER_DEBUTS = [
   ['drop', 0.5],
   ['eggs', 0.75],
-];
+] as const;
 
 const restTime = () => (desperate() ? 0.45 : secondPhase() ? 0.6 : 0.8);
 

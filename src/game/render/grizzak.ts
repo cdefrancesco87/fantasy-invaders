@@ -30,14 +30,14 @@ const CLUMPS = [
   [-5, 4, '#6e5a48'],
   [4, 4, '#8a7058'],
   [12, 3, '#6e5a48'],
-];
+] as const;
 
 /** The ground splits: k from 0 to 1, how close the blades are */
 function drawBrokenGround(x: number, ground: number, k: number, color: string) {
   for (const [tone, grow] of [
     [INK, 1],
     [color, 0],
-  ])
+  ] as const)
     for (const line of CRACKS) {
       const reach = Math.min(1, k * 5) * (line.length - 1);
       for (let i = 0; i < reach * 8; i++) {

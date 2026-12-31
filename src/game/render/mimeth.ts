@@ -17,7 +17,7 @@ const FORM_REST = {
 
 const tinted = {};
 /** The full silhouette of a drawing, in a single colour */
-function silhouette(key: string, canvas, color: string) {
+function silhouette(key: string, canvas: Sprite, color: string) {
   return (tinted[key + color] ??= offscreen(canvas.width, canvas.height, () => {
     g.drawImage(canvas, 0, 0);
     g.globalCompositeOperation = 'source-in';

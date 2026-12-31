@@ -693,7 +693,7 @@ const ROAD_TO_MIMETH = (() => {
       [70, '#1c4a62'],
       [88, '#205868'],
       [106, '#1c4a62'],
-    ])
+    ] as const)
       for (let x = X0; x < X1; x += 4) {
         const h = 18 + Math.round(Math.sin(x / 21 + y) * 8 + Math.sin(x / 57) * 8);
         box(c, x, y + Math.round(Math.sin(x / 64) * 16) - h, 4, h);
@@ -805,7 +805,7 @@ const ROAD_TO_MIMETH = (() => {
             ],
             [212, 238, 286, 246],
           ],
-        ]) {
+        ] as const) {
           PG(p, pts, [sail[1]]);
           for (const a of [236, 254]) p.line(d + a, yard[1] + 4, d + a - 2, yard[1] + 22, sail[0], 2);
           p.line(d + yard[0], yard[1], d + yard[2], yard[3], W[2], 4);
@@ -1362,7 +1362,7 @@ const ROAD_TO_MIMETH = (() => {
           [204, 356, 0.4, 'rest'],
           [288, 356, 0.58, 'fling'],
           [352, 356, 0.48, 'show'],
-        ])
+        ] as const)
           puppet(p, d + x, y, q, pose, amb);
       });
       teeth(p, r, IC, 10, 24, 40);
@@ -1391,7 +1391,7 @@ const ROAD_TO_MIMETH = (() => {
         [7, 18, '#3a86b8'],
         [4.5, 12, '#7cd4ec'],
         [2, 6, '#e4fbff'],
-      ])
+      ] as const)
         for (let y = 0; y < h; y++) {
           const k = y / h,
             q = Math.max(1, Math.round(w * (1 - k)));

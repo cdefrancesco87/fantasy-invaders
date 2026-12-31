@@ -81,7 +81,7 @@ const ROAD_TO_GORM = (() => {
       [25, 46, '#24161a'],
       [19, 36, '#3a201c'],
       [13, 27, '#5a2e1c'],
-    ])
+    ] as const)
       PG(
         p,
         [
@@ -527,7 +527,7 @@ const ROAD_TO_GORM = (() => {
         [-20, 22],
       ],
     ],
-  ];
+  ] as const;
 
   /** A beam: lit on top, in shadow below, with the nails */
   function beam(
@@ -543,7 +543,7 @@ const ROAD_TO_GORM = (() => {
     for (const [x, y] of [
       [x0, y0],
       [x1, y1],
-    ])
+    ] as const)
       p.dot(x, y, IRONS[3], w > 5 ? 2 : 1);
   }
 
@@ -675,7 +675,7 @@ const ROAD_TO_GORM = (() => {
           [60, 176, 7, '#120d11'],
           [43, 208, 5, '#0d090d'],
           [30, 232, 4, '#0a070a'],
-        ];
+        ] as const;
         for (const [q, top, w, dark] of frames) {
           PG(
             p,
@@ -1070,7 +1070,10 @@ const ROAD_TO_GORM = (() => {
     yield* layer((p: Pen) => {
       rep((d: number) => {
         const x = d + 160,
-          at = (a: number, q: number) => [x + Math.cos(a) * q, 230 + Math.sin(a) * q * 0.74];
+          at = (a: number, q: number): [number, number] => [
+            x + Math.cos(a) * q,
+            230 + Math.sin(a) * q * 0.74,
+          ];
         PG(
           p,
           [[x - 96, 310], ...[...Array(13)].map((_, i) => at(Math.PI * (1 + i / 12), 96)), [x + 96, 310]],
@@ -1307,14 +1310,14 @@ const ROAD_TO_GORM = (() => {
             [168, 341],
           ],
         ]) {
-          const side = (w: string | number) =>
-            pts.map(([x, y], n) => [d + x + w * Math.sin((n / (pts.length - 1)) * Math.PI), y]);
+          const side = (w: number) =>
+            pts.map(([x, y], n): Pt => [d + x + w * Math.sin((n / (pts.length - 1)) * Math.PI), y]);
           for (const [w, col] of [
             [6, '#100a0e'],
             [3.6, EMBER[0]],
             [2.2, EMBER[1]],
             [0.9, EMBER[2]],
-          ])
+          ] as const)
             PG(p, [...side(-w), ...side(w).reverse()], [col]);
           const mid = side(0);
           p.line(...mid[1], ...mid[2], EMBER[3]);

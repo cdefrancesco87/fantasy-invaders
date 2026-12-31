@@ -17,3 +17,6 @@ type Side = -1 | 1;
 
 /** Does it touch the blast of the explosive arrow? */
 type Near = (box: Box) => boolean;
+
+/** A point as a pair, the way drawings write them */
+type Pt = [x: number, y: number];

@@ -60,7 +60,7 @@ const ROAD_TO_NYXAROTH = (() => {
       ['#8a2414', 1],
       ['#e8641e', 0.6],
       ['#ffc040', 0.22],
-    ])
+    ] as const)
       for (let i = 1; i < pts.length; i++) {
         const [a, b] = [pts[i - 1], pts[i]];
         p.limb(
@@ -190,7 +190,7 @@ const ROAD_TO_NYXAROTH = (() => {
   /** The whole skeleton: neck, ribs, wing and tail */
   function dragonBones(p: Pen, x: number, y: number, B: Ramp) {
     // broken wing
-    const elbow = [x + 70, y - 58];
+    const elbow: Pt = [x + 70, y - 58];
     p.limb(x + 52, y - 20, 2.6, ...elbow, 2, B);
     for (const [a, b] of [
       [100, -44],
@@ -202,7 +202,7 @@ const ROAD_TO_NYXAROTH = (() => {
     }
     p.ball(...elbow, 3, 3, B);
     // spine and ribs
-    let prev = [x + 12, y - 12];
+    let prev: Pt = [x + 12, y - 12];
     for (let i = 1; i <= 15; i++) {
       const a = x + 12 + i * 7,
         b = y - 12 - Math.sin((i / 15) * Math.PI) * 16 + Math.max(0, i - 10) * 2.4;
@@ -224,7 +224,7 @@ const ROAD_TO_NYXAROTH = (() => {
   function volcano(p: Pen, r: () => number, x: number, base: number, h: number) {
     const C = ['#150a10', '#261419', '#3a1e22', '#57302c'];
     const Y = (k: number) => base - h * k;
-    const edge = [
+    const edge: Pt[] = [
       [-1.3, 0],
       [-0.92, 0.16],
       [-0.72, 0.36],
@@ -243,7 +243,7 @@ const ROAD_TO_NYXAROTH = (() => {
     ];
     PG(
       p,
-      edge.map(([a, b]) => [x + a * h, Y(b)]),
+      edge.map(([a, b]): Pt => [x + a * h, Y(b)]),
       [C[1]],
     );
     // ribs: each with the flank lit on the left and the shadow on the right
@@ -391,7 +391,7 @@ const ROAD_TO_NYXAROTH = (() => {
   function frontLip(p: Pen) {
     const R = ['#1c0e14', '#2c161c', '#4a2426'],
       hot = '#e8641e';
-    for (const [rock, edge] of [
+    const spurs: [rock: Pt[], edge: Pt[]][] = [
       [
         [
           [52, 122],
@@ -449,7 +449,8 @@ const ROAD_TO_NYXAROTH = (() => {
           [145, 122],
         ],
       ],
-    ]) {
+    ];
+    for (const [rock, edge] of spurs) {
       PG(p, rock, R);
       for (let i = 1; i < edge.length; i++) p.line(...edge[i - 1], ...edge[i], hot); // the reflection on the rim
     }
@@ -462,7 +463,7 @@ const ROAD_TO_NYXAROTH = (() => {
       ['#d8481a', 1, 0, 0],
       ['#ff8a1e', 0.66, 0, 0.6],
       ['#ffd23a', 0.3, 0, 0.9],
-    ]) {
+    ] as const) {
       // the lake in the mouth, with the same passes: the flow is its overflow
       p.ball(98 - lift, 130 - lift, 33 * (0.4 + 0.6 * k) + grow, 5.4 * k + grow, [col], false);
       for (const path of FLOWS)
@@ -762,7 +763,7 @@ const ROAD_TO_NYXAROTH = (() => {
         for (const [x, hs] of [
           [14, [34, 58, 44, 22]],
           [334, [26, 46, 62, 34]],
-        ])
+        ] as const)
           hs.forEach((h: number, i: number) => {
             const a = d + x + i * 11 - 22;
             RC(p, a, 354 - h, 11, h, [V[1]]);
@@ -1442,7 +1443,10 @@ const ROAD_TO_NYXAROTH = (() => {
     const E = dim(hue, 0.06, amb),
       [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
     // design coordinates: base at 0, tip at -2.1, half width 0.78
-    const at = (a: number, b: number) => [x + (a * cos - b * sin) * s, y + (a * sin + b * cos) * s];
+    const at = (a: number, b: number): [number, number] => [
+      x + (a * cos - b * sin) * s,
+      y + (a * sin + b * cos) * s,
+    ];
     const half = (b: number) => {
       const t = b < -0.8 ? (b + 0.8) / -1.35 : (b + 0.8) / 0.82;
       return 0.8 * Math.sqrt(Math.max(0, 1 - t * t)) * (b < -0.8 ? 1 - 0.3 * t * t : 1);
@@ -1464,7 +1468,7 @@ const ROAD_TO_NYXAROTH = (() => {
         if (tone === 3) p.dot(u - 0.5, v - 1.6, E[4]);
       }
     if (!crack) return;
-    const paths =
+    const paths: Pt[][] =
       crack === 1
         ? [
             [
@@ -1587,7 +1591,7 @@ const ROAD_TO_NYXAROTH = (() => {
       [104, 315, 3, RUBY],
       [158, 314, 3.4, EMERALD],
       [182, 314, 2.8, SAPPHIRE],
-    ])
+    ] as const)
       gem(p, m + x, y, s, ramp);
   }
 

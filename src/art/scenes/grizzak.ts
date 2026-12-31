@@ -324,7 +324,7 @@ const ROAD_TO_GRIZZAK = (() => {
       [-0.78, 0.62],
       [-0.62, -0.78],
     ]) {
-      const at = (l: number, w: number) => [x + dx * l - dy * w, hy + dy * l + dx * w];
+      const at = (l: number, w: number): [number, number] => [x + dx * l - dy * w, hy + dy * l + dx * w];
       PG(p, [at(7, 1), at(30, 1), at(30, 9), at(9, 8)], wood);
       for (let l = 11; l < 30; l += 5) p.line(...at(l, 1), ...at(l, 8), wood[0]);
       p.line(...at(8, 4.5), ...at(30, 5), wood[0]);
@@ -731,7 +731,7 @@ const ROAD_TO_GRIZZAK = (() => {
   /** A pointed leaf: attached at (x, y), l long, turned toward the angle a */
   function leaf(p: Pen, x: number, y: number, a: number, l: number, ramp: Ramp) {
     const [c, s] = [Math.cos(a), Math.sin(a)],
-      at = (u: number, v: number) => [x + c * u - s * v, y + s * u + c * v],
+      at = (u: number, v: number): [number, number] => [x + c * u - s * v, y + s * u + c * v],
       w = l * 0.34;
     PG(
       p,

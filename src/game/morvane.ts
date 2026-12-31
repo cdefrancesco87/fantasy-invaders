@@ -101,7 +101,7 @@ const NECRO_TABLE = [
 const NECRO_DEBUTS = [
   ['vise', 0.5],
   ['souls', 0.75],
-];
+] as const;
 
 const hoverTime = () => (desperate() ? 0.6 : secondPhase() ? 0.8 : 1);
 

@@ -110,7 +110,7 @@ const Hoard = (() => {
 
   /** Sword planted in the gold, leaning by lean */
   function sword(p: Pen, x: number, y: number, lean: number, G: Ramp, stone: Ramp) {
-    const at = (up: number, side = 0) => [x + (lean * up) / 40 + side, y - up];
+    const at = (up: number, side = 0): [number, number] => [x + (lean * up) / 40 + side, y - up];
     // point down: the hilt is what sticks out
     PG(p, [at(0, -3), at(26, -3), at(26, 3), at(0, 3)], [T_IRON[3]]);
     PG(p, [at(0, 0), at(26, 0), at(26, 3), at(0, 3)], [T_IRON[2]]);

@@ -323,7 +323,7 @@ const DEBUTS = [
   ['guards', 0.2],
   ['traps', 0.25],
   ['cloak', 0.6],
-];
+] as const;
 
 function crossThresholds() {
   if (!['stalk', 'recover'].includes(boss.act)) return;

@@ -11,7 +11,7 @@ const SceneKit = (() => {
 
   const OFF = -X0;
 
-  function poly(col: string | number, pts: number[][]) {
+  function poly(col: string, pts: number[][]) {
     // fill with crisp pixels
     g.fillStyle = col;
     let a = 1e9,
@@ -36,7 +36,7 @@ const SceneKit = (() => {
     }
   }
 
-  function disc(col, x: number, y: string | number | number[], rx: number, ry = rx) {
+  function disc(col: string, x: number, y: number, rx: number, ry = rx) {
     g.fillStyle = col;
     for (let j = -ry; j <= ry; j++) {
       const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j / (ry + 0.3)) ** 2)));
@@ -98,7 +98,7 @@ const SceneKit = (() => {
   }
 
   /** Called with yield*, because it draws in steps. A layer as wide as the scene, in game coordinates; the outline runs around everything it holds */
-  function* layer(fn, ink = K, h = 400, seen = null) {
+  function* layer(fn: Draw, ink: string | null = K, h = 400, seen: ((sheet: Sprite) => void) | null = null) {
     const sheet = yield* sculptSlowly(WIDE, h, fn, { ox: OFF, ink });
     yield;
     seen?.(sheet); // whoever needs the shape of the layer: stamp empties the sheet
@@ -109,7 +109,7 @@ const SceneKit = (() => {
   const PG = (p: Pen, pts: number[][], ramp: Ramp) => p.poly(pts.map((q) => q.join(' ')).join('L'), ramp);
 
   /** Rectangle; a single colour is painted in bands, so a whole wall does not block a frame */
-  function RC(p: Pen, x: number, y: string | number, w: number, h: number, ramp: Ramp) {
+  function RC(p: Pen, x: number, y: number, w: number, h: number, ramp: Ramp) {
     const tall = ramp.length === 1 ? 32 : h;
     for (let top = 0; top < h; top += tall) {
       const end = Math.min(h, top + tall);
@@ -129,8 +129,17 @@ const SceneKit = (() => {
   const mid3 = (r: Ramp) => [r[1], r[2], r[3]];
 
   /** Foliage: overlapping balls of leaves, with small commas of light */
-  function crown(p: Pen, r: number, cx: number, cy: number, rx: number, ry: number, n: number, ramp: Ramp) {
-    const L = [];
+  function crown(
+    p: Pen,
+    r: () => number,
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    n: number,
+    ramp: Ramp,
+  ) {
+    const L: [x: number, y: number, radius: number][] = [];
     for (let i = 0; i < n; i++) {
       const a = i * 2.4,
         d = Math.sqrt((i + 0.5) / n);
@@ -167,7 +176,7 @@ const SceneKit = (() => {
     p.dot(x + 2 * s, y - 7 * s, '#f0e6cc');
   }
 
-  function blades(p, x: number, y: number, h: number, ramp: Ramp) {
+  function blades(p: Pen, x: number, y: number, h: number, ramp: Ramp) {
     for (const [d, k, t] of [
       [-5, 0.6, 1],
       [4, 0.7, 1],
@@ -250,7 +259,7 @@ const SceneKit = (() => {
     for (let i = 0; i < w * 0.9; i++) {
       const a = r() * 2 - 1,
         h = w * 0.45 * (1 - Math.abs(a)) * r();
-      p.line(x + a * w * 0.85, y - 1 - h, x + a * w * 0.85 + 1, y - 1 - h, T_GOLD[2 + (i % 4 === 0)]);
+      p.line(x + a * w * 0.85, y - 1 - h, x + a * w * 0.85 + 1, y - 1 - h, T_GOLD[2 + Number(i % 4 === 0)]);
     }
     p.ball(x + w * 0.3, y - w * 0.4, 2, 2.4, ['#a8701c', '#ffe27a']);
   }
@@ -299,7 +308,7 @@ const SceneKit = (() => {
     a0 = 0,
     a1 = 6.283,
   ) {
-    const at2 = (a: number, d: number) => [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
+    const at2 = (a: number, d: number): [number, number] => [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
     for (let i = 0; i <= n; i++) {
       const a = a0 + ((a1 - a0) * i) / n;
       p.line(cx, cy, ...at2(a, R), c);
@@ -367,7 +376,7 @@ const SceneKit = (() => {
     box(c, (x - 32 * s) | 0, (y + 3 * s) | 0, (62 * s) | 0, 3);
   }
 
-  function pine(col: string, lit, x: number, base: number, h: number) {
+  function pine(col: string, lit: string | null, x: number, base: number, h: number) {
     for (let y = 0; y < h; y++) {
       const s = h > 50 ? 11 : 8,
         w = Math.round(1 + y * 0.26 * (0.5 + 0.5 * ((y % s) / s)));
@@ -393,7 +402,15 @@ const SceneKit = (() => {
   }
 
   /** Wall of faceted boulders */
-  function boulders(p: Pen, r, ramp: Ramp, y0: number, y1: number, s: number, skip) {
+  function boulders(
+    p: Pen,
+    r: () => number,
+    ramp: Ramp,
+    y0: number,
+    y1: number,
+    s: number,
+    skip?: (x: number, y: number) => boolean,
+  ) {
     for (let y = y0, j = 0; y < y1; y += s * 0.62, j++)
       for (let x = X0 - s + (j % 2) * s * 0.6; x < X1 + s; x += s * 1.15) {
         const a = x + int(r, -5, 5),
@@ -440,7 +457,7 @@ const SceneKit = (() => {
     }
   }
 
-  function pillar(p: Pen, r: number, x: number, w: number, ramp: Ramp) {
+  function pillar(p: Pen, r: () => number, x: number, w: number, ramp: Ramp) {
     PG(
       p,
       [
@@ -540,7 +557,7 @@ const SceneKit = (() => {
   }
 
   /** Banded rock in overlapping layers, with the lit edge */
-  function strata(p: Pen, r: number, faces, lit, y0 = -8, y1 = 304, step = 30) {
+  function strata(p: Pen, r: () => number, faces: Ramp, lit: string, y0 = -8, y1 = 304, step = 30) {
     for (let y = y0; y < y1; y += step)
       for (let x = X0 - int(r, 10, 60); x < X1;) {
         const w = int(r, 38, 96),
@@ -718,7 +735,7 @@ const SceneKit = (() => {
       ['#d8381a', 1, 1, 0],
       ['#ff8a1e', 0.66, 0.74, 0],
       ['#ffd84a', 0.34, 0.46, 0],
-    ]) {
+    ] as const) {
       const top = Math.round(tall * kh);
       for (let i = -grow; i < top + grow; i++) {
         const k = Math.max(0, i) / top,
@@ -731,7 +748,7 @@ const SceneKit = (() => {
   }
 
   /** Repeats the central scene across the whole width: step 380, so the frames at -30 and 350 line up */
-  const rep = (fn) => [0, -380, 380, -760, 760].forEach(fn);
+  const rep = (fn: (dx: number) => void) => [0, -380, 380, -760, 760].forEach(fn);
 
   const T_ASH = ['#181216', '#2c2228', '#44343a', '#5e4a50'];
 

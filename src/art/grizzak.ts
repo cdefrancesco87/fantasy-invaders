@@ -115,7 +115,7 @@ function glider(p: Pen, step: number, dash = false) {
   for (const [[knee, foot], tone] of [
     [far, NIGHT],
     [near, LEATHERS],
-  ]) {
+  ] as const) {
     p.limb(28, 37 + bob, 2.8, knee[0], knee[1], 2.1, NIGHT);
     p.limb(knee[0], knee[1], 2.1, foot[0], foot[1], 1.7, tone);
     p.line(foot[0] - 1, foot[1] + 1, foot[0] + 3, foot[1] + 1, LEATHERS[2], 2);
@@ -359,7 +359,7 @@ const LOOT_ART = {
       [5, '#c2222f'],
       [9, '#2f7fd0'],
       [13, '#c2222f'],
-    ])
+    ] as const)
       p.dot(x, 9, c, 2);
   }),
   quiver: QUIVER,
