@@ -32,7 +32,7 @@ const TEXTS = {
     ],
     bossComes: (name: string) => `Arriva: ${name}!`,
     dodge: 'Schiva!',
-    bossBeaten: (tier: number): string => (tier === 1 ? 'sconfitta!' : 'sconfitto!'),
+    bossBeaten: (female: boolean): string => (female ? 'sconfitta!' : 'sconfitto!'),
     wave: (n: number) => `Ondata ${n}`,
     waveCleared: 'completata',
     hearts: (n: number) => `Cuori rimasti: ${n}`,

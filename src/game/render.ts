@@ -52,7 +52,7 @@ function draw() {
       time: clearTime,
       y: fallen ? 118 : 130,
       title: fallen ? tr('bosses')[fallen.tier] : tr('wave', wave),
-      subtitle: fallen ? tr('bossBeaten', fallen.tier) : tr('waveCleared'),
+      subtitle: fallen ? tr('bossBeaten', Boolean(BOSSES[fallen.tier].female)) : tr('waveCleared'),
       rows: bonus,
       leaving,
       special: Boolean(fallen),

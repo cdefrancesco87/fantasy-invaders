@@ -87,7 +87,7 @@ let restart: Progress | null = null; // where to restart from after a defeat; nu
 /** Wave over: it will resume from the next one. After the last boss there is nothing left to resume */
 function checkpoint() {
   if (firstWave > 1) return;
-  if (fallen?.tier === NYXAROTH) return saveGame.clear();
+  if (isLastBoss(fallen)) return saveGame.clear();
   if (fallen) bossScore = score;
   unsaved =
     saveGame.save({ wave: wave + 1, score, lives, combo, charge: Math.floor(charge), bossScore }) !== 'ok';

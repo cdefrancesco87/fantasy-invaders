@@ -51,7 +51,7 @@ function updateClear(dt: number) {
   leaving -= dt;
   if (leaving > 0) return;
   leaving = 0;
-  if (fallen?.tier === NYXAROTH) return win();
+  if (isLastBoss(fallen)) return win();
   nextWave();
   state = 'play';
   fade = FADE;

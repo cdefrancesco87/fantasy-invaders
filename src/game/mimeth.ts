@@ -103,7 +103,6 @@ const COPIED_MOVES: Partial<Record<MimethForm, Weights<BossMove>>> = {
   lichGolem: { boulders: 100 },
 };
 
-const isMimeth = () => boss?.tier === MIMETH;
 const isMixed = () => MIXED.includes(boss.form);
 /** The copied wall of souls is still up high: no other attacks */
 const rowHigh = () => boss.row !== null && boss.row.y < ROW_CLEAR;
@@ -513,6 +512,7 @@ const mimethBoss: BossSheet = {
   move: moveMimeth,
   entrance: ['strings', 'parade', 'lowered', 'bow', 'reveal'],
   veiled,
+  stony: () => boss.form === 'gorm' && !absent(),
   pardons: ['exit', 'shade'],
   absent: ['swap', 'retire', 'gone', 'exit', 'shade'], // above the screen while the strings change the form, or vanished like Morvane
   choose: copyMove,

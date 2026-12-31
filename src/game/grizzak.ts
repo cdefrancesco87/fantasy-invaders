@@ -88,6 +88,10 @@ const stalkTime = () => (boss.rage > 0 ? 0.5 : secondPhase() ? 0.7 : STALK_TIME)
 const windupTime = () =>
   boss.move === 'fan' ? FAN_WINDUP_TIME : boss.rage > 0 && boss.move === 'knife' ? 0.25 : WINDUP_TIME;
 
+/** The only poses that keep the blades still to come out, and the arm stretched over the loot */
+const VOLLEY_POSES: readonly BossPose[] = ['throw', 'burst'];
+const REACH_POSES: readonly BossPose[] = ['steal', 'return'];
+
 const grizzakState = (): Partial<Boss> => ({
   v: STALK_SPEED,
   move: 'knife',
@@ -483,6 +487,7 @@ const grizzakBoss: BossSheet = {
   move: moveGrizzak,
   entrance: ['emerge', 'laugh', 'reveal'],
   immune: ['vanish', 'appear', 'rage'],
+  hidden: ['vanish', 'hide', 'appear'],
   dodgeChance: () => (secondPhase() ? 0.75 : 0.6),
   arrowStops: [hitDecoy],
   bombStops: [],

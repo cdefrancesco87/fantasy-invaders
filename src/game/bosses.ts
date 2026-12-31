@@ -48,6 +48,9 @@ function makeBoss(): Boss {
 /** The sheet of the boss on the field */
 const bossCard = () => BOSSES[boss.tier];
 
+/** After it there is nothing left to play */
+const isLastBoss = (lord: Boss | null) => lord?.tier === BOSSES.length - 1;
+
 /** It arrives on the field; the announcement and its music come later, when it shows itself (unveil) */
 function enterBoss() {
   boss = makeBoss();
@@ -89,8 +92,8 @@ function unveil(...sound: [] | [from: number, seconds: number, wave: OscillatorT
 function act(next: BossPose) {
   boss.act = next;
   boss.clock = 0;
-  if (next !== 'throw' && next !== 'burst') boss.volley = []; // interrupted: the remaining blades do not come out
-  if (next !== 'steal' && next !== 'return') boss.reach = 0;
+  if (!VOLLEY_POSES.includes(next)) boss.volley = []; // interrupted: the remaining blades do not come out
+  if (!REACH_POSES.includes(next)) boss.reach = 0;
 }
 
 // ----- When it can be hit -----
@@ -249,8 +252,10 @@ function runTraps<T extends Trap>(
 
 // ----- Who shields it: Grizzak's minions, Vessara's spiders -----
 
+const SHIELD_CLIMB = 0.8; // from where a guard comes to its place
+
 /** When it vanishes, the shield goes with it */
-const hiddenAway = () => ['vanish', 'hide', 'appear'].includes(boss.act);
+const hiddenAway = () => Boolean(bossCard().hidden?.includes(boss.act));
 
 /** Vessara's spiders come from a point (from); the minions are already in place */
 function guardBox({ dx, dy, from, t = 0 }: Guard): Box {

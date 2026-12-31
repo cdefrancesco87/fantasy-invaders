@@ -42,7 +42,6 @@ const SPIDER_SPEED = 110; // faster than the other minions
 const SHIELD_WIDTH = 50;
 const SHIELD_DEPTH = 52;
 const SHIELD_TILT = 0.38; // how far the spiders at the ends sit below her middle, in radians
-const SHIELD_CLIMB = 0.8; // to reach her from the egg
 const RAIN_EVERY = 0.7;
 const RAIN_SPEED = 105;
 
@@ -528,6 +527,7 @@ const VESSARA_CUES: (readonly [at: number, play: () => void])[] = [
 // ----- The sheet -----
 
 const vessaraBoss: BossSheet = {
+  female: true,
   w: 62,
   hp: 45,
   y: 76,

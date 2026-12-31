@@ -61,8 +61,8 @@ const GORM_TABLE: readonly WeightRow<GormMove>[] = [
 ];
 
 const isGorm = () => boss?.tier === GORM;
-/** It has stone arms: Gorm, or Mimeth when it copies him */
-const isStone = () => isGorm() || (isMimeth() && boss.form === 'gorm' && !absent());
+/** It has stone arms: Gorm, or whoever copies him */
+const isStone = () => Boolean(boss && bossCard().stony?.());
 const armsLost = () => Object.values(boss.arms).filter((arm) => arm.hp <= 0).length;
 const gormPause = () => (desperate() ? 0.6 : secondPhase() ? 0.8 : 1) * ARM_REST ** armsLost();
 
@@ -484,6 +484,7 @@ const gormBoss: BossSheet = {
   move: moveGorm,
   entrance: ['heap', 'kindle', 'assemble', 'bellow', 'reveal'],
   arrowStops: [hitStone],
+  stony: () => true,
   bombStops: [armAt],
   force: chestForce,
   blastHit: (near, box) => blastGorm(box, near),

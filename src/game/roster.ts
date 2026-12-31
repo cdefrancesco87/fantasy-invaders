@@ -7,6 +7,8 @@
 //   entrance         the poses of the entrance: nobody can attack. The last one is 'reveal', with announcement and music
 //   absent, immune   the poses in which it is not on the field, and those in which hits do nothing to it
 //   veiled           function: for now hits do nothing to it, whatever pose it is in
+//   hidden           the poses in which its guards vanish with it
+//   stony            function: it has stone arms
 //   pardons          the poses in which a missed arrow does not cost the combo: there is nothing to aim at
 //   arrowStops       what stops the arrows before it: functions that receive the arrow and say whether they stopped it
 //   force(shot)            how many times an arrow counts on it (by default once)
@@ -14,6 +16,7 @@
 //   blast(near, x, y)   what the blast sweeps away; blastHit(near, box) what it takes off it (by default the usual 4 hits)
 //   beforeHit, onHit(hits)  before and after a hit received; onHit only if it is still alive
 //   finale           its defeat scene: times, cues, shatter, scatter, clear, blow, veil (see finales.js)
+// female: in Italian, its defeat is announced in the feminine.
 // Only for the moves Mimeth copies: choose, dodgeChance, haunts, unshielded.
 
 const BOSSES: readonly BossSheet[] = [

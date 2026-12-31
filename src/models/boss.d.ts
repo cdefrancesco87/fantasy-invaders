@@ -516,6 +516,7 @@ interface BossSheet {
   readonly hp: number;
   readonly y: number;
   readonly song: SongKey;
+  readonly female?: boolean;
   /** What it adds to what every boss has, at the start of its duel */
   state(): Partial<Boss>;
   enter(): void;
@@ -527,6 +528,8 @@ interface BossSheet {
   /** Its guards go with it in these poses */
   readonly hidden?: readonly BossPose[];
   veiled?(): boolean;
+  /** It has stone arms, for now */
+  stony?(): boolean;
   readonly arrowStops: readonly ((shot: Shot) => boolean)[];
   readonly bombStops: readonly ((box: Box) => unknown)[];
   force?(shot: Shot): number;
