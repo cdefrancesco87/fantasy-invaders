@@ -114,7 +114,7 @@ function drawVise() {
 }
 
 function drawSouls() {
-  const { y, souls } = boss.row;
+  const { y, souls } = boss.row as NonNullable<Boss['row']>; // called only while there is one
   const step = Math.floor(Date.now() / 130);
   for (const { i } of souls) glow(Math.round((i + 0.5) * SOUL_W), y + 8, 30, 'rgba(90,220,170,.28)');
   for (const { i, hp } of souls) {

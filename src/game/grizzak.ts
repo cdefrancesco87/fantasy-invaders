@@ -438,7 +438,7 @@ function fireVolley() {
 const GRIZZAK_FINALE = { spill: 0.5, stoop: 1.7, slip: 2.3, fall: 2.6, land: 3.2, settle: 4.3, end: 4.8 };
 
 /** Grizzak's loot: how far it falls sideways, when, and whether it ends up off the walkway */
-const LOOT = [
+const LOOT: readonly { art: keyof typeof LOOT_ART; dx: number; at: number; deep?: boolean }[] = [
   { art: 'coin', dx: -20, at: 0 },
   { art: 'quiver', dx: -34, at: 0.08 },
   { art: 'gem', dx: 24, at: 0.16, deep: true },

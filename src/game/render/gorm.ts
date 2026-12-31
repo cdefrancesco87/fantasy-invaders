@@ -16,10 +16,11 @@ function gormPose(cracks = true) {
 }
 
 /** His stones, or the faded ones of whoever copies him */
-const stoneArt = () => bossView().stone();
+// only the golem, and whoever copies him, draws with stone
+const stoneArt = () => (bossView().stone as NonNullable<BossView['stone']>)();
 
 /** An arm: the trail of the runes, the two boulders and the fist; lost, only a spark on the shoulder remains */
-function drawGormArm(arm) {
+function drawGormArm(arm: StoneArm) {
   const stone = stoneArt();
   const from = armShoulder(arm);
   if (arm.hp <= 0) {
@@ -115,7 +116,7 @@ function drawPebble(x: number, y: number, size: number) {
 const scatter = (i: number) => ((i * 7919) % 97) / 97;
 
 /** The gravel on the ground: how many pebbles, and where they may lie */
-function drawPile(count: number, here) {
+function drawPile(count: number, here: (x: number) => boolean) {
   for (let i = 0; i < count; i++) {
     const x = Math.round((i * 5.03 + scatter(i) * 4) % W);
     if (here(x)) drawPebble(x, HERO_Y + 32 - (i % 3) * 5, 2 + (i % 4));
@@ -220,7 +221,7 @@ const RUBBLE = [
   ],
 ];
 
-function gormFinale(b, t: number, at) {
+function gormFinale(b: Boss, t: number, at: FinaleTimes) {
   const { x } = b.fallFrom;
   const sunk = gormDrop(b);
   const feet = b.fallFrom.y + sunk;
@@ -260,7 +261,7 @@ function gormFinale(b, t: number, at) {
 }
 
 /** The boulders slide down one after another; the core stays in the middle */
-function drawRubble(x: number, feet: number, t: number, at) {
+function drawRubble(x: number, feet: number, t: number, at: FinaleTimes) {
   const fall = (i: number) => span(t, at.crumble + i * 0.09, at.crumble + i * 0.09 + 0.28) ** 2;
   RUBBLE.forEach(([[fx, fup], [dx, up]], i) => {
     const k = fall(i);

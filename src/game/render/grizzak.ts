@@ -178,7 +178,7 @@ function grizzakShake() {
 // ----- The finale: the loot, the crown, the fall, the cloak -----
 
 /** Where a piece of the loot is, t seconds after it started falling */
-function lootSpot({ dx, deep }, { x, y }, t: number) {
+function lootSpot({ dx, deep }: { dx: number; deep?: boolean }, { x, y }: Point, t: number) {
   const k = Math.min(1, t / LOOT_FLIGHT);
   const ledge = { x: x + dx * k, y: y - 24 * (1 - k) - Math.sin(k * Math.PI) * 14 };
   if (!deep || k < 1) return ledge;
@@ -189,10 +189,10 @@ function lootSpot({ dx, deep }, { x, y }, t: number) {
   };
 }
 
-const drawLoot = (art: string, x: number, y: number) =>
+const drawLoot = (art: keyof typeof LOOT_ART, x: number, y: number) =>
   drawSprite(LOOT_ART[art], x - LOOT_ART[art].width / 2, y - LOOT_ART[art].height + 1);
 
-function grizzakFinale(b, t: number, at) {
+function grizzakFinale(b: Boss, t: number, at: FinaleTimes) {
   const cx = clamp(b.fallFrom.x, 40, W - 40);
   const x = b.fallFrom.x + (cx - b.fallFrom.x) * span(t, 0, 0.4);
   // if he was coming down to steal a bonus, first he climbs back onto the walkway

@@ -357,6 +357,8 @@ interface DravokState {
 
 interface Skull extends Point {
   readonly slot: number;
+  /** Set by the first arrow that does not take it down: half arrows of the triple shot */
+  hp?: number;
   t: number;
 }
 
@@ -547,9 +549,10 @@ interface BossView {
   announce?(): void;
   hud?(blink: number): void;
   readonly comboY?: number;
-  finale(boss: Boss, t: number, at: FinaleTimes): void;
+  /** Only whoever has a finale in the rules */
+  finale?(boss: Boss, t: number, at: FinaleTimes): void;
   still?(boss: Boss): boolean;
-  stone?(): Record<string, Job>;
+  stone?(): Record<string, HTMLCanvasElement>;
 }
 
 /** A row of a boss's table as written: above that health, these weights */

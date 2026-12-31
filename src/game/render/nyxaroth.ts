@@ -240,7 +240,7 @@ function cracksOf(name: string, worn: number) {
 }
 
 /** The cracks of a piece still on, spreading little by little from where the blows land */
-function drawCracks(name: string) {
+function drawCracks(name: ArmourPiece) {
   const worn = crackedBy(name);
   if (!wearing(name) || !worn) return;
   const { look, dip } = nyxLook();
@@ -645,7 +645,7 @@ function drawNyxaroth() {
   const pieces = nyxPieces();
   pieces.forEach(([{ image, x, y }, ax, ay], i) => {
     // the head goes over the cracks of the breastplate
-    if (!boss.flying && i === pieces.length - 1) ['left', 'right', 'chest'].forEach(drawCracks);
+    if (!boss.flying && i === pieces.length - 1) (['left', 'right', 'chest'] as const).forEach(drawCracks);
     if (dark < 1) {
       g.globalAlpha = 1 - dark;
       drawSprite(image, ax + x, ay + y);

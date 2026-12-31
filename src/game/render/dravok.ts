@@ -130,7 +130,7 @@ function drawMarks() {
 
 // ----- The finale: kneeling, the warhorse -----
 
-function dravokFinale(b, t: number, at) {
+function dravokFinale(b: Boss, t: number, at: FinaleTimes) {
   const { y: feet } = b.fallFrom;
   const x = clamp(b.fallFrom.x, 40, W - 40);
   const jolt = t < at.kneel ? Math.sin(t * 50) * 1.5 : 0;
@@ -183,7 +183,7 @@ const dravokView: BossView = {
     drawSeal(true);
     drawShields(true);
     if (boss.act === 'stunned') drawDaze(bossCenter(), boss.y - 4);
-    const bar = { marks: REBUILD_AT.map((at) => 59 + 200 * at) }; // where he rebuilds the barrier
+    const bar: { marks: number[]; name?: string } = { marks: REBUILD_AT.map((at) => 59 + 200 * at) }; // where he rebuilds the barrier
     if (boss.act === 'charge') bar.name = ''; // on horseback he is tall: the name would end up on his face
     drawBossBar(bar);
   },

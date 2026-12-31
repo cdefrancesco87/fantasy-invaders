@@ -51,7 +51,7 @@ function drawLurk() {
 /** Hanging eggs: they shake and crack before opening */
 function drawEggs() {
   for (const egg of boss.eggs) {
-    const ripe = egg.knot ? egg.lit > 0 : egg.t > EGG_TIME - EGG_CRACK;
+    const ripe = egg.knot ? (egg.lit ?? 0) > 0 : egg.t > EGG_TIME - EGG_CRACK;
     const grow = Math.min(1, egg.t / 0.15);
     const y = 56 + (egg.y - 56) * grow; // the thread starts from under the boss's name
     if (egg.knot) drawKnotThread(egg);
@@ -66,7 +66,7 @@ function drawEggs() {
 }
 
 /** From the egg up to the cocoon it holds */
-function drawKnotThread({ x, y, t }) {
+function drawKnotThread({ x, y, t }: Egg) {
   const [cx, cy] = [bossCenter(), boss.y + 26];
   const k = Math.min(1, t / WRAP_TIME);
   const steps = Math.round(Math.hypot(cx - x, cy - y) / 2);
@@ -124,7 +124,7 @@ function drawPlungeThread() {
 
 // ----- The finale: the thread, the fall, the eyes, the cocoon -----
 
-function vessaraFinale(b, t: number, at) {
+function vessaraFinale(b: Boss, t: number, at: FinaleTimes) {
   const x = b.fallFrom.x;
   const lying = clamp(x, 52, W - 52);
   const mid = b.fallFrom.y - b.h / 2;
@@ -187,7 +187,7 @@ function vessaraFinale(b, t: number, at) {
 }
 
 /** They come from the sides, circle her stretching the silk, then stay to watch over her */
-function drawSpiderlings(bx, t: number, at, edge: number) {
+function drawSpiderlings(bx: number, t: number, at: FinaleTimes, edge: number) {
   const step = Math.floor(t / 0.09);
   for (let i = 0; i < 6; i++) {
     const side = i % 2 ? 1 : -1;

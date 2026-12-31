@@ -12,7 +12,7 @@ function drawFinale(b: Boss, after = 0) {
   const veil =
     Math.min(0.38, b.clock) * (1 - span(after, 0, 0.5)) * (dawn > b.clock ? 1 : 1 - span(b.clock, dawn, day));
   if (veil > 0) cover(`rgba(3,2,8,${veil})`);
-  BOSS_VIEWS[b.tier].finale(b, b.clock, times);
+  BOSS_VIEWS[b.tier].finale?.(b, b.clock, times);
 }
 
 /** Puffs of dust spreading on the ground; k from 0 to 1 */

@@ -73,7 +73,7 @@ function drawBehindWall() {
 }
 
 function drawDarkBolt() {
-  const { x, y, hp } = boss.bolt;
+  const { x, y, hp } = boss.bolt as DarkBolt; // called only while there is one
   const shake = hp < BOLT_HITS ? Math.sin(Date.now() / 25) : 0;
   glow(x, y, 26, hp === 1 ? 'rgba(255,240,160,.8)' : 'rgba(255,120,30,.7)');
   drawSprite(DARK_BOLT, x - 10 + shake, y - 21);
@@ -91,7 +91,7 @@ function drawFuse() {
 
 // ----- The finale: the broken bow, the eyes, the bow of the head -----
 
-function kaelenFinale(b, t: number, at) {
+function kaelenFinale(b: Boss, t: number, at: FinaleTimes) {
   const { x, y: feet } = b.fallFrom;
   const top = feet - KAE_FEET;
   const left = x - KAE_W / 2;
@@ -150,7 +150,7 @@ function kaelenFinale(b, t: number, at) {
 
 // ----- The sheet -----
 
-const kaelenView: BossView = {
+const kaelenView = {
   glow: 'rgba(255,70,60,.42)',
   figure: (pose, cx, cy, hurt) =>
     drawSprite(KAELEN_ART[pose], cx - KAE_W / 2, cy + 18 - KAE_FEET + (hurt ? 2 : 0)),
@@ -172,4 +172,4 @@ const kaelenView: BossView = {
     if (boss.bolt) drawDarkBolt();
   },
   finale: kaelenFinale,
-};
+} satisfies BossView;

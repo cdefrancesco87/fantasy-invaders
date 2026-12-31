@@ -57,6 +57,7 @@ const easeOut = (k: number) => 1 - (1 - clamp(k, 0, 1)) ** 3;
 const dollRest = () => `rest${Math.floor(boss.clock / 0.4) % 2}`;
 
 function drawMimethFight() {
+  const form = boss.form as MimethForm; // it wears one in every pose drawn here
   const { act: pose, clock } = boss;
   const cx = bossCenter();
   const jolt = boss.hurt > 0 ? 2 : 0;
@@ -94,13 +95,7 @@ function drawMimethFight() {
         : drawMimeth('hoist', cx, feet + raised());
     if (pose === 'retire')
       return drawMimeth('hoist', cx, feet + lowered(HOIST_TIME, RETIRE_TIME - HOIST_TIME));
-    return showForm(
-      boss.form,
-      FORM_REST[boss.form],
-      cx,
-      lowered(HOIST_TIME, SWAP_TIME - HOIST_TIME),
-      formShade(boss.form),
-    );
+    return showForm(form, FORM_REST[form], cx, lowered(HOIST_TIME, SWAP_TIME - HOIST_TIME), formShade(form));
   }
   if (pose === 'fling') return drawMimeth(clock < FLING_AT ? 'show' : 'fling', cx, feet);
   if (pose === 'stunned') {
@@ -116,23 +111,23 @@ function drawMimethFight() {
       [12, 0.35],
     ]) {
       g.globalAlpha = alpha;
-      showForm(boss.form, formPose(), cx - boss.dodgeDir * back);
+      showForm(form, formPose(), cx - boss.dodgeDir * back);
     }
     g.globalAlpha = 1;
   }
   const lift = boss.act === 'jump' ? boss.y - boss.base : 0;
   const shake = pose === 'shroud' ? Math.sin(clock * 60) * Math.min(1.5, clock * 2) : 0;
   if (pose === 'fade') g.globalAlpha = Math.max(0, 1 - clock / FADE_OUT);
-  showForm(boss.form, formPose(), cx + shake, jolt + lift);
+  showForm(form, formPose(), cx + shake, jolt + lift);
   // just lowered it flashes white: for now the hits bounce off
   if (veiled() && Math.floor(boss.formTime / 0.1) % 2 === 0) {
-    const art = silhouette(boss.form + formPose(), FORM_ART[boss.form][formPose()], '#f4efff');
+    const art = silhouette(form + formPose(), FORM_ART[form][formPose()], '#f4efff');
     g.globalAlpha *= 0.7;
-    showForm(boss.form, formPose(), cx + shake, jolt + lift, art);
+    showForm(form, formPose(), cx + shake, jolt + lift, art);
     g.globalAlpha = pose === 'fade' ? Math.max(0, 1 - clock / FADE_OUT) : 1;
   }
   if (boss.form === 'gorm') Object.values(boss.arms).forEach(drawGormArm);
-  if (boss.form === 'lichGolem') [-1, 1].forEach(drawStoneHand);
+  if (boss.form === 'lichGolem') ([-1, 1] as const).forEach(drawStoneHand);
   if (boss.form === 'morvane') drawSkulls();
   g.globalAlpha = 1;
   drawShields(true);
@@ -150,7 +145,7 @@ function drawMasque(jolt: number) {
 }
 
 /** Gorm's fist beside Morvane; when it is raised and has not thrown yet, it holds the boulder */
-function drawStoneHand(side) {
+function drawStoneHand(side: Side) {
   const { x, y } = stoneHand(side);
   const loaded = boss.act === 'lift' || (boss.act === 'toss' && side > 0 && boss.clock < SECOND_BOULDER);
   if (loaded) drawSprite(FADED_STONE.boulder, x - 17, y - 40);
@@ -165,7 +160,7 @@ function drawCutStrings(cx: number, t: number) {
 
 /** Shards of the mask flying off: scenery only, they do not wound */
 function drawFlyingShards(cx: number, cy: number, t: number, count: number) {
-  const { frames } = SHOT_LOOKS.mask;
+  const frames = SHOT_LOOKS.mask.frames as HTMLCanvasElement[]; // the mask spins
   for (let i = 0; i < count; i++) {
     const a = i * 2.4;
     const v = (55 + ((i * 37) % 60)) * t;
