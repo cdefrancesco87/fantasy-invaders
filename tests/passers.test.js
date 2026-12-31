@@ -7,7 +7,7 @@ function wave({ lives = 3, luck = 1, gold = 'Infinity' } = {}) {
   const game = loadGame();
   game.goto(4);
   game.run(
-    `state = 'play'; moveFoes = () => {}; moveDangle = () => {}; moveAim = () => {}; moveMaces = () => {}; moveBarrage = () => {}; moveShards = () => {}; moveRollers = () => {}; moveMimics = () => {}; moveCourt = () => {}; lives = ${lives}; heartLuck = ${luck}; goldWait = ${gold}`,
+    `state = 'play'; moveFoes = () => {}; moveHorde = () => {}; lives = ${lives}; heartLuck = ${luck}; goldWait = ${gold}`,
   );
   game.pass = (seconds) => game.run(`for (let i = 0; i < ${Math.round(seconds * 60)}; i++) update(1 / 60)`);
   return game;

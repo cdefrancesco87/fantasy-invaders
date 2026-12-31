@@ -20,8 +20,7 @@
     lives = 3;
     keys.f = true;
     const knot = boss?.eggs?.find((egg) => egg.knot); // while they stand nothing else wounds Vessara
-    const prey =
-      (knot && aroundPoint(knot, 0)) || boss || foes[0] || divers[0] || rollers[0] || blobs[0] || passers[0];
+    const prey = (knot && aroundPoint(knot, 0)) || boss || foes[0] || strays[0] || passers[0];
     if (prey) heroX = clamp(prey.x + prey.w / 2 - 16 + Math.sin(n / 20) * 30, 0, W - 32);
     if (n % 200 === 0) fireBomb();
     update(STEP);
