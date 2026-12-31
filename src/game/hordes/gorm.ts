@@ -37,7 +37,7 @@ function dropShards() {
   shardWait = SHARD_EVERY;
 }
 
-const casters = () => foes.filter((f) => f.kind === 'crystal' && f.y < HERO_Y - 140);
+const casters = () => foesOf('crystal', 140);
 
 /** It is the shards' or the boulders' turn: the horde does not shoot */
 const golemTime = () =>
@@ -62,7 +62,7 @@ function moveShards(dt: number) {
   if (!shardCaster) {
     shardWait -= dt;
     const ready = shardWait <= 0 ? casters() : [];
-    if (ready.length) shardCaster = { f: ready[(Math.random() * ready.length) | 0], t: SHARD_WARN };
+    if (ready.length) shardCaster = { f: pick(ready), t: SHARD_WARN };
     return;
   }
   const { f } = shardCaster;
@@ -92,21 +92,10 @@ function moveRollers(dt: number) {
     r.vy = Math.min(ROLL_SPEED, (r.vy ?? 0) + 70 * dt);
     r.x += r.vx * dt;
     r.y += (r.vy ?? 0) * dt;
-    if (r.x < 0 || r.x > W - r.w) {
-      r.x = clamp(r.x, 0, W - r.w);
-      r.vx = -r.vx;
-    }
-    const wall = standing(r);
-    if (wall) {
-      damageWall(wall, 1, r.x + r.w / 2);
-      boom(r.x + 10, r.y + 10, '#8a93aa');
-      r.dead = true;
-    } else if (hit(r, { x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 }) && hurtTimer <= 0) {
-      r.dead = true;
-      if (shield <= 0) hurt();
-    }
+    bounceStray(r);
+    crashStray(r, () => boom(r.x + 10, r.y + 10, '#8a93aa'));
   }
-  strays = strays.filter((r) => !r.dead && r.y < H);
+  keepStrays();
   if (foes.some((f) => FRONT_KINDS.includes(f.kind))) return;
   if (rollNext) {
     if (!foes.includes(rollNext.f)) rollNext = null;

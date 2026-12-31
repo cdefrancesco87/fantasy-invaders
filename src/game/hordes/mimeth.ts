@@ -28,21 +28,21 @@ function dropEcho() {
   mimicWait = Math.max(mimicWait, MIMIC_EVERY);
 }
 
-const fakes = (kind?: string) =>
-  foes.filter((f) => (kind ? f.kind === kind : f.kind?.startsWith('false')) && f.y < HERO_Y - 140);
+const FAKES = ['falsearmored', 'falsewarrior', 'falsecrossbow', 'falseguard', 'falsesquire'] as const;
+const fakes = () => foes.filter((f) => FAKES.some((kind) => kind === f.kind) && f.y < HERO_Y - 140);
 
 /** The masks that can be worn now: the fan wants standing cover */
 const masks = () =>
-  ['falsesquire', 'falsecrossbow', 'falsewarrior'].filter(
-    (kind) => fakes(kind).length && (kind !== 'falsewarrior' || walls.some((k) => k.hp > 0)),
+  (['falsesquire', 'falsecrossbow', 'falsewarrior'] as const).filter(
+    (kind) => foesOf(kind, 140).length && (kind !== 'falsewarrior' || walls.some((k) => k.hp > 0)),
   );
 
-/** Which move can start: the one whose turn it is, or the other if something is missing for that one */
+const otherMimic = (move: typeof mimicTurn) => (move === 'echo' ? 'mask' : 'echo');
+
 function nextMimic() {
   if (!fakes().length) return null;
   const can = { echo: heard.length > 0, mask: masks().length > 0 };
-  const other = mimicTurn === 'echo' ? 'mask' : 'echo';
-  return can[mimicTurn] ? mimicTurn : can[other] ? other : null;
+  return nextTurn(mimicTurn, otherMimic(mimicTurn), can);
 }
 
 const mimicBusy = () => !!echo || !!maceWall || !!barrage || !!aimer;
@@ -53,16 +53,12 @@ const mimicTime = () =>
   (mimicBusy() || fireballs.some((b) => b.look === 'echo') || (mimicWait <= 0 && !!nextMimic()));
 
 function wearMask() {
-  const all = masks();
-  const kind = all[(Math.random() * all.length) | 0];
-  const ready = fakes(kind);
-  const f = ready[(Math.random() * ready.length) | 0];
-  if (kind === 'falsesquire') {
-    ready.sort((a, b) => a.x - b.x);
-    if (Math.random() < 0.5) ready.reverse();
-    maceWall = { t: 0, list: ready.map((o, i) => ({ f: o, at: MACE_WARN + i * MACE_STEP })) };
-  } else if (kind === 'falsecrossbow') aimer = { f, x: heroX + 16, t: 0 };
-  else barrage = { f, t: BARRAGE_WARN, left: BARRAGE_VOLLEYS };
+  const kind = pick(masks());
+  const ready = foesOf(kind, 140);
+  const f = pick(ready);
+  if (kind === 'falsesquire') startMaceWall(ready);
+  else if (kind === 'falsecrossbow') startAim(f);
+  else startBarrage(f);
 }
 
 function moveMimics(dt: number) {
@@ -92,17 +88,16 @@ function moveMimics(dt: number) {
   const move = nextMimic();
   if (!move) return;
   mimicWait = MIMIC_EVERY;
-  mimicTurn = move === 'echo' ? 'mask' : 'echo';
+  mimicTurn = otherMimic(move);
   if (move === 'mask') return wearMask();
-  const ready = fakes();
-  echo = { f: ready[(Math.random() * ready.length) | 0], t: ECHO_WARN, list: heard.map((h) => h.x) };
+  echo = { f: pick(fakes()), t: ECHO_WARN, list: heard.map((h) => h.x) };
   heard = [];
 }
 
 // ----- The sheet -----
 
 const mimethHorde: HordeSheet = {
-  rows: ['falsearmored', 'falsewarrior', 'falsecrossbow', 'falseguard', 'falsesquire'],
+  rows: FAKES,
   moves: [moveAim, moveMaces, moveBarrage, moveMimics], // the masks use the moves of the zones they come from
   busy: () => wallTime() || barrageTime() || mimicTime(),
   reset: resetMimics,

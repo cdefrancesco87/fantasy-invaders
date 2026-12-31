@@ -29,7 +29,7 @@ function dropBarrage() {
   barrageWait = BARRAGE_EVERY;
 }
 
-const bowmen = () => foes.filter((f) => f.kind === 'bowman' && f.y < HERO_Y - 120);
+const bowmen = () => foesOf('bowman', 120);
 
 /** The fan wants cover: at least one barricade standing */
 const barrageReady = () => barrageWait <= 0 && walls.some((k) => k.hp > 0) && bowmen().length > 0;
@@ -37,13 +37,15 @@ const barrageReady = () => barrageWait <= 0 && walls.some((k) => k.hp > 0) && bo
 /** It is the fan's turn (now, in flight or coming): the others keep quiet */
 const barrageTime = () => !!barrage || fireballs.some((b) => b.look === 'flamelet') || barrageReady();
 
+function startBarrage(f: Foe) {
+  barrage = { f, t: BARRAGE_WARN, left: BARRAGE_VOLLEYS };
+}
+
 function moveBarrage(dt: number) {
   if (!barrage) {
     barrageWait -= dt;
     if (!barrageReady() || fireballs.length) return; // first the shots already in flight end
-    const ready = bowmen();
-    barrage = { f: ready[(Math.random() * ready.length) | 0], t: BARRAGE_WARN, left: BARRAGE_VOLLEYS };
-    return;
+    return startBarrage(pick(bowmen()));
   }
   // if he is shot down, another one carries on; with no archers it stops
   if (!foes.includes(barrage.f)) barrage.f = bowmen()[0];
@@ -73,20 +75,10 @@ function moveBlobs(dt: number) {
   for (const b of strays) {
     b.x += b.vx * dt;
     b.y += BLOB_FALL * dt;
-    if (b.x < 0 || b.x > W - b.w) {
-      b.x = clamp(b.x, 0, W - b.w);
-      b.vx = -b.vx;
-    }
-    const wall = standing(b);
-    if (wall) {
-      damageWall(wall, 1, b.x + b.w / 2);
-      b.dead = true;
-    } else if (hit(b, { x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 }) && hurtTimer <= 0) {
-      b.dead = true;
-      if (shield <= 0) hurt();
-    }
+    bounceStray(b);
+    crashStray(b);
   }
-  strays = strays.filter((b) => !b.dead && b.y < H);
+  keepStrays();
 }
 
 // ----- The sheet -----

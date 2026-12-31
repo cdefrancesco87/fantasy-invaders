@@ -22,8 +22,8 @@ function moveDangle(dt: number) {
   if (!dangle) {
     dangleWait -= dt;
     if (dangleWait > 0) return;
-    const ready = foes.filter((f) => f.kind === 'weaver' && f.y < DANGLE_Y - 40);
-    if (ready.length) dangle = { f: ready[(Math.random() * ready.length) | 0], t: 0, spat: false, up: false };
+    const ready = foesOf('weaver', HERO_Y - DANGLE_Y + 40);
+    if (ready.length) dangle = { f: pick(ready), t: 0, spat: false, up: false };
     return;
   }
   const { f } = dangle;

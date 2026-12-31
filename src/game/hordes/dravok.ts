@@ -23,24 +23,25 @@ function dropMaceWall() {
   maceWait = MACE_EVERY;
 }
 
-const macemen = () =>
-  foes.filter((f) => f.kind === 'maceman' && f.y < HERO_Y - 120).sort((a, b) => a.x - b.x);
+const macemen = () => foesOf('maceman', 120);
 
 /** The wall is the macemen's turn (now, in flight or coming): the others keep quiet */
 const wallTime = () =>
   !!maceWall || fireballs.some((b) => b.look === 'spike') || (maceWait <= 0 && macemen().length > 0);
 
-function startMaceWall() {
-  const ready = macemen();
-  if (!ready.length || fireballs.length) return; // first the shots already in flight end
-  if (Math.random() < 0.5) ready.reverse(); // the wave starts from the left or from the right
+/** One throw each, from the left or from the right */
+function startMaceWall(ready: Foe[]) {
+  ready.sort((a, b) => a.x - b.x);
+  if (Math.random() < 0.5) ready.reverse();
   maceWall = { t: 0, list: ready.map((f, i) => ({ f, at: MACE_WARN + i * MACE_STEP })) };
 }
 
 function moveMaces(dt: number) {
   if (!maceWall) {
     maceWait -= dt;
-    if (maceWait <= 0) startMaceWall();
+    if (maceWait > 0 || fireballs.length) return; // first the shots already in flight end
+    const ready = macemen();
+    if (ready.length) startMaceWall(ready);
     return;
   }
   maceWall.t += dt;

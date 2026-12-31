@@ -28,14 +28,12 @@ function dropSling() {
   goblinWait = GOBLIN_EVERY;
 }
 
-const goblinsOf = (kind: string) =>
-  wave <= 2 ? foes.filter((f) => f.kind === kind && f.y < HERO_Y - 140) : [];
+const goblinsOf = (kind: FoeKind) => (wave <= 2 ? foesOf(kind, 140) : []);
+const otherGoblin = (move: typeof goblinTurn) => (move === 'sling' ? 'shield' : 'sling');
 
-/** Which move can start: the one whose turn it is, or the other if someone is missing for that one */
 function nextGoblin() {
   const can = { sling: goblinsOf('slinger').length > 0, shield: wave === 2 && goblinsOf('guard').length > 0 };
-  const other = goblinTurn === 'sling' ? 'shield' : 'sling';
-  return can[goblinTurn] ? goblinTurn : can[other] ? other : null;
+  return nextTurn(goblinTurn, otherGoblin(goblinTurn), can);
 }
 
 /** It is the stone's turn (now, in flight or coming): the horde does not shoot. The shield is a defence: meanwhile they shoot */
@@ -68,13 +66,12 @@ function moveGoblins(dt: number) {
   const move = nextGoblin();
   if (!move || (move === 'sling' && fireballs.length)) return; // first the shots already in flight end
   goblinWait = GOBLIN_EVERY;
-  goblinTurn = move === 'sling' ? 'shield' : 'sling';
+  goblinTurn = otherGoblin(move);
   if (move === 'shield') {
     shieldsUp = GUARD_UP_TIME;
     return playSound(330, 0.12, 'square', 220);
   }
-  const ready = goblinsOf('slinger');
-  sling = { f: ready[(Math.random() * ready.length) | 0], t: SLING_WARN };
+  sling = { f: pick(goblinsOf('slinger')), t: SLING_WARN };
 }
 
 // ----- The sheet -----

@@ -15,6 +15,37 @@ function waveRows(n: number) {
 /** Whoever has left the rows and comes down on its own: little slimes, boulders, wyrmlings. The wave does not end before they do */
 let strays: Stray[] = [];
 
+/** Back from the edge of the field, the other way */
+function bounceStray(o: Stray) {
+  if (o.x >= 0 && o.x <= W - o.w) return;
+  o.x = clamp(o.x, 0, W - o.w);
+  o.vx = -o.vx;
+}
+
+/** A stray ends against a barricade, which loses a stone, or on the ranger; burst: what else is seen on the barricade */
+function crashStray(o: Stray, burst?: () => void) {
+  const wall = standing(o);
+  if (wall) {
+    damageWall(wall, 1, o.x + o.w / 2);
+    burst?.();
+    o.dead = true;
+  } else if (hit(o, heroBox()) && hurtTimer <= 0) {
+    o.dead = true;
+    if (shield <= 0) hurt();
+  }
+}
+
+const keepStrays = () => {
+  strays = strays.filter((o) => !o.dead && o.y < H);
+};
+
+/** The monsters of a kind that can still attack: at least room above the ranger */
+const foesOf = (kind: FoeKind, room: number) => foes.filter((f) => f.kind === kind && f.y < HERO_Y - room);
+
+/** Two moves that take turns: the one whose turn it is, or the other if someone is missing for that one */
+const nextTurn = <Move extends string>(turn: Move, other: Move, can: Record<Move, boolean>): Move | null =>
+  can[turn] ? turn : can[other] ? other : null;
+
 function moveHorde(dt: number) {
   for (const move of horde().moves) if (foes.length) move(dt);
   horde().moveStrays?.(dt);

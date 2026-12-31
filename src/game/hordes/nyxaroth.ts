@@ -31,12 +31,12 @@ function dropCourt() {
   drakeWait = DRAKE_EVERY;
 }
 
-const brood = (kind: string) => foes.filter((f) => f.kind === kind && f.y < HERO_Y - 140);
+const brood = (kind: FoeKind) => foesOf(kind, 140);
+const otherDrake = (move: typeof drakeTurn) => (move === 'hatch' ? 'breath' : 'hatch');
 
 function nextDrake() {
   const can = { hatch: brood('dragonegg').length > 0, breath: brood('wyrmling').length > 0 };
-  const other = drakeTurn === 'hatch' ? 'breath' : 'hatch';
-  return can[drakeTurn] ? drakeTurn : can[other] ? other : null;
+  return nextTurn(drakeTurn, otherDrake(drakeTurn), can);
 }
 
 /** It is the court's turn (now, in flight or coming): the horde does not shoot */
@@ -49,17 +49,9 @@ function moveCourt(dt: number) {
   for (const d of strays) {
     d.x += d.vx * dt;
     d.y += (d.vy ?? 0) * dt;
-    const wall = standing(d);
-    if (wall) {
-      damageWall(wall, 1, d.x + d.w / 2);
-      boom(d.x + 10, d.y + 9, '#ffb12a');
-      d.dead = true;
-    } else if (hit(d, { x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 }) && hurtTimer <= 0) {
-      d.dead = true;
-      if (shield <= 0) hurt();
-    }
+    crashStray(d, () => boom(d.x + 10, d.y + 9, '#ffb12a'));
   }
-  strays = strays.filter((d) => !d.dead && d.y < H);
+  keepStrays();
   if (hatch) {
     if (!foes.includes(hatch.f)) return (hatch = null);
     if ((hatch.t -= dt) > 0) return;
@@ -97,9 +89,8 @@ function moveCourt(dt: number) {
   const move = nextDrake();
   if (!move) return;
   drakeWait = DRAKE_EVERY;
-  drakeTurn = move === 'hatch' ? 'breath' : 'hatch';
-  const ready = brood(move === 'hatch' ? 'dragonegg' : 'wyrmling');
-  const f = ready[(Math.random() * ready.length) | 0];
+  drakeTurn = otherDrake(move);
+  const f = pick(brood(move === 'hatch' ? 'dragonegg' : 'wyrmling'));
   if (move === 'hatch') hatch = { f, t: HATCH_WARN };
   else breath = { f, x: clamp(heroX + 16 - BREATH_W / 2, 0, W - BREATH_W), t: 0 };
 }

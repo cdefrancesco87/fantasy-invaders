@@ -14,12 +14,17 @@ function resetAim() {
   aimWait = AIM_FIRST;
 }
 
+/** He aims at where the ranger is now */
+function startAim(f: Foe) {
+  aimer = { f, x: heroX + 16, t: 0 };
+}
+
 function moveAim(dt: number) {
   if (!aimer) {
     aimWait -= dt;
     if (aimWait > 0) return;
-    const ready = foes.filter((f) => f.kind === 'crossbow' && f.y < HERO_Y - 120);
-    if (ready.length) aimer = { f: ready[(Math.random() * ready.length) | 0], x: heroX + 16, t: 0 };
+    const ready = foesOf('crossbow', 120);
+    if (ready.length) startAim(pick(ready));
     return;
   }
   const { f, x } = aimer;
