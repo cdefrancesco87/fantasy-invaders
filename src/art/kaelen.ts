@@ -220,7 +220,7 @@ const KAELEN_POSES = {
     p.map(23, 28, ['ss', 'SS'], DUSK);
     p.map(23, 42, ['ss', 'sS'], DUSK);
   },
-  fire(p) {
+  fire(p: Pen) {
     KAELEN_POSES.draw(p, true);
   },
   loose(p: Pen) {
@@ -275,12 +275,12 @@ function kneeling(p: Pen, colors, bow = 0) {
   p.map(14, 22 + bow, (bow ? WEARY : FRONT).slice(0, 14), colors);
 }
 Object.assign(KAELEN_POSES, {
-  kneel: (p) => kneeling(p, DUSK),
-  kneelHollow: (p) => kneeling(p, DIMMED),
-  kneelHuman: (p) => kneeling(p, REDEEMED),
-  kneelBow: (p) => kneeling(p, REDEEMED, 4),
+  kneel: (p: Pen) => kneeling(p, DUSK),
+  kneelHollow: (p: Pen) => kneeling(p, DIMMED),
+  kneelHuman: (p: Pen) => kneeling(p, REDEEMED),
+  kneelBow: (p: Pen) => kneeling(p, REDEEMED, 4),
   // without the bow, staggering
-  reel: (p) => {
+  reel: (p: Pen) => {
     rags(p, 1);
     kaelenFront(p, WEARY, 2);
   },

@@ -58,7 +58,7 @@
   );
 
   // 2: skeleton archer, the duel's one
-  const archer = two((p, f) => boneArcher(p, { step: f }), small);
+  const archer = two((p: Pen, f) => boneArcher(p, { step: f }), small);
 
   // 4: graveyard slime: it has swallowed a skull, big eyes
   const GOO = ['#10301c', '#1e5630', '#2f8444', '#52b85a', '#b8f8a0'];

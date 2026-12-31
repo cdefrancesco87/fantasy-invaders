@@ -191,7 +191,7 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** A tiered fir: drooping tips, left side in light */
-  function fir(p, x: number, base: number, h: number, ramp: Ramp) {
+  function fir(p: Pen, x: number, base: number, h: number, ramp: Ramp) {
     RC(p, x - 2, base - h * 0.16, 4, h * 0.16 + 1, [ramp[0]]);
     const tiers = 5;
     for (let i = 0; i < tiers; i++) {

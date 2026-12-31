@@ -3,6 +3,32 @@
 // 2026-12-26). Rejected: a pillar with trickles running down, which looked as if it came from above; a stem that frays at
 // the top; strands twisted like a rope; glossy lava with bubbles
 
+/** While it is about to burst: t and swell from 0 to 1; then since the burst and sunk */
+interface Geyser {
+  t: number;
+  swell?: number;
+  since?: number;
+  sunk?: number;
+}
+
+interface LavaShape {
+  t: number;
+  top: number;
+  mouth: number;
+  climbed: number;
+  girth: number;
+  spill: number;
+}
+
+/** One drop flung out: where from, how fast, how big */
+interface Drop {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+}
+
 const drawGeyserArt = (() => {
   const WIDE = 120;
   const MIDDLE = WIDE / 2;
@@ -39,12 +65,13 @@ const drawGeyserArt = (() => {
     [GLINT, 0.18],
   ];
 
-  let canvas;
-  let sheet;
-  let ink;
-  let tall;
-  let starts; // the painted stretch of every row: the outline looks only there
-  let ends;
+  // prepare creates them all together, before anything is painted
+  let canvas: Sprite | null = null;
+  let sheet: ImageData;
+  let ink: Uint32Array;
+  let tall = 0;
+  let starts: Int16Array; // the painted stretch of every row: the outline looks only there
+  let ends: Int16Array;
 
   function prepare(floor: number) {
     if (!canvas) {
@@ -52,7 +79,7 @@ const drawGeyserArt = (() => {
       canvas = document.createElement('canvas');
       canvas.width = WIDE;
       canvas.height = tall;
-      sheet = canvas.getContext('2d').createImageData(WIDE, tall);
+      sheet = penOf(canvas).createImageData(WIDE, tall);
       ink = new Uint32Array(sheet.data.buffer);
       starts = new Int16Array(tall);
       ends = new Int16Array(tall);
@@ -98,7 +125,7 @@ const drawGeyserArt = (() => {
    * top: where it ends; mouth: the rim of the mound; climbed: how far the gobs have come; girth: from 1, the whole width,
    * to 0, gone; spill: from 0 to 1, how much has run over the rim
    */
-  function lava({ t, top, mouth, climbed, girth, spill }) {
+  function lava({ t, top, mouth, climbed, girth, spill }: LavaShape) {
     const lowest = mouth + 12;
     const cap = Math.min(HALF, mouth - top); // the head of the jet is round
 
@@ -122,7 +149,7 @@ const drawGeyserArt = (() => {
       stretch(y, -1.2, 1.2, DARK, 0);
       stretch(y, -1.2, 1.2, BODY, girth > 0.35 ? 2 : 1);
     }
-    const gobs = [];
+    const gobs: { x: number; y: number; r: number; long: number; hot: boolean }[] = [];
     for (let i = Math.floor((climbed + 24) / STEP); ; i--) {
       const y = lowest + 12 - (climbed + 24 - i * STEP);
       if (y < top - 60) break;
@@ -164,7 +191,13 @@ const drawGeyserArt = (() => {
    * What is flung out goes on in turn: count drops in the air, each for life seconds. start(n) says where the n-th leaves
    * from, how fast and how big it is. until: from then on no more leave
    */
-  function fountain(t: number, count: number, life: number, start, until = Infinity) {
+  function fountain(
+    t: number,
+    count: number,
+    life: number,
+    start: (n: number, side: number) => Drop,
+    until = Infinity,
+  ) {
     for (let i = 0; i < count; i++) {
       const age = t - (i / count) * life;
       if (age < 0) continue;
@@ -188,7 +221,7 @@ const drawGeyserArt = (() => {
       t,
       12,
       0.6,
-      (n: number, side) => ({
+      (n: number, side: number) => ({
         x: side * 12,
         y: mouth,
         vx: side * (25 + 40 * chance(n, 4)),
@@ -240,14 +273,14 @@ const drawGeyserArt = (() => {
   }
 
   /** The earth swells, the lava wells up, boils and spits higher and higher */
-  function wellUp(floor: number, t, swell) {
+  function wellUp(floor: number, t: number, swell: number) {
     const high = ROCK * Math.min(1, swell * 4);
     const spill = clamp(swell * 1.6 - 0.35, 0, 1);
     mound(floor, t, high, spill);
     if (high < ROCK) return;
     const mouth = floor - ROCK;
     const dome = 3 + 9 * swell + Math.sin(t * (14 + 20 * swell)) * 1.5;
-    fountain(t, 7, 0.36, (n: number, side) => ({
+    fountain(t, 7, 0.36, (n: number, side: number) => ({
       x: side * 6 * chance(n, 11),
       y: mouth - 4,
       vx: side * (12 + 50 * chance(n, 12)),
@@ -258,7 +291,7 @@ const drawGeyserArt = (() => {
   }
 
   /** since: seconds from the burst; sunk: from 0 to 1 while the push runs out */
-  function erupt(floor: number, since, sunk: number) {
+  function erupt(floor: number, since: number, sunk: number) {
     const girth = 1 - sunk ** 1.2;
     const mouth = floor - ROCK;
     const top = (mouth + 20) * (1 - Math.min(1, since / RISE)) - 20;
@@ -270,12 +303,13 @@ const drawGeyserArt = (() => {
   }
 
   /** swell: from 0 to 1 while it is about to burst; then since and sunk */
-  return function (exact: number, floor: number, { t, swell, since, sunk }) {
+  return function (exact: number, floor: number, { t, swell = 0, since, sunk = 0 }: Geyser) {
     prepare(floor);
     if (since === undefined) wellUp(floor, t, swell);
     else erupt(floor, since, sunk);
     outline();
-    canvas.getContext('2d').putImageData(sheet, 0, 0);
-    drawSprite(canvas, Math.round(exact) - MIDDLE, 0);
+    const picture = canvas as Sprite; // prepare has made it
+    penOf(picture).putImageData(sheet, 0, 0);
+    drawSprite(picture, Math.round(exact) - MIDDLE, 0);
   };
 })();

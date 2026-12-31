@@ -76,7 +76,7 @@ const ROAD_TO_GORM = (() => {
   }
 
   /** 17: the heart, at the end of the gallery */
-  function vHeart(p, d: number, O: Ramp) {
+  function vHeart(p: Pen, d: number, O: Ramp) {
     for (const [w, h, c] of [
       [25, 46, '#24161a'],
       [19, 36, '#3a201c'],

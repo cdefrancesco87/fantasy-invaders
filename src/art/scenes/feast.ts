@@ -44,7 +44,7 @@ const Feast = (() => {
   // ----- The gold -----
 
   /** A heap covered in coins: half as wide as half, high at the middle */
-  function mound(p, r: () => number, x: number, foot: number, half: number, high: number) {
+  function mound(p: Pen, r: () => number, x: number, foot: number, half: number, high: number) {
     const top = (a: number) =>
       foot - high * Math.cos(((a / half) * Math.PI) / 2) ** 1.3 + 1.5 * Math.sin(a / 5 + x);
     const under = (a: number) => foot + 5 * Math.sqrt(1 - (a / half) ** 2); // the foot is round, like the meadow
@@ -60,12 +60,12 @@ const Feast = (() => {
       }
   }
 
-  const jewels = (p, list: (number | string[])[][]) => {
+  const jewels = (p: Pen, list: (number | string[])[][]) => {
     for (const [x, y, size, ramp] of list) Hoard.gem(p, x, y, size, ramp);
   };
 
   /** The great heaps behind the fire, up to the edges of the widest screen */
-  function backHeaps(p) {
+  function backHeaps(p: Pen) {
     const r = randomFrom(61);
     for (let k = 1; X0 < 30 - k * 130; k++) {
       mound(p, r, 30 - k * 130, 34, 76, 34 + (k % 2) * 14);
@@ -95,7 +95,7 @@ const Feast = (() => {
   }
 
   /** The gold spilling toward us, low in the middle to leave the ranger and the fire in sight */
-  function frontHeaps(p) {
+  function frontHeaps(p: Pen) {
     const r = randomFrom(67);
     for (let x = X0; x < X1; x += 90) if (x < -60 || x > 380) mound(p, r, x, 74, 58, 22);
     Hoard.goblet(p, 12, 56, G, AMETHYST);

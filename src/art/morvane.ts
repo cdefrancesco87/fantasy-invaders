@@ -266,14 +266,14 @@ function gatheringBones(p: Pen, k: number) {
 }
 
 const MORVANE_POSES = {
-  bones0: (p) => gatheringBones(p, 0.05),
-  bones1: (p) => gatheringBones(p, 0.35),
-  bones2: (p) => gatheringBones(p, 0.7),
-  bones3: (p) => gatheringBones(p, 1),
-  dark: (p) => lich(p, { eyes: false }),
-  rest0: (p) => lich(p),
-  rest1: (p) => lich(p, { sway: 1, left: [27, 71], right: [70, 61], staff: [30, 87], flare: 1 }),
-  show: (p) =>
+  bones0: (p: Pen) => gatheringBones(p, 0.05),
+  bones1: (p: Pen) => gatheringBones(p, 0.35),
+  bones2: (p: Pen) => gatheringBones(p, 0.7),
+  bones3: (p: Pen) => gatheringBones(p, 1),
+  dark: (p: Pen) => lich(p, { eyes: false }),
+  rest0: (p: Pen) => lich(p),
+  rest1: (p: Pen) => lich(p, { sway: 1, left: [27, 71], right: [70, 61], staff: [30, 87], flare: 1 }),
+  show: (p: Pen) =>
     lich(p, {
       open: true,
       wide: 0.2,
@@ -284,9 +284,9 @@ const MORVANE_POSES = {
       flare: 3,
     }),
   // points the hand: the skulls set off
-  aim: (p) =>
+  aim: (p: Pen) =>
     lich(p, { left: [31, 74], point: [0.2, 1], right: [71, 58], staff: [30, 87], flare: 2, sway: -1 }),
-  cast: (p) =>
+  cast: (p: Pen) =>
     lich(p, {
       open: true,
       left: [36, 78],
@@ -297,7 +297,7 @@ const MORVANE_POSES = {
       sway: -2,
     }),
   // the staff to the sky: raises the dead, calls the wall or the Vice
-  raise: (p) =>
+  raise: (p: Pen) =>
     lich(p, {
       open: true,
       wide: 0.15,

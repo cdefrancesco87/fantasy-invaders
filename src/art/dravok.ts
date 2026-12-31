@@ -122,12 +122,26 @@ function pauldron(p: Pen, side: number, y: number) {
   p.line(x - 5, y + 5, x + 5, y + 5, TRIM[1], 2);
 }
 
+interface KnightPose {
+  drop?: number;
+  look?: number;
+  eyes?: boolean;
+  left?: Pt;
+  right?: Pt;
+  feet?: [left: number, right: number];
+  lift?: [left: number, right: number];
+  sway?: number;
+  back?: () => void;
+  front?: () => void;
+  hem?: number;
+}
+
 /**
  * The figure facing front. drop: how far the torso sinks; left and right: the hands;
  * back and front draw the weapons behind or in front of the body.
  */
 function knight(
-  p,
+  p: Pen,
   {
     drop = 0,
     look = 1,
@@ -140,7 +154,7 @@ function knight(
     back,
     front,
     hem = 74,
-  } = {},
+  }: KnightPose = {},
 ) {
   const y = 38 + drop;
   cape(p, { top: y + 3, sway, hem });
@@ -176,9 +190,9 @@ function seated(p: Pen, look: number, eyes: boolean) {
   helm(p, 42, y - 9 + (look ? 0 : 3), look, eyes);
 }
 
-const resting = (p) => () => greatsword(p, 63, 52, 0.12, 1, 24);
+const resting = (p: Pen) => () => greatsword(p, 63, 52, 0.12, 1, 24);
 
-const kneelingKnight = (p, look: number) =>
+const kneelingKnight = (p: Pen, look: number) =>
   knight(p, {
     drop: 11,
     look,
@@ -190,14 +204,14 @@ const kneelingKnight = (p, look: number) =>
   });
 
 const DRAVOK_POSES = {
-  asleep: (p) => seated(p, 0, false),
-  gaze: (p) => seated(p, 1, true),
-  rise: (p) => knight(p, { drop: 5, left: [27, 60], right: [60, 56], front: resting(p) }),
-  stand: (p) => knight(p, { right: [62, 53], front: resting(p) }),
+  asleep: (p: Pen) => seated(p, 0, false),
+  gaze: (p: Pen) => seated(p, 1, true),
+  rise: (p: Pen) => knight(p, { drop: 5, left: [27, 60], right: [60, 56], front: resting(p) }),
+  stand: (p: Pen) => knight(p, { right: [62, 53], front: resting(p) }),
   // laugh: head thrown back, shoulders jerking
-  laugh0: (p) => knight(p, { look: 2, left: [28, 56], right: [62, 53], front: resting(p) }),
-  laugh1: (p) => knight(p, { drop: 2, look: 2, left: [28, 58], right: [62, 53], front: resting(p) }),
-  crouch: (p) =>
+  laugh0: (p: Pen) => knight(p, { look: 2, left: [28, 56], right: [62, 53], front: resting(p) }),
+  laugh1: (p: Pen) => knight(p, { drop: 2, look: 2, left: [28, 58], right: [62, 53], front: resting(p) }),
+  crouch: (p: Pen) =>
     knight(p, {
       drop: 8,
       left: [24, 62],
@@ -206,7 +220,7 @@ const DRAVOK_POSES = {
       hem: 76,
       front: () => greatsword(p, 62, 58, 0.9, 0.44, 24),
     }),
-  leap: (p) =>
+  leap: (p: Pen) =>
     knight(p, {
       left: [22, 46],
       right: [62, 44],
@@ -215,9 +229,9 @@ const DRAVOK_POSES = {
       hem: 62,
       front: () => greatsword(p, 63, 43, 0.62, -0.78, 32),
     }),
-  raise: (p) =>
+  raise: (p: Pen) =>
     knight(p, { left: [22, 52], right: [61, 30], front: () => greatsword(p, 62, 28, 0.1, -1, 27) }),
-  walk0: (p) =>
+  walk0: (p: Pen) =>
     knight(p, {
       left: [25, 58],
       right: [62, 55],
@@ -225,7 +239,7 @@ const DRAVOK_POSES = {
       sway: 1,
       front: () => greatsword(p, 62, 54, 0.45, 0.89, 24),
     }),
-  walk1: (p) =>
+  walk1: (p: Pen) =>
     knight(p, {
       drop: 1,
       left: [25, 56],
@@ -234,15 +248,15 @@ const DRAVOK_POSES = {
       sway: -1,
       front: () => greatsword(p, 62, 56, 0.45, 0.89, 24),
     }),
-  aim: (p) =>
+  aim: (p: Pen) =>
     knight(p, {
       left: [27, 58],
       right: [63, 33],
       feet: [10, 8],
       front: () => spear(p, 63, 32, -0.3, 0.95, 24, 18),
     }),
-  thrown: (p) => knight(p, { drop: 2, left: [23, 50], right: [57, 64], feet: [8, 11] }),
-  heave: (p) =>
+  thrown: (p: Pen) => knight(p, { drop: 2, left: [23, 50], right: [57, 64], feet: [8, 11] }),
+  heave: (p: Pen) =>
     knight(p, {
       drop: 1,
       left: [50, 25],
@@ -250,7 +264,7 @@ const DRAVOK_POSES = {
       feet: [10, 10],
       back: () => greatsword(p, 56, 22, 0.72, -0.69, 34),
     }),
-  slash: (p) =>
+  slash: (p: Pen) =>
     knight(p, {
       drop: 4,
       left: [30, 65],
@@ -260,19 +274,19 @@ const DRAVOK_POSES = {
       front: () => greatsword(p, 24, 66, -0.8, 0.5, 26),
     }),
   // the fan: three spears gripped in the raised fist
-  fan: (p) =>
+  fan: (p: Pen) =>
     knight(p, {
       left: [27, 58],
       right: [63, 33],
       feet: [11, 9],
       front: () => [-0.75, 0.15, -0.3].forEach((dx) => spear(p, 63, 32, dx, Math.sqrt(1 - dx * dx), 22, 17)),
     }),
-  beckon: (p) => knight(p, { left: [19, 30], right: [62, 55], front: resting(p) }),
-  hurled: (p) => knight(p, { drop: 2, left: [26, 65], right: [62, 53], front: resting(p) }),
+  beckon: (p: Pen) => knight(p, { left: [19, 30], right: [62, 55], front: resting(p) }),
+  hurled: (p: Pen) => knight(p, { drop: 2, left: [26, 65], right: [62, 53], front: resting(p) }),
   // kneeling, hanging on the greatsword; the other two only in the finale: the slit still lit
-  kneel: (p) => kneelingKnight(p, 1),
-  kneelLow: (p) => kneelingKnight(p, 0),
-  dazed: (p) =>
+  kneel: (p: Pen) => kneelingKnight(p, 1),
+  kneelLow: (p: Pen) => kneelingKnight(p, 0),
+  dazed: (p: Pen) =>
     knight(p, {
       drop: 11,
       look: 0,
@@ -296,7 +310,10 @@ const FAR_COAT = ['#0c0a14', '#181525', '#232035'];
 const EMBERS = ['#a32030', '#ff5a26', '#ffc04a'];
 
 /** The four phases of the gallop, then standing. For each leg: knee and hoof; the first two are the hind legs */
-const GAITS = {
+/** A step of the gallop, or standing still */
+type Gait = 0 | 1 | 2 | 3 | 'still';
+
+const GAITS: Record<Gait, { up: number; tail?: number; legs: number[][] }> = {
   0: {
     up: -3,
     tail: 0,
@@ -354,7 +371,7 @@ const HIPS = [
   [88, 60],
 ];
 
-function horseLeg(p: Pen, i: number, [kx, ky, fx, fy], up) {
+function horseLeg(p: Pen, i: number, [kx, ky, fx, fy]: readonly number[], up: number) {
   const [x, y] = HIPS[i];
   const coat = i % 2 ? COAT : FAR_COAT;
   const hind = i < 2;
@@ -375,7 +392,7 @@ function horseLeg(p: Pen, i: number, [kx, ky, fx, fy], up) {
   );
 }
 
-function horseTail(p: Pen, up, lift) {
+function horseTail(p: Pen, up: number, lift?: number) {
   if (lift === undefined)
     return p.poly('27 48L18 50L13 60L12 72L16 84L20 76L22 80L26 66L29 58', EMBERS, 0, false);
   const y = up + lift;
@@ -388,7 +405,7 @@ function horseTail(p: Pen, up, lift) {
 }
 
 /** The caparison: one cloth on the croup and one on the chest, edged with gold */
-function caparison(p: Pen, up) {
+function caparison(p: Pen, up: number) {
   const at = (points: number[][]) => points.map(([x, y]) => `${x} ${y + up}`).join('L');
   p.poly(
     at([
@@ -445,7 +462,7 @@ function caparison(p: Pen, up) {
 }
 
 /** Arched neck and head bent onto the chest; the chanfron has a spike on the forehead */
-function horseHead(p: Pen, up) {
+function horseHead(p: Pen, up: number) {
   const at = (points: number[][]) => points.map(([x, y]) => `${x} ${y + up}`).join('L');
   p.poly(
     at([
@@ -561,7 +578,7 @@ function bowedHead(p: Pen) {
 }
 
 /** step: 0 to 3 at the gallop, 'still' standing, 'bow' standing with the head bowed */
-function steed(p: Pen, step) {
+function steed(p: Pen, step: Gait | 'bow') {
   const { up, tail, legs } = GAITS[step === 'bow' ? 'still' : step];
   horseLeg(p, 0, legs[0], up);
   horseLeg(p, 2, legs[2], up);
@@ -592,7 +609,7 @@ function steed(p: Pen, step) {
 }
 
 /** In the saddle, lance couched */
-function rider(p: Pen, step: number) {
+function rider(p: Pen, step: 0 | 1 | 2 | 3) {
   const y = GAITS[step].up;
   const flap = step % 2 ? 0 : 5;
   p.poly(
@@ -634,7 +651,7 @@ interface LancerPose {
   drop?: number;
   hand?: Pt;
   lift?: number;
-  armed?: (p: Pen) => void;
+  armed?: () => void;
 }
 
 /** hand: the right hand; armed(p) draws the spear in front */
@@ -665,10 +682,10 @@ function lancer(p: Pen, { drop = 0, hand = [41, 46], lift = 0, armed }: LancerPo
 }
 
 const LANCER_POSES = {
-  stand: (p) => lancer(p, { armed: () => spear(p, 43, 44, 0, -1, 25, 28) }),
-  leap: (p) => lancer(p, { lift: 7, hand: [43, 32], armed: () => spear(p, 43, 32, 0.4, -0.92, 24, 18) }),
-  aim: (p) => lancer(p, { drop: 1, hand: [43, 24], armed: () => spear(p, 43, 24, -0.25, 0.97, 20, 18) }),
-  thrown: (p) => lancer(p, { drop: 3, hand: [42, 54] }),
+  stand: (p: Pen) => lancer(p, { armed: () => spear(p, 43, 44, 0, -1, 25, 28) }),
+  leap: (p: Pen) => lancer(p, { lift: 7, hand: [43, 32], armed: () => spear(p, 43, 32, 0.4, -0.92, 24, 18) }),
+  aim: (p: Pen) => lancer(p, { drop: 1, hand: [43, 24], armed: () => spear(p, 43, 24, -0.25, 0.97, 20, 18) }),
+  thrown: (p: Pen) => lancer(p, { drop: 3, hand: [42, 54] }),
 };
 const LANCER_ART: Record<string, Sprite> = {};
 for (const [name, pose] of Object.entries(LANCER_POSES)) {
@@ -679,11 +696,11 @@ for (const [name, pose] of Object.entries(LANCER_POSES)) {
 }
 
 const DRAVOK_ART: Record<string, Sprite> = {};
-const dravokLazy = (name: string, make) =>
+const dravokLazy = (name: string, make: () => Sprite) =>
   Object.defineProperty(DRAVOK_ART, name, { get: lazy(make), enumerable: true });
 
 for (const [name, pose] of Object.entries(DRAVOK_POSES)) dravokLazy(name, () => sculpt(DRA_W, DRA_H, pose));
-for (const step of [0, 1, 2, 3]) {
+for (const step of [0, 1, 2, 3] as const) {
   for (const [name, mounted] of [
     ['ride', true],
     ['steed', false],
@@ -697,7 +714,7 @@ for (const step of [0, 1, 2, 3]) {
   }
 }
 
-for (const step of ['still', 'bow']) {
+for (const step of ['still', 'bow'] as const) {
   dravokLazy(`steedR${step}`, () => sculpt(RIDE_W, RIDE_H, (p) => steed(p, step)));
   dravokLazy(`steedL${step}`, () =>
     sculpt(RIDE_W, RIDE_H, (p) => p.flipped(RIDE_W / 2, () => steed(p, step))),
@@ -705,7 +722,7 @@ for (const step of ['still', 'bow']) {
 }
 
 /** cx: its axis; feet: the height it stands on */
-function drawDravok(pose: string | undefined, cx: number, feet: number) {
+function drawDravok(pose: string, cx: number, feet: number) {
   const onHorse = pose.startsWith('ride') || pose.startsWith('steed');
   drawSprite(DRAVOK_ART[pose], cx - (onHorse ? RIDE_W : DRA_W) / 2, feet - (onHorse ? RIDE_FEET : DRA_FEET));
 }

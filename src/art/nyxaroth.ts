@@ -983,11 +983,11 @@ const NYX_ART = (() => {
 
   /** f: one of SWING steps of its swing */
   const hangingTail = (f: number, seated: boolean, s: number) =>
-    piece(`tail ${f} ${seated}`, [-78, 118, 156, 114], (p) => tail(p, f, seated), s);
+    piece(`tail ${f} ${seated}`, [-78, 118, 156, 114], (p: Pen) => tail(p, f, seated), s);
 
   /** Sitting. lost: the sides without armour (1 left, -1 right); chest: with the breastplate; lit: how far up the glow has climbed */
   const perched = ({ look = 0, dip = 0, lit = 0, chest: plated = false, lost = [1, -1] }) =>
-    piece(`perched ${[look, dip, lit, plated, lost]}`, [-58, 40, 116, 126], (p) => {
+    piece(`perched ${[look, dip, lit, plated, lost]}`, [-58, 40, 116, 126], (p: Pen) => {
       const o = { look, dip, lit, chest: plated, arms: true, shoulders: true, lost };
       const [hx, hy] = [CX + look * 6, 42 + dip];
       legs(p);
@@ -1003,7 +1003,7 @@ const NYX_ART = (() => {
     piece(
       `flying ${[look, dip, lit, k]}`,
       [-58, 40, 116, 168],
-      (p) => {
+      (p: Pen) => {
         const o = { look, dip, lit };
         const [hx, hy] = [CX + look * 6, 42 + dip];
         stretchedLegs(p, k);
@@ -1018,7 +1018,7 @@ const NYX_ART = (() => {
 
   /** Diving, claws first */
   const diving = ({ look = 0, dip = 0, lit = 0 }) =>
-    piece(`diving ${[look, dip, lit]}`, [-58, 40, 116, 162], (p) => {
+    piece(`diving ${[look, dip, lit]}`, [-58, 40, 116, 162], (p: Pen) => {
       const o = { look, dip, lit };
       torso(p);
       neck(p, o, CX + look * 6, 42 + dip);
@@ -1030,7 +1030,7 @@ const NYX_ART = (() => {
   /** The head by itself: it is moved by look and dip when it is drawn */
   const face = ({ look = 0, open = 0, lit = 0, helm = false, shut = false }, s: number) => {
     const o = { look, open, lit, helm, shut };
-    return piece(`head ${Object.values(o)}`, [-40, 0, 80, 94], (p) => head(p, CX, 42, o), s);
+    return piece(`head ${Object.values(o)}`, [-40, 0, 80, 94], (p: Pen) => head(p, CX, 42, o), s);
   };
 
   const pillar = lazy(() => sculpt(COLUMN_W, COLUMN_H, column));

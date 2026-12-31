@@ -245,5 +245,5 @@ const RANGER_SIDE = [false, true].map((left) =>
   ),
 );
 /** [still, just fired] */
-const RANGER_AIM = [0, 1].map((twang) => hero((p) => drawRangerAim(p, twang)));
+const RANGER_AIM = [0, 1].map((twang) => hero((p: Pen) => drawRangerAim(p, twang)));
 const RANGER_BIG = hero(drawRangerFront, 2);

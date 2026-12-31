@@ -325,12 +325,12 @@ function restingCloak(p: Pen) {
 }
 
 for (const [name, draw] of Object.entries({
-  teeter: (p) => bending(p, 0),
-  stoop: (p) => bending(p, 1),
+  teeter: (p: Pen) => bending(p, 0),
+  stoop: (p: Pen) => bending(p, 1),
   tumble: tumbling,
   lying: fallenThief,
-  cloakL: (p) => emptyCloak(p, -3),
-  cloakR: (p) => emptyCloak(p, 3),
+  cloakL: (p: Pen) => emptyCloak(p, -3),
+  cloakR: (p: Pen) => emptyCloak(p, 3),
   cloakDown: restingCloak,
 }))
   grizzakLazy(name, () => sculpt(56, 56, draw));
