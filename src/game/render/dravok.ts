@@ -180,7 +180,7 @@ const dravokView = {
     drawShields(true);
     if (boss.act === 'stunned') drawDaze(bossCenter(), boss.y - 4);
     const bar = { marks: REBUILD_AT.map((at) => 59 + 200 * at) }; // where he rebuilds the barrier
-    if (boss.act === 'charge') bar.name = () => {}; // on horseback he is tall: the name would end up on his face
+    if (boss.act === 'charge') bar.name = ''; // on horseback he is tall: the name would end up on his face
     drawBossBar(bar);
   },
   air: drawSlashes,
