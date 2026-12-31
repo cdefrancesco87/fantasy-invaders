@@ -817,7 +817,7 @@ const SceneKit = (() => {
   }
 
   /** Open-air ground */
-  function field(r: () => number, c: Ramp, tk: string) {
+  function field(r: () => number, c: Ramp, tk?: string) {
     box(c[0], X0, 306, WIDE, 94);
     box(c[2], X0, 306, WIDE, 2);
     box(c[1], X0, 318, WIDE, 82);

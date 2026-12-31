@@ -276,8 +276,32 @@ const ROAD_TO_GRIZZAK = (() => {
     }
   }
 
+  interface Cottage {
+    wall: Ramp;
+    roof: Ramp;
+    wood: Ramp;
+    lit: string;
+    side?: number;
+  }
+
+  /** c, q, w, st: the tones of wall, roof, beams and stone */
+  interface House {
+    c: Ramp;
+    q: Ramp;
+    w: Ramp;
+    st: Ramp;
+    roof: number;
+    /** How far the tiles are shifted */
+    k?: number;
+    /** A chimney */
+    ch?: number;
+    door?: number;
+    /** [x from the middle, y, width] */
+    win?: number[][];
+  }
+
   /** The stone mill, with lattice sails */
-  function mill(p: Pen, x: number, base: number, c) {
+  function mill(p: Pen, x: number, base: number, c: Cottage) {
     const { wall, roof, wood, lit } = c;
     PG(
       p,
@@ -811,7 +835,15 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** A house of the lair: timbered walls, shingled plank roof, chimney and lit windows */
-  function hut(p: Pen, x: number, base: number, w: number, h: number, tall: number, c) {
+  function hut(
+    p: Pen,
+    x: number,
+    base: number,
+    w: number,
+    h: number,
+    tall: number,
+    c: Cottage & { side: number },
+  ) {
     const { wall, roof, wood, lit, side } = c,
       top = base - h,
       peak = top - tall,
@@ -1104,7 +1136,7 @@ const ROAD_TO_GRIZZAK = (() => {
     yield* layer((p: Pen) => {
       for (const x of [-92, -205, -330, -450, -520, 66, 266, 404, 520, 650, 752, 840]) {
         // the whole trunk has its own draw; the other one, wasted, leaves the rest of the scene where it was
-        bole({ ball() {}, line() {}, poly() {} }, r, x, 40, 314, 11, MB);
+        bole({ ball() {}, line() {}, poly() {} } as Partial<Pen> as Pen, r, x, 40, 314, 11, MB);
         bole(p, randomFrom(2000 + x), x, -4, 314, 11, MB);
         p.limb(x, 120, 2.6, x + (x % 2 ? -1 : 1) * 24, 92, 1.4, MB);
       }
@@ -1192,7 +1224,8 @@ const ROAD_TO_GRIZZAK = (() => {
       ])
         shroomP(p, x, y, s);
       // the ferns, grass tufts and stones of before: drawn and wasted, so the rest does not move
-      const idle = { ball() {}, line() {}, limb() {}, poly() {}, dot() {} };
+      // only these are called on it
+      const idle = { ball() {}, line() {}, limb() {}, poly() {}, dot() {} } as Partial<Pen> as Pen;
       for (const x of [20, 302, -68, -160, -310, -470, 380, 480, 610, 710, 790])
         fern(idle, x, int(r, 348, 356), int(r, 14, 20), LF);
       for (let i = 0; i < 24; i++) blades(idle, int(r, X0, X1), int(r, 346, 359), int(r, 7, 12), LF);
@@ -1283,7 +1316,7 @@ const ROAD_TO_GRIZZAK = (() => {
 
   const VL = [30, 96, 224, 290, -118, -316, -474, 462, 646, 806];
 
-  function houseP(p: Pen, r: () => number, x: number, w: number, h: number, o) {
+  function houseP(p: Pen, r: () => number, x: number, w: number, h: number, o: House) {
     const b = 313,
       t = b - h,
       C = o.c,
@@ -1489,7 +1522,13 @@ const ROAD_TO_GRIZZAK = (() => {
     box(K, X0, 309, WIDE, 2);
     yield* trail(r, ['#241f22', '#3a3230', '#4a4038', '#625545', '#80705a']);
     yield* layer((p: Pen) => {
-      const o = (c: Ramp, q: Ramp, e: number) => ({ c, q, w: W, st: ST, ...e });
+      const o = (c: Ramp, q: Ramp, e: Omit<House, 'c' | 'q' | 'w' | 'st'>): House => ({
+        c,
+        q,
+        w: W,
+        st: ST,
+        ...e,
+      });
       houseP(
         p,
         r,

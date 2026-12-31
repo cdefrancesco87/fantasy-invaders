@@ -320,7 +320,7 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   /** Smooth curve (Catmull-Rom) through the points [x, y, half width], in steps of about one and a half units */
-  function curve(pts) {
+  function curve(pts: number[][]) {
     const out = [];
     for (let i = 0; i < pts.length - 1; i++) {
       const [a, b, c, d] = [
@@ -616,7 +616,7 @@ const ROAD_TO_NYXAROTH = (() => {
    * top of the sky, widening and swaying. It is drawn in rows: the wave rises with time.
    */
   function smoke(T: number) {
-    const rows = [];
+    const rows: { y: number; x: number; a: number; b: number; tones: Ramp }[] = [];
     for (let y = SMOKE_MOUTH; y >= -2; y--) {
       const h = (SMOKE_MOUTH - y) / SMOKE_MOUTH, // 0 at the mouth, 1 at the top
         // wide, soft bends, rising with time
@@ -820,7 +820,7 @@ const ROAD_TO_NYXAROTH = (() => {
         c,
       );
     for (const e of [-1, 1]) {
-      const M = (pts: number[][], c) =>
+      const M = (pts: number[][], c?: Ramp) =>
         P(
           pts.map(([a, b]) => [a * e, b]),
           c,
@@ -1295,19 +1295,19 @@ const ROAD_TO_NYXAROTH = (() => {
     strip.height = LAVA_H;
     return strip;
   });
-  let lavaMask = null;
+  let lavaMask: Sprite | null = null;
 
   /** Where the lava shows: all of the strip, minus the layers that cutOut takes away */
   function newMask() {
     const mask = document.createElement('canvas');
     mask.width = WIDE;
     mask.height = LAVA_H;
-    mask.getContext('2d').fillRect(0, 0, WIDE, LAVA_H);
+    penOf(mask).fillRect(0, 0, WIDE, LAVA_H);
     return mask;
   }
 
-  function cutOut(mask: Sprite, sheet) {
-    const m = mask.getContext('2d');
+  function cutOut(mask: Sprite, sheet: Sprite) {
+    const m = penOf(mask);
     m.globalCompositeOperation = 'destination-out';
     m.drawImage(sheet, 0, -LAVA_TOP);
   }
@@ -1315,13 +1315,13 @@ const ROAD_TO_NYXAROTH = (() => {
   // The nest on its own: what falls into the lava is drawn behind it
   const NEST_TOP = 240;
   const NEST_H = 77; // down to the barricades, which stay in front
-  let nest = null;
+  let nest: Sprite | null = null;
 
-  function keepNest(sheet) {
+  function keepNest(sheet: Sprite) {
     nest = document.createElement('canvas');
     nest.width = WIDE;
     nest.height = NEST_H;
-    nest.getContext('2d').drawImage(sheet, 0, -NEST_TOP);
+    penOf(nest).drawImage(sheet, 0, -NEST_TOP);
   }
 
   const drawNest = () => nest && g.drawImage(nest, X0, NEST_TOP);
@@ -1386,7 +1386,7 @@ const ROAD_TO_NYXAROTH = (() => {
     else if (lavaMask) {
       const main = g,
         strip = lavaStrip();
-      g = strip.getContext('2d');
+      g = penOf(strip);
       g.setTransform(1, 0, 0, 1, -X0, -LAVA_TOP);
       g.clearRect(X0, LAVA_TOP, WIDE, LAVA_H);
       boilingLava(T);

@@ -119,3 +119,19 @@ interface ShatterOptions {
   grain?: number;
   edge?: string;
 }
+
+/** The game's pen: while a plate is being painted (js/art/plate.js) it also knows how to draw through a mask */
+interface CanvasRenderingContext2D {
+  through?(mask: Sprite, x: number, y: number, draw: () => void): void;
+}
+
+/**
+ * A backdrop as written: paint draws the scene in steps, live adds what moves (T: milliseconds), front draws again
+ * what stands before the boss, glow is the colour of fireflies and embers, as 'r,g,b'
+ */
+interface SceneSpec {
+  readonly paint: () => Generator<unknown, unknown>;
+  readonly live?: (T: number) => void;
+  readonly front?: () => void;
+  readonly glow: string;
+}

@@ -6,10 +6,10 @@
  * paint draws the scene in steps (a generator), live adds what moves, front draws again what stands before the boss, glow is the colour of fireflies and embers.
  * step takes one step and says whether the scene is finished; image completes it if needed and returns it; release throws it away.
  */
-function makeScene({ paint, live = () => {}, front = () => {}, glow }) {
+function makeScene({ paint, live = () => {}, front = () => {}, glow }: SceneSpec) {
   const { WIDE, OFF } = SceneKit;
-  let canvas = null;
-  let steps = null;
+  let canvas: HTMLCanvasElement | null = null;
+  let steps: Generator<unknown, unknown> | null = null;
   let ready = false;
 
   function step() {
@@ -18,19 +18,20 @@ function makeScene({ paint, live = () => {}, front = () => {}, glow }) {
       canvas = document.createElement('canvas');
       canvas.width = WIDE;
       canvas.height = H;
-      canvas.getContext('2d').translate(OFF, 0);
+      penOf(canvas).translate(OFF, 0);
       steps = paint();
     }
     const main = g;
-    g = canvas.getContext('2d');
-    ready = steps.next().done;
+    g = penOf(canvas);
+    // the two are made together, here above
+    ready = Boolean((steps as Generator<unknown, unknown>).next().done);
     g = main;
     return ready;
   }
 
   function image() {
     while (!step());
-    return canvas;
+    return canvas as HTMLCanvasElement; // the steps have made it
   }
 
   /** Frees the canvas, 2 MB; if the scene is needed again it is redrawn */
@@ -61,7 +62,7 @@ const SCENES = [
   .map(makeScene);
 
 /** Draws a scene in idle moments, one step at a time */
-function warmScene(scene) {
+function warmScene(scene: ReturnType<typeof makeScene> | undefined) {
   if (scene) warm([scene.step]);
 }
 

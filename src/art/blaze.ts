@@ -22,9 +22,9 @@ const drawInferno = (() => {
     [-0.3, -0.8],
   ];
 
-  let canvas = null;
-  let sheet;
-  let ink;
+  let canvas: HTMLCanvasElement | null = null;
+  let sheet: ImageData;
+  let ink: Uint32Array;
   let wide = 0;
   let mx = 0; // the mouth, in canvas pixels
   let my = 0;
@@ -34,7 +34,7 @@ const drawInferno = (() => {
     canvas ??= document.createElement('canvas');
     wide = canvas.width = view.width;
     canvas.height = H;
-    sheet = canvas.getContext('2d').createImageData(wide, H);
+    sheet = penOf(canvas).createImageData(wide, H);
     ink = new Uint32Array(sheet.data.buffer);
   }
 
@@ -75,7 +75,14 @@ const drawInferno = (() => {
     }
   }
 
-  const wreaths = {};
+  interface Tongue {
+    mid: number;
+    w: number;
+    len: number;
+    hook: number;
+    beat: number;
+  }
+  const wreaths: Record<number, Tongue[]> = {};
 
   /** The tongues of a wreath, each with its own width, length and hook. Kept by number: the same from frame to frame */
   function wreath(k: number) {
@@ -183,7 +190,8 @@ const drawInferno = (() => {
       tongues(77, gap, t, TONES, -1);
       for (let i = 0; i < ink.length; i++) if (ink[i] === INSIDE) ink[i] = behind[i] || TONES[2];
     } else if (t > 0.05) tongues(55, 5 + 2 * Math.sin(t * 30), t, [CORE]);
-    canvas.getContext('2d').putImageData(sheet, 0, 0);
-    drawSprite(canvas, view.left, 0);
+    const image = canvas as HTMLCanvasElement; // prepare has made it
+    penOf(image).putImageData(sheet, 0, 0);
+    drawSprite(image, view.left, 0);
   };
 })();

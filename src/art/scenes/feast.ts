@@ -9,7 +9,8 @@ const Feast = (() => {
 
   // ----- The people: [x, feet, who, delay in the dance]. The ranger sits at 116, the fire burns at 194 -----
 
-  const CROWD = [
+  type Dancer = [x: number, feet: number, who: number, late: number];
+  const CROWD: Dancer[] = [
     [-150, 4, 3, 0.3],
     [-104, 6, 4, 0.8],
     [-62, 2, 0, 0.1],
@@ -26,15 +27,15 @@ const Feast = (() => {
     [434, 6, 5, 0.5],
     [478, 4, 3, 0.2],
   ];
-  const BARD = CROWD.find(([, , who]) => who === 2);
-  const CHILDREN = [
+  const BARD = CROWD.find(([, , who]) => who === 2) as Dancer; // the lute player is among them
+  const CHILDREN: Dancer[] = [
     [252, 50, 6, 0.15],
     [303, -34, 7, 0.6], // on top of the gold
   ];
   const BEAT = 560; // milliseconds: arms up, arms down
   const HOP = 5;
 
-  function dance([x, feet, who, late], floor: number, T: number) {
+  function dance([x, feet, who, late]: Dancer, floor: number, T: number) {
     const k = (T / BEAT + late * 2) % 2;
     const up = k < 1;
     const hop = up ? Math.round(HOP * Math.sin(k * Math.PI)) : 0;
@@ -60,7 +61,7 @@ const Feast = (() => {
       }
   }
 
-  const jewels = (p: Pen, list: (number | string[])[][]) => {
+  const jewels = (p: Pen, list: [x: number, y: number, size: number, ramp: Ramp][]) => {
     for (const [x, y, size, ramp] of list) Hoard.gem(p, x, y, size, ramp);
   };
 
@@ -160,19 +161,20 @@ const Feast = (() => {
     front: sheet(60, frontHeaps, -20),
     flags: sheet(50, garland, 0),
   };
-  const sheets = {};
-  const get = (name: string) => (sheets[name] ??= PAINTERS[name]());
+  type Painted = keyof typeof PAINTERS;
+  const sheets: Partial<Record<Painted, HTMLCanvasElement>> = {};
+  const get = (name: Painted) => (sheets[name] ??= PAINTERS[name]());
 
   /** Everything that takes time to paint, in pieces, for warm */
   const jobs = () => [
     () => void Camp.prepare(),
-    ...Object.keys(PAINTERS).map((name) => () => void get(name)),
+    ...(Object.keys(PAINTERS) as Painted[]).map((name) => () => void get(name)),
     ...VILLAGER_ART.flat().map((art) => () => void art()),
   ];
 
   function release() {
-    for (const name of Object.keys(sheets)) {
-      sheets[name].width = 0;
+    for (const name of Object.keys(sheets) as Painted[]) {
+      (sheets[name] as HTMLCanvasElement).width = 0;
       delete sheets[name];
     }
   }

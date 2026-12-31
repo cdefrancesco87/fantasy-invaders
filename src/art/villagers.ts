@@ -19,7 +19,19 @@ const HAIR_TONES = {
 /** The ranger's face, laughing */
 const LAUGH = [...FACE.slice(0, 6), 'SssssssssS', '.SsDMMDsS.', '..SsMMsS..'];
 
-const VILLAGERS = [
+interface Villager {
+  hair: keyof typeof HAIR_TONES;
+  cloth: keyof typeof VILLAGER_CLOTH;
+  hat?: 'straw' | 'cook' | 'feather' | 'scarf' | 'crown';
+  apron?: string;
+  beard?: boolean;
+  braids?: boolean;
+  dress?: boolean;
+  child?: boolean;
+  holds?: 'mug' | 'lute';
+}
+
+const VILLAGERS: readonly Villager[] = [
   { hair: 'red', cloth: 'linen', apron: TAN[2], beard: true, holds: 'mug' },
   { hair: 'black', cloth: 'blue', dress: true, apron: '#e8dcc0', braids: true },
   { hair: 'brown', cloth: 'violet', hat: 'feather', holds: 'lute' },
@@ -32,7 +44,7 @@ const VILLAGERS = [
 
 const CHILD_DROP = 8; // how much lower a child's head is
 
-function villagerHat(p: Pen, hat, y: (n: number) => number) {
+function villagerHat(p: Pen, hat: Villager['hat'], y: (n: number) => number) {
   if (hat === 'straw') {
     p.poly(`14 ${y(16)}L16 ${y(10)}L24 ${y(10)}L26 ${y(16)}`, VILLAGER_CLOTH.ochre, 0, false);
     p.line(15, y(14), 25, y(14), PAL.r);
@@ -89,7 +101,11 @@ function villagerLute(p: Pen, y: (n: number) => number, up: boolean) {
 }
 
 /** up: arms raised */
-function drawVillager(p: Pen, { hair, cloth, hat, apron, beard, braids, dress, child, holds }, up: boolean) {
+function drawVillager(
+  p: Pen,
+  { hair, cloth, hat, apron, beard, braids, dress, child, holds }: Villager,
+  up: boolean,
+) {
   const tones = VILLAGER_CLOTH[cloth];
   const [dark, mid, light] = HAIR_TONES[hair];
   const y = (n: number) => n + (child ? CHILD_DROP : 0);
