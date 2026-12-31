@@ -14,6 +14,7 @@ Wave shooter in pixel art, JavaScript with no libraries and no build (`index.htm
 - **Branch rules** (GitHub rulesets): `main` cannot be deleted or force-pushed, history stays linear, CI must pass (Claudio, as admin, pushes directly). `published` is written only by the Publish workflow.
 - Test first (`npm test`), then code; `npm run lint` must be clean (ESLint and Prettier, `tools/lint.mjs`; `npm run format` fixes the formatting). After touching drawings or bosses also `npm run play` (the whole game in a real Chrome, `tools/play.mjs`): the tests run only the rules. Run `npm install` once for the linters. Scripts load in the order of `index.html`.
 - Visual changes must be shown with GIF or video: `tools/capture.mjs` records the real game frame by frame. When a boss changes its look, run `tools/boss-gif.sh <boss>` for the README.
+- `CHANGELOG.md` (asked by Claudio, 2026-12-31): before publishing, add what changes for whoever plays.
 - New game ideas are proposed and agreed before they are written.
 
 ## Style
