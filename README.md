@@ -154,7 +154,7 @@ Take him apart piece by piece: each **arm** takes 24 hits, and losing one costs 
 </td>
 <td width="340" valign="top"><img src="images/bosses/gorm.gif" width="340" alt="Gorm, a golem of boulders bound by blue runes, assembles himself in the heart of the mountain and throws a boulder" /></td>
 </tr>
-<tr><th colspan="2"><br /><img src="images/bosses/name-mimeth.png" height="60" alt="Mimeth" /><br />⚜ <em>the Faceless</em> ⚜<br /><sub>VII · ⚔ wave 21 · ❤ 60 hits</sub><br /><br /></th></tr>
+<tr><th colspan="2"><br /><img src="images/bosses/name-mimeth.png" height="60" alt="Mimeth" /><br />⚜ <em>the Faceless</em> ⚜<br /><sub>VII · ⚔ wave 21 · ❤ 50 hits</sub><br /><br /></th></tr>
 <tr>
 <td width="340" valign="top"><img src="images/bosses/mimeth.gif" width="340" alt="Mimeth, a jester puppet on strings, bows in the cave of mirrors and starts wearing the forms of the other bosses" /></td>
 <td valign="top">
