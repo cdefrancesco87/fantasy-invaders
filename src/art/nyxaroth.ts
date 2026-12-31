@@ -20,6 +20,27 @@ const NYX_ART = (() => {
     gold: ['#7d4e16', '#cc942a', '#f6d460'],
     fire: ['#a02c08', '#e8641a', '#ffb12a', '#fff0a0'],
   };
+  interface WingShape {
+    elbow: number[];
+    wrist: number[];
+    tips: number[][];
+    end: number[];
+  }
+
+  /** How he stands in a drawing: what is open, lit, shut, broken or lost */
+  interface Stance {
+    open?: number;
+    look?: number;
+    lit?: number;
+    arms?: boolean;
+    shoulders?: boolean;
+    chest?: boolean;
+    helm?: boolean;
+    cracked?: boolean;
+    shut?: boolean;
+    lost?: number[];
+  }
+
   const CX = 130;
   /** Points written as '14 82, 25 77!': the mark makes one a corner in smooth outlines */
   const dots = (list: string) =>
@@ -32,11 +53,11 @@ const NYX_ART = (() => {
     a[0] + (b[0] - a[0]) * k,
     a[1] + (b[1] - a[1]) * k,
   ];
-  const quad = (a: number, c: number[], b: number[], n = 8) =>
+  const quad = (a: number[], c: number[], b: number[], n = 8) =>
     Array.from({ length: n + 1 }, (_, i) => between(between(a, c, i / n), between(c, b, i / n), i / n));
   /** Closed smooth outline; a point written with a third value stays a corner */
   function smooth(pts: number[][], n = 5) {
-    const out = [],
+    const out: number[][] = [],
       L = pts.length;
     pts.forEach((b, i) => {
       const c = pts[(i + 1) % L],
@@ -58,7 +79,7 @@ const NYX_ART = (() => {
     });
     return path(out);
   }
-  const twin = (half: number[][]): [number, number] => [
+  const twin = (half: number[][]): number[][] => [
     ...half,
     ...half
       .filter((q) => q[0] > 0.01)
@@ -74,7 +95,7 @@ const NYX_ART = (() => {
   ];
 
   /** Half a wing for each pose: elbow, wrist, the tips of the fingers and where the membrane ends on the flank */
-  const WINGS = {
+  const WINGS: Record<string, WingShape> = {
     folded: {
       elbow: [38, 78],
       wrist: [47, 34],
@@ -119,18 +140,18 @@ const NYX_ART = (() => {
       end: [24, 108],
     },
   };
-  function wing(p: Pen, w) {
-    const at = ([d, y]): [number, number] => [CX - d, y];
+  function wing(p: Pen, w: WingShape) {
+    const at = ([d, y]: number[]): [number, number] => [CX - d, y];
     const root = [17, 84],
       { elbow, wrist, tips, end } = w;
-    const bend = tips.map((t: number, i: number) => {
+    const bend = tips.map((t: number[], i: number) => {
       const m = between(wrist, t, 0.5);
       return [m[0] + [3, 7, 7, 4][i], m[1] - [9, 5, 1, -2][i]];
     });
-    const finger = tips.map((t: number, i: number) => quad(wrist, bend[i], t));
+    const finger: number[][][] = tips.map((t: number[], i: number) => quad(wrist, bend[i], t));
     finger.push([elbow, between(elbow, root, 0.6), root, end]);
     const ends = [...tips, end];
-    tips.forEach((tip, i: number) => {
+    tips.forEach((tip: number[], i: number) => {
       const next = ends[i + 1],
         m = between(tip, next, 0.5),
         hub = i === 3 ? elbow : wrist;
@@ -162,7 +183,7 @@ const NYX_ART = (() => {
         if (k < 6) p.line(at(f[k])[0], at(f[k])[1] - 1, at(f[k + 1])[0], at(f[k + 1])[1] - 1, HUE.hide[3]);
       }
     }
-    const arm = (a: number[], b, w1: number, w2: number, bulge: number) => {
+    const arm = (a: number[], b: number[], w1: number, w2: number, bulge: number) => {
       const [dx, dy] = [b[0] - a[0], b[1] - a[1]],
         l = Math.hypot(dx, dy),
         n = [-dy / l, dx / l];
@@ -183,26 +204,22 @@ const NYX_ART = (() => {
     arm(elbow, wrist, 4, 2.6, 1);
     p.poly(
       path(
-        (
-          [
-            [elbow[0] - 2, elbow[1] + 3],
-            [elbow[0] + 4, elbow[1] + 1],
-            [elbow[0] + 2, elbow[1] + 13],
-          ] as const
-        ).map(at),
+        [
+          [elbow[0] - 2, elbow[1] + 3],
+          [elbow[0] + 4, elbow[1] + 1],
+          [elbow[0] + 2, elbow[1] + 13],
+        ].map(at),
       ),
       HUE.horn,
     );
     p.poly(
       path(
-        (
-          [
-            [wrist[0] - 3, wrist[1] + 1],
-            [wrist[0] + 3, wrist[1] + 1],
-            [wrist[0] + 1, wrist[1] - 6],
-            [wrist[0] - 5, wrist[1] - 14],
-          ] as const
-        ).map(at),
+        [
+          [wrist[0] - 3, wrist[1] + 1],
+          [wrist[0] + 3, wrist[1] + 1],
+          [wrist[0] + 1, wrist[1] - 6],
+          [wrist[0] - 5, wrist[1] - 14],
+        ].map(at),
       ),
       HUE.horn,
     );
@@ -243,7 +260,7 @@ const NYX_ART = (() => {
   }
 
   /** The glow climbs in one go from the belly to the throat: rows light up between from and to */
-  function scutes(p: Pen, rows: number[][], lit, from: number, to: number) {
+  function scutes(p: Pen, rows: number[][], lit: number, from: number, to: number) {
     rows.forEach(([x, y, w, h], i) => {
       const ramp = lit > from + ((to - from) * i) / rows.length ? HUE.fire : HUE.belly;
       p.poly(
@@ -265,7 +282,7 @@ const NYX_ART = (() => {
       foot(p, 29, 143, 0.7);
     });
   }
-  function arms(p: Pen, o) {
+  function arms(p: Pen, o: Stance) {
     p.mirror(CX, (which) => {
       // the paw on the right is more bent: elbow out, foot lifted
       const bent = which < 0;
@@ -359,8 +376,8 @@ const NYX_ART = (() => {
       for (const y of [104, 111, 118]) p.line(CX - 23 + (y - 104) * 0.5, y, CX - 13, y + 4, HUE.hide[1]);
     });
   }
-  function chest(p: Pen, o) {
-    const rows = [];
+  function chest(p: Pen, o: Stance) {
+    const rows: number[][] = [];
     for (let i = 7; i >= 0; i--) rows.push([CX, 84 + i * 7, 11.5 - Math.abs(i - 1.5) * 0.9, 6]);
     scutes(p, rows, o.lit || 0, 0, 0.66);
     if (!o.chest) return;
@@ -442,7 +459,7 @@ const NYX_ART = (() => {
         edgeLine(p, l, '#0b0a12');
   }
 
-  function neck(p: Pen, o, hx: number, hy: number) {
+  function neck(p: Pen, o: Stance, hx: number, hy: number) {
     const c = [
       [CX, 90, 15],
       [CX + (hx - CX) * 0.2, 76, 12],
@@ -482,7 +499,7 @@ const NYX_ART = (() => {
     }
     scutes(p, rows, o.lit || 0, 0.6, 1); // the first is behind the chest
   }
-  function gorget(p: Pen, o, hx: number, hy: number) {
+  function gorget(p: Pen, o: Stance, hx: number, hy: number) {
     if (!o.chest) return;
     for (const [y, w] of dots('58 11, 66 13, 74 15.5')) {
       const x = hx + ((CX - hx) * (y - hy - 8)) / (82 - hy);
@@ -520,7 +537,7 @@ const NYX_ART = (() => {
     '..kkegggek',
     '....kkkkkk',
   ];
-  function head(p: Pen, x: number, y: number, o) {
+  function head(p: Pen, x: number, y: number, o: Stance) {
     const { open = 0, look = 0, lit = 0 } = o,
       n = x + look * 5,
       f = x + look * 2;
@@ -536,8 +553,8 @@ const NYX_ART = (() => {
         [25, -32, 1.6],
         [23, -39, 0.3],
       ];
-      const l = [],
-        r = [];
+      const l: number[][] = [],
+        r: number[][] = [];
       c.forEach(([a, b, w], i) => {
         const u = c[Math.max(0, i - 1)],
           v = c[Math.min(5, i + 1)],
@@ -870,8 +887,8 @@ const NYX_ART = (() => {
         132 + (end - 132) * v - (seated ? 5 : 2) * v * swing(v) ** 2,
       ];
     const c = [0, 0.17, 0.34, 0.5, 0.66, 0.82, 1].map((v) => [...at(v), 8 - 4.8 * v]),
-      L = [],
-      Q = [];
+      L: number[][] = [],
+      Q: number[][] = [];
     c.forEach(([x, y, r], i) => {
       const a = c[Math.max(0, i - 1)],
         b = c[Math.min(6, i + 1)],
@@ -965,17 +982,17 @@ const NYX_ART = (() => {
         p.line(x + l[i][0], l[i][1], x + b[0], b[1], S[0]);
       });
   }
-  const kept = new Map();
+  const kept = new Map<string, { image: Sprite; x: number; y: number }>();
 
   /** A piece painted once: w, h its size, (x, y) its corner relative to the axis; s shrinks it, for when he is far away */
-  function piece(key: string, [x, y, w, h], draw, s = 1) {
+  function piece(key: string, [x, y, w, h]: readonly number[], draw: Draw, s = 1) {
     const name = `${key}/${s}`;
     if (!kept.has(name)) {
       const [left, top] = [Math.floor(x * s), Math.floor(y * s)];
       const image = sculpt(Math.ceil(w * s), Math.ceil(h * s), draw, { s, ox: -left - CX * s, oy: -top });
       kept.set(name, { image, x: left, y: top });
     }
-    return kept.get(name);
+    return kept.get(name) as { image: Sprite; x: number; y: number }; // just painted
   }
 
   const wings = (pose: string, s: number) =>
@@ -1046,7 +1063,7 @@ const NYX_SHELLS = (() => {
     [178, 299, 15, 0.26, '#b488a8'],
     [140, 309, 12.5, -0.34, '#d08070'],
   ] as const;
-  const HOLLOW = [
+  const HOLLOW: Pt[] = [
     [-0.12, -1.86],
     [0.14, -1.6],
     [0.36, -1.7],

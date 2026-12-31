@@ -11,7 +11,7 @@ const Hoard = (() => {
   const AMETHYST = ['#3a1c60', '#7a44b8', '#d0a8f8'];
 
   /** Cut stone: lit facet, dark facet, outline */
-  function gem(p: Pen, x: number, y: number | string[], s: number | string[], ramp: number | string[]) {
+  function gem(p: Pen, x: number, y: number, s: number, ramp: Ramp) {
     PG(
       p,
       [
