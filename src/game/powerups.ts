@@ -4,7 +4,7 @@
 const POWER_TIME = 10;
 const TRIPLE_SPREAD = 55;
 const TRIPLE_POW = 0.5; // each of the three arrows wounds half as much (Claudio, 2026-12-31)
-const DROP_CHANCE = 0.012;
+const TRIPLE_CHANCE = 0.012;
 
 // Rune: magic shield
 const SHIELD_TIME = 8;
@@ -38,9 +38,33 @@ let bomb: Bomb | null = null;
 let flash = 0;
 let bonus: BonusRow[] = []; // rows [name, points] shown at the end of the wave
 
+/** The sheet of every kind of bonus. A fallen monster draws for them in this order */
+const POWER_UPS: Readonly<Record<PowerUpKind, PowerUpSheet>> = {
+  triple: {
+    chance: TRIPLE_CHANCE,
+    useful: () => power <= 0,
+    collect: () => {
+      power = POWER_TIME;
+    },
+  },
+  shield: {
+    chance: SHIELD_CHANCE,
+    useful: () => shield <= 0,
+    collect: () => {
+      shield = SHIELD_TIME;
+    },
+  },
+  walls: {
+    chance: WALLS_CHANCE,
+    useful: () => wallsWorn(),
+    offered: () => wallsWorn(), // a boss does not even draw it with the barricades whole
+    collect: () => buildWalls(),
+  },
+};
+const POWER_KINDS = Object.keys(POWER_UPS) as PowerUpKind[]; // the keys of the table above
+
 function drop(x: number, y: number, type: PowerUpKind = 'triple') {
-  const useless = type === 'triple' ? power > 0 : type === 'shield' ? shield > 0 : !wallsWorn();
-  if (useless || dropWait[type] > 0 || drops.some((d) => d.type === type)) return;
+  if (!POWER_UPS[type].useful() || dropWait[type] > 0 || drops.some((d) => d.type === type)) return;
   dropWait[type] = DROP_PAUSE;
   drops.push({ type, x: x - 9, t: 0, y, w: 18, h: 20 });
 }
@@ -55,14 +79,18 @@ function dropLane({ x, w }: Box) {
   return { middle: clamp(x, from[i] + sway, to[i] - sway), sway };
 }
 
-/** The barricades among the bonuses only if one needs rebuilding */
-const usefulDrops = (): PowerUpKind[] => ['triple', 'shield', ...(wallsWorn() ? ['walls' as const] : [])];
+/** The bonuses a boss may leave */
+const usefulDrops = () => POWER_KINDS.filter((kind) => POWER_UPS[kind].offered?.() ?? true);
+
+/** A fallen monster may leave a bonus */
+function lootFrom(x: number, y: number) {
+  const kind = POWER_KINDS.find((k) => Math.random() < POWER_UPS[k].chance);
+  if (kind) drop(x, y, kind);
+}
 
 function collect(d: PowerUp) {
   d.dead = true;
-  if (d.type === 'shield') shield = SHIELD_TIME;
-  else if (d.type === 'walls') buildWalls();
-  else power = POWER_TIME;
+  POWER_UPS[d.type].collect();
   boom(d.x + 9, d.y + 10, '#ffd23f');
   playSound(500, 0.45, 'square', 1500);
 }

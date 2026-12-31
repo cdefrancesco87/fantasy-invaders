@@ -24,6 +24,12 @@ let heartLuck = 1; // a single roll of the die per wave: if hearts are lost the 
 let heartWait = 0;
 let goldWait = 0;
 
+/** The sheet of every kind of passer */
+const PASSERS: Readonly<Record<PasserKind, PasserSheet>> = {
+  heart: { points: FOE_POINTS, move: (o, dt) => crossOver(o, dt), reward: (o) => freeHeart(o) },
+  gold: { points: GOLD_POINTS, move: (o, dt) => flutter(o, dt), reward: (o) => payGold(o) },
+};
+
 function resetPassers() {
   passers = [];
   notes = [];
@@ -41,8 +47,7 @@ function movePassers(dt: number) {
   for (const o of passers) {
     o.t += dt;
     o.hurt -= dt;
-    if (o.kind === 'gold') flutter(o, dt);
-    else crossOver(o, dt);
+    PASSERS[o.kind].move(o, dt);
   }
   passers = passers.filter((o) => !o.dead);
   moveNotes(dt);
@@ -100,13 +105,9 @@ function moveNotes(dt: number) {
 
 function hitPasser(shot: Shot, o: Passer) {
   shot.dead = true;
-  if (o.kind === 'gold') {
-    good(shot, GOLD_POINTS);
-    payGold(o);
-  } else {
-    good(shot, FOE_POINTS);
-    freeHeart(o);
-  }
+  const { points, reward } = PASSERS[o.kind];
+  good(shot, points);
+  reward(o);
 }
 
 function payGold(o: Passer) {
@@ -133,12 +134,8 @@ function gainHeart(x: number, y: number) {
 /** The explosive arrow frees the heart; for the beetle it counts as one arrow on target */
 function blastPassers(near: Near) {
   for (const o of passers.filter((p) => !p.dead && near(p))) {
-    if (o.kind === 'heart') {
-      score += FOE_POINTS * mult();
-      freeHeart(o);
-    } else {
-      score += GOLD_POINTS * mult();
-      payGold(o);
-    }
+    const { points, reward } = PASSERS[o.kind];
+    score += points * mult();
+    reward(o);
   }
 }

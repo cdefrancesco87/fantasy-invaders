@@ -243,9 +243,7 @@ function hitFoe(shot: Shot, group: (Target & { kind?: string })[], index: number
   const [f] = group.splice(index, 1);
   shot.dead = true;
   good(shot, FOE_POINTS);
-  if (Math.random() < DROP_CHANCE) drop(f.x + 11, f.y);
-  else if (Math.random() < SHIELD_CHANCE) drop(f.x + 11, f.y, 'shield');
-  else if (Math.random() < WALLS_CHANCE) drop(f.x + 11, f.y, 'walls');
+  lootFrom(f.x + 11, f.y);
   horde().onFall?.(f);
   boom(f.x + 11, f.y + 11, '#ffd23f');
   playSound(220, 0.12, 'square', 60);
