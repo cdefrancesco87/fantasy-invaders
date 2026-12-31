@@ -142,7 +142,6 @@ function takeShape(shape: MimethShape) {
 
 function moveMimeth(dt: number, was: number) {
   quake -= dt;
-  if (boss.act === 'dying') return unravel(was);
   if (playPose(MIMIC_ENTRANCE, dt, was)) return;
   boss.dodgeWait -= dt;
   boss.spin += (dt * Math.PI * 2) / SHIELD_TURN;
@@ -484,32 +483,23 @@ function stoneHand(side: number) {
 
 // ----- Finale -----
 
-function startUnravel() {
-  dropMoves();
-  Object.assign(boss, { hp: 0, form: '', webs: [], slashes: [], row: null, boulders: [] });
-  takeShape('doll');
-  act('dying');
-  fireballs = [];
-  shots = [];
-  bomb = null;
-  drops = [];
-  flash = 0.35;
-  playSound(300, UNRAVEL.frenzy, 'sawtooth', 1400);
-}
-
-function unravel(was: number) {
-  if (passes(was, UNRAVEL.snap)) {
-    flash = 0.15;
-    playSound(1500, 0.4, 'square', 120);
-  }
-  if (passes(was, UNRAVEL.heap)) {
-    flash = 0.3;
-    for (const dx of [-24, 0, 24]) boom(bossCenter() + dx, LEDGE_FEET - 12, '#e9e4ee');
-    playSound(220, 0.5, 'square', 45);
-  }
-  if (boss.clock < UNRAVEL.end) return;
-  killBoss(true);
-}
+const UNRAVEL_CUES: BossFinale['cues'] = [
+  [
+    UNRAVEL.snap,
+    () => {
+      flash = 0.15;
+      playSound(1500, 0.4, 'square', 120);
+    },
+  ],
+  [
+    UNRAVEL.heap,
+    () => {
+      flash = 0.3;
+      for (const dx of [-24, 0, 24]) boom(bossCenter() + dx, LEDGE_FEET - 12, '#e9e4ee');
+      playSound(220, 0.5, 'square', 45);
+    },
+  ],
+];
 
 // ----- The sheet -----
 
@@ -543,5 +533,18 @@ const mimethBoss: BossSheet = {
   },
   onHit: mimethHit,
   unshielded: cutStrings,
-  defeat: startUnravel,
+  finale: {
+    times: UNRAVEL,
+    cues: UNRAVEL_CUES,
+    shatter() {
+      dropMoves();
+      takeShape('doll');
+    },
+    clear: () => ({ form: '', webs: [], slashes: [], row: null, boulders: [] }),
+    blow() {
+      flash = 0.35;
+      playSound(300, UNRAVEL.frenzy, 'sawtooth', 1400);
+    },
+    veil: 0.35,
+  },
 };

@@ -675,7 +675,7 @@ function drawNyxFight() {
 
 /** The eggs that opened, with a hollow in the shell; those about to open flash */
 function drawShells() {
-  const b = boss || fallen?.last;
+  const b = boss || fallen;
   if (!b) return;
   CLUTCH.forEach((egg, i) => {
     if (i < b.hatched) drawSprite(NYX_SHELLS[i](), NYX_SHELLS.x, NYX_SHELLS.y);

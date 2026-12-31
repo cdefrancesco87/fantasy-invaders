@@ -10,7 +10,7 @@ function draw() {
   if (boss && quake > 0 && state === 'play')
     g.translate(Math.round(Math.sin(T / 11) * 2), Math.round(Math.cos(T / 17) * 1.5));
   const scene = currentScene();
-  const lord = boss || fallen?.last;
+  const lord = boss || fallen;
   const lair: Partial<BossView> = lord ? BOSS_VIEWS[lord.tier] : {};
   drawBackdrop(scene, Boolean(lair.still?.(lord)));
   lair.sky?.(lord);
@@ -27,7 +27,7 @@ function draw() {
   zone.over?.();
   for (const who of [...foes, ...strays]) drawStuck(who);
   if (boss) drawBossFight();
-  else if (fallen?.last) drawFinale(fallen.last, clearTime);
+  else if (fallen) drawFinale(fallen, clearTime);
   for (const imp of imps) {
     drawSprite(FOE_ART[IMP_LOOKS[imp.kind]][Math.floor(T / 180) % 2], imp.x - 4, imp.y - 3);
     drawStuck(imp);
@@ -194,7 +194,7 @@ function drawDaze(cx: number, y: number) {
 const bossView = () => BOSS_VIEWS[boss.tier];
 
 function drawBossFight() {
-  if (isDying() && hasFinale()) return drawFinale(boss);
+  if (isDying()) return drawFinale(boss);
   bossView().fight();
 }
 

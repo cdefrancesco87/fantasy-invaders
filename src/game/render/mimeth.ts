@@ -64,7 +64,6 @@ function drawMimethFight() {
   const feet = LEDGE_FEET + jolt;
   const lowered = (from: number, time: number) => -HOIST_RISE * (1 - easeOut((clock - from) / time));
   const raised = () => -HOIST_RISE * Math.min(1, clock / HOIST_TIME) ** 2;
-  if (pose === 'dying') return drawUnravel(cx);
   if (pose === 'strings') {
     for (const dx of [-27, -12, 12, 27]) drawString(cx + dx, 78 * (clock / STRINGS_TIME), cx);
     return;
@@ -173,10 +172,8 @@ function drawFlyingShards(cx: number, cy: number, t: number, count: number) {
 }
 
 /** It goes mad from one form to another, the strings snap, it falls to pieces; only now can its name be read */
-function drawUnravel(cx: number) {
-  const { clock } = boss;
-  const { frenzy, snap, heap } = UNRAVEL;
-  cover(`rgba(3,2,8,${Math.min(0.35, clock)})`);
+function drawUnravel(b: Boss, clock: number, { frenzy, snap, heap, end }: FinaleTimes) {
+  const cx = b.x + b.w / 2;
   if (clock < frenzy) {
     const form = PARADE[Math.floor(clock / FRENZY_STEP) % PARADE.length];
     return showForm(form, FORM_REST[form], cx + Math.sin(clock * 50) * 2);
@@ -190,7 +187,7 @@ function drawUnravel(cx: number) {
   }
   drawMimeth('dead', cx, LEDGE_FEET);
   if (clock - heap < 0.9) drawFlyingShards(cx, 95, clock - heap, 14);
-  if (clock - heap > 0.6) {
+  if (clock - heap > 0.6 && clock < end) {
     const name = tr('bosses')[MIMETH];
     text(name, 190, fitSize(name, 22, W - 30), '#ffd23f');
   }
@@ -218,5 +215,5 @@ const mimethView: BossView = {
     if (boss.row) drawSouls();
     drawBoulders();
   },
-  finale: (b) => drawMimeth('dead', b.x + b.w / 2, LEDGE_FEET),
+  finale: drawUnravel,
 };

@@ -20,12 +20,6 @@ interface Particle extends Point {
 /** A row of the summary: name and points */
 type BonusRow = [name: string, points: string];
 
-/** The boss just defeated; last: him at the end of his finale, to draw what is left */
-interface Fallen {
-  readonly tier: number;
-  readonly last: Boss | null;
-}
-
 /** What a saved game holds */
 interface Progress {
   wave: number;

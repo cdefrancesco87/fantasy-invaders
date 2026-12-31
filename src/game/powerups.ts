@@ -147,12 +147,12 @@ function explode() {
 /** At half health the boss drops a bonus. */
 function damageBoss(damage: number) {
   if (untouchable()) return;
-  const { beforeHit, onHit, defeat } = bossCard();
+  const { beforeHit, onHit } = bossCard();
   beforeHit?.();
   const wasStrong = boss.hp > boss.max / 2;
   boss.hp -= damage;
   boss.hurt = 0.14;
-  if (boss.hp <= 0) return (defeat || startFinale)();
+  if (boss.hp <= 0) return startFinale();
   onHit?.(damage);
   if (wasStrong && boss.hp <= boss.max / 2) {
     drop(boss.x + boss.w / 2, boss.y + boss.h, pick(usefulDrops()));
@@ -171,23 +171,19 @@ function healAfterBoss() {
   lives = healed;
 }
 
-/** quiet: the finale has already played, so no blast */
-function killBoss(quiet = false) {
+/** The finale has already played: no blast */
+function killBoss() {
   score += 500 * mult();
   const h = lives * HEART_POINTS;
   score += h;
   bonus.push([tr('hearts', lives), `+${h}`]);
   healAfterBoss();
-  if (!quiet) {
-    boom(boss.x + boss.w / 2, boss.y + boss.h / 2, '#ffd23f');
-    boom(boss.x + boss.w / 2, boss.y + boss.h / 2, '#fff');
-  }
   fireballs = [];
   for (const imp of imps) boom(imp.x + 11, imp.y + 11, '#ffd23f');
   imps = [];
-  fallen = { tier: boss.tier, last: quiet ? boss : null };
+  fallen = boss;
   boss = NO_BOSS;
   passers = [];
-  flash = quiet ? 0 : 0.35;
+  flash = 0;
   playSound(400, 0.7, 'sawtooth', 1600);
 }

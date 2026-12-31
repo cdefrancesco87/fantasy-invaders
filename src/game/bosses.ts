@@ -58,7 +58,7 @@ function enterBoss() {
 }
 
 function moveBoss(dt: number) {
-  if (isDying() && hasFinale()) return moveFinale(dt);
+  if (isDying()) return moveFinale(dt);
   const was = boss.clock;
   boss.hurt -= dt;
   boss.clock += dt;

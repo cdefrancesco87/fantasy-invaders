@@ -6,7 +6,7 @@ const FIREWORKS = ['#ffd23f', '#ff5a64', '#3fe08a', '#8fe3ff', '#fff'];
 let clearTime = 0; // how long the break has lasted
 let leaving = 0; // fade toward the next wave: 0 until the confirmation comes
 let fade = 0;
-let fallen: Fallen | null = null; // the boss just defeated
+let fallen: Boss | null = null; // the boss just defeated, as it is at the end of its finale: what is left is still drawn
 let shown = 0; // bonus rows already shown
 
 function waveClear() {

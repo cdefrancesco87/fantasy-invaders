@@ -214,13 +214,11 @@ function drawGraveScene() {
 }
 
 /** The skull remains: it lights up again, calls the vortices, then everything goes out and it falls */
-function drawLastBreath() {
-  const { clock } = boss;
-  const { gather, flare, fizzle, fall } = DEATH;
-  cover(`rgba(3,2,8,${Math.min(0.45, clock)})`);
+function drawLastBreath(b: Boss, clock: number, { gather, flare, fizzle, fall, end }: FinaleTimes) {
   const glide = Math.min(1, clock / gather);
   const ease = glide * glide * (3 - 2 * glide);
-  const { x: fx, y: fy } = boss.fallFrom;
+  const { x: fx } = b.fallFrom;
+  const fy = b.fallFrom.y - b.h - 8;
   const x = fx + (W / 2 - fx) * ease;
   const drop = Math.min(1, Math.max(0, clock - fall) / 0.35);
   const y = fy + (DEATH_FLOAT - fy) * ease + (LEDGE_FEET - 12 - DEATH_FLOAT) * drop * drop;
@@ -242,7 +240,7 @@ function drawLastBreath() {
   }
   if (drop === 1) {
     // a little heap of bones that fades
-    g.globalAlpha = clamp((DEATH.dust - clock) / 0.4, 0, 1);
+    g.globalAlpha = clamp((end - clock) / 0.4, 0, 1);
     for (const [dx, w, h] of [
       [-9, 5, 2],
       [-4, 4, 4],
@@ -275,7 +273,6 @@ const morvaneView: BossView = {
   floor: drawVise,
   fight() {
     if (NECRO_ENTRANCE[boss.act]) return drawGraveScene();
-    if (isDying()) return drawLastBreath();
     drawArchers();
     if (absent()) drawReturnFlame();
     else {
@@ -290,4 +287,5 @@ const morvaneView: BossView = {
   air() {
     if (boss.row) drawSouls();
   },
+  finale: drawLastBreath,
 };

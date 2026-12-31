@@ -6,13 +6,12 @@ const span = (t: number, from: number, to: number) => clamp((t - from) / (to - f
 
 /** after: seconds of summary already passed; the darkness thins out */
 function drawFinale(b: Boss, after = 0) {
-  // without a finale of its own there are no moments to read
-  const { times = {} as FinaleTimes } = BOSSES[b.tier].finale ?? {};
+  const { times, veil: dark = 0.38 } = BOSSES[b.tier].finale;
   const { dawn = 1e9, day = 1e9 } = times; // it lifts with the dawn, if there is one
   const veil =
-    Math.min(0.38, b.clock) * (1 - span(after, 0, 0.5)) * (dawn > b.clock ? 1 : 1 - span(b.clock, dawn, day));
+    Math.min(dark, b.clock) * (1 - span(after, 0, 0.5)) * (dawn > b.clock ? 1 : 1 - span(b.clock, dawn, day));
   if (veil > 0) cover(`rgba(3,2,8,${veil})`);
-  BOSS_VIEWS[b.tier].finale?.(b, b.clock, times);
+  BOSS_VIEWS[b.tier].finale(b, b.clock, times);
 }
 
 /** Puffs of dust spreading on the ground; k from 0 to 1 */

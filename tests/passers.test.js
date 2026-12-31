@@ -130,7 +130,7 @@ test('with the bosses only the fairy passes, once the duel has begun, and the fi
       'while (entering()) { hurtTimer = 9; update(1 / 60); } for (let i = 0; i < 300; i++) movePassers(1 / 60)',
     );
     assert.equal(run('passers.map((o) => o.kind).join()'), 'heart', `wave ${n}`);
-    run('hasFinale() ? startFinale() : killBoss()');
+    run('startFinale()');
     assert.equal(run('passers.length'), 0, `wave ${n}: finale`);
   }
 });

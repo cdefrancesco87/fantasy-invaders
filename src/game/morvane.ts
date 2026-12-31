@@ -86,7 +86,7 @@ const VISE_MOST = 3;
 const VISE_EVERY = 0.6;
 
 // Finale: everything freezes, the skull tries to recover and fails
-const DEATH = { gather: 0.9, flare: 3.1, fizzle: 4, fall: 4.7, dust: 5.6 };
+const DEATH = { gather: 0.9, flare: 3.1, fizzle: 4, fall: 4.7, end: 5.6 };
 const DEATH_FLOAT = 84; // the height of the skull, above the ledge
 
 /** Weight of each move by health left: flames skull flames, souls wall, vise vice */
@@ -125,7 +125,6 @@ function enterMorvane() {
 }
 
 function moveMorvane(dt: number, was: number) {
-  if (isDying()) return fadeAway(was);
   if (playPose(NECRO_ENTRANCE, dt, was)) return;
   moveSkulls(dt);
   if (playPose(NECRO_REVEAL, dt, was)) return;
@@ -530,41 +529,21 @@ function blastBones(near: Near) {
 
 // ----- Finale -----
 
-function startDying() {
-  for (const skull of [...boss.skulls]) breakSkull(skull);
-  crumbleArchers();
-  if (boss.row) for (const { i } of boss.row.souls) boom((i + 0.5) * SOUL_W, boss.row.y + 10, '#7be030');
-  Object.assign(boss, {
-    hp: 0,
-    row: null,
-    vise: null,
-    spits: [],
-    fallFrom: { x: bossCenter(), y: boss.y - 8 },
-  });
-  act('dying');
-  fireballs = [];
-  shots = [];
-  bomb = null;
-  drops = [];
-  flash = 0.35;
-  boom(bossCenter(), boss.y + boss.h / 2, '#fff');
-  playSound(400, 0.8, 'sawtooth', 40);
-}
+const breakSkulls = () => [...boss.skulls].forEach(breakSkull);
 
-/** Aura and vortices rise, flicker and go out; then the skull falls and crumbles */
-function fadeAway(was: number) {
-  if (passes(was, DEATH.gather)) playSound(60, DEATH.flare - DEATH.gather, 'sawtooth', 700);
-  if (passes(was, DEATH.flare)) playSound(600, DEATH.fizzle - DEATH.flare, 'triangle', 50);
-  if (passes(was, DEATH.fall + 0.35)) {
-    boom(W / 2, LEDGE_FEET - 6, '#e8e0c8');
-    playSound(200, 0.25, 'square', 50);
-  }
-  if (boss.clock < DEATH.dust) return;
-  boss.x = (W - boss.w) / 2;
-  boss.y = LEDGE_FEET - boss.h;
-  killBoss();
-  flash = 0; // it went out in silence: no flash
-}
+/** Aura and vortices rise, flicker and go out; then the skull falls and crumbles in a burst of gold */
+const DEATH_CUES: BossFinale['cues'] = [
+  [DEATH.gather, () => playSound(60, DEATH.flare - DEATH.gather, 'sawtooth', 700)],
+  [DEATH.flare, () => playSound(600, DEATH.fizzle - DEATH.flare, 'triangle', 50)],
+  [
+    DEATH.fall + 0.35,
+    () => {
+      boom(W / 2, LEDGE_FEET - 6, '#e8e0c8');
+      playSound(200, 0.25, 'square', 50);
+    },
+  ],
+  [DEATH.end, () => ['#ffd23f', '#fff'].forEach((color) => boom(W / 2, LEDGE_FEET - boss.h / 2, color))],
+];
 
 // ----- The sheet -----
 
@@ -586,5 +565,20 @@ const morvaneBoss: BossSheet = {
   arrowStops: [hitBones],
   bombStops: [boneAt],
   blast: blastBones,
-  defeat: startDying,
+  finale: {
+    times: DEATH,
+    cues: DEATH_CUES,
+    shatter() {
+      breakSkulls();
+      crumbleArchers();
+      if (boss.row) for (const { i } of boss.row.souls) boom((i + 0.5) * SOUL_W, boss.row.y + 10, '#7be030');
+    },
+    clear: () => ({ row: null, vise: null, spits: [] }),
+    blow() {
+      flash = 0.35;
+      boom(bossCenter(), boss.y + boss.h / 2, '#fff');
+      playSound(400, 0.8, 'sawtooth', 40);
+    },
+    veil: 0.45,
+  },
 };

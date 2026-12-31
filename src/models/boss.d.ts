@@ -500,8 +500,14 @@ type FinaleTimes = Readonly<Record<string, number>> & { readonly end: number };
 interface BossFinale {
   readonly times: FinaleTimes;
   readonly cues: readonly (readonly [at: number, play: () => void])[];
+  /** What it breaks by itself, before the field is emptied */
+  shatter?(): void;
   scatter?(): Burst[];
   clear(): Partial<Boss>;
+  /** Flash and sound of the last hit, for whoever does not have the usual ones */
+  blow?(): void;
+  /** How dark the field becomes, from 0 to 1 */
+  readonly veil?: number;
 }
 
 /** The rules of a boss. What the entries do is explained in js/game/roster.js */
@@ -528,9 +534,8 @@ interface BossSheet {
   blastHit?(near: Near, box: Box): void;
   beforeHit?(): void;
   onHit?(hits: number): void;
-  /** Its defeat scene; whoever has none has its own defeat */
-  readonly finale?: BossFinale;
-  defeat?(): void;
+  /** Its defeat scene */
+  readonly finale: BossFinale;
   // Only for the moves Mimeth copies
   choose?(): BossMove;
   dodgeChance?(): number;
@@ -551,8 +556,7 @@ interface BossView {
   announce?(): void;
   hud?(blink: number): void;
   readonly comboY?: number;
-  /** Only whoever has a finale in the rules */
-  finale?(boss: Boss, t: number, at: FinaleTimes): void;
+  finale(boss: Boss, t: number, at: FinaleTimes): void;
   still?(boss: Boss): boolean;
   stone?(): Record<string, HTMLCanvasElement>;
 }
