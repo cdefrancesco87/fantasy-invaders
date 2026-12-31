@@ -86,6 +86,7 @@ const GRAIN_TIME = 0.45; // how long a loose grain can be seen
 
 /** t: seconds since the blow; spot(shard, v): where a shard is v seconds after it came off; dust: the tones of the loose grains */
 function drawShards({ shards, grain }, t, spot, dust) {
+  pixelSheet.open();
   for (const shard of shards) {
     const v = t - shard.wait;
     const turn = v < 0 ? 0 : Math.floor(v * shard.spin * 2) % 4;
@@ -95,7 +96,13 @@ function drawShards({ shards, grain }, t, spot, dust) {
       const [a, b] = turn === 0 ? [dx, dy] : turn === 1 ? [-dy, dx] : turn === 2 ? [-dx, -dy] : [dy, -dx];
       if (v < off) {
         if (y + b < H - 28)
-          box(t < 0.06 ? '#eef2ff' : color, Math.round(x + a), Math.round(y + b), grain, grain);
+          pixelSheet.fill(
+            Math.round(x + a),
+            Math.round(y + b),
+            grain,
+            grain,
+            pack(t < 0.06 ? '#eef2ff' : color),
+          );
         continue;
       }
       const loose = v - off;
@@ -103,13 +110,14 @@ function drawShards({ shards, grain }, t, spot, dust) {
       const [gx, gy] = spot(shard, off);
       const fall = gy + b + 30 * loose + 170 * loose * loose;
       if (fall < H - 28)
-        box(
-          dust[Math.floor((luck / 0.55) * dust.length)],
+        pixelSheet.fill(
           Math.round(gx + a + drift * loose),
           Math.round(fall),
           1,
           1,
+          pack(dust[Math.floor((luck / 0.55) * dust.length)]),
         );
     }
   }
+  pixelSheet.show();
 }

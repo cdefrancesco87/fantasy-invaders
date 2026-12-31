@@ -24,6 +24,7 @@ const view = { left: 0, right: W, width: W, height: H, sill: 0 };
 let tall = false; // the screen being shown can fill the screen in height too
 const MAX_HEIGHT = 800;
 let pixels = 3; // canvas pixels per game unit: as many as the screen needs, 2 or 3
+let maxPixels = 3; // lowered by js/core/pace.js where the device cannot keep up
 const MAX_WIDTH = 1400;
 const BUTTONS_WIDTH = 200; // margin, in screen pixels, needed to put the buttons at the sides
 
@@ -42,7 +43,7 @@ function fit() {
   view.width = view.right - view.left;
   const scale = side > 0 ? area.height / shown : Math.min(area.width / W, area.height / H);
   view.height = tall ? clamp(Math.floor(area.height / scale), H, MAX_HEIGHT) : H;
-  pixels = clamp(Math.ceil(scale * devicePixelRatio), 2, 3);
+  pixels = Math.min(maxPixels, clamp(Math.ceil(scale * devicePixelRatio), 2, 3));
   const height = view.height + view.sill * 2;
   if (canvas.width !== view.width * pixels || canvas.height !== height * pixels) {
     canvas.width = view.width * pixels;

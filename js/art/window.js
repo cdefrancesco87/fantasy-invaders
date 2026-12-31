@@ -51,6 +51,7 @@ function drawQuarter(side) {
 }
 
 let windowArt = null;
+let edges = null; // first and last row of the field
 
 function paintWindow() {
   const [w, h, side] = [view.width, H + SILL * 2, -view.left];
@@ -70,10 +71,16 @@ function paintWindow() {
 function drawWindow() {
   if (!view.sill) return;
   startFrame();
-  // the scene ends where the field does: its edges carry on up to those of the screen
+  // the scene ends where the field does: its edges carry on up to those of the screen. They go through a canvas of their
+  // own, two rows tall: drawn straight onto itself, the big one would be copied whole, twice at every frame
   const [wide, strip] = [canvas.width, SILL * pixels];
-  g.drawImage(canvas, 0, strip, wide, 1, view.left, -SILL, view.width, SILL);
-  g.drawImage(canvas, 0, canvas.height - strip - 1, wide, 1, view.left, H, view.width, SILL);
+  edges ??= document.createElement('canvas');
+  if (edges.width !== wide) Object.assign(edges, { width: wide, height: 2 });
+  const pen = edges.getContext('2d');
+  pen.drawImage(canvas, 0, strip, wide, 1, 0, 0, wide, 1);
+  pen.drawImage(canvas, 0, canvas.height - strip - 1, wide, 1, 0, 1, wide, 1);
+  g.drawImage(edges, 0, 0, wide, 1, view.left, -SILL, view.width, SILL);
+  g.drawImage(edges, 0, 1, wide, 1, view.left, H, view.width, SILL);
   const side = -view.left - POST;
   for (const x of [view.left, W + POST]) box(SIDE_SHADE, x, -SILL, side, H + SILL * 2);
   if (windowArt?.width !== view.width) windowArt = paintWindow();

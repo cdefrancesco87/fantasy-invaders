@@ -72,9 +72,3 @@ function keepScenes(wave) {
     if (!needed) scene.release();
   });
 }
-
-/** The scene is already as wide as the widest screen. still: no animated parts */
-function drawBackdrop(scene, still = false) {
-  drawSprite(scene.image(), SceneKit.X0, 0);
-  if (!still) scene.live(Date.now());
-}

@@ -695,8 +695,12 @@ const SceneKit = (() => {
       ]);
   }
 
+  /** Whoever moves at x, reaching that far to each side, is not on this screen: nothing to draw */
+  const outOfView = (x, reach) => x + reach < view.left - 30 || x - reach > view.right + 30;
+
   /** A tongue of fire: drop-shaped, with the whipping tip, in three tones and the dark edge */
   function flame(T, x, base, w, h, seed) {
+    if (outOfView(x, w * 3 + 4)) return;
     const tall = Math.round(h * (0.82 + 0.18 * Math.sin(T / 130 + seed * 3)));
     for (const [col, kw, kh, grow] of [
       ['#5a1410', 1, 1, 1],
@@ -885,6 +889,7 @@ const SceneKit = (() => {
   }
 
   return {
+    outOfView,
     WIDE,
     X0,
     X1,

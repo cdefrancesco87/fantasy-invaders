@@ -1380,7 +1380,9 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   function craterLive(T) {
-    if (lavaMask) {
+    if (lavaMask && g.through)
+      g.through(lavaMask, X0, LAVA_TOP, () => boilingLava(T)); // the pen of js/art/plate.js
+    else if (lavaMask) {
       const main = g,
         strip = lavaStrip();
       g = strip.getContext('2d');

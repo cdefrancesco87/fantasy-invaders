@@ -42,7 +42,7 @@ function loadScenes() {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/src="(js\/[^"]+)"/g)].map((m) => m[1]);
   const wanted = scripts.filter((file) =>
-    /core\/(pixel-art|sculpt)|art\/(scenes|backgrounds|monsters|knights|ranger|villagers)|game\/render/.test(
+    /core\/(pixel-art|sculpt)|art\/(scenes|backgrounds|plate|monsters|knights|ranger|villagers)|game\/render/.test(
       file,
     ),
   );

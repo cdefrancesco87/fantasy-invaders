@@ -38,23 +38,41 @@ const drawInferno = (() => {
     ink = new Uint32Array(sheet.data.buffer);
   }
 
+  // Where the sides of the polygon being filled cross each row, from left to right
+  const CROSSINGS = 64;
+  const cuts = new Float64Array(H * CROSSINGS);
+  const crossed = new Uint8Array(H); // how many, row by row
+
+  function cross(y, x) {
+    const row = y * CROSSINGS;
+    let i = crossed[y];
+    if (i === CROSSINGS) return;
+    for (; i > 0 && cuts[row + i - 1] > x; i--) cuts[row + i] = cuts[row + i - 1];
+    cuts[row + i] = x;
+    crossed[y]++;
+  }
+
   /** Fills a polygon with one tone, row by row */
   function fill(pts, tone) {
-    const cuts = [];
+    let [first, last] = [H, -1];
     pts.forEach((from, i) => {
       const next = pts[(i + 1) % pts.length];
       const [a, b] = from[1] < next[1] ? [from, next] : [next, from];
       const slope = (b[0] - a[0]) / (b[1] - a[1]);
       for (let y = Math.max(0, Math.ceil(a[1] - 0.5)); y < H && y + 0.5 < b[1]; y++)
-        (cuts[y] ??= []).push(a[0] + (y + 0.5 - a[1]) * slope);
+        cross(y, a[0] + (y + 0.5 - a[1]) * slope);
+      first = Math.min(first, Math.max(0, Math.ceil(a[1] - 0.5)));
+      last = Math.max(last, Math.min(H - 1, Math.ceil(b[1])));
     });
-    cuts.forEach((row, y) => {
-      row.sort((a, b) => a - b);
-      for (let i = 0; i + 1 < row.length; i += 2) {
-        const [left, right] = [clamp(Math.round(row[i]), 0, wide), clamp(Math.round(row[i + 1]), 0, wide)];
+    for (let y = first; y <= last; y++) {
+      const row = y * CROSSINGS;
+      for (let i = 0; i + 1 < crossed[y]; i += 2) {
+        const left = clamp(Math.round(cuts[row + i]), 0, wide);
+        const right = clamp(Math.round(cuts[row + i + 1]), 0, wide);
         if (right > left) ink.fill(tone, y * wide + left, y * wide + right);
       }
-    });
+      crossed[y] = 0;
+    }
   }
 
   const wreaths = {};

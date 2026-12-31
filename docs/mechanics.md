@@ -59,6 +59,10 @@ One scene per wave, three per boss: two on the way and the lair. Approved by Cla
 - **Boss voices:** computed in advance in small steps, together with the sprites (`sounds` in the drawing sheet, `CHIP_SOUNDS` in `js/core/audio.js`).
 - **Window (asked by Claudio, 2026-12-27):** on wide screens the field is seen through a slender window of ebony between two threads of gold (`js/art/window.js`, look chosen by Claudio), the same in every scene: a frame 8 wide just outside the field, the scene at the sides in the shade. The game is drawn about 4% smaller to make room. Not on phones held upright, nor on the title screen. It does not shake with the scene.
 - **Canvas:** 2 or 3 pixels per game unit, depending on how many the screen shows (`fit` in `js/core/screen.js`).
+- **Slow devices (Claudio, 2026-12-31):** the sharpness comes down by itself (`js/core/pace.js`). It looks at the time between pictures during play: over 22 ms it goes from 3 to 2 pixels per unit, over 36 ms (the game in slow motion) down to 1. A cut that saves less than a tenth of the time is undone and tried again at the next wave, three times at most.
+- **Moving backdrops:** those made of more than 500 rectangles (Kaelen's smoke, Vessara's lair) are written into memory by `RectPen` (`js/art/plate.js`) and shown with one drawing; on a slow device they are renewed less often, never less than about 5 times a second. They must use only flat hex colours, rectangles and whole drawings, or they are drawn the slow way. What is off the screen is skipped (`outOfView` in `js/art/scenes/kit.js`).
+- **Loose dots and rows:** what is made of hundreds of them at every frame (shards of armour, the breath of the dragons) goes through `pixelSheet` (`js/core/sheet.js`).
+- **Never draw the game's canvas onto itself:** the browser copies it whole. The window's edges go through a small canvas (`js/art/window.js`).
 - **Every frame:** no repainting and no per-object text building: what does not change is painted once and reused (like `barrierArt`).
 - **Time:** anything that fades or accumulates is computed with `dt`, never per frame: screens run from 30 to 120 Hz and beyond.
 

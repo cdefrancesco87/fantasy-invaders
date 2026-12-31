@@ -2,6 +2,7 @@
 
 const ROAD_TO_KAELEN = (() => {
   const {
+    outOfView,
     disc,
     layer,
     PG,
@@ -132,8 +133,16 @@ const ROAD_TO_KAELEN = (() => {
     }, '#0b0910');
   }
 
+  // from the foot, lit by the fire, upward
+  const SMOKE = [
+    ['#5e2620', '#8a3a22', '#c05a22'],
+    ['#43262a', '#5c3230', '#7c4636'],
+    ['#2f2833', '#443b47', '#5e525c'],
+  ];
+
   /** The cartoon smoke column: wide, smooth, with soft curves, from the pyre up to the top of the sky */
   function column(T, x, y0, sc, seed) {
+    if (outOfView(x, 40 + 24 * sc)) return;
     const rows = [];
     for (let y = y0; y >= -3; y--) {
       const h = (y0 - y) / (y0 + 3),
@@ -141,12 +150,7 @@ const ROAD_TO_KAELEN = (() => {
         w = (6 + 15 * h ** 0.65) * sc * Math.sqrt(1 - Math.max(0, (y - y0 + 7) / 8) ** 2);
       rows.push({ y, h, a: Math.round(cx - w), b: Math.round(cx + w) });
     }
-    const tones = (h) =>
-      h < 0.05
-        ? ['#5e2620', '#8a3a22', '#c05a22']
-        : h < 0.11
-          ? ['#43262a', '#5c3230', '#7c4636']
-          : ['#2f2833', '#443b47', '#5e525c'];
+    const tones = (h) => SMOKE[h < 0.05 ? 0 : h < 0.11 ? 1 : 2];
     // smoke at 50% transparency, which gets thinner still higher up
     const fade = (h) => 0.5 * (h < 0.6 ? 1 : 1 - (h - 0.6));
     // one row at a time and without overlapping, so the transparency stays clean
@@ -182,7 +186,7 @@ const ROAD_TO_KAELEN = (() => {
         for (let n = 0; n < (k < 0.6 ? 4 : 1); n++) {
           const px = cx + (n % 2),
             py = cy + (n >> 1),
-            key = `${px},${py}`;
+            key = px * 1024 + py;
           if (!done.has(key)) box(tones(q.h)[2], px, py, 1, 1);
           done.add(key);
         }

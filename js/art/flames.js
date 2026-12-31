@@ -177,17 +177,19 @@ function drawBreathArt({ top, floor, grow = 1, girth = 1, axis }) {
   const end = from + (floor - from) * Math.min(1, grow);
   const t = Date.now() / 1000;
   const lick = (y, shift) => lickAt((((y / LICK - t * 6 + shift) % 1) + 1) % 1);
+  pixelSheet.open();
   for (const { tone, half, lick: out, grown } of BREATH) {
-    g.fillStyle = tone;
+    const ink = pack(tone);
     for (let y = from; y < end + grown; y++) {
       const k = clamp((y - from) / (HERO_Y + 28 - from), 0, 1);
       const open = (0.24 + 0.76 * k ** 0.7) * girth;
       const x = axis(y) + Math.sin(y * 0.05 - t * 16) * 2.5 * k;
       const left = Math.round((half + out * lick(y, 0)) * open + grown);
       const right = Math.round((half + out * lick(y, 0.55)) * open + grown);
-      g.fillRect(Math.round(x) - left, y, left + right, 1);
+      pixelSheet.fill(Math.round(x) - left, y, left + right, 1, ink);
     }
   }
+  pixelSheet.show();
   // flakes of fire torn from the edges
   for (let i = 0; i < 9; i++) {
     const v = (t * 1.9 + i * 0.37) % 1;

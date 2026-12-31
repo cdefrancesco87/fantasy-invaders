@@ -201,15 +201,29 @@ function shardSpot(shard, v, left, top) {
   ];
 }
 
+const crackSheets = {}; // the cracks of each piece so far, by name: { image, worn }
+
+function cracksOf(name, worn) {
+  if (crackSheets[name]?.worn === worn) return crackSheets[name].image;
+  const { cracks, reach } = shardsOf(name);
+  const image = crackSheets[name]?.image ?? document.createElement('canvas');
+  const size = (key) => Math.max(...cracks.map((dot) => dot[key])) + 1;
+  Object.assign(image, { width: size('x'), height: size('y') }); // it empties it too
+  const pen = image.getContext('2d');
+  pen.fillStyle = '#12101a';
+  for (const { x, y, far } of cracks) if (far < reach * worn) pen.fillRect(x, y, 1, 1);
+  crackSheets[name] = { image, worn };
+  return image;
+}
+
 /** The cracks of a piece still on, spreading little by little from where the blows land */
 function drawCracks(name) {
   const worn = crackedBy(name);
   if (!wearing(name) || !worn) return;
   const { look, dip } = nyxLook();
-  const { x: left, y: top, cracks, reach } = shardsOf(name);
+  const { x: left, y: top } = shardsOf(name);
   const [dx, dy] = name === 'helm' ? [look * 6, dip] : [0, 0];
-  for (const { x, y, far } of cracks)
-    if (far < reach * worn) box('#12101a', W / 2 + left + x + dx, PERCH_Y + top + y + dy, 1, 1);
+  drawSprite(cracksOf(name, worn), W / 2 + left + dx, PERCH_Y + top + dy);
 }
 
 /** The pieces that have fallen, in shards */
@@ -344,12 +358,36 @@ function drawNight() {
   drawNightWalls(dark);
 }
 
+const HALO = 18;
+let halo = null; // { image, pixels }
+
+/** The pale light around a stone, painted once: there are ten of them at every frame */
+function stoneHalo() {
+  if (halo?.pixels === pixels) return halo.image;
+  const image = document.createElement('canvas');
+  const size = HALO * pixels;
+  image.width = image.height = size * 2;
+  const pen = image.getContext('2d');
+  const light = pen.createRadialGradient(size, size, 0, size, size, size);
+  light.addColorStop(0, 'rgba(170,200,255,.35)');
+  light.addColorStop(1, 'rgba(0,0,0,0)');
+  pen.fillStyle = light;
+  pen.fillRect(0, 0, size * 2, size * 2);
+  halo = { image, pixels };
+  return image;
+}
+
 /** The barricades never get lost in the dark: a pale halo on those standing, the rubble of the fallen stones */
 function drawNightWalls(dark) {
   for (const { x, y, stones } of walls)
     stones.forEach((stone, i) => {
       const left = x + i * STONE_W;
-      if (stone > 0) return glow(left + STONE_W / 2, y + 4, 18, `rgba(170,200,255,${0.35 * dark})`);
+      if (stone > 0) {
+        g.globalAlpha = dark;
+        g.drawImage(stoneHalo(), left + STONE_W / 2 - HALO, y + 4 - HALO, HALO * 2, HALO * 2);
+        g.globalAlpha = 1;
+        return;
+      }
       box('#4a5268', left + 1, y + 5, 4, 3);
       box('#717b96', left + 7, y + 4, 4, 3);
     });
