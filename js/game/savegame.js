@@ -79,7 +79,8 @@ function checkpoint() {
   if (firstWave > 1) return;
   if (fallen?.tier === NYXAROTH) return saveGame.clear();
   if (fallen) bossScore = score;
-  unsaved = saveGame.save({ wave: wave + 1, score, lives, combo, charge, bossScore }) !== 'ok';
+  unsaved =
+    saveGame.save({ wave: wave + 1, score, lives, combo, charge: Math.floor(charge), bossScore }) !== 'ok';
 }
 
 /** After losing you restart from the wave after the last boss beaten, with the points of then; if there is none, from scratch */

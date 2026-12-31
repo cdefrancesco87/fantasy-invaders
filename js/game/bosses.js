@@ -186,6 +186,7 @@ const guardAt = (box) =>
 function hitGuard(shot) {
   const guard = guardAt(shot);
   if (!guard) return false;
+  if (holdsOut(guard, shot)) return true;
   const at = guardBox(guard);
   boss.guards = boss.guards.filter((o) => o !== guard);
   shot.dead = 1;

@@ -396,7 +396,7 @@ function crumbleArchers() {
 }
 
 function raiseArchers() {
-  for (const archer of boss.archers) if (archer.down) Object.assign(archer, { down: false, t: 0 });
+  for (const archer of boss.archers) if (archer.down) Object.assign(archer, { down: false, t: 0, hp: 1 });
   boss.fallenFor = 0;
   boss.archerIn = ARCHER_EVERY;
 }
@@ -501,6 +501,7 @@ function bonePoints({ skull, soul, archer }, force) {
 function hitBones(shot) {
   const found = boneAt(shot);
   if (!found) return false;
+  if (!found.soul && holdsOut(found.skull || found.archer, shot)) return true;
   shot.dead = 1;
   good(shot, bonePoints(found, shot.pow));
   if (found.skull) breakSkull(found.skull);

@@ -130,7 +130,8 @@ function drawSouls() {
 
 function drawSkulls() {
   const spitting = boss.act === 'cast' && boss.move !== 'souls';
-  for (const { x, y, t, slot } of boss.skulls) {
+  for (const skull of boss.skulls) {
+    const { x, y, t, slot } = skull;
     const size = Math.min(1, t / 0.3);
     const art = FLAME_SKULLS[spitting ? 1 : 0][Math.floor(Date.now() / 90 + slot) % 4];
     const [w, h] = [Math.round(FLAME_SKULL_W * size), Math.round(FLAME_SKULL_H * size)];
@@ -142,6 +143,7 @@ function drawSkulls() {
       w,
       h,
     );
+    drawStuck(skull, skullBox(skull));
   }
 }
 
@@ -163,6 +165,7 @@ function drawArchers() {
         x,
         top,
       );
+      drawStuck(archer, archerBox(archer));
       continue;
     }
     g.save();

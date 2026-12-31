@@ -506,7 +506,8 @@ function moveRollers(dt) {
 
 /** A rolling boulder takes more arrows */
 function hitRoller(shot, index) {
-  if ((rollers[index].hp -= shot.pow) > 0) {
+  if (rollers[index].hp > shot.pow) {
+    rollers[index].hp -= shot.pow;
     shot.dead = 1;
     good(shot, 5);
     boom(shot.x + 3, shot.y, '#aea59a');

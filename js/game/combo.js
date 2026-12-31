@@ -16,9 +16,16 @@ let combo = 0;
 
 const mult = () => (COMBO.find((c) => combo >= c[0]) || [0, 1])[1];
 
+/** An arrow of the triple, worth half, charges the explosive by half */
+function chargeBomb({ pow = 1 }) {
+  if (charge >= BOMB_HITS) return;
+  charge = Math.min(BOMB_HITS, charge + pow);
+  if (charge === BOMB_HITS) playSound(400, 0.6, 'triangle', 1600);
+}
+
 function good(sh, pts) {
   sh.hit = 1;
-  if (charge < BOMB_HITS && ++charge === BOMB_HITS) playSound(400, 0.6, 'triangle', 1600);
+  chargeBomb(sh);
   const m = mult();
   combo++;
   if (mult() > m) playSound(800 + mult() * 150, 0.25, 'square', 2000);

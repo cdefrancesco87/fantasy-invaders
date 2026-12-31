@@ -61,7 +61,7 @@ test('the explosive arrow opens its own way through the barricade', () => {
   assert.equal(stones(), '0,0,2,2,2');
 });
 
-test('each arrow of the triple wounds half as much; a monster of the hordes still falls to one', () => {
+test('each arrow of the triple wounds half as much', () => {
   const first = field().run;
   first('power = 5; keys.f = 1; reloadTimer = -1; shoot()');
   assert.equal(first('shots.map((s) => s.pow).join()'), '0.5,0.5,0.5');
@@ -70,10 +70,6 @@ test('each arrow of the triple wounds half as much; a monster of the hordes stil
     "boss.act = 'walk'; const hp0 = boss.hp; shots = [{ w: 6, h: 14, pow: 0.5, x: bossCenter(), y: boss.y + 5 }]; hitWithShots()",
   );
   assert.equal(run('hp0 - boss.hp'), 0.5);
-  run(
-    'foes = [{ x: 62, y: 200, w: 22, h: 22, r: 0 }]; shots = [{ x: 70, y: 205, w: 6, h: 14, pow: 0.5 }]; hitWithShots()',
-  );
-  assert.equal(run('foes.length'), 0);
 });
 
 test("a boss's normal shot breaks a whole stone; those of the special moves count as one", () => {
@@ -209,6 +205,40 @@ test('the bonuses come down only in the gaps: never above a barricade, and an ar
         `from ${x}: it is at ${d.x}`,
       );
       assert.ok(d.x + 18 > 13 && d.x < 307, `from ${x}: out of reach at ${d.x}`);
+    }
+  }
+});
+
+test('two arrows of the triple for whoever falls to one of the normal ones: monsters, minions, skulls and skeletons', () => {
+  const shoot = (run, box, pow) =>
+    run(
+      `(() => { const o = ${box}; shots = [{ x: o.x + o.w / 2 - 3, y: o.y + o.h / 2 - 7, w: 6, h: 14, pow: ${pow} }]; hitWithShots(); })()`,
+    );
+  for (const [wave, group, box] of [
+    [1, 'foes', 'foes[0]'],
+    [3, 'boss.guards', 'guardBox(boss.guards[0])'],
+    [6, 'imps', 'imps[0]'],
+    [15, 'boss.skulls', 'skullBox(boss.skulls[0])'],
+    [15, 'boss.archers.filter((o) => !o.down)', 'archerBox(boss.archers[0])'],
+  ]) {
+    for (const pow of [1, 0.5]) {
+      const { run } = field({ wave });
+      if (wave === 3) run("boss.act = 'stalk'; boss.guards = [{ dx: 0 }]");
+      if (wave === 6)
+        run("boss.act = 'rest'; imps = [{ x: 60, y: 250, w: 22, h: 22, kind: 'spider', vx: 0, vy: 0 }]");
+      if (wave === 15) run("boss.act = 'hover'; boss.skulls = []");
+      if (group === 'boss.skulls') run('boss.skulls = [{ slot: 0, x: 60, y: 220, t: 1 }]');
+      if (group.includes('archers')) run('boss.archers = [{ x: 20, down: false, t: 1, aim: 0, walked: 0 }]');
+      run('combo = 0');
+      shoot(run, box, pow);
+      if (pow < 1) {
+        assert.equal(run(`${group}.length`), 1, `${group}: it holds out against the first`);
+        assert.equal(run('shots[0].hit'), 1, 'it is not a missed shot');
+        assert.equal(run('combo'), 0, 'the combo goes up when he falls');
+        shoot(run, box, pow);
+      }
+      assert.equal(run(`${group}.length`), 0, `${group}, ${pow}`);
+      assert.equal(run('charge'), 1, 'the explosive charges the same');
     }
   }
 });

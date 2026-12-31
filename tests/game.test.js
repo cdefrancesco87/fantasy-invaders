@@ -514,7 +514,7 @@ test('triple arrow: the combo drops only if all three miss', () => {
     assert.equal(run('shots.length'), 3);
     run('moveFoes = () => {}; for (let i = 0; i < 120; i++) update(1 / 60)');
     assert.equal(run('shots.length'), 0);
-    assert.equal(run('combo'), kept ? 21 : 0);
+    assert.equal(run('combo'), kept ? 20 : 0);
   }
 });
 

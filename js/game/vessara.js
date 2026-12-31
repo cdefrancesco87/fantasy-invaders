@@ -483,7 +483,7 @@ function sendSpider() {
   const away = (guard) => Math.abs(guardBox(guard).x + 11 - heroX - 16);
   const next = boss.guards.reduce((best, guard) => (away(guard) < away(best) ? guard : best));
   boss.guards = boss.guards.filter((guard) => guard !== next);
-  imps.push({ ...guardBox(next), kind: 'spider', vx: 0, vy: 0, speed: SPIDER_SPEED });
+  imps.push({ ...guardBox(next), hp: next.hp, kind: 'spider', vx: 0, vy: 0, speed: SPIDER_SPEED });
   playSound(500, 0.15, 'square', 900);
 }
 

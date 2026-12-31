@@ -245,8 +245,21 @@ function blockArrow(shot) {
   playSound(1100, 0.05, 'square', 500);
 }
 
+/** Monsters and minions fall to one arrow, or to two of the triple: does this one hold out? */
+function holdsOut(who, shot) {
+  who.hp = (who.hp ?? 1) - (shot.pow ?? 1);
+  if (who.hp <= 0) return false;
+  shot.dead = 1;
+  shot.hit = 1; // not a missed shot, but combo and points come when he falls
+  chargeBomb(shot);
+  boom(shot.x + 3, shot.y, '#ffd23f');
+  playSound(300, 0.06, 'square', 150);
+  return true;
+}
+
 /** It hits one of the horde's monsters or of the boss's minions */
 function hitFoe(shot, group, index) {
+  if (holdsOut(group[index], shot)) return;
   const [f] = group.splice(index, 1);
   shot.dead = 1;
   good(shot, FOE_POINTS);

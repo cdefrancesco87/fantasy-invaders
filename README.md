@@ -44,7 +44,7 @@ Now and then a monster drops a bonus as it dies, and every boss drops one when i
 
 | Bonus | What it does | How long |
 |---|---|---|
-| 🏹 **Triple arrow** (a quiver) | Every shot fires three arrows in a fan, up to 9 in the air. On anything that takes more than one hit, each arrow counts half. Your combo breaks only if all three miss. | 10 s |
+| 🏹 **Triple arrow** (a quiver) | Every shot fires three arrows in a fan, up to 9 in the air. Each arrow counts half: a monster takes two. Your combo breaks only if all three miss. | 10 s |
 | 🛡 **Magic shield** | Nothing can wound you. It also clears Vessara's webs off you. | 8 s |
 | 🪨 **Stone** | Rebuilds every barricade at once. It only drops when one of them is worn. | at once |
 

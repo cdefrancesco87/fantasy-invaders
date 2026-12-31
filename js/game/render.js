@@ -40,10 +40,12 @@ function draw() {
   for (const d of divers) drawSprite(FOE_ART.wyrmling[walkFrame], d.x - 5, d.y - 5);
   if (breath) drawBreath();
   for (const b of blobs) drawSprite(FOE_ART.blob[walkFrame], b.x - 2, b.y - 3);
+  for (const who of [...foes, ...divers, ...blobs]) drawStuck(who);
   if (boss) drawBossFight();
   else if (fallen?.last) drawFinale(fallen.last, clearTime);
   for (const imp of imps) {
     drawSprite(monsterSprites[IMP_LOOKS[imp.kind]][Math.floor(T / 180) % 2], imp.x - 4, imp.y - 3);
+    drawStuck(imp);
   }
   // After a hit the ranger flashes
   const visible = hurtTimer <= 0 || Math.floor(hurtTimer * 10) % 2;
@@ -180,6 +182,13 @@ function drawHero() {
   drawSprite(sprite, heroX - 4, HERO_Y - 17);
 }
 
+/** Whoever has held out against an arrow of the triple keeps it stuck: the next one brings him down */
+function drawStuck(who, at = who) {
+  if (!(who.hp < 1)) return;
+  const [x, y] = [Math.round(at.x + at.w / 2) - 4, Math.round(at.y + at.h / 2)];
+  g.drawImage(ARROW, 0, 6, 8, 10, x, y, 8, 10); // the tip is inside
+}
+
 /** The shield in front of the boss; look: which minions they are */
 function drawGuards(look) {
   if (hiddenAway()) return;
@@ -187,6 +196,7 @@ function drawGuards(look) {
   boss.guards.forEach((guard, i) => {
     const { x, y } = guardBox(guard);
     drawSprite(looks[(Math.floor(Date.now() / 180) + i) % 2], x - 4, y - 3);
+    drawStuck(guard, guardBox(guard));
   });
 }
 
@@ -392,7 +402,7 @@ function drawHud(T) {
   const ready = charge >= BOMB_HITS;
   const blink = Math.floor(T / 250) % 2;
   document.getElementById('pad-bomb').style.opacity = ready ? 1 : 0.35;
-  const label = ready ? trInput('bombReady') : tr('bombCharge', charge, BOMB_HITS);
+  const label = ready ? trInput('bombReady') : tr('bombCharge', Math.floor(charge), BOMB_HITS);
   text(label, 396, 11, ready ? (blink ? '#ffd23f' : '#fff') : '#cdd9ff', 6, 'left');
   if (shield > 0) text(tr('shield', Math.ceil(shield)), 396, 11, '#bff0ff', W - 6, 'right');
   if (boss) bossView().hud?.(blink);

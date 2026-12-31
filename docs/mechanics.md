@@ -86,7 +86,7 @@ Rules asked by Claudio on 2026-12-26 and 2026-12-31:
 ## Ranger (`js/game/update.js`)
 - Moves at 140/s. One arrow every 0.34 s, at most 3 in flight (9 with triple arrow), 270/s.
 - Arrows also destroy enemy shots and pick up bonuses.
-- **Triple arrow:** 10 s. Each arrow wounds half as much (Claudio, 2026-12-31; `TRIPLE_POW`), on bosses and on whatever takes more than one hit or guards them: shields, eggs, souls, arms, boulders, slashes. The monsters of the hordes, who have no health, still fall to one arrow. **Magic shield:** 8 s of invulnerability.
+- **Triple arrow:** 10 s. Each arrow wounds half as much (Claudio, 2026-12-31; `TRIPLE_POW`), on bosses and on whatever takes more than one hit or guards them: shields, eggs, souls, arms, boulders, slashes. The monsters of the hordes and the bosses' minions, who fall to one normal arrow, take two (Claudio, same day; `holdsOut`): the first stays stuck in them (`drawStuck`), and combo and points come when they fall. Each arrow also charges the explosive by half. **Magic shield:** 8 s of invulnerability.
 - **Stone:** rebuilds all barricades at once. It only drops if at least one is worn.
 - The three bonuses drop from monsters (1.2% each, never two of the same kind within 25 s) and from a boss at half health (one at random), but not if the effect is already active or the same one is on the field. Those of the thief Grizzak follow their own rules.
 - **Where bonuses fall:** all of them, including boss and Grizzak ones, slide quickly (160/s) to the nearest gap between barricades and fall there at 35/s, swaying without ever ending up above a barricade, standing or collapsed (Claudio, 2026-12-26; `dropLane`).
@@ -459,6 +459,8 @@ Duels are up to a quarter shorter and wounds stay the same or drop a little: Gri
 | Mimeth | 0.9 / 0.3 / 0.1 | 0.9 / 0.4 / 0.2 | 80–85 s | 78–79 s | 13.5 s |
 
 During the storm Kaelen loses 3 to 5 hits, during the masquerade Mimeth 5 to 6.
+
+**Hordes with the half-strength triple** (12 games per wave, 16 waves, average player, triple always on, 2026-12-31): a wave lasts 19 s on average (from 16 to 27); 14 when one arrow was enough, about 24 without the bonus.
 
 **Half-strength triple and two-way barricades** (40 duels per level, 2026-12-31), same player, who now shoots from the gaps. Before → after; wounds and length, beginner / average.
 
