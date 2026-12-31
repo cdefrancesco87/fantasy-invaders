@@ -7,17 +7,17 @@ Units: the playfield is 320×400; times are in seconds; speeds are units per sec
 ## A run
 - To try a wave: `index.html?wave=6` (barricades intact, the record is not saved).
 - 24 waves: two hordes, then a boss (waves 3, 6, 9, 12, 15, 18, 21, 24). Beating the last one wins.
-- Title screen, pause, in-game text and the buttons' spoken labels in Italian and English (`js/core/i18n.js`). Losing window focus pauses the game.
+- Title screen, pause, in-game text and the buttons' spoken labels in Italian and English (`src/core/i18n.ts`). Losing window focus pauses the game.
 - 3 hearts at the start, 5 at most. Beating a boss brings you back to at least 3; with 3 or 4 you gain one; with 5 you get 500 points (Claudio, 2026-12-26, `healAfterBoss`). During hordes the heart fairy gives them back.
 - After a hit: 2 s of invulnerability (Claudio, 2026-12-26), combo reset, enemy shots cleared.
 - You also lose if a horde or a boss reaches the ranger's height. Bosses come down at 0.7/s, except Grizzak, Kaelen, Dravok and Gorm: they stay at their height, on the walkway, the walls, the gallery and the ledge of the backdrop, so they never seem to walk on thin air. Neither does Morvane, who teleports, or Mimeth, who hangs from strings.
 
-### Save and continue (`js/game/savegame.js`, `js/ui/title.js`)
+### Save and continue (`src/game/savegame.ts`, `src/ui/title.ts`)
 - **When it saves:** automatically at the end of a wave, as soon as the summary appears. Never during a wave: leave halfway and you restart it.
 - **If you lose:** you restart from the wave after the last beaten boss (4, 7, 10…), with 3 hearts, the score you had right after beating that boss, combo and explosive at zero. This applies both to Space on the defeat screen and to "Continue". With no boss beaten you start over. Unlimited attempts. Decided by Claudio on 2026-12-26, hearts and score included (`fallBack`).
 - **What is saved:** wave to play, score, hearts, combo, explosive charge and the score at the last boss. Enemies, bosses and barricades are rebuilt every wave. Triple arrow and shield are lost.
 - **When it is erased:** on losing before the first boss, on beating the last boss, or on confirming "New game".
-- **Title screen:** the camp (`js/art/scenes/camp.js`), chosen by Claudio on 2026-12-26: the ranger beside a crackling fire. On phones it fills the screen height (`view.height`). Between the title and the ranger are the wooden panels: the instructions or, with a saved game, "Continue" and "New game" (▲ ▼ and Space, or a tap), with the instructions in small print at the bottom; positions in `titleLayout` (`js/ui/title.js`).
+- **Title screen:** the camp (`src/art/scenes/camp.ts`), chosen by Claudio on 2026-12-26: the ranger beside a crackling fire. On phones it fills the screen height (`view.height`). Between the title and the ranger are the wooden panels: the instructions or, with a saved game, "Continue" and "New game" (▲ ▼ and Space, or a tap), with the instructions in small print at the bottom; positions in `titleLayout` (`src/ui/title.ts`).
 - **Where:** `localStorage`, key `fantasySave`, as JSON with `schemaVersion`. If the data shape, or the order or number of bosses, changes, raise `SAVE_VERSION` and write the migration in `MIGRATIONS`.
 - An unreadable save is reported and ignored; if the browser does not allow saving, the summary says "Game not saved" and play goes on.
 - Runs started with `?wave=` do not read, write or erase the save. To test "Continue" from a wave: `saveGame.importJson('…')` in the console, then reload. `saveGame.exportJson()` gives the text to copy.
@@ -31,7 +31,7 @@ Units: the playfield is 320×400; times are in seconds; speeds are units per sec
 - The record is saved even if you quit halfway (not in `?wave=` runs). "New record!" appears only if the old one was beaten.
 - When a run is over, only the action button restarts (Space, Enter, 🏹 or a tap), not the movement keys.
 
-## Backdrops (`js/art/backgrounds.js`, `js/art/scenes/`)
+## Backdrops (`src/art/backgrounds.ts`, `src/art/scenes/`)
 One scene per wave, three per boss: two on the way and the lair. Approved by Claudio on 2026-12-25.
 
 | Boss | First | Second | Lair |
@@ -54,20 +54,20 @@ One scene per wave, three per boss: two on the way and the lair. Approved by Cla
 - The next wave's backdrop is painted in steps during the summary. To see one: `index.html?wave=8`.
 
 ## Memory and smoothness
-- **End of the game** (`js/art/scenes/feast.js`, asked by Claudio on 2026-12-27): once Nyxaroth's summary is confirmed you are back at the camp of the title screen, among heaps of the dragon's gold (`js/art/scenes/hoard.js`, the same pieces as the crater) and the villagers celebrating (`js/art/villagers.js`). Above, the title and the score, with the record. It is painted during the summary. No fireworks and no panel.
+- **End of the game** (`src/art/scenes/feast.ts`, asked by Claudio on 2026-12-27): once Nyxaroth's summary is confirmed you are back at the camp of the title screen, among heaps of the dragon's gold (`src/art/scenes/hoard.ts`, the same pieces as the crater) and the villagers celebrating (`src/art/villagers.ts`). Above, the title and the score, with the record. It is painted during the summary. No fireworks and no panel.
 - **Backdrops:** 2 MB each. `keepScenes` keeps only the title one, the current one and the next. The next is prepared during the summary in steps of about 5 ms: inside scenes, `layer`, `trail` and every function that uses them are called with `yield*`.
-- **Boss voices:** computed in advance in small steps, together with the sprites (`sounds` in the drawing sheet, `CHIP_SOUNDS` in `js/core/audio.js`).
-- **Window (asked by Claudio, 2026-12-27):** on wide screens the field is seen through a slender window of ebony between two threads of gold (`js/art/window.js`, look chosen by Claudio), the same in every scene: a frame 8 wide just outside the field, the scene at the sides in the shade. The game is drawn about 4% smaller to make room. Not on phones held upright, nor on the title screen. It does not shake with the scene.
-- **Canvas:** 2 or 3 pixels per game unit, depending on how many the screen shows (`fit` in `js/core/screen.js`).
-- **Slow devices (Claudio, 2026-12-31):** the sharpness comes down by itself (`js/core/pace.js`). It looks at the time between pictures during play: over 22 ms it goes from 3 to 2 pixels per unit, over 36 ms (the game in slow motion) down to 1. A cut that saves less than a tenth of the time is undone and tried again at the next wave, three times at most.
-- **Moving backdrops:** those made of more than 500 rectangles (Kaelen's smoke, Vessara's lair) are written into memory by `RectPen` (`js/art/plate.js`) and shown with one drawing; on a slow device they are renewed less often, never less than about 5 times a second. They must use only flat hex colours, rectangles and whole drawings, or they are drawn the slow way. What is off the screen is skipped (`outOfView` in `js/art/scenes/kit.js`).
-- **Loose dots and rows:** what is made of hundreds of them at every frame (shards of armour, the breath of the dragons) goes through `pixelSheet` (`js/core/sheet.js`).
-- **Never draw the game's canvas onto itself:** the browser copies it whole. The window's edges go through a small canvas (`js/art/window.js`).
+- **Boss voices:** computed in advance in small steps, together with the sprites (`sounds` in the drawing sheet, `CHIP_SOUNDS` in `src/core/audio.ts`).
+- **Window (asked by Claudio, 2026-12-27):** on wide screens the field is seen through a slender window of ebony between two threads of gold (`src/art/window.ts`, look chosen by Claudio), the same in every scene: a frame 8 wide just outside the field, the scene at the sides in the shade. The game is drawn about 4% smaller to make room. Not on phones held upright, nor on the title screen. It does not shake with the scene.
+- **Canvas:** 2 or 3 pixels per game unit, depending on how many the screen shows (`fit` in `src/core/screen.ts`).
+- **Slow devices (Claudio, 2026-12-31):** the sharpness comes down by itself (`src/core/pace.ts`). It looks at the time between pictures during play: over 22 ms it goes from 3 to 2 pixels per unit, over 36 ms (the game in slow motion) down to 1. A cut that saves less than a tenth of the time is undone and tried again at the next wave, three times at most.
+- **Moving backdrops:** those made of more than 500 rectangles (Kaelen's smoke, Vessara's lair) are written into memory by `RectPen` (`src/art/plate.ts`) and shown with one drawing; on a slow device they are renewed less often, never less than about 5 times a second. They must use only flat hex colours, rectangles and whole drawings, or they are drawn the slow way. What is off the screen is skipped (`outOfView` in `src/art/scenes/kit.ts`).
+- **Loose dots and rows:** what is made of hundreds of them at every frame (shards of armour, the breath of the dragons) goes through `pixelSheet` (`src/core/sheet.ts`).
+- **Never draw the game's canvas onto itself:** the browser copies it whole. The window's edges go through a small canvas (`src/art/window.ts`).
 - **Every frame:** no repainting and no per-object text building: what does not change is painted once and reused (like `barrierArt`).
 - **Time:** anything that fades or accumulates is computed with `dt`, never per frame: screens run from 30 to 120 Hz and beyond.
 
-## Barricades (`js/game/barriers.js`)
-Two (asked by Claudio on 2026-12-26: with three you could not attack), 60×8, centres 97 and 223, at height 320: just above the ranger's head. That leaves three equal gaps, 67 at the sides and 66 in the middle (Claudio, 2026-12-26). Drawing in `js/art/barrier.js`: the usual mossy stone, refined. They give no points.
+## Barricades (`src/game/barriers.ts`)
+Two (asked by Claudio on 2026-12-26: with three you could not attack), 60×8, centres 97 and 223, at height 320: just above the ranger's head. That leaves three equal gaps, 67 at the sides and 66 in the middle (Claudio, 2026-12-26). Drawing in `src/art/barrier.ts`: the usual mossy stone, refined. They give no points.
 Rules asked by Claudio on 2026-12-26 and 2026-12-31:
 - **Two-way** (Claudio, 2026-12-31; since 2026-12-26 the ranger's shots went through): his arrows stop on them and wear them like a monster's shot, 0.5 for those of the triple. It is not a missed shot: the combo stays. The explosive brings down the stones it touches and flies on.
 - **They wear away where they are hit:** each is a row of 5 stones 12 wide, 2 hits each (10 in all). The first hit cracks a stone, the second breaks it and opens a hole that shots pass through. What one stone cannot take falls on the nearest one still up.
@@ -83,7 +83,7 @@ Rules asked by Claudio on 2026-12-26 and 2026-12-31:
 | Horde or boss touching it, Nyxaroth's dive | the stones touched |
 | Kaelen's explosive arrow, Gorm's stomp | the whole barricade |
 
-## Ranger (`js/game/update.js`)
+## Ranger (`src/game/update.ts`)
 - Moves at 140/s. One arrow every 0.34 s, at most 3 in flight (9 with triple arrow), 270/s.
 - Arrows also destroy enemy shots and pick up bonuses.
 - **Triple arrow:** 10 s. Each arrow wounds half as much (Claudio, 2026-12-31; `TRIPLE_POW`), on bosses and on whatever takes more than one hit or guards them: shields, eggs, souls, arms, boulders, slashes. The monsters of the hordes and the bosses' minions, who fall to one normal arrow, take two (Claudio, same day; `holdsOut`): the first stays stuck in them (`drawStuck`), and combo and points come when they fall. Each arrow also charges the explosive by half. **Magic shield:** 8 s of invulnerability.
@@ -93,37 +93,37 @@ Rules asked by Claudio on 2026-12-26 and 2026-12-31:
 - **Explosive arrow:** charged by 30 hits. Radius 70, clears all enemy shots, takes 4 hits off a boss. It also bursts on minions, eggs and shield spiders, and sweeps away those nearby. If it bursts near Grizzak while he is vanishing, reappearing or roaring, the charge comes back full.
 - **Combo:** multiplier ×2 from 5 hits in a row, ×3 from 10, ×4 from 20, ×5 from 30, ×6 from 50. It resets if a shot misses or the ranger is hit. With triple arrow a shot misses only if all three arrows miss.
 
-## Hordes (`js/game/enemies.js`, `js/game/hordes/`)
-- **Code:** march, speed and ordinary shots, the same for everyone, are in `enemies.js`. The monsters and the moves of each zone are in `js/game/hordes/<boss>.js`, with a **sheet** at the bottom; its entries are explained in `roster.js` (`HORDES`). What a zone draws besides its monsters is in `js/game/render/hordes.js`. No "if it is zone X" checks in shared files: add an entry to the sheet. Mimeth's copies use the moves of the other zones' files.
+## Hordes (`src/game/enemies.ts`, `src/game/hordes/`)
+- **Code:** march, speed and ordinary shots, the same for everyone, are in `enemies.ts`. The monsters and the moves of each zone are in `src/game/hordes/<boss>.ts`, with a **sheet** at the bottom; its entries are explained in `roster.ts` (`HORDES`). What a zone draws besides its monsters is in `src/game/render/hordes.ts`. No "if it is zone X" checks in shared files: add an entry to the sheet. Mimeth's copies use the moves of the other zones' files.
 - Rows of 8 monsters (`waveRows`): 3 at wave 1, 4 at wave 2; then 4 in the wave after a boss and 5 in the following one; 5 beyond wave 24. Approved by Claudio on 2026-12-26.
-- **Waves 1 and 2 (Grizzak's zone):** from the front row up, lair guards, cutthroats, slingers and, at wave 2, purple gargoyles (`js/art/goblins.js`). The cutthroat also serves as Grizzak's minion.
+- **Waves 1 and 2 (Grizzak's zone):** from the front row up, lair guards, cutthroats, slingers and, at wave 2, purple gargoyles (`src/art/goblins.ts`). The cutthroat also serves as Grizzak's minion.
   - **Sling stone** (`moveGoblins`, asked by Claudio on 2026-12-26): the first after 5 s, then 7 s after the previous move started. A slinger lights up 0.6 s, then lobs a stone that flies over the barricades and lands after 2.4 s where the ranger stood at launch. It waits for shots in flight to end and the ranks do not fire while it lasts. An arrow breaks it; killing the slinger during the warning cancels it; barricades are not damaged.
   - **Raised shields** (wave 2 only, in turn with the stone): all lair guards raise their shields for 1.5 s. Arrows stop on them: no points, the combo is kept. The ranks keep shooting. The explosive arrow still works.
-- **Waves 4 and 5 (Vessara's zone):** from the front row up, armoured spiders, widows, venom spitters, silk-wrapped ones and, at 5, bats (`js/art/spiders.js`).
+- **Waves 4 and 5 (Vessara's zone):** from the front row up, armoured spiders, widows, venom spitters, silk-wrapped ones and, at 5, bats (`src/art/spiders.ts`).
   - **Widow on a thread** (`moveDangle`): the first after 5 s, then 7 s after the previous one; one at a time. It descends at 90/s to height 230, after 0.6 s spits aimed venom (130/s), at 1.2 s climbs back. If the ranger is hit meanwhile, she climbs back without spitting. If she is the last one left, nobody else shoots while she hangs. It can be shot like the others (30 points).
-- **Waves 7 and 8 (Kaelen's zone):** from the front row up, pavise squires, ashen wolves, crossbowmen, burnt scarecrows and, at 8, crows (`js/art/burnt.js`).
+- **Waves 7 and 8 (Kaelen's zone):** from the front row up, pavise squires, ashen wolves, crossbowmen, burnt scarecrows and, at 8, crows (`src/art/burnt.ts`).
   - **Aiming crossbowman** (`moveAim`): the first after 4 s, then 5 s after the previous one; one at a time. The dashed line of aim, as for Dravok's lancers, for 0.7 s toward where the ranger is (it does not correct), then a bolt at 240/s. Killing him cancels the shot, and so does the ranger being hit.
-- **Waves 10 and 11 (Dravok's zone):** from the front row up, squires, greatswords, macemen, halberdiers and, at 11, standard-bearers (`js/art/knights.js`).
+- **Waves 10 and 11 (Dravok's zone):** from the front row up, squires, greatswords, macemen, halberdiers and, at 11, standard-bearers (`src/art/knights.ts`).
   - **Spiked balls** (`moveMaces`): the first volley after 6 s, then 9 s after the previous one; it waits for shots in flight to end. The maces flash 0.6 s, then **each maceman throws a single ball** (Claudio, 2026-12-26: no bursts), straight down its column, one every 0.1 s, as a wave, from the left or from the right (100/s, half a point to barricades). Arrows break them. Fewer macemen, fewer balls. While any are still coming nobody makes other attacks. If the ranger is hit, the rest is not thrown.
-- **Waves 13 and 14 (Morvane's zone):** from the front row up, skeleton warriors, skeleton archers, spirit skulls and black bats; at 14, slimes between archers and skulls (`js/art/crypt.js`).
+- **Waves 13 and 14 (Morvane's zone):** from the front row up, skeleton warriors, skeleton archers, spirit skulls and black bats; at 14, slimes between archers and skulls (`src/art/crypt.ts`).
   - **Flame fans** (`moveBarrage`, the "bullet hell" asked by Claudio): the first after 4 s, then 7 s after the previous one. An archer lights up 0.6 s, then 3 volleys of 11 green flames at 85/s, every 0.45 s, staggered, toward the ranger. Only while there are archers and at least one barricade standing; it waits for shots in flight to end and, while it lasts, nobody makes other attacks. Arrows destroy them; barricades stop them without damage (Claudio, 2026-12-26).
   - **Splitting slime** (`splitSlime`): when hit, it becomes two small slimes that fall at 30/s drifting apart (they bounce off the edges). One arrow kills them (30 points); touching the ranger wounds him, a barricade loses 1. The wave ends when none are left. The explosive does not split them.
-- **Waves 16 and 17 (Gorm's zone):** from the front row up, guardians, brawlers, crystal golems, living boulders and, at 17, stone gargoyles (`js/art/golems.js`).
+- **Waves 16 and 17 (Gorm's zone):** from the front row up, guardians, brawlers, crystal golems, living boulders and, at 17, stone gargoyles (`src/art/golems.ts`).
   - **Shard rain** (`moveShards`): the first after 4 s, then 6 s after the previous one. A crystal golem lights up 0.6 s and throws 3 crystals at 95/s that split into 3 shards each at height 230 (9 in all); 0.5 to barricades.
   - **Rolling boulders** (`moveRollers`): once the first three rows are down, boulders break loose one every 2.5 s, after shaking 0.6 s, in column order 1, 3, 8, 2, 4, 7, 5, 6. They fall toward where the ranger was (up to 130/s), bounce off the edges, take 3 arrows, shatter on barricades (1 hit). The wave ends when none are left.
   - While shards or boulders are in flight the horde does not shoot.
-- **Waves 19 and 20 (Mimeth's zone):** from the front row up, false squires, false goblins, false crossbowmen, false skeletons and, at 20, false spiders: copies of the other zones' monsters (`js/art/copies.js`).
+- **Waves 19 and 20 (Mimeth's zone):** from the front row up, false squires, false goblins, false crossbowmen, false skeletons and, at 20, false spiders: copies of the other zones' monsters (`src/art/copies.ts`).
   - **Two moves, in turn** (`moveMimics`), never together: the first after 5 s, then 7 s after the previous one started; each waits for shots in the air, and the ranks do not fire meanwhile. If the move in turn cannot start, the other one does.
   - **Echo:** a copy glows white for 0.6 s, then pink ghost arrows fall straight down (150/s, half a point to barricades) in the columns the ranger fired from in the last 2.5 s (at most 5, one every 0.2 s).
   - **Mask change:** a copy uses its zone's attack, with that warning: false squires throw one spiked ball each; a false crossbowman aims and fires one bolt; a false skeleton fires the flame fan (only with a barricade standing).
-- **Waves 22 and 23 (Nyxaroth's zone):** from the front row up, drake guards, cultists, dragon eggs, wyrmlings and, at 23, ember armours: the dragon's court (`js/art/court.js`).
+- **Waves 22 and 23 (Nyxaroth's zone):** from the front row up, drake guards, cultists, dragon eggs, wyrmlings and, at 23, ember armours: the dragon's court (`src/art/court.ts`).
   - **Two moves, in turn** (`moveCourt`), never together: the first after 5 s, then 6 s after the previous one started; each waits for shots in the air, and the ranks do not fire meanwhile. If the move in turn cannot start, the other one does.
   - **Hatching:** an egg shakes and glows for 1.2 s (breaking it stops it), then a wyrmling dives at where the ranger stands (120/s). One arrow kills it; it breaks on barricades (1 hit). The wave ends only when no diver is left.
   - **Breath:** a wyrmling's jaws light up and a 40 wide strip under the ranger heats up for 1 s, from dark to white-hot, then a column of fire burns it for 0.6 s. Killing it during the warning stops it. A standing barricade shelters the ranger and takes no damage.
 - They shoot more often as you advance; they aim more over time and from wave 5 lead your movement.
 
-### Heart fairy and golden beetle (`js/game/passers.js`)
-Asked by Claudio on 2026-12-26. With bosses only the fairy shows up. Drawings in `js/art/passers.js`. The wave does not end while either is on the field; the horde shields them from arrows.
+### Heart fairy and golden beetle (`src/game/passers.ts`)
+Asked by Claudio on 2026-12-26. With bosses only the fairy shows up. Drawings in `src/art/passers.ts`. The wave does not end while either is on the field; the horde shields them from arrows.
 - **Heart fairy:** flies at 55/s along the top corridor (Claudio, 2026-12-26: "there must be a corridor above the bosses"), at height 32–54: above are the name and health bar, below the bosses' heads (the tallest, Gorm, starts at 56) and the first horde row (59, `FOES_Y`; it used to be 44, so it reaches the ground one and a half descents earlier). A new boss must stay below height 54. Hitting it gives back a heart (and 30 points). Chance that it shows up in a wave: 70% with one heart, 30% with 2, 25% with 3, never with 4 or 5. The die is rolled once per wave: losing hearts raises the threshold and can bring it halfway through. First appearance after 4 s (with bosses, from the end of the entrance); if it leaves unharmed it comes back after 8 s, until you hit it. Only one can be hit per wave. When the boss falls it leaves.
 - **How much it helps against bosses** (100 duels per level, automatic player that chases it; without → with): Dravok 62 → 70, 72 → 80, 86 → 91%; Kaelen 76 → 79, 72 → 90, 75 → 84%.
 - **Golden beetle:** 30% of waves, once only, between 4 and 12 s from the start. It crosses the field right to left at 45/s (about 7.5 s), halfway between horde and barricades, bobbing by 8. The random 3 s flight was rejected by Claudio: it stayed hidden behind the barricades and could never be hit. Each arrow on target gives 100 points times the combo. If the horde is too low (less than 70 of room) it does not come.
@@ -131,17 +131,17 @@ Asked by Claudio on 2026-12-26. With bosses only the fairy shows up. Drawings in
 - An automatic shooter that does not dodge takes the fairy almost every time it sees it and hits the beetle 5 to 12 times, that is 550–1900 points: almost as much as a whole wave (40 waves per case). If that is too much, lower the 100 points: `simulazione-passanti.js` in the project files.
 
 ## Boss code
-- Rules: one file per boss in `js/game/`; what they share is in `bosses.js`.
-- On-field drawing: one file per boss in `js/game/render/`; poses (sprites) in `js/art/`.
-- At the bottom of each file is the boss **sheet**: everything the rest of the game needs to know about it. The order is in `roster.js` (rules) and `render/views.js` (drawing), which also explain each entry.
-- **To add or replace a boss:** write the two files with their sheets, put them in the two lists at the same position, add the scripts to `index.html`, the name in `i18n.js`, the finale in the two sheets. `state.js`, `update.js`, `powerups.js` and `render.js` must not be touched.
+- Rules: one file per boss in `src/game/`; what they share is in `bosses.ts`.
+- On-field drawing: one file per boss in `src/game/render/`; poses (sprites) in `src/art/`.
+- At the bottom of each file is the boss **sheet**: everything the rest of the game needs to know about it. The order is in `roster.ts` (rules) and `render/views.ts` (drawing), which also explain each entry.
+- **To add or replace a boss:** write the two files with their sheets, put them in the two lists at the same position, add the scripts to `index.html`, the name in `i18n.ts`, the finale in the two sheets. `state.ts`, `update.ts`, `powerups.ts` and `render.ts` must not be touched.
 
 ### Strike, dodge, window; and total guards
 Asked by Claudio on 2026-12-31, on the model of the souls-like games: the boss strikes from where no arrow reaches it, the ranger dodges, then there is a short window to hit it. No long stuns: the health would drop too fast. Once per duel each, on four bosses: Kaelen (the storm) and Mimeth (the masquerade) are dodged; Vessara (the cocoon) and Dravok (the closed barrier) are broken. Grizzak, Morvane, Gorm and Nyxaroth have none.
 - **The ranger can always shoot** (Claudio), also to break the shots coming at him. "Dodge!" appears at the start; while there is nothing to aim at, a missed arrow does not cost the combo (`pardons` in the sheet).
 - **Total guard:** arrows bounce off (`bounceArrow`): no damage, the combo is kept.
 
-## Boss 1: Grizzak, the Thief King (`js/game/grizzak.js`, wave 3)
+## Boss 1: Grizzak, the Thief King (`src/game/grizzak.ts`, wave 3)
 **30 hits.**
 
 ### Entrance
@@ -187,7 +187,7 @@ Below 25% he walks 1.7 times faster.
 The first time after 5 s, then every 20, if no other bonus is on the field, he drops a quiver, a shield or, if needed, a stone. For each bonus on the field he decides once (50%) whether to come down and
 destroy it. He never uses it. Hit him while he comes down and he gives up on that bonus for good. Below height 250 he stops chasing it. The ranger can get there first.
 
-## Boss 2: Vessara, the Weaver Mother (`js/game/vessara.js`, wave 6)
+## Boss 2: Vessara, the Weaver Mother (`src/game/vessara.ts`, wave 6)
 **45 hits.** She does not dodge: she takes away space and makes you choose your target.
 
 ### Entrance
@@ -222,7 +222,7 @@ Simulation after the sidestep was added (2026-12-26): wins 86 / 95 / 100%, about
 - **Cocoon, once, from 50%:** as soon as she rests she wraps herself in silk in the middle (0.9 s) and the eggs and spiders she had give way to four eggs that hold the cocoon with their threads, 3 arrows each. They do not open: one at a time lights up for 0.4 s and spits an aimed drop (115/s), every 0.75 s. Nothing wounds her until all four are broken: then she falls and stays stunned 1.2 s. An explosive wasted on the silk comes back charged.
 - **Drop:** the thread and her shadow, which spreads its legs, mark the ranger's position for 0.9 s, then she plunges to just above the barricades (0.4 s) and stays 1.4 s. After 0.6 s four drops to the sides (right under her you are safe), after 1.15 s three in the middle. Three hits while she hangs snap the thread: stunned 1.5 s. Then she climbs back: in 0.4 s after a stun, otherwise in 1 s.
 
-## Boss 3: Kaelen, the Fallen Ranger (`js/game/kaelen.js`, wave 9)
+## Boss 3: Kaelen, the Fallen Ranger (`src/game/kaelen.ts`, wave 9)
 **45 hits.** An even duel: he never dodges, but to hit him you must be in his line of fire.
 
 ### Entrance
@@ -253,7 +253,7 @@ After 0.6 s (0.45 from 50%; 0.3 from 25%), when in line (within 24) or at the la
 
 - **Storm, once, from 50%:** three times in a row he drops behind the wall (0.4 s), two rows of arrows as wide as the field come down 0.9 s apart, at 170/s, each with a gap 76 wide, and he climbs back above the last gap: whoever went through it is under him. He stays there 1.4 s, exposed, and after 0.8 s looses the triple. Each storm is 15% faster than the first. The first gap is near the ranger, then it moves by 40 to 70. The ranger's arrows break those of the rows; the rows wear the barricades, so cover does not last. His explosive does not charge meanwhile. Then he starts walking again at once.
 
-## Boss 4: Dravok, the Black Shield (`js/game/dravok.js`, wave 12)
+## Boss 4: Dravok, the Black Shield (`src/game/dravok.ts`, wave 12)
 **60 hits** (it was 70: the duel was the longest one; Claudio, 2026-12-26). A barrier of shields circles him: break them all and he is stunned.
 
 ### Entrance
@@ -298,7 +298,7 @@ At 25%, once only (if stunned, when he recovers). Dravok raises his sword (1.4 s
 - They take turns, one every 1.5 s: a dashed line of aim from the spear marks the column where the ranger is (0.75 s), then throw a spear there that does not correct its aim.
 - Mimeth does not call them.
 
-## Boss 5: Morvane, the Graveless (`js/game/morvane.js`, wave 15)
+## Boss 5: Morvane, the Graveless (`src/game/morvane.ts`, wave 15)
 **75 hits.** He neither walks nor dodges: he vanishes after every attack. The skulls are his shield and his weapon.
 
 ### Entrance
@@ -339,7 +339,7 @@ The explosive arrow sweeps away nearby skulls, souls and skeletons.
 ### Finale (5.6 s, nothing can wound)
 The shots disappear, the skeletons collapse, the music stops. The skull remains: it lights up again in a green aura and two vortices of souls rise from the edges; then everything flickers out, the skull falls onto the ledge and crumbles. Only then comes the victory.
 
-## Boss 6: Gorm the Mountainbreaker, the Golem (`js/game/gorm.js`, wave 18)
+## Boss 6: Gorm the Mountainbreaker, the Golem (`src/game/gorm.ts`, wave 18)
 **120 hits** (the proposal had 60: he fell in about half a minute). Slow, huge, does not dodge: he crushes barricades, and meanwhile you take him apart piece by piece.
 
 ### Entrance
@@ -372,7 +372,7 @@ From 25% he comes down 14 at every attack, on a slab of rock held up by the rune
 - **Rockslide:** 1.4 s of gravel falling and piling up with the sign over each side, then rocks over the whole field (260/s) except a gap 69 wide, one of the three gaps, which stays clean. It can be reached from any point. The stones of a barricade give cover.
 - **Core:** opens his chest for 1.5 s; after 0.6 he throws a fan of 11 shards (125/s) with two holes. While it is open, hits to the chest count double.
 
-## Boss 7: Mimeth, the Faceless (`js/game/mimeth.js`, wave 21)
+## Boss 7: Mimeth, the Faceless (`src/game/mimeth.ts`, wave 21)
 **50 hits** (Claudio, 2026-12-31, with the masquerade; it was 60). A puppet hanging from strings: it wears the forms of the beaten bosses and uses their movement and moves. The move code is the one in their files: if it changes there, it changes here too.
 The announcement and the bar say "???". The name appears only in the finale.
 
@@ -421,9 +421,9 @@ One every 6 s, without shards. Here too 9 hits cut the strings.
 It goes mad from one form to another (1.6 s), the strings snap, it collapses in pieces and you can read its name. Only then comes the victory.
 
 ## Boss finales
-Timings and sounds are in each boss's file (`finale` in its sheet), the drawing in `js/game/render/<boss>.js`; `js/game/finales.js` and `js/game/render/finales.js` hold only what they share.
+Timings and sounds are in each boss's file (`finale` in its sheet), the drawing in `src/game/render/<boss>.ts`; `src/game/finales.ts` and `src/game/render/finales.ts` hold only what they share.
 
-On the last hit everything on the field disappears (shots, shields, eggs, traps, bonuses), the music stops and nothing can wound any more. Points, heart and victory come at the end. What is left of the boss is still visible during the summary. Morvane has his own, above; Nyxaroth's is described with his moves, below.
+On the last hit everything on the field disappears (shots, shields, eggs, traps, bonuses), the music stops and nothing can wound any more. Points, heart and victory come at the end. What is left of the boss is still visible during the summary. Morvane's and Mimeth's are described with their moves, above; Nyxaroth's with his, below. All eight use the same `finale` entry.
 
 | Boss | Length | What happens |
 |---|---|---|
@@ -561,12 +561,12 @@ With three slashes in a row toward the ranger, followed by spears, the beginner 
 | Gorm | 72 → 78% | 82 → 93% | 90 → 88% |
 | Mimeth | 97 → 98% | 98 → 95% | 98 → 97% |
 
-## Music (`js/music/`)
+## Music (`src/music/`)
 All synthesised: public-domain pieces and original themes. It is silent during boss entrances and speeds up with the horde or as a boss loses health.
 
 | Where | Piece |
 |---|---|
-| Title screen | "The ranger's march" (`TITLE_THEME` in `theme.js`), chosen by Claudio on 2026-12-26 |
+| Title screen | "The ranger's march" (`TITLE_THEME` in `theme.ts`), chosen by Claudio on 2026-12-26 |
 | Waves, in rotation | `march`, `ruins`, `greensleeves` |
 | Grizzak | `ruins` |
 | Vessara | `march` |
@@ -577,18 +577,18 @@ All synthesised: public-domain pieces and original themes. It is silent during b
 | Mimeth | `clown`, chosen by Claudio on 2026-12-26 |
 | Nyxaroth | `king`, borrowed from Gorm (provisional) |
 
-`clown` has a band of its own (`js/music/circus.js`): out-of-tune reeds, oom-pah, a wobbling tape. The drums get denser at 50 and 25% health. When the strings are cut, the piece drops seven semitones and climbs back before the stun ends.
+`clown` has a band of its own (`src/music/circus.ts`): out-of-tune reeds, oom-pah, a wobbling tape. The drums get denser at 50 and 25% health. When the strings are cut, the piece drops seven semitones and climbs back before the stun ends.
 
 Title screen: the theme has an intro that does not repeat, then loops; it starts over at every return to the menu. Browsers keep the page mute until the first touch: if so, the first touch starts the theme and the second starts the game (`wakeTitle`).
 
 Notes are prepared 1 s ahead, so a momentary freeze of the phone leaves no holes.
 
-## Sounds (`js/core/audio.js`, `js/core/chip.js`, `js/core/beast.js`)
+## Sounds (`src/core/audio.ts`, `src/core/chip.ts`, `src/core/beast.ts`)
 - Short effects: `playSound`, one oscillator. Boss voices: `chipSteps`, which imitates the NES chip (two square waves, a triangle, a noise). Nyxaroth's: `beastSteps`, in the manner of the SNES (moving filters, 16 kHz, 8 bits, short echo): Claudio rejected the chip ones on 2026-12-26 and asked for a roar halfway between "Titan" and "Predator" and a burst of fire halfway between "Flamethrower" and "Dragon's breath"; both approved by him the same day.
 - Voices in the game: Grizzak's laugh (`playLaugh`), Vessara's roar (`playRoar`), Dravok's laugh (`playKnightLaugh`), the toll for Morvane (`playToll`), Gorm's roar (`playGolemRoar`), Nyxaroth's roar, breath and fireballs (`playDragonRoar`, `playBlaze`, `playPuff`). Kaelen has none of his own.
 
-## Boss 8: Nyxaroth, the Wing of Night (`js/game/nyxaroth.js`)
-**48 hits of armour, then 90 of health.** Does not dodge. The only boss with real armour, which breaks piece by piece (Claudio). Every attack is announced. Drawing in `js/art/nyxaroth.js`, in layers (wings, tail, body, head) painted on first use; shards in `js/art/shards.js`, the fire on the screen in `js/art/blaze.js`.
+## Boss 8: Nyxaroth, the Wing of Night (`src/game/nyxaroth.ts`)
+**48 hits of armour, then 90 of health.** Does not dodge. The only boss with real armour, which breaks piece by piece (Claudio). Every attack is announced. Drawing in `src/art/nyxaroth.ts`, in layers (wings, tail, body, head) painted on first use; shards in `src/art/shards.ts`, the fire on the screen in `src/art/blaze.ts`.
 
 **Agreed with Claudio (2026-12-26):** armour that falls apart under the hits; damage only where there is no armour; half damage on the wings; first phase standing still on a column at the centre of the arena; without armour he flies and lets out all his fury; in flight the wings beat and the hind legs are stretched; the tail hangs behind him, never to one side, and swings like a pendulum (seated it shows on either side of the column); legs close together, one paw more bent than the other, both seated and in flight (in flight the bent one comes forward, knee toward us; the arms are both folded against the chest). When he draws breath the glow climbs in one go from the belly to the throat, plate by plate, and reaches the mouth last. His roars shake the arena: no rings of air. The rest is Claude's proposal, still to be tried by Claudio.
 
@@ -626,7 +626,7 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 | Wind (flight only) | for 2.5 s pushes the ranger sideways (60/s) and bends his arrows, while about twenty embers fall (one every 0.13 s, 190/s, drifting 95/s with the wind; Claudio, 2026-12-26: they were few and slow) | 0.5 per ember |
 | Dive (flight only) | leaves the screen, his shadow warns for 1 s, then he swoops where the ranger was. Then he glides 1.5 s without attacking | the stones touched |
 
-**One alarm for the whole game (Claudio, 2026-12-26, `js/game/alarm.js`):** every trap and every attack aimed at a spot has an exclamation mark above the place, over the barricades. It goes from yellow to red faster and faster (from 3 to 16 changes a second) and is red when it strikes. Used by Grizzak's traps, Vessara's drop, Kaelen's rain, Dravok's lancers, Morvane's Vice, Gorm's fist and rockslide, Nyxaroth's geysers, dive and breath, the crossbowman and the wyrmling's breath. The drawing on the ground belongs to each attack, all chosen by Claudio (closed on 2026-12-27):
+**One alarm for the whole game (Claudio, 2026-12-26, `src/game/alarm.ts`):** every trap and every attack aimed at a spot has an exclamation mark above the place, over the barricades. It goes from yellow to red faster and faster (from 3 to 16 changes a second) and is red when it strikes. Used by Grizzak's traps, Vessara's drop, Kaelen's rain, Dravok's lancers, Morvane's Vice, Gorm's fist and rockslide, Nyxaroth's geysers, dive and breath, the crossbowman and the wyrmling's breath. The drawing on the ground belongs to each attack, all chosen by Claudio (closed on 2026-12-27):
 
 | Attack | Its mark |
 |---|---|
@@ -644,11 +644,11 @@ Flies in a wide figure eight, wings beating (six frames). Body full damage, wing
 
 **Who is about to attack (Claudio, 2026-12-27, `drawWindups`):** in the hordes slingers, macemen, archers, crystal golems, boulders, Mimeth's copies and eggs all warn the same way: a rim around the monster in the colours of the alarm, yellow to red faster and faster.
 
-**One fire for the whole game (Claudio, 2026-12-26):** every fire shot is a comet and every breath the same flame, all in `js/art/flames.js`: the shots of the hordes in every wave, the wyrmling's column in waves 22-23 (it leaves its jaws and bends down onto the marked strip), Nyxaroth's own. The green fire of Morvane and of his archers stays apart: it is made of souls.
+**One fire for the whole game (Claudio, 2026-12-26):** every fire shot is a comet and every breath the same flame, all in `src/art/flames.ts`: the shots of the hordes in every wave, the wyrmling's column in waves 22-23 (it leaves its jaws and bends down onto the marked strip), Nyxaroth's own. The green fire of Morvane and of his archers stays apart: it is made of souls.
 
-**No shot is a plain ball (Claudio, 2026-12-27, `js/art/items.js`):** what falls turns over as it does: squared rocks in Gorm's rockslide, flakes of plaster and brick under Dravok's horse, small stones from the goblins' slings. Venom is a drop with its tail.
+**No shot is a plain ball (Claudio, 2026-12-27, `src/art/items.ts`):** what falls turns over as it does: squared rocks in Gorm's rockslide, flakes of plaster and brick under Dravok's horse, small stones from the goblins' slings. Venom is a drop with its tail.
 
-**Look of the attacks (Claudio, 2026-12-26):** fireballs are comets with three tongues streaming behind, slanting the way they fly, and the wind's embers are small ones (`js/art/flames.js`); the burning ground is a pool of melted earth with hooked flames that catch and die out; the jets are geysers (`js/art/lava.js`): lava runs over a mound of earth and shoots up to the sky in climbing gobs, in one mass with its foot and as wide as the lane that wounds, the same width all the way; at the end it gets thinner until it is gone. Rejected: trickles running down, a stem that frays at the top, twisted strands, glossy lava with bubbles. The dive has its own pose: wings gathered and both paws thrown forward with the claws open, wings wide over the prey, then hard beats to climb back; he leans along the way. On the ground his shadow (neck, horns, wings, curled tail) grows as wide as the blow, its rim in the colours of the alarm; the claws leave hot furrows, only to look at. The breath leaves the jaws narrow and opens on the way down, with tongues of flame running along its edges; it breaks on the ground or on the barricade, and leaves the ground black for 1.4 s, harmless. Its warning: the whole stretch it will sweep heats up from the edge where it starts, as for the wyrmlings, with a sign there. The wyrmlings spit the same small comets as the hordes.
+**Look of the attacks (Claudio, 2026-12-26):** fireballs are comets with three tongues streaming behind, slanting the way they fly, and the wind's embers are small ones (`src/art/flames.ts`); the burning ground is a pool of melted earth with hooked flames that catch and die out; the jets are geysers (`src/art/lava.ts`): lava runs over a mound of earth and shoots up to the sky in climbing gobs, in one mass with its foot and as wide as the lane that wounds, the same width all the way; at the end it gets thinner until it is gone. Rejected: trickles running down, a stem that frays at the top, twisted strands, glossy lava with bubbles. The dive has its own pose: wings gathered and both paws thrown forward with the claws open, wings wide over the prey, then hard beats to climb back; he leans along the way. On the ground his shadow (neck, horns, wings, curled tail) grows as wide as the blow, its rim in the colours of the alarm; the claws leave hot furrows, only to look at. The breath leaves the jaws narrow and opens on the way down, with tongues of flame running along its edges; it breaks on the ground or on the barricade, and leaves the ground black for 1.4 s, harmless. Its warning: the whole stretch it will sweep heats up from the edge where it starts, as for the wyrmlings, with a sign there. The wyrmlings spit the same small comets as the hordes.
 
 **Finale (asked by Claudio, about 9 s, nothing can wound):** he backs away, smaller in the distance; tries to light the fire in his chest, but it flickers and dies in puffs of smoke; roars in pain; slumps with his eyes closed and falls into the lava behind the nest, which rises in a crown. Then dawn breaks: the colours of the night sky change into those of the morning.
 

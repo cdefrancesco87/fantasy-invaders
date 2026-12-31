@@ -6,6 +6,7 @@
 # title-screen panels. No transparency or dithering: with transparency they weigh five times as much.
 set -e
 cd "$(dirname "$0")/.."
+npm run build --silent # the page loads the compiled scripts
 out=images/bosses
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

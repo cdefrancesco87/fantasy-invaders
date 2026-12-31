@@ -5,6 +5,7 @@
 # Needs Google Chrome. Run it again when the title screen changes.
 set -e
 cd "$(dirname "$0")/.."
+npm run build --silent # the page loads the compiled scripts
 root=$(pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
