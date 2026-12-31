@@ -45,7 +45,7 @@ function drawThroneScene() {
 }
 
 /** Ordered by depth: half the turn passes behind him, half in front. In flight always in front */
-function drawShields(front) {
+function drawShields(front: boolean) {
   for (const iron of boss.shields) {
     const { x, y } = shieldSpot(iron);
     if ((iron.fly || y >= boss.y + boss.h / 2) !== front) continue;
@@ -64,7 +64,7 @@ function drawShields(front) {
 }
 
 /** The last barrier is closed: a red ring ties the shields, as long as one is standing */
-function drawSeal(front) {
+function drawSeal(front: boolean) {
   if (!sealed()) return;
   const [cx, cy] = [bossCenter(), boss.y + boss.h / 2 + ORBIT_DROP];
   for (let i = 0; i < 48; i++) {
@@ -126,9 +126,9 @@ function drawMarks() {
 
 // ----- The finale: kneeling, the warhorse -----
 
-function dravokFinale(b, t, at) {
-  const { y: feet } = b.from;
-  const x = clamp(b.from.x, 40, W - 40);
+function dravokFinale(b, t: number, at) {
+  const { y: feet } = b.fallFrom;
+  const x = clamp(b.fallFrom.x, 40, W - 40);
   const jolt = t < at.kneel ? Math.sin(t * 50) * 1.5 : 0;
   // the red light of the slit flickers and dies
   const lit = t < at.dim ? 1 : t < at.dark ? (Math.floor(t * 18) % 3 ? 0.5 : 0) : 0;
@@ -162,7 +162,7 @@ function dravokFinale(b, t, at) {
 
 // ----- The sheet -----
 
-const dravokView = {
+const dravokView: BossView = {
   glow: 'rgba(255,60,40,.3)',
   figure: (pose, cx, cy, hurt) => drawDravok(pose, cx, cy + DRAVOK_H / 2 + (hurt ? 2 : 0)),
   sounds: ['knightLaugh'],

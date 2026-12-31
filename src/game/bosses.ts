@@ -12,7 +12,7 @@ const BOSS_DESCENT = 0.7;
 // Bosses' minions
 const IMP_SPEED = 46;
 
-let imps = [];
+let imps: Imp[] = [];
 
 const isBossWave = () => wave % BOSS_EVERY === 0;
 
@@ -20,7 +20,7 @@ const isBossWave = () => wave % BOSS_EVERY === 0;
 const plainWaves = () => wave - 1 - Math.floor(wave / BOSS_EVERY);
 
 /** What every boss needs; its enter adds the rest */
-function makeBoss() {
+function makeBoss(): Boss {
   const tier = wave / BOSS_EVERY - 1;
   const { w, y, hp } = BOSSES[tier];
   return {
@@ -47,12 +47,12 @@ function makeBoss() {
 /** The sheet of the boss on the field */
 const bossCard = () => BOSSES[boss.tier];
 
-function moveBoss(dt) {
+function moveBoss(dt: number) {
   if (isDying() && hasFinale()) return moveFinale(dt);
   bossCard().move(dt);
 }
 
-function act(next) {
+function act(next: BossPose) {
   boss.act = next;
   boss.clock = 0;
   if (next !== 'throw' && next !== 'burst') boss.volley = []; // interrupted: the remaining blades do not come out
@@ -78,16 +78,16 @@ const untouchable = () =>
   entering() || absent() || Boolean(bossCard().immune?.includes(boss.act)) || Boolean(bossCard().veiled?.());
 
 /** Does the arrow stop on something of its own before reaching it? */
-const stopsArrow = (shot) =>
+const stopsArrow = (shot: Shot) =>
   Boolean(boss) && (hitGuard(shot) || bossCard().arrowStops.some((stop) => stop(shot)));
 
 /** Did our explosive touch it or something of its own? */
-const stopsBomb = (box) =>
+const stopsBomb = (box: Box) =>
   Boolean(boss) &&
   ((!absent() && hit(box, boss)) || Boolean(guardAt(box)) || bossCard().bombStops.some((at) => at(box)));
 
 /** The blast, if close enough, takes the usual hits off the boss */
-function blastBody(near) {
+function blastBody(near: Near) {
   if (near(boss)) damageBoss(BOMB_DMG);
 }
 
@@ -100,7 +100,7 @@ let dodgeNote = 0;
 const pardoned = () => Boolean(boss) && Boolean(bossCard().pardons?.includes(boss.act));
 
 /** The arrow bounces off what protects the boss: it does not wound, but the combo is not lost */
-function bounceArrow(shot) {
+function bounceArrow(shot: Shot) {
   shot.dead = shot.hit = 1;
   boom(shot.x + 3, shot.y, '#e9e4ee');
   playSound(1500, 0.07, 'triangle', 2200);
@@ -120,25 +120,30 @@ const secondPhase = () => life() <= 0.5;
 const desperate = () => life() <= 0.25;
 
 /** Draws a move according to the weights of the table */
-function weighted(table) {
+function weighted<Move extends string>(table: Weights<Move>): Move {
   const moves = Object.entries(table).filter(([, weight]) => weight);
   let left = roll() * moves.reduce((sum, [, weight]) => sum + weight, 0);
   return (moves.find(([, weight]) => (left -= weight) < 0) || moves[0])[0];
 }
 
 /** The boss picks the move with its own rules; own: those of the boss the pose comes from, if the sheet has none of its own */
-const chooseMove = (own) => (bossCard().choose || own)();
+const chooseMove = <Move extends BossMove>(own: () => Move) => (bossCard().choose || own)();
 
 // ----- Position and aim -----
 
 const bossCenter = () => boss.x + boss.w / 2;
-const aroundPoint = ({ x, y }, size) => ({ x: x - size / 2, y: y - size / 2, w: size, h: size });
+const aroundPoint = ({ x, y }: Point, size: number): Box => ({
+  x: x - size / 2,
+  y: y - size / 2,
+  w: size,
+  h: size,
+});
 
-const heroBox = () => ({ x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 });
+const heroBox = (): Box => ({ x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 });
 const vulnerable = () => hurtTimer <= 0 && shield <= 0;
 
 /** Moves sideways, bouncing off the edges */
-function slide(step) {
+function slide(step: number) {
   boss.x += step;
   const edge = boss.x < 4 ? 1 : boss.x > W - boss.w - 4 ? -1 : 0;
   if (!edge) return;
@@ -149,7 +154,7 @@ function slide(step) {
 const KNIFE_LEAD = 0.7; // how much it leads the ranger's movement
 
 /** Where to shoot to hit the ranger: where he is going counts, not only where he is */
-function aimAt(x, y, speed) {
+function aimAt(x: number, y: number, speed: number) {
   const height = Math.max(60, HERO_Y - y);
   const ahead = heroSpeed * KNIFE_LEAD * (height / speed);
   return (clamp(heroX + 16 + ahead, 16, W - 16) - x - 3) / height;
@@ -157,13 +162,13 @@ function aimAt(x, y, speed) {
 
 let quake = 0; // seconds of shaking still to be seen
 
-function rumble(seconds, force = 0.8) {
+function rumble(seconds: number, force = 0.8) {
   quake = Math.max(quake, seconds);
   playThud(force);
 }
 
 /** True only in the frame in which the pose passes that moment */
-const passes = (was, at) => was < at && boss.clock >= at;
+const passes = (was: number, at: number) => was < at && boss.clock >= at;
 
 // ----- Who shields it: Grizzak's minions, Vessara's spiders -----
 
@@ -171,7 +176,7 @@ const passes = (was, at) => was < at && boss.clock >= at;
 const hiddenAway = () => ['vanish', 'hide', 'appear'].includes(boss.act);
 
 /** Vessara's spiders come from a point (from); the minions are already in place */
-function guardBox({ dx, dy, from, t }) {
+function guardBox({ dx, dy, from, t = 0 }: Guard): Box {
   const x = clamp(boss.x + boss.w / 2 + dx - 11, 0, W - 22);
   const y = dy === undefined ? boss.y + boss.h - 4 : boss.y + boss.h / 2 + dy - 11;
   const k = from ? Math.min(1, t / SHIELD_CLIMB) : 1;
@@ -179,11 +184,11 @@ function guardBox({ dx, dy, from, t }) {
 }
 
 /** The minion or shield spider touched by box, if any */
-const guardAt = (box) =>
+const guardAt = (box: Box) =>
   boss && !hiddenAway() ? boss.guards.find((guard) => hit(box, guardBox(guard))) : undefined;
 
 /** Does the arrow end on a minion? He dies and the boss is safe */
-function hitGuard(shot) {
+function hitGuard(shot: Shot) {
   const guard = guardAt(shot);
   if (!guard) return false;
   if (holdsOut(guard, shot)) return true;
@@ -198,7 +203,7 @@ function hitGuard(shot) {
 
 // ----- Bosses' minions: Vessara's spiders -----
 
-function moveImps(dt) {
+function moveImps(dt: number) {
   for (const imp of imps) {
     const { speed = IMP_SPEED } = imp;
     const drift = speed * 0.74; // how far it moves sideways to follow the ranger

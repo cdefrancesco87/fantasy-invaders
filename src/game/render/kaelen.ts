@@ -91,8 +91,8 @@ function drawFuse() {
 
 // ----- The finale: the broken bow, the eyes, the bow of the head -----
 
-function kaelenFinale(b, t, at) {
-  const { x, y: feet } = b.from;
+function kaelenFinale(b, t: number, at) {
+  const { x, y: feet } = b.fallFrom;
   const top = feet - KAE_FEET;
   const left = x - KAE_W / 2;
   // the two halves of the bow fly off and stay there as long as he does
@@ -150,7 +150,7 @@ function kaelenFinale(b, t, at) {
 
 // ----- The sheet -----
 
-const kaelenView = {
+const kaelenView: BossView = {
   glow: 'rgba(255,70,60,.42)',
   figure: (pose, cx, cy, hurt) =>
     drawSprite(KAELEN_ART[pose], cx - KAE_W / 2, cy + 18 - KAE_FEET + (hurt ? 2 : 0)),

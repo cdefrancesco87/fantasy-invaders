@@ -5,13 +5,13 @@
 const BEAST_RATE = 32000;
 
 /** Repeatable chance: always the same voice */
-function beastChance(seed) {
+function beastChance(seed: number) {
   let value = seed;
   return () => (value = (value * 16807) % 2147483647) / 2147483647;
 }
 
 /** Value at t along points [time, value], in straight lines */
-function alongPoints(t, points) {
+function alongPoints(t: number, points: number[][]) {
   const next = points.findIndex(([at]) => at > t);
   if (next < 0) return points[points.length - 1][1];
   if (next === 0) return points[0][1];
@@ -20,13 +20,13 @@ function alongPoints(t, points) {
 }
 
 /** Points written as '0 0, .5 1': time and value */
-const dotsOf = (list) => list.split(', ').map((dot) => dot.split(' ').map(Number));
+const dotsOf = (list: string) => list.split(', ').map((dot) => dot.split(' ').map(Number));
 
 /** A resonant filter whose frequency can move at every sample. Returns { low, band } */
 function movingFilter() {
   const out = { low: 0, band: 0 };
   let [low, band] = [0, 0];
-  return (x, hz, q) => {
+  return (x: number, hz: number, q: number) => {
     const slope = Math.tan((Math.PI * hz) / BEAST_RATE);
     const v = (band + slope * (x - low)) / (1 + slope * (slope + 1 / q));
     out.low = low + slope * v;
@@ -38,7 +38,7 @@ function movingFilter() {
 }
 
 /** A throat: a rough buzz, beaten by the growl, through the three resonances of the mouth */
-function beastThroat(seed) {
+function beastThroat(seed: number) {
   const chance = beastChance(seed);
   const mouths = [movingFilter(), movingFilter(), movingFilter()];
   const breath = movingFilter();
@@ -61,7 +61,7 @@ function beastThroat(seed) {
 }
 
 /** Renders a voice, stopping (yield) every few samples to do it while the game goes on. voice(t) gives a sample */
-function* beastSteps(seconds, voice, echo) {
+function* beastSteps(seconds: number, voice, echo: number) {
   const out = new Float32Array(Math.floor((seconds + 0.4) * BEAST_RATE)); // the tail is all echo
   const gap = Math.floor(0.125 * BEAST_RATE);
   let dull = 0;
@@ -92,7 +92,7 @@ function dragonRoarSteps() {
   const chest = dotsOf('0 0, .35 .4, .85 1, 1.3 .9, 1.95 0');
   const highest = alongPoints(0.75, pitch);
   let [a, b] = [0, 0];
-  const voice = (t) => {
+  const voice = (t: number) => {
     const hz = alongPoints(t, pitch);
     a = (a + hz / BEAST_RATE) % 1;
     b = (b + (hz * 1.414) / BEAST_RATE) % 1;
@@ -118,7 +118,7 @@ const DRAGON_BLAZE_TIME = 2.1;
 const DRAGON_PUFF_TIME = 0.4;
 
 /** A tense jet of fire that flickers, with the dragon's throat under it. seconds: how long it lasts */
-function dragonFireSteps(seconds) {
+function dragonFireSteps(seconds: number) {
   const chance = beastChance(8);
   const throat = beastThroat(13);
   const [jet, belly, flicker, body] = [movingFilter(), movingFilter(), movingFilter(), movingFilter()];
@@ -127,7 +127,7 @@ function dragonFireSteps(seconds) {
   const bright = dotsOf('0 1850, .25 1700, 2.1 700');
   const wide = dotsOf('0 500, .2 1600, 2.1 420');
   const pitch = dotsOf('0 60, .3 90, 2.1 48');
-  const voice = (time) => {
+  const voice = (time: number) => {
     // a short burst goes through the same curves, faster
     const t = (time * last) / seconds;
     const noise = chance() * 2 - 1;

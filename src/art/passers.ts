@@ -9,7 +9,7 @@ const GOLD = ['#4a2606', '#8c5410', '#d8941c', '#ffcf3c', '#fff2a0'];
 const GLASS = ['#7a5a1c', '#c89a3c', '#f4dc8a', '#fff6cc', '#ffffff'];
 
 /** Fairy: four dragonfly wings, copper hair, a dress of leaves and a heart in her hands */
-function drawFairy(p, f) {
+function drawFairy(p: Pen, f: number) {
   const up = f ? 5 : 0;
   p.mirror(15, () => {
     p.poly(`13 14L7 ${3 + up}L2 ${1 + up * 1.4}L0 ${5 + up * 1.3}L3 ${11 + up}L12 16`, FAIRY_WING, 0);
@@ -36,7 +36,7 @@ function drawFairy(p, f) {
 }
 
 /** Golden beetle: open shells, glass wings beating, a ruby on its back */
-function drawGoldScarab(p, f) {
+function drawGoldScarab(p: Pen, f: number) {
   const beat = f ? 5 : -3;
   p.mirror(15, () => {
     p.poly(`13 12L1 ${8 + beat}L0 ${13 + beat}L4 ${17 + beat * 0.6}L13 17`, GLASS, 0);

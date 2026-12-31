@@ -3,7 +3,7 @@
 
 (() => {
   /** (x, y): the centre of the face; crack: the crack, in the colour of that zone's boss */
-  const copy = (kind, x, y, rx, ry, crack) =>
+  const copy = (kind: string, x: number, y: number, rx: number, ry: number, crack: string) =>
     [0, 1].map((f) => {
       const source = FOE_ART[kind][f];
       const string = sculpt(30, 28, (p) => p.line(x, 0, x, y, '#8d86a8'), { ink: '#2a2036' });

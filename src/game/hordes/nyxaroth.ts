@@ -10,10 +10,10 @@ const BREATH_WARN = 1;
 const BREATH_TIME = 0.6;
 const BREATH_W = 40;
 
-let drakeTurn = 'hatch';
+let drakeTurn: 'hatch' | 'breath' = 'hatch';
 let drakeWait = DRAKE_FIRST;
-let hatch = null; // { f, t }
-let breath = null; // { f, x, t }: x is the left edge of the strip, fixed when it starts
+let hatch: FoeMove | null = null;
+let breath: (FoeMove & { x: number; lit?: boolean }) | null = null; // x is the left edge of the strip, fixed when it starts
 
 function resetCourt() {
   drakeTurn = 'hatch';
@@ -31,7 +31,7 @@ function dropCourt() {
   drakeWait = DRAKE_EVERY;
 }
 
-const brood = (kind) => foes.filter((f) => f.kind === kind && f.y < HERO_Y - 140);
+const brood = (kind: string) => foes.filter((f) => f.kind === kind && f.y < HERO_Y - 140);
 
 function nextDrake() {
   const can = { hatch: brood('dragonegg').length > 0, breath: brood('wyrmling').length > 0 };
@@ -45,7 +45,7 @@ const drakeTime = () => !!hatch || !!breath || strays.length > 0 || (drakeWait <
 /** How far the column reaches: a standing barricade stops it */
 const breathFloor = () => (coverAt(heroX + 16) ? WALL_Y : H);
 
-function moveCourt(dt) {
+function moveCourt(dt: number) {
   for (const d of strays) {
     d.x += d.vx * dt;
     d.y += d.vy * dt;
@@ -106,7 +106,7 @@ function moveCourt(dt) {
 
 // ----- The sheet -----
 
-const nyxarothHorde = {
+const nyxarothHorde: HordeSheet = {
   rows: ['emberarmor', 'wyrmling', 'dragonegg', 'cultist', 'drakeguard'],
   moves: [],
   moveStrays: moveCourt, // the breath already lit goes on even when the rows are gone

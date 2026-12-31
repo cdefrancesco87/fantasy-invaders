@@ -139,14 +139,14 @@ const LEGS = {
   ],
 };
 
-function spiderLeg(p, [[hx, hy], [kx, ky], [fx, fy]], ramp, sway) {
+function spiderLeg(p: Pen, [[hx, hy], [kx, ky], [fx, fy]], ramp: Ramp, sway: number) {
   p.limb(48 - hx, hy, 2.6, 48 - kx, ky + sway, 2.4, ramp);
   p.limb(48 - kx, ky + sway, 2.2, 48 - fx, fy, 0.7, ramp);
   p.line(48 - kx - 1, ky + sway - 1, 48 - kx + 1, ky + sway - 1, ramp === SHELL ? VENOM[1] : SHELL[2]);
 }
 
 /** legs: arrangement of the legs; arms: down, up, cast; mouth: open mouth; sway: breathing; spent: how many eyes have already gone out */
-function weaver(p, { legs, arms = 'down', mouth = false, sway = 0, shut = false, spent = 0 }) {
+function weaver(p: Pen, { legs, arms = 'down', mouth = false, sway = 0, shut = false, spent = 0 }) {
   const set = LEGS[legs];
   p.mirror(48, () => {
     spiderLeg(p, set[3], SHELL_FAR, sway);
@@ -279,7 +279,7 @@ for (let i = 0; i <= 8; i++) {
 }
 
 const VESSARA_ART = {};
-const vessaraLazy = (name, make) =>
+const vessaraLazy = (name: string, make) =>
   Object.defineProperty(VESSARA_ART, name, { get: lazy(make), enumerable: true });
 
 for (const [name, look] of Object.entries(VES_POSES)) {
@@ -352,7 +352,7 @@ const EGG_W = 28;
 const EGG_H = 34;
 
 /** Hanging silk sac: in the living part the curled-up spider shows. ripe: cracked, about to open */
-function drawEggSac(p, ripe) {
+function drawEggSac(p: Pen, ripe: boolean) {
   p.poly('14 1L17 6L11 6', ['#c9c6dc'], 0, false);
   p.ball(14, 19, 11.5, 13.5, ['#77718f', '#a9a4c2', '#d9d6ea', '#f6f4ff']);
   // the lit membrane
@@ -439,7 +439,7 @@ const WEB_PATCH = sculpt(
       [0, 7],
       [-25, 6],
     ];
-    const ring = (k, color) =>
+    const ring = (k: number, color: string) =>
       spokes.forEach(([x, y], i) => {
         const [nx, ny] = spokes[(i + 1) % spokes.length];
         p.line(cx + x * k, cy + y * k, cx + nx * k, cy + ny * k, color);

@@ -7,7 +7,7 @@ const NOISE_PERIODS = [4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 
 const CHIP_OVERSAMPLE = 4; // more computations per sample, fewer stray whistles
 
 /** Runs steps to the end and gives what they return */
-function lastStep(steps) {
+function lastStep(steps: VoiceSteps) {
   let step;
   do step = steps.next();
   while (!step.done);
@@ -19,7 +19,7 @@ function lastStep(steps) {
  * squares [[frequency, volume, width]], triangle frequency, noise [period 0-15, volume].
  * It stops (yield) at every sixtieth of a second of sound: to prepare it while the game goes on.
  */
-function* chipSteps(rate, frames, score) {
+function* chipSteps(rate: number, frames: number, score: ChipScore) {
   const out = new Float32Array(Math.floor((rate * frames) / CHIP_FPS));
   const dt = 1 / (rate * CHIP_OVERSAMPLE);
   const phases = [0, 0];
@@ -41,7 +41,7 @@ function* chipSteps(rate, frames, score) {
     const { squares = [], triangle = 0, noise } = now;
     let sum = 0;
     for (let k = 0; k < CHIP_OVERSAMPLE; k++) {
-      squares.forEach(([frequency, volume, duty], j) => {
+      squares.forEach(([frequency, volume, duty], j: number) => {
         if (!volume) return;
         phases[j] = (phases[j] + frequency * dt) % 1;
         sum += (phases[j] < duty ? 1 : -1) * (volume / 15) * 0.5;
@@ -65,7 +65,7 @@ function* chipSteps(rate, frames, score) {
   return out;
 }
 
-const chipVolume = (v) => clamp(Math.round(v), 0, 15);
+const chipVolume = (v: number) => clamp(Math.round(v), 0, 15);
 
 const ROAR_FRAMES = 88;
 

@@ -10,10 +10,10 @@ const ECHO_SPEED = 150;
 const ECHO_MEMORY = 2.5; // how long it remembers a shot
 const ECHO_MOST = 5;
 
-let mimicTurn = 'echo';
+let mimicTurn: 'echo' | 'mask' = 'echo';
 let mimicWait = MIMIC_FIRST;
-let heard = []; // { x, age }
-let echo = null; // { f, t, list: the columns }
+let heard: { x: number; age: number }[] = [];
+let echo: (FoeMove & { list: number[] }) | null = null; // list: the columns
 
 function resetMimics() {
   mimicTurn = 'echo';
@@ -28,7 +28,7 @@ function dropEcho() {
   mimicWait = Math.max(mimicWait, MIMIC_EVERY);
 }
 
-const fakes = (kind) =>
+const fakes = (kind: string) =>
   foes.filter((f) => (kind ? f.kind === kind : f.kind?.startsWith('false')) && f.y < HERO_Y - 140);
 
 /** The masks that can be worn now: the fan wants standing cover */
@@ -65,7 +65,7 @@ function wearMask() {
   else barrage = { f, t: BARRAGE_WARN, left: BARRAGE_VOLLEYS };
 }
 
-function moveMimics(dt) {
+function moveMimics(dt: number) {
   if (!fakes().length) return dropEcho();
   for (const s of shots) {
     if (s.heard) continue;
@@ -101,7 +101,7 @@ function moveMimics(dt) {
 
 // ----- The sheet -----
 
-const mimethHorde = {
+const mimethHorde: HordeSheet = {
   rows: ['falsearmored', 'falsewarrior', 'falsecrossbow', 'falseguard', 'falsesquire'],
   moves: [moveAim, moveMaces, moveBarrage, moveMimics], // the masks use the moves of the zones they come from
   busy: () => wallTime() || barrageTime() || mimicTime(),

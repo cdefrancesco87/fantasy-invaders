@@ -55,7 +55,7 @@ const ROAD_TO_NYXAROTH = (() => {
   const T_HORN = ['#2a1c18', '#4e3a30', '#76604c', '#a89478'];
 
   /** Polyline in a bright colour: dark edge, orange body, yellow core */
-  function stream(p, pts, w) {
+  function stream(p: Pen, pts: number[][], w: number) {
     for (const [col, k] of [
       ['#8a2414', 1],
       ['#e8641e', 0.6],
@@ -77,7 +77,7 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   /** Faceted rock spire: side in light, side in shadow, cracks and ledges */
-  function crag(p, r, x, base, w, h, c, lit = true) {
+  function crag(p: Pen, r: () => number, x: number, base: number, w: number, h: number, c: Ramp, lit = true) {
     const top = [x - w * 0.12 + int(r, -4, 4), base - h];
     const L = [
       [x - w, base],
@@ -108,10 +108,10 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   /** Dragon skull in profile, snout to the left (dir = 1) or to the right (-1) */
-  function dragonSkull(p, x, y, s, B, dir = 1) {
-    const X = (a) => x + a * s * dir,
-      Y = (b) => y + b * s;
-    const P = (pts, c = B) =>
+  function dragonSkull(p: Pen, x: number, y: number, s: number, B: Ramp, dir = 1) {
+    const X = (a: number) => x + a * s * dir,
+      Y = (b: number) => y + b * s;
+    const P = (pts: number[][], c = B) =>
       PG(
         p,
         pts.map(([a, b]) => [X(a), Y(b)]),
@@ -188,7 +188,7 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   /** The whole skeleton: neck, ribs, wing and tail */
-  function dragonBones(p, x, y, B) {
+  function dragonBones(p: Pen, x: number, y: number, B: Ramp) {
     // broken wing
     const elbow = [x + 70, y - 58];
     p.limb(x + 52, y - 20, 2.6, ...elbow, 2, B);
@@ -221,9 +221,9 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   /** Nyxaroth's volcano: the goal. h high, with ribbed flanks, the flows and the smoke */
-  function volcano(p, r, x, base, h) {
+  function volcano(p: Pen, r: () => number, x: number, base: number, h: number) {
     const C = ['#150a10', '#261419', '#3a1e22', '#57302c'];
-    const Y = (k) => base - h * k;
+    const Y = (k: number) => base - h * k;
     const edge = [
       [-1.3, 0],
       [-0.92, 0.16],
@@ -388,7 +388,7 @@ const ROAD_TO_NYXAROTH = (() => {
   ].map(curve);
 
   /** The front lip: three rock spurs covering the lake and leaving two notches, where the lava overflows */
-  function frontLip(p) {
+  function frontLip(p: Pen) {
     const R = ['#1c0e14', '#2c161c', '#4a2426'],
       hot = '#e8641e';
     for (const [rock, edge] of [
@@ -455,7 +455,7 @@ const ROAD_TO_NYXAROTH = (() => {
     }
   }
 
-  function lavaFlows(p) {
+  function lavaFlows(p: Pen) {
     // first the crust of all of them, then the rest: where they fork they stay one piece
     for (const [col, k, grow, lift] of [
       ['#6e160c', 1, 1.8, 0],
@@ -485,7 +485,7 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   /** The lava flows: glows running down each flow */
-  function lavaLive(T) {
+  function lavaLive(T: number) {
     for (const [j, path] of FLOWS.entries())
       for (let at = (T / 90 + j * 7) % 22; at < path.length - 2; at += 22) {
         const [x, y, w] = path[at | 0],
@@ -501,7 +501,7 @@ const ROAD_TO_NYXAROTH = (() => {
     box('#8a2a18', 186, 290, 190, 20);
     box('#d8641e', 186, 295, 190, 9);
     for (const x of [196, 226, 272, 314, 352]) box('#ffb12a', x, 299, 15, 2);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       const C = ['#1c1016', '#32202a', '#4a3038', '#6a444a'];
       // piers and arches
       for (let i = 0; i < 6; i++) {
@@ -596,7 +596,7 @@ const ROAD_TO_NYXAROTH = (() => {
     }
   }
 
-  function embers(T, count = 46) {
+  function embers(T: number, count = 46) {
     for (let i = 0; i < count; i++) {
       const x = X0 + ((i * 151 + Math.sin(T / 700 + i) * 10 + 4000) % WIDE),
         y = 400 - ((i * 67 + T * 0.018 * (1 + (i % 3))) % 400);
@@ -614,7 +614,7 @@ const ROAD_TO_NYXAROTH = (() => {
    * The volcano's smoke, as in cartoons: a single column, smooth, with a crisp outline, rising from the mouth to the
    * top of the sky, widening and swaying. It is drawn in rows: the wave rises with time.
    */
-  function smoke(T) {
+  function smoke(T: number) {
     const rows = [];
     for (let y = SMOKE_MOUTH; y >= -2; y--) {
       const h = (SMOKE_MOUTH - y) / SMOKE_MOUTH, // 0 at the mouth, 1 at the top
@@ -669,7 +669,7 @@ const ROAD_TO_NYXAROTH = (() => {
     }
   }
 
-  function slopesLive(T) {
+  function slopesLive(T: number) {
     lavaLive(T);
     smoke(T);
     embers(T);
@@ -714,8 +714,8 @@ const ROAD_TO_NYXAROTH = (() => {
       B = dim(T_BONE, 0.12, amb),
       L = dim(T_LAVA, 0.06, amb);
     // lit cracks and lava pools with crusts
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         for (const [x, y, w] of [
           [64, 322, 46],
           [196, 318, 30],
@@ -755,15 +755,15 @@ const ROAD_TO_NYXAROTH = (() => {
           }
       });
     }, '#1a0a0e');
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         dragonBones(p, d + 196, 352, B);
         // basalt columns
         for (const [x, hs] of [
           [14, [34, 58, 44, 22]],
           [334, [26, 46, 62, 34]],
         ])
-          hs.forEach((h, i) => {
+          hs.forEach((h: number, i: number) => {
             const a = d + x + i * 11 - 22;
             RC(p, a, 354 - h, 11, h, [V[1]]);
             RC(p, a, 354 - h, 4, h, [V[2]]);
@@ -811,15 +811,15 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   /** The carved dragon head, facing front: lava comes out of its mouth at height t */
-  function gargoyle(p, x, t, S) {
-    const P = (pts, c = S) =>
+  function gargoyle(p: Pen, x: number, t: number, S: Ramp) {
+    const P = (pts: number[][], c = S) =>
       PG(
         p,
         pts.map(([a, b]) => [x + a, t + b]),
         c,
       );
     for (const e of [-1, 1]) {
-      const M = (pts, c) =>
+      const M = (pts: number[][], c) =>
         P(
           pts.map(([a, b]) => [a * e, b]),
           c,
@@ -984,9 +984,9 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   /** The statue at the centre of the bridge: the dragon with open wings */
-  function idol(p, x, V) {
+  function idol(p: Pen, x: number, V: Ramp) {
     for (const e of [-1, 1]) {
-      const M = (pts, c) =>
+      const M = (pts: number[][], c: Ramp) =>
         PG(
           p,
           pts.map(([a, b]) => [x + a * e, b]),
@@ -1090,8 +1090,8 @@ const ROAD_TO_NYXAROTH = (() => {
       [222, 128],
     ];
     yield* layer(
-      (p) =>
-        rep((d) => {
+      (p: Pen) =>
+        rep((d: number) => {
           for (const [x, t] of HEADS) {
             crag(p, r, d + x, 300, 50, 300 - (t - 68), S);
             crag(p, r, d + x - 30, 300, 24, (300 - t) * 0.55, S);
@@ -1130,7 +1130,7 @@ const ROAD_TO_NYXAROTH = (() => {
         disc('#ffe27a', d + x, 291, 9, 2);
       }
     yield* layer((p) => {
-      rep((d) => {
+      rep((d: number) => {
         for (const [x, t] of HEADS) gargoyle(p, d + x, t, S2);
         // floating crusts
         for (const [x, y, w] of [
@@ -1156,7 +1156,7 @@ const ROAD_TO_NYXAROTH = (() => {
     yield;
 
     // the bridge: parapet, arches with keystones, corbels
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       RC(p, X0, 322, WIDE, 78, [S2[1]]);
       for (let y = 326, j = 0; y < 400; y += 12, j++)
         for (let x = X0 - (j % 2) * 14; x < X1; x += 28) {
@@ -1186,7 +1186,7 @@ const ROAD_TO_NYXAROTH = (() => {
       }
       RC(p, X0, 294, WIDE, 8, S2);
       for (let x = X0; x < X1; x += 24) p.line(x, 295, x, 300, S2[0]);
-      rep((d) => {
+      rep((d: number) => {
         for (const x of [-30, 160]) {
           RC(p, d + x - 15, 290, 30, 36, S2);
           RC(p, d + x - 19, 282, 38, 8, S2);
@@ -1236,8 +1236,8 @@ const ROAD_TO_NYXAROTH = (() => {
     yield;
 
     yield* trail(r, ['#180e14', '#342628', '#463432', '#5c463e', '#78604e']);
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         for (const [x, k] of [
           [100, 0],
           [290, 1],
@@ -1265,7 +1265,7 @@ const ROAD_TO_NYXAROTH = (() => {
     });
   }
 
-  function bridgeLive(T) {
+  function bridgeLive(T: number) {
     for (const d of [0, -380, 380])
       for (const x of [64, 256]) {
         const k = Math.floor(T / 110) % 3;
@@ -1305,7 +1305,7 @@ const ROAD_TO_NYXAROTH = (() => {
     return mask;
   }
 
-  function cutOut(mask, sheet) {
+  function cutOut(mask: Sprite, sheet) {
     const m = mask.getContext('2d');
     m.globalCompositeOperation = 'destination-out';
     m.drawImage(sheet, 0, -LAVA_TOP);
@@ -1326,7 +1326,7 @@ const ROAD_TO_NYXAROTH = (() => {
   const drawNest = () => nest && g.drawImage(nest, X0, NEST_TOP);
 
   /** A crust or a bright vein carried by the current: the nearer to us, the faster */
-  function drift(T, i, color, tall) {
+  function drift(T: number, i: number, color: string, tall: number) {
     const y = 291 + ((i * 7) % 14),
       w = 14 + ((i * 29) % 30),
       span = WIDE + 90,
@@ -1338,7 +1338,7 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   /** A bubble swells, bursts and leaves a ring; each time somewhere else. No drops: too many particles (Claudio) */
-  function bubble(T, i) {
+  function bubble(T: number, i: number) {
     const life = 1500 + ((i * 370) % 1400),
       turn = Math.floor((T + i * 613) / life),
       k = ((T + i * 613) % life) / life,
@@ -1365,7 +1365,7 @@ const ROAD_TO_NYXAROTH = (() => {
     }
   }
 
-  function boilingLava(T) {
+  function boilingLava(T: number) {
     box('#8a2414', X0, LAVA_SHORE, WIDE, LAVA_H);
     box('#e0641e', X0, 290, WIDE, LAVA_H);
     // the far shore laps: a wave runs along the rim
@@ -1379,7 +1379,7 @@ const ROAD_TO_NYXAROTH = (() => {
     for (let i = 0; i < 22; i++) bubble(T, i);
   }
 
-  function craterLive(T) {
+  function craterLive(T: number) {
     if (lavaMask && g.through)
       g.through(lavaMask, X0, LAVA_TOP, () => boilingLava(T)); // the pen of js/art/plate.js
     else if (lavaMask) {
@@ -1400,7 +1400,7 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   /** The gold winks here and there */
-  function glints(T) {
+  function glints(T: number) {
     const spots = [
       [84, 296],
       [12, 307],
@@ -1429,12 +1429,21 @@ const ROAD_TO_NYXAROTH = (() => {
   // ----- The hoard -----
 
   /** Dragon egg: pointed at the top, overlapping scales; tilt leans it; crack: lit from inside, 0 none, 1 or 2 which one */
-  function scalyEgg(p, x, y, s, tilt, amb, hue, crack = 0) {
+  function scalyEgg(
+    p: Pen,
+    x: number,
+    y: number,
+    s: number,
+    tilt: number,
+    amb: string,
+    hue: Ramp,
+    crack = 0,
+  ) {
     const E = dim(hue, 0.06, amb),
       [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
     // design coordinates: base at 0, tip at -2.1, half width 0.78
-    const at = (a, b) => [x + (a * cos - b * sin) * s, y + (a * sin + b * cos) * s];
-    const half = (b) => {
+    const at = (a: number, b: number) => [x + (a * cos - b * sin) * s, y + (a * sin + b * cos) * s];
+    const half = (b: number) => {
       const t = b < -0.8 ? (b + 0.8) / -1.35 : (b + 0.8) / 0.82;
       return 0.8 * Math.sqrt(Math.max(0, 1 - t * t)) * (b < -0.8 ? 1 - 0.3 * t * t : 1);
     };
@@ -1491,7 +1500,7 @@ const ROAD_TO_NYXAROTH = (() => {
   }
 
   /** The clutch: five eggs close together, in a ring of charred branches */
-  function clutch(p, r, x, y, amb) {
+  function clutch(p: Pen, r: () => number, x: number, y: number, amb: string) {
     const WINE = ['#210a18', '#4a1a2c', '#75293c', '#a04a50', '#d08070'],
       PLUM = ['#190c22', '#362040', '#573260', '#805082', '#b488a8'],
       wood = dim(T_BARK, 0.24, amb);
@@ -1523,12 +1532,12 @@ const ROAD_TO_NYXAROTH = (() => {
     }
   }
 
-  function hoard(p, r, m, G, amb) {
+  function hoard(p: Pen, r: () => number, m: number, G: Ramp, amb: string) {
     if (m + 200 < X0 || m - 200 > X1) return; // a copy out of the scene
     const red = dim(T_RED, 0.12, amb);
     // the heap runs from one side of the scene to the other: high under the eggs, in low dunes at the sides, where the
     // lava stays in sight. It repeats every 380, so its ends meet
-    const top = (x) =>
+    const top = (x: number) =>
       304 -
       12 * Math.exp(-((x / 52) ** 2)) -
       9 * Math.exp(-(((x - 96) / 34) ** 2)) +
@@ -1621,8 +1630,8 @@ const ROAD_TO_NYXAROTH = (() => {
     yield* trail(r, ['#180c12', '#362426', '#48322e', '#5e443a', '#7a5c48']);
     const mask = newMask();
     yield* layer(
-      (p) => {
-        rep((d) => {
+      (p: Pen) => {
+        rep((d: number) => {
           const m = d + 160;
           // the nest of burnt logs and bones
           p.ball(m, 320, 100, 17, [V[0]]);
@@ -1671,8 +1680,8 @@ const ROAD_TO_NYXAROTH = (() => {
     yield;
 
     yield* layer(
-      (p) => {
-        rep((d) => {
+      (p: Pen) => {
+        rep((d: number) => {
           ribs(p, d + 70, 357, 0.95, B);
           for (const [x, w] of [
             [30, 20],

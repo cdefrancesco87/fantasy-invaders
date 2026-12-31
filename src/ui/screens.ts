@@ -1,5 +1,5 @@
 /** Oak plank with iron corners; active lights it up in red and gold. */
-function drawWoodPanel(w, h, active) {
+function drawWoodPanel(w: number, h: number, active: boolean) {
   const [wood, seam] = active ? ['#5e2230', '#7c3444'] : ['#2c2a26', '#46423a'];
   const metal = active ? '#f2b620' : '#77809e';
   facet(`3 0L${w - 3} 0L${w} 6L${w} ${h - 6}L${w - 4} ${h}L4 ${h}L0 ${h - 6}L0 6`, wood);
@@ -12,7 +12,7 @@ function drawWoodPanel(w, h, active) {
 
 const panels = new Map();
 
-function drawPanel(x, y, w, h, active = false) {
+function drawPanel(x: number, y: number, w: number, h: number, active = false) {
   const key = [w, h, active].join();
   if (!panels.has(key)) {
     panels.set(
@@ -60,7 +60,7 @@ function paintLogo(word, size) {
   });
 }
 
-function drawLogo(words, { y, size }, row) {
+function drawLogo(words, { y, size }, row: boolean) {
   if (!document.fonts.check(`${size}px ${TITLE_FONT}`)) return; // the font is still arriving
   words.forEach((word, i) => {
     const key = `${word}${size}`;
@@ -83,10 +83,10 @@ function home({ title, hints, record, menu, notice }) {
     drawTitleMenu(menu, items);
     text(trInput(asleep ? 'wake' : 'choose'), row ? 370 : end - 64, 13, '#fff');
     if (row) text(hints.join(', '), 389, 11, '#cdd9ff');
-    else hints.forEach((hint, i) => text(hint, end - 48 + i * 14, 11, '#cdd9ff'));
+    else hints.forEach((hint, i: number) => text(hint, end - 48 + i * 14, 11, '#cdd9ff'));
   } else {
     drawPanel(panel.x, panel.y, panel.w, panel.h);
-    hints.forEach((hint, i) => text(hint, panel.y + 24 + i * 19, 12, '#dbe4ff'));
+    hints.forEach((hint, i: number) => text(hint, panel.y + 24 + i * 19, 12, '#dbe4ff'));
     const blink = Math.floor(Date.now() / 500) % 2;
     text(trInput(asleep ? 'wake' : 'start'), row ? 378 : end - 46, 17, blink ? '#fff' : '#ffd23f');
   }
@@ -95,8 +95,8 @@ function home({ title, hints, record, menu, notice }) {
   if (notice) text(notice, row ? 396 : end - 24, 11, '#ff6a72');
 }
 
-function drawTitleMenu(menu, items) {
-  menu.forEach(([name, note], i) => {
+function drawTitleMenu(menu, items: { x: number; y: number; w: number; h: number }[]) {
+  menu.forEach(([name, note], i: number) => {
     const { x, y, w, h } = items[i];
     const active = i === chosen;
     drawPanel(x, y, w, h, active);
@@ -106,7 +106,7 @@ function drawTitleMenu(menu, items) {
 }
 
 /** The defeat. beaten: the record has just been beaten; from: where to restart from, if not from scratch */
-function endScreen(title, points, record, beaten, from) {
+function endScreen(title, points: number, record: number, beaten: boolean, from: Progress | null) {
   cover('rgba(5,7,20,.72)');
   drawPanel(28, 122, 264, 158);
   text(title, 156, 20, '#ff6a72');
@@ -121,7 +121,7 @@ function endScreen(title, points, record, beaten, from) {
 const FEAST_FLOOR = 286;
 
 /** The victory: the feast at the camp, with title and score in the night above */
-function winScreen(points, record, beaten) {
+function winScreen(points: number, record: number, beaten: boolean) {
   Feast.draw(FEAST_FLOOR, Date.now());
   drawLogo([tr('won')], { y: 12, size: 50 });
   text(points.toLocaleString(language), 100, 24, '#fff');

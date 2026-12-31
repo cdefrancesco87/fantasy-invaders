@@ -11,14 +11,14 @@ function morvanePose() {
 }
 
 /** size: how tall it is, from 0 to 1; the base stays still. late shifts the nearby flames out of phase */
-function drawBlaze(x, foot, size, late = 0) {
+function drawBlaze(x: number, foot: number, size: number, late = 0) {
   const art = BLAZES[(Math.floor(Date.now() / 85) + late) % BLAZE_FRAMES]();
   const [w, h] = [Math.round(BLAZE_W * (0.5 + size / 2)), Math.round(BLAZE_H * size)];
   if (h > 2) g.drawImage(art, Math.round(x - w / 2), Math.round(foot - h), w, h);
 }
 
 /** A vortex of souls coming out of the ground: x is the axis on the ground, side which way it leans, shown how far it has risen, from 0 to 1 */
-function drawVortex(x, side, shown, late = 0) {
+function drawVortex(x: number, side: number, shown: number, late = 0) {
   const ground = HERO_Y + 26;
   const art = VORTEX[(Math.floor(Date.now() / 60) + late) % VORTEX_FRAMES]();
   const rise = Math.round(VORTEX_H * shown);
@@ -39,7 +39,7 @@ function drawVortex(x, side, shown, late = 0) {
 }
 
 /** Outside the corridor: two rows of flames and a haze of souls */
-function drawFireField(from, to) {
+function drawFireField(from: number, to: number) {
   const T = Date.now() / 110;
   const ground = HERO_Y + 26;
   if (to <= from) return;
@@ -68,7 +68,7 @@ function drawFireField(from, to) {
 const VORTEX_EDGE = 9;
 
 /** The cracks of the Vice, on the left; on the right they are the same drawing mirrored. end: where the fire will stop */
-function drawRifts(end, step) {
+function drawRifts(end: number, step: number) {
   const top = HERO_Y + 26 - RIFT_FLOOR;
   const body = Math.round(end) - RIFT_TIP;
   g.save();
@@ -81,7 +81,7 @@ function drawRifts(end, step) {
 }
 
 /** Both sides, each with its sign: the cracks open on the spot, all together; only the corridor under him stays whole */
-function drawViseMark(cx, t, total) {
+function drawViseMark(cx: number, t: number, total: number) {
   const step = t < total ? Math.floor((t / total) * 4) : 3 + (Math.floor(t * 9) % 2);
   for (const side of [-1, 1]) {
     const end = side < 0 ? cx - VISE_HALF : W - cx - VISE_HALF;
@@ -220,7 +220,7 @@ function drawLastBreath() {
   cover(`rgba(3,2,8,${Math.min(0.45, clock)})`);
   const glide = Math.min(1, clock / gather);
   const ease = glide * glide * (3 - 2 * glide);
-  const [fx, fy] = boss.from;
+  const { x: fx, y: fy } = boss.fallFrom;
   const x = fx + (W / 2 - fx) * ease;
   const drop = Math.min(1, Math.max(0, clock - fall) / 0.35);
   const y = fy + (DEATH_FLOAT - fy) * ease + (LEDGE_FEET - 12 - DEATH_FLOAT) * drop * drop;
@@ -267,7 +267,7 @@ function drawLastBreath() {
 const drawReturnFlame = () =>
   drawBlaze(boss.haunt[0], boss.haunt[1] + boss.h, 0.35 + 0.65 * Math.min(1, boss.clock / FLAME_TIME));
 
-const morvaneView = {
+const morvaneView: BossView = {
   glow: 'rgba(110,240,50,.3)',
   figure: (pose, cx, cy, hurt) => drawMorvane(pose, cx, cy + MORVANE_H / 2 + (hurt ? 2 : 0)),
   sounds: ['toll'],

@@ -61,7 +61,7 @@ function closeDesk(out) {
 }
 
 /** The tape sags and comes back up in these seconds: the strings have been cut */
-function sagMusic(seconds) {
+function sagMusic(seconds: number) {
   const desk = desks.get(musicOut);
   if (!desk) return;
   const t = desk.ctx.currentTime;
@@ -74,7 +74,15 @@ function sagMusic(seconds) {
 }
 
 /** held: held note, otherwise plucked. slip: how far it slides down at the end, like a spring winding down */
-function circusTone(desk, semi, t, d, wave, vol, { held = false, detune = 0, slip = 0 } = {}) {
+function circusTone(
+  desk,
+  semi: number,
+  t: number,
+  d: number,
+  wave: string,
+  vol: number,
+  { held = false, detune = 0, slip = 0 } = {},
+) {
   const o = desk.ctx.createOscillator();
   const a = desk.ctx.createGain();
   if (wave === 'reed') o.setPeriodicWave(desk.reed);
@@ -98,7 +106,7 @@ function circusTone(desk, semi, t, d, wave, vol, { held = false, detune = 0, sli
   o.stop(t + d + 0.01);
 }
 
-function circusKick(desk, t) {
+function circusKick(desk, t: number) {
   const o = desk.ctx.createOscillator();
   const a = desk.ctx.createGain();
   o.type = 'triangle';
@@ -114,7 +122,7 @@ function circusKick(desk, t) {
 const RATTLE = { type: 'bandpass', at: 1800, d: 0.12 }; // snare
 const TICK = { type: 'highpass', at: 6000, d: 0.035 }; // small cymbal
 
-function circusBrush(desk, t, { type, at, d }, vol) {
+function circusBrush(desk, t: number, { type, at, d }, vol: number) {
   const s = desk.ctx.createBufferSource();
   const f = desk.ctx.createBiquadFilter();
   const a = desk.ctx.createGain();
@@ -129,10 +137,10 @@ function circusBrush(desk, t, { type, at, d }, vol) {
 }
 
 /** Brings a note below that pitch, in octave jumps */
-const under = (semi, top) => semi - 12 * Math.max(0, Math.ceil((semi - top) / 12));
+const under = (semi: number, top: number) => semi - 12 * Math.max(0, Math.ceil((semi - top) / 12));
 
 /** A note of the melody with its band part. The drums get denser when the boss loses health */
-function playCircus(S, i, t, e, out) {
+function playCircus(S, i: number, t: number, e: number, out) {
   const desk = circusDesk(out);
   const { n, len, pos } = S.notes[i];
   if (n !== null) {

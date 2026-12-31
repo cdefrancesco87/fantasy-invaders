@@ -7,39 +7,43 @@ const MAX_LIVES = 5;
 
 let best = load('fantasyBest');
 let beaten = false; // in this game the record has been beaten
-let state = 'title'; // title | play | pause | clear | over | won
-let resumeState = 'play'; // where the game goes back to after the pause
+let state: GameState = 'title';
+let resumeState: GameState = 'play'; // where the game goes back to after the pause
 let wait = 0; // minimum wait before starting again
 
 let firstWave = 1; // higher only for test runs: see main.js
 
 // Game
-let score;
-let lives;
-let wave;
-let heroX;
+let score: number;
+let lives: number;
+let wave: number;
+let heroX: number;
 let heroFacing = 1; // 1 right, -1 left
 let walkTimer = 0; // greater than zero while walking
 let walked = 0; // distance covered: it marks the steps
-let reloadTimer;
-let hurtTimer; // invulnerability after a hit
-let bannerTimer;
+let reloadTimer: number;
+let hurtTimer: number; // invulnerability after a hit
+let bannerTimer: number;
 
 // On the field
-let foes;
-let boss;
-let shots;
-let fireballs;
-let walls;
-let particles;
+let foes: Foe[];
+// There is a boss only in its wave. Its own code always runs with it on the field, so here its type leaves null out;
+// whoever may run without it asks first: if (boss)
+let boss: Boss;
+const NO_BOSS = null as unknown as Boss;
+
+let shots: Shot[];
+let fireballs: Projectile[];
+let walls: Wall[];
+let particles: Particle[];
 
 // March of the horde
-let direction;
-let stepTimer;
-let walkFrame;
+let direction: Side;
+let stepTimer: number;
+let walkFrame: 0 | 1;
 
 /** from: the data of a save, to resume from the start of that wave */
-function newGame(from = null) {
+function newGame(from: Progress | null = null) {
   stopFanfare(); // the victory one may still be under way
   score = from?.score ?? 0;
   beaten = false;
@@ -68,7 +72,7 @@ function newGame(from = null) {
 }
 
 /** Resumes from the pause or, only with the action key, starts again and confirms the next wave */
-function start(key) {
+function start(key: Command) {
   if ((state === 'over' || state === 'won') && key === 'f' && wait <= 0) newGame(restart);
   else if (state === 'pause') state = resumeState;
   else if (state === 'clear' && key === 'f') confirmNextWave();
@@ -110,7 +114,7 @@ function nextWave() {
   bannerTimer = 1.6;
   dodgeNote = 0;
   foes = [];
-  boss = null;
+  boss = NO_BOSS;
   imps = [];
   if (isBossWave()) {
     boss = makeBoss();
@@ -127,7 +131,7 @@ function nextWave() {
   resetPassers();
 }
 
-function boom(x, y, col) {
+function boom(x: number, y: number, col: string) {
   for (let i = 0; i < 14; i++) {
     particles.push({ x, y, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, t: 0.5, col });
   }

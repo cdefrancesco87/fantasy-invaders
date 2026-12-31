@@ -6,7 +6,7 @@ const FIREWORKS = ['#ffd23f', '#ff5a64', '#3fe08a', '#8fe3ff', '#fff'];
 let clearTime = 0; // how long the break has lasted
 let leaving = 0; // fade toward the next wave: 0 until the confirmation comes
 let fade = 0;
-let fallen = null; // boss just defeated: { tier, last }; last is him at the end of his finale, to draw what is left
+let fallen: Fallen | null = null; // the boss just defeated
 let shown = 0; // bonus rows already shown
 
 function waveClear() {
@@ -33,7 +33,7 @@ function confirmNextWave() {
 }
 
 /** The game stays here, with the ranger moving, until it is confirmed */
-function updateClear(dt) {
+function updateClear(dt: number) {
   clearTime += dt;
   flash -= dt;
   moveHero(dt);

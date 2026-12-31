@@ -76,7 +76,7 @@ const HEART = pixel(
   1,
 );
 
-function drawHearts(count, right = W - 5, y = 4) {
+function drawHearts(count: number, right = W - 5, y = 4) {
   for (let i = 0; i < count; i++) drawSprite(HEART, right - 12 - i * 14, y);
 }
 
@@ -105,7 +105,10 @@ const spinning = (shapes, { tones, scar, ink, face }) =>
         (p) => {
           const a = (i / TUMBLE_TURNS) * Math.PI * 2;
           const c = TUMBLE_SIZE / 2;
-          const at = (x, y) => [c + Math.cos(a) * x - Math.sin(a) * y, c + Math.sin(a) * x + Math.cos(a) * y];
+          const at = (x: number, y: number) => [
+            c + Math.cos(a) * x - Math.sin(a) * y,
+            c + Math.sin(a) * x + Math.cos(a) * y,
+          ];
           const path = (points) =>
             points
               .map(([x, y]) =>
@@ -270,7 +273,7 @@ const SHOT_LOOKS = {
       sculpt(19, 19, (p) => {
         const a = (i * Math.PI) / 4;
         const [dx, dy] = [Math.sin(a), Math.cos(a)];
-        const at = (along, side = 0) => [9 + dx * along - dy * side, 9 + dy * along + dx * side];
+        const at = (along: number, side = 0) => [9 + dx * along - dy * side, 9 + dy * along + dx * side];
         p.line(...at(-7), ...at(-3), '#8a5a2e', 2);
         p.dot(...at(-7.5), '#e0a82a', 2);
         p.line(...at(-2, -3), ...at(-2, 3), '#e0a82a', 2);
@@ -338,7 +341,7 @@ const SHOT_LOOKS = {
         21,
         (p) => {
           const a = (i - 4) * VENOM_TILT;
-          const at = (along, side = 0) => [
+          const at = (along: number, side = 0) => [
             10 + Math.sin(a) * along + Math.cos(a) * side,
             10 + Math.cos(a) * along - Math.sin(a) * side,
           ];

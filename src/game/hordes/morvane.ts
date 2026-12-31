@@ -11,7 +11,7 @@ const BARRAGE_FLAMES = 11;
 const BARRAGE_STEP = 0.14; // radians between one flame and the next
 const BARRAGE_SPEED = 85;
 
-let barrage = null; // { f, t, left }
+let barrage: (FoeMove & { left: number }) | null = null;
 let barrageWait = BARRAGE_FIRST;
 
 // The slime that is hit splits into two little slimes that come down slowly
@@ -37,7 +37,7 @@ const barrageReady = () => barrageWait <= 0 && walls.some((k) => k.hp > 0) && bo
 /** It is the fan's turn (now, in flight or coming): the others keep quiet */
 const barrageTime = () => !!barrage || fireballs.some((b) => b.look === 'flamelet') || barrageReady();
 
-function moveBarrage(dt) {
+function moveBarrage(dt: number) {
   if (!barrage) {
     barrageWait -= dt;
     if (!barrageReady() || fireballs.length) return; // first the shots already in flight end
@@ -64,12 +64,12 @@ function moveBarrage(dt) {
   if (--barrage.left === 0) dropBarrage();
 }
 
-function splitSlime(f) {
+function splitSlime(f: Foe) {
   for (const side of [-1, 1])
     strays.push({ x: f.x + 5 + side * 8, y: f.y + 8, w: 12, h: 10, vx: side * BLOB_DRIFT });
 }
 
-function moveBlobs(dt) {
+function moveBlobs(dt: number) {
   for (const b of strays) {
     b.x += b.vx * dt;
     b.y += BLOB_FALL * dt;
@@ -91,7 +91,7 @@ function moveBlobs(dt) {
 
 // ----- The sheet -----
 
-const morvaneHorde = {
+const morvaneHorde: HordeSheet = {
   rows: ['nightbat', 'spirit', 'slime', 'bowman', 'warrior'],
   opening: ['nightbat', 'spirit', 'bowman', 'warrior'], // the slimes arrive only in the second wave
   moves: [moveBarrage],

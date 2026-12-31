@@ -17,7 +17,16 @@ const GHOST_FIRE = ['#0f3a1c', '#23802e', '#66d03c', '#dcffa0'];
 const HOLLOW = '#0b0a12';
 
 /** A tongue of fire: wide at the bottom, it snakes upward and ends in a point. turn scrolls the wave upward */
-function fireTongue(p, x, y, w, h, lean, turn, color) {
+function fireTongue(
+  p: Pen,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  lean: number,
+  turn: number,
+  color: string,
+) {
   const [left, right] = [[], []];
   for (let i = 0; i <= 10; i++) {
     const t = i / 10;
@@ -30,7 +39,7 @@ function fireTongue(p, x, y, w, h, lean, turn, color) {
 }
 
 /** Spectral flame: thin tongues of different heights, lighter inside, and loose sparks. Base at (x, y), h high */
-function ghostFlame(p, x, y, w, h, lean = 0, turn = lean) {
+function ghostFlame(p: Pen, x: number, y: number, w: number, h: number, lean = 0, turn = lean) {
   const tongues = [
     [-0.72, 0.26, 0.5, 2],
     [0.7, 0.28, 0.6, 4],
@@ -71,7 +80,7 @@ function ghostFlame(p, x, y, w, h, lean = 0, turn = lean) {
 }
 
 /** Morvane's skull: crooked crown, hollow cheekbones, long thin hair. open: the mouth; eyes: lit */
-function lichSkull(p, x, y, { eyes = true, open = false, sway = 0 } = {}) {
+function lichSkull(p: Pen, x: number, y: number, { eyes = true, open = false, sway = 0 } = {}) {
   for (const side of [-1, 1]) {
     p.poly(
       `${x + side * 5} ${y - 8}L${x + side * 10} ${y - 5}L${x + side * 12 + sway} ${y + 8}L${x + side * 10 + sway * 2} ${y + 24}L${x + side * 8 + sway} ${y + 14}L${x + side * 6} ${y + 17}L${x + side * 6} ${y + 2}`,
@@ -86,7 +95,7 @@ function lichSkull(p, x, y, { eyes = true, open = false, sway = 0 } = {}) {
   p.ball(x, y - 1, 9, 8.5, OLD_BONE);
   p.poly(`${x - 8} ${y + 2}L${x + 8} ${y + 2}L${x + 5} ${y + 8}L${x - 5} ${y + 8}`, OLD_BONE, 0, false);
   for (const side of [-1, 1]) {
-    const at = (n) => x + side * n;
+    const at = (n: number) => x + side * n;
     p.poly(
       `${at(1.6)} ${y}L${at(7)} ${y - 2}L${at(7)} ${y + 2.5}L${at(4)} ${y + 4.5}L${at(1.6)} ${y + 2.5}`,
       [HOLLOW],
@@ -110,7 +119,7 @@ function lichSkull(p, x, y, { eyes = true, open = false, sway = 0 } = {}) {
 }
 
 /** Bone forearm coming out of a narrow ragged sleeve; (dx, dy) is where the fingers point, without gripping */
-function boneArm(p, side, hand, dir) {
+function boneArm(p: Pen, side: number, hand: number[], dir: number[] | null) {
   const x = 48 + side * 10;
   const elbow = [(x + hand[0]) / 2 + side * 3, (55 + hand[1]) / 2 + 2];
   p.limb(...elbow, 1.5, ...hand, 1.4, OLD_BONE);
@@ -144,7 +153,7 @@ function boneArm(p, side, hand, dir) {
 }
 
 // short: the flame does not go past the crown, or up high it would end under the boss's name
-function deathStaff(p, x, top, bottom, flare) {
+function deathStaff(p: Pen, x: number, top: number, bottom: number, flare) {
   p.line(x, top + 8, x + 1, bottom, STAFF_WOOD[1], 3);
   p.line(x - 1, top + 8, x, bottom, STAFF_WOOD[2]);
   ghostFlame(p, x, top + 3, 5 + flare / 2, 11 + flare / 2, flare);
@@ -155,7 +164,7 @@ function deathStaff(p, x, top, bottom, flare) {
 }
 
 /** Narrow ribs, the soul fire inside, the spine going down into the empty robe */
-function ribcage(p) {
+function ribcage(p: Pen) {
   p.poly('41 53L55 53L53 70L48 74L43 70', [HOLLOW], 0, false);
   p.ball(48, 62, 3.8, 6, [GHOST_FIRE[1]], false);
   p.ball(48, 63, 2.4, 4, [GHOST_FIRE[2]], false);
@@ -168,7 +177,7 @@ function ribcage(p) {
 }
 
 function lich(
-  p,
+  p: Pen,
   {
     sway = 0,
     wide = 0,
@@ -182,8 +191,8 @@ function lich(
     head = 0,
   } = {},
 ) {
-  const s = (n) => n + sway;
-  const w = (n) => n * (1 + wide);
+  const s = (n: number) => n + sway;
+  const w = (n: number) => n * (1 + wide);
   // narrow cloak, which opens only at the bottom and ends in rags
   p.poly(
     `40 50L56 50L${48 + w(10)} 66L${s(48 + w(13))} 80L${s(48 + w(18))} 93L${s(48 + w(11))} 88L${s(48 + w(9))} 98L${s(48 + w(4))} 89L${s(48)} 101L${s(48 - w(4))} 90L${s(48 - w(8))} 99L${s(48 - w(10))} 88L${s(48 - w(17))} 95L${s(48 - w(13))} 79L${48 - w(10)} 66`,
@@ -198,7 +207,7 @@ function lich(
   boneArm(p, -1, left, point);
   // high pointed collar, closed by a small skull
   for (const side of [-1, 1]) {
-    const x = (n) => 48 + side * n;
+    const x = (n: number) => 48 + side * n;
     p.poly(
       `${x(2)} 55L${x(7)} 48L${x(15)} 40L${x(14)} 49L${x(17)} 54L${x(12)} 56L${x(9)} 60L${x(6)} 56`,
       SHROUD,
@@ -213,8 +222,8 @@ function lich(
 }
 
 /** Scattered bones converging on the figure: k from 0 (on the ground) to 1 */
-function gatheringBones(p, k) {
-  const at = (x0, y0, x1, y1) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
+function gatheringBones(p: Pen, k: number) {
+  const at = (x0: number, y0: number, x1: number, y1: number) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
   for (const [from, to, a] of [
     [[20, 90], [34, 62], 0],
     [[31, 92], [41, 74], 2],
@@ -294,7 +303,8 @@ for (const [name, pose] of Object.entries(MORVANE_POSES)) {
 }
 
 /** cx: its axis; feet: the bottom of the silhouette */
-const drawMorvane = (pose, cx, feet) => drawSprite(MORVANE_ART[pose], cx - MOR_W / 2, feet - MOR_FEET);
+const drawMorvane = (pose: string, cx: number, feet: number) =>
+  drawSprite(MORVANE_ART[pose], cx - MOR_W / 2, feet - MOR_FEET);
 
 // ----- His skull alone, for the finale -----
 
@@ -390,7 +400,7 @@ const ARCHER_ART_H = 44;
 const RAG = ['#3a1420', '#641f30', '#8e3040'];
 
 /** Skeleton archer: ragged hood, green eyes, bone bow. The feet on row 41 */
-function boneArcher(p, { step = 0, aim = false } = {}) {
+function boneArcher(p: Pen, { step = 0, aim = false } = {}) {
   for (const side of [-1, 1]) {
     const foot = 18 + side * (4 + (step ? side * 2 : 0));
     p.limb(18 + side * 3, 29, 1.6, foot, 35, 1.4, OLD_BONE);
@@ -452,7 +462,7 @@ const SOUL_ART_MID = 36; // the row of the eyes
 const SOUL_ART_FRAMES = 4;
 
 /** A dead man's face: high forehead, hollow sockets, sunken cheeks, gaping jaw */
-function deadFace(p, x, y, howl) {
+function deadFace(p: Pen, x: number, y: number, howl: number) {
   p.poly(
     `${x - 5} ${y + 3}L${x + 5} ${y + 3}L${x + 4} ${y + 11 + howl}L${x + 1.5} ${y + 14 + howl}L${x - 1.5} ${y + 14 + howl}L${x - 4} ${y + 11 + howl}`,
     PHANTOM.slice(1),
@@ -462,7 +472,7 @@ function deadFace(p, x, y, howl) {
   p.ball(x, y - 1.5, 6.6, 7, PHANTOM.slice(1), false);
   p.poly(`${x - 6.4} ${y}L${x + 6.4} ${y}L${x + 4.4} ${y + 6}L${x - 4.4} ${y + 6}`, [PHANTOM[2]], 0, false);
   for (const side of [-1, 1]) {
-    const at = (n) => x + side * n;
+    const at = (n: number) => x + side * n;
     p.poly(
       `${at(0.9)} ${y + 1}L${at(5.6)} ${y - 2.4}L${at(5.4)} ${y + 2}L${at(3.4)} ${y + 4}L${at(1.2)} ${y + 3}`,
       [VOID],
@@ -482,7 +492,7 @@ function deadFace(p, x, y, howl) {
 }
 
 /** Skeletal hand: long fingers curved downward */
-function deadHand(p, x, y, side, curl) {
+function deadHand(p: Pen, x: number, y: number, side: number, curl: number) {
   p.ball(x, y, 1.9, 1.7, PHANTOM.slice(1), false);
   for (const [dx, len] of [
     [-2.2, 5],
@@ -497,7 +507,7 @@ function deadHand(p, x, y, side, curl) {
 
 /** The three damned of the wall, repeating: hooded, long-haired, soldier with a broken helmet */
 const DAMNED = [
-  (p, x, y) => {
+  (p: Pen, x, y: number) => {
     p.poly(
       `${x} ${y - 16}L${x + 8} ${y - 9}L${x + 10} ${y + 3}L${x + 7} ${y + 14}L${x + 5} ${y + 2}L${x + 3} ${y - 6}L${x - 3} ${y - 6}L${x - 5} ${y + 2}L${x - 7} ${y + 14}L${x - 10} ${y + 3}L${x - 8} ${y - 9}`,
       PHANTOM.slice(0, 3),
@@ -507,7 +517,7 @@ const DAMNED = [
     p.line(x - 5, y - 7, x - 7, y + 3, PHANTOM[0]);
     p.line(x + 5, y - 7, x + 7, y + 3, PHANTOM[0]);
   },
-  (p, x, y, wave) => {
+  (p: Pen, x: number, y: number, wave: number) => {
     for (const side of [-1, 1])
       for (const [dx, len] of [
         [5, 13],
@@ -533,7 +543,7 @@ const DAMNED = [
       false,
     );
   },
-  (p, x, y) => {
+  (p: Pen, x: number, y: number) => {
     p.poly(
       `${x - 8} ${y - 1}L${x - 7} ${y - 8}L${x - 2} ${y - 11}L${x + 1} ${y - 8}L${x + 3} ${y - 11}L${x + 7} ${y - 7}L${x + 8} ${y - 1}`,
       PHANTOM.slice(0, 3),
@@ -617,19 +627,20 @@ const VORTEX_FRAMES = 12;
 const VORTEX_STEP = 60; // height of one coil: after all the frames the drawing has risen by that much and starts over
 
 /** Half width of the vortex y rows from the top: a narrow funnel at the ground, wide at the top */
-const vortexHalf = (y) => 7 + 21 * Math.max(0, 1 - y / VORTEX_H) ** 1.25;
-const vortexMid = (y, turn) => VORTEX_FOOT + (vortexHalf(y) - 7) * 1.15 + Math.sin(y / 38 + turn) * 2.5;
+const vortexHalf = (y: number) => 7 + 21 * Math.max(0, 1 - y / VORTEX_H) ** 1.25;
+const vortexMid = (y: number, turn: number) =>
+  VORTEX_FOOT + (vortexHalf(y) - 7) * 1.15 + Math.sin(y / 38 + turn) * 2.5;
 
 /** A soul dragged by the vortex: a is the angle around the axis, the tail follows it along the coil */
-function sweptSoul(p, y, a, turn) {
+function sweptSoul(p: Pen, y: number, a: number, turn: number) {
   const near = Math.sin(a) > 0;
-  const spot = (back) => {
+  const spot = (back: number) => {
     const h = y + back * 10;
     return [vortexMid(h, turn) + Math.cos(a - back) * (vortexHalf(h) + 1), h + Math.sin(a - back) * 5];
   };
   const [x, h] = spot(0);
   const size = (near ? 0.72 : 0.6) + 0.34 * (1 - y / VORTEX_H);
-  const tail = (grow, color) => {
+  const tail = (grow: number, color: string) => {
     for (let i = 9; i > 0; i--)
       p.limb(
         ...spot(i * 0.2),
@@ -737,7 +748,7 @@ SHOT_LOOKS.bone = {
   tilts: Array.from({ length: 9 }, (_, i) =>
     sculpt(21, 21, (p) => {
       const a = (i - 4) * DARK_ARROW_TILT;
-      const to = (along, side = 0) => [
+      const to = (along: number, side = 0) => [
         10 + Math.sin(a) * along + Math.cos(a) * side,
         10 + Math.cos(a) * along - Math.sin(a) * side,
       ];
@@ -762,13 +773,13 @@ const RIFT_PIT = '#070a08';
 const RIFT_LIP = '#868d8c';
 
 /** A crack along points [x, y, how much of the opening it takes]: the far wall in the dark, the fire at the bottom */
-function rift(p, points, gape, hot) {
-  const hole = (width, drop) => {
+function rift(p: Pen, points: number[][], gape: number, hot: boolean) {
+  const hole = (width: number, drop: number) => {
     const up = points.map(([x, y, k]) => [x, y + drop * k - k * width]);
     const down = points.map(([x, y, k]) => [x, y + k * width * 0.75]).reverse();
     return [...up, ...down].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
   };
-  const trace = (rise, ink, width) => {
+  const trace = (rise: number, ink: string, width: number) => {
     for (let i = 0; i + 1 < points.length; i++) {
       const [[x1, y1, k1], [x2, y2, k2]] = [points[i], points[i + 1]];
       p.line(x1, y1 + rise * k1, x2, y2 + rise * k2, ink, width);
@@ -783,7 +794,7 @@ function rift(p, points, gape, hot) {
   if (hot) trace(gape * 0.35, GHOST_FIRE[3], 1);
 }
 
-const riftArt = (w, cracks) =>
+const riftArt = (w: number, cracks: number[][][]) =>
   RIFT_GAPES.map((gape, step) =>
     lazy(() =>
       sculpt(

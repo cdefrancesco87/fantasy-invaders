@@ -10,7 +10,7 @@ function drawDangle() {
 }
 
 /** They roll in quarter turns, so the pixels stay crisp */
-function drawRollers(T) {
+function drawRollers(T: number) {
   for (const r of strays) {
     g.save();
     g.translate(Math.round(r.x + 10), Math.round(r.y + 10));
@@ -49,7 +49,7 @@ function drawBreath() {
     floor: breathFloor() > HERO_Y ? HERO_Y + 28 : breathFloor(),
     grow: since / 0.12,
     girth: clamp((BREATH_TIME - since) / 0.12, 0.15, 1),
-    axis(y) {
+    axis(y: number) {
       const k = clamp((y - mouthY) / Math.max(1, straight - mouthY), 0, 1);
       return mouthX + (middle - mouthX) * k * (2 - k);
     },
@@ -64,7 +64,7 @@ function drawAim() {
   drawAlarm(x, t, BOLT_AIM);
 }
 
-const HORDE_VIEWS = [
+const HORDE_VIEWS: readonly HordeView[] = [
   {}, // Grizzak
   { under: drawDangle }, // Vessara
   { under: drawAim }, // Kaelen

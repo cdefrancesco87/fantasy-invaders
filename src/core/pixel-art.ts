@@ -6,7 +6,7 @@
 const INK = '#2a1020';
 
 /** SVG path with optional fill and outline */
-function shape(d, fill, width = 2.4, stroke = INK) {
+function shape(d: string, fill: string | null, width = 2.4, stroke = INK) {
   const p = new Path2D(d);
   if (fill) {
     g.fillStyle = fill;
@@ -20,23 +20,23 @@ function shape(d, fill, width = 2.4, stroke = INK) {
 }
 
 /** Filled polygon with outline: '10 20L30 40L...' */
-function facet(points, fill, width = 1.8) {
+function facet(points: string, fill: string, width = 1.8) {
   shape(`M${points}Z`, fill, width);
 }
 
-function box(color, x, y, w, h) {
+function box(color: string, x: number, y: number, w: number, h: number) {
   g.fillStyle = color;
   g.fillRect(x, y, w, h);
 }
 
 /** Line with a dark edge, for posts and runners */
-function bar(d, width, color) {
+function bar(d: string, width: number, color: string) {
   shape(d, null, width + 3);
   shape(d, null, width, color);
 }
 
 /** Draws fn moved and scaled */
-function at(x, y, sx, sy, fn) {
+function at(x: number, y: number, sx: number, sy: number, fn: () => void) {
   g.save();
   g.translate(x, y);
   g.scale(sx, sy);
@@ -45,14 +45,14 @@ function at(x, y, sx, sy, fn) {
 }
 
 /** Draws fn and its mirrored copy across a given width */
-function both(fn, width = 100) {
+function both(fn: (side: Side) => void, width = 100) {
   fn(1);
   at(width, 0, -1, 1, () => fn(-1));
 }
 
 /** Mixes two '#rrggbb' colours: k = 0 gives a, k = 1 gives b */
-function mix(a, b, k) {
-  const channel = (hex, i) => parseInt(hex.slice(i, i + 2), 16);
+function mix(a: string, b: string, k: number) {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
   return `#${[1, 3, 5]
     .map((i) => Math.round(channel(a, i) * (1 - k) + channel(b, i) * k))
     .map((v) => v.toString(16).padStart(2, '0'))
@@ -60,24 +60,24 @@ function mix(a, b, k) {
 }
 
 /** Repeatable random generator: the same seed always gives the same drawing */
-function randomFrom(seed) {
+function randomFrom(seed: number) {
   let value = seed;
   return () => (value = (value * 16807) % 2147483647) / 2147483647;
 }
 
 /** Computes the value only on first use */
-function lazy(make) {
-  let value;
+function lazy<T>(make: () => T): () => T {
+  let value: T | undefined;
   return () => (value ??= make());
 }
 
 /** Draws fn on a separate canvas, one unit per pixel; finish receives the canvas at the end */
-function offscreen(w, h, draw, finish) {
+function offscreen(w: number, h: number, draw: () => void, finish?: (c: Sprite) => void): Sprite {
   const c = document.createElement('canvas');
   c.width = Math.round(w);
   c.height = Math.round(h);
   const main = g;
-  g = c.getContext('2d', { willReadFrequently: Boolean(finish) });
+  g = penOf(c, { willReadFrequently: Boolean(finish) });
   g.lineJoin = 'round';
   g.lineCap = 'round';
   draw();
@@ -91,7 +91,7 @@ function offscreen(w, h, draw, finish) {
  * Draws at low resolution and turns it into pixel art: crisp edges and only the drawing's flat colours.
  * minCount: how many times a colour must appear to be kept.
  */
-function pixel(w, h, draw, minCount = Math.max(3, (w * h) / 900)) {
+function pixel(w: number, h: number, draw: () => void, minCount = Math.max(3, (w * h) / 900)) {
   return offscreen(w, h, draw, (c) => {
     const image = g.getImageData(0, 0, c.width, c.height);
     snapColors(image.data, minCount);
@@ -99,8 +99,8 @@ function pixel(w, h, draw, minCount = Math.max(3, (w * h) / 900)) {
   });
 }
 
-function snapColors(p, minCount) {
-  const count = new Map();
+function snapColors(p: Uint8ClampedArray, minCount: number) {
+  const count = new Map<number, number>();
   for (let i = 0; i < p.length; i += 4) {
     if (p[i + 3] !== 255) continue;
     const k = (p[i] << 16) | (p[i + 1] << 8) | p[i + 2];
@@ -113,7 +113,7 @@ function snapColors(p, minCount) {
     .map(([k]) => [k >> 16, (k >> 8) & 255, k & 255]);
   if (!palette.length) return;
 
-  const nearest = new Map();
+  const nearest = new Map<number, number[]>();
   for (let i = 0; i < p.length; i += 4) {
     if (p[i + 3] < 120) {
       p[i + 3] = 0;
@@ -133,6 +133,6 @@ function snapColors(p, minCount) {
       }
       nearest.set(k, color);
     }
-    [p[i], p[i + 1], p[i + 2]] = color;
+    [p[i], p[i + 1], p[i + 2]] = color!;
   }
 }

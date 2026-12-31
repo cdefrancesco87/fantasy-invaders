@@ -17,7 +17,7 @@
 //   defeat           what happens at the last hit, for whoever has no finale
 // Only for the moves Mimeth copies: choose, dodgeChance, haunts, unshielded.
 
-const BOSSES = [
+const BOSSES: readonly BossSheet[] = [
   grizzakBoss,
   vessaraBoss,
   kaelenBoss,
@@ -39,7 +39,7 @@ const BOSSES = [
 //   shielded(f), shakes(f)  its shield stops the arrows; it trembles
 //   onFall(f), hitStray(shot, index)  after a monster falls; an arrow on a stray, if one is not enough
 
-const HORDES = [
+const HORDES: readonly HordeSheet[] = [
   grizzakHorde,
   vessaraHorde,
   kaelenHorde,

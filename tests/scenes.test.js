@@ -24,6 +24,7 @@ function loadScenes() {
     cool() {},
     MAX_WIDTH: 1400,
     g: context(),
+    penOf: (sheet) => sheet.getContext('2d'),
     drawSprite() {},
     warm: (jobs) =>
       jobs.forEach((job) => {

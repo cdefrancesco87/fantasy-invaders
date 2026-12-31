@@ -12,7 +12,7 @@
   const BONE = ['#5b5148', '#a3957f', '#e4d9bd'];
   const WOOD = '#8f5524';
 
-  const legs = (p, f, m) => {
+  const legs = (p: Pen, f, m: Ramp) => {
     for (const side of [-1, 1]) {
       const up = side < 0 === !f ? 1 : 0;
       p.limb(15 + side * 2.6, 20, 2.1, 15 + side * 3.6, 24 - up, 1.7, m);
@@ -25,7 +25,7 @@
     }
   };
   /** Torso with a red surcoat edged with gold and round pauldrons */
-  function body(p, f, m, { tabard = true, pauldron = 3.4 } = {}) {
+  function body(p: Pen, f, m: Ramp, { tabard = true, pauldron = 3.4 } = {}) {
     p.poly('9 13L21 13L20 21L10 21', m, 0);
     if (tabard) {
       p.poly('12 14L18 14L18 22L15 24L12 22', RED.slice(0, 3), 0, false);
@@ -39,14 +39,14 @@
       p.line(6, 15.5, 11, 15.5, GOLD[1]);
     });
   }
-  const eyes = (p, y) => {
+  const eyes = (p: Pen, y: number) => {
     p.line(10, y, 20, y, DARK, 3);
     p.mirror(15, () => p.dot(12.8, y, SLIT, 2));
   };
-  const glove = (p, x, y, m) => p.ball(x, y, 1.8, 1.8, m);
+  const glove = (p: Pen, x: number, y: number, m: Ramp) => p.ball(x, y, 1.8, 1.8, m);
 
   // 1: the squire: bucket helm, red plume, big throne shield
-  const shield = two((p, f) => {
+  const shield = two((p: Pen, f) => {
     legs(p, f, STEEL);
     body(p, f, STEEL);
     p.ball(15, 8 + f, 6, 6, STEEL);
@@ -65,7 +65,7 @@
     p.dot(8, y + 7, GOLD[2], 2);
   });
   // 2: the swordsman: pointed helm, two-handed greatsword
-  const sword = two((p, f) => {
+  const sword = two((p: Pen, f) => {
     legs(p, f, STEEL);
     body(p, f, STEEL);
     p.ball(15, 9 + f, 5.6, 5.4, STEEL);
@@ -83,7 +83,7 @@
     glove(p, 19, 23 - f, STEEL);
   });
   // 3: the maceman: black horned knight, swinging flail
-  const flail = two((p, f) => {
+  const flail = two((p: Pen, f) => {
     legs(p, f, BLACK);
     body(p, f, BLACK, { pauldron: 4 });
     p.mirror(15, () => {
@@ -110,7 +110,7 @@
     glove(p, 23.5, 18 - f, BLACK);
   });
   // 4: the halberdier: beaked visor, golden feathers, halberd
-  const halberd = two((p, f) => {
+  const halberd = two((p: Pen, f) => {
     legs(p, f, STEEL);
     body(p, f, STEEL);
     p.ball(15, 8 + f, 5.4, 5.4, STEEL);
@@ -129,7 +129,7 @@
     glove(p, 7, 20 + f, STEEL);
   });
   // 5: the standard-bearer: black and gold, Dravok's coat of arms fluttering
-  const banner = two((p, f) => {
+  const banner = two((p: Pen, f) => {
     p.line(5, 0, 5, 27, GOLD[1], 2);
     p.ball(5.5, 1.5, 1.6, 1.6, GOLD);
     p.poly(`6 2L${20 - f} ${3 + f}L${18 + f} 8L${20 - f} ${14 - f}L13 ${12 + f}L6 13`, RED.slice(0, 4), 0);

@@ -1,6 +1,6 @@
 // Fantasy Invaders: drawing of who passes by during the hordes and of the texts it leaves
 
-function drawPassers(kind, T) {
+function drawPassers(kind: string, T: number) {
   for (const o of passers) {
     if (o.kind !== kind) continue;
     const cx = o.x + 11;

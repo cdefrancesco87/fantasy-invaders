@@ -68,7 +68,7 @@ test('she jumps at every 20% of health lost, into another area', () => {
     until('jump');
     // where she took off from: going back to the centre she may jump sideways again
     const here = run(
-      '[0, 1, 2].sort((a, b) => Math.abs(AREAS[a] - boss.from - boss.w / 2) - Math.abs(AREAS[b] - boss.from - boss.w / 2))[0]',
+      '[0, 1, 2].sort((a, b) => Math.abs(AREAS[a] - boss.leapFrom - boss.w / 2) - Math.abs(AREAS[b] - boss.leapFrom - boss.w / 2))[0]',
     );
     until('rest');
     const area = run('boss.area');

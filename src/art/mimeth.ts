@@ -15,12 +15,12 @@ const ROSE = ['#5a1030', '#a02050', '#d84a78', '#ff9ab4'];
 const CRACK = '#2a2036';
 
 /** The blank face: a porcelain oval with a crack. crack: colour of what glows inside it */
-function blankFace(p, x, y, rx = 10, ry = 12, crack = CRACK, broken = false) {
+function blankFace(p: Pen, x: number, y: number, rx = 10, ry = 12, crack = CRACK, broken = false) {
   p.ball(x, y, rx, ry, PORCELAIN);
   // just the print of eyes and nose: hollows, not eyes
   for (const s of [-1, 1]) p.ball(x + s * rx * 0.45, y - 0.5, rx * 0.24, ry * 0.13, ['#8c829f'], false);
   const k = rx / 10;
-  const at = (pts) =>
+  const at = (pts: number[][]) =>
     pts
       .slice(1)
       .forEach(([a, b], i) => p.line(x + pts[i][0] * k, y + pts[i][1] * k, x + a * k, y + b * k, crack));
@@ -56,13 +56,13 @@ function blankFace(p, x, y, rx = 10, ry = 12, crack = CRACK, broken = false) {
 }
 
 /** Porcelain hand, the fingers spread toward (dx, dy) */
-function dollHand(p, x, y, dx, dy) {
+function dollHand(p: Pen, x: number, y: number, dx: number, dy: number) {
   p.ball(x, y, 2.6, 2.6, PORCELAIN);
   for (const f of [-3, -1, 1, 3]) p.line(x, y, x + dx * 6 - dy * f, y + dy * 6 + dx * f, PORCELAIN[2]);
 }
 
 /** Head with the two-pointed cap; droop: how far the bells hang */
-function jesterHead(p, x, y, { broken = false, droop = 0 } = {}) {
+function jesterHead(p: Pen, x: number, y: number, { broken = false, droop = 0 } = {}) {
   for (const [s, ramp] of [
     [-1, ROSE],
     [1, TEAL],
@@ -84,7 +84,7 @@ function jesterHead(p, x, y, { broken = false, droop = 0 } = {}) {
 
 /** Jointed legs, torso and arms. Sizes are distances from the axis; drop lowers torso and head */
 function doll(
-  p,
+  p: Pen,
   {
     drop = 0,
     lean = 0,
@@ -106,8 +106,8 @@ function doll(
     droop = 0,
   } = {},
 ) {
-  const at = (n) => MIM_AXIS + n;
-  const y = (n) => n + drop;
+  const at = (n: number) => MIM_AXIS + n;
+  const y = (n: number) => n + drop;
   for (const [i, s, top, low] of [
     [0, -1, TEAL, ROSE],
     [1, 1, ROSE, TEAL],
@@ -122,13 +122,13 @@ function doll(
     p.limb(at(fx), fy + 1.5, 3, tip[0], tip[1] + 1, 2, SLIPPER);
     p.ball(tip[0] + s, tip[1] - 1, 1.8, 1.8, BELL);
   }
-  const l = (n) => at(n + lean);
+  const l = (n: number) => at(n + lean);
   p.poly(
     `${l(-12)} ${y(38)}L${l(12)} ${y(38)}L${l(7)} ${y(53)}L${at(12)} ${y(62)}L${at(-12)} ${y(62)}L${l(-7)} ${y(53)}`,
     TEAL,
   );
   p.poly(`${l(0)} ${y(38)}L${l(12)} ${y(38)}L${l(7)} ${y(53)}L${at(12)} ${y(62)}L${at(0)} ${y(62)}`, ROSE);
-  const lozenge = (x, cy, ramp) =>
+  const lozenge = (x: number, cy: number, ramp: Ramp) =>
     p.poly(
       `${x} ${y(cy - 4)}L${x + 3} ${y(cy)}L${x} ${y(cy + 4)}L${x - 3} ${y(cy)}`,
       ramp.slice(1),
@@ -168,7 +168,7 @@ function doll(
 }
 
 /** Destroyed: the pieces scattered on the cornice, the cracked head to one side */
-function scattered(p) {
+function scattered(p: Pen) {
   p.limb(14, 78, 3, 25, 75, 2.6, ROSE);
   p.ball(12, 78, 2.6, 2.6, PORCELAIN);
   p.poly('28 80L29 69L47 66L52 73L50 80', TEAL);
@@ -317,7 +317,7 @@ const DOLL_HANDS = [
 ];
 
 const MIMETH_ART = {};
-const mimethLazy = (name, make) =>
+const mimethLazy = (name: string, make) =>
   Object.defineProperty(MIMETH_ART, name, { get: lazy(make), enumerable: true });
 for (const [name, pose] of Object.entries(DOLL_POSES))
   mimethLazy(name, () => sculpt(MIM_W, MIM_H, (p) => doll(p, pose)));
@@ -326,7 +326,7 @@ mimethLazy('dead', () => sculpt(MIM_W, MIM_H, scattered));
 // ----- The forms: the boss's drawing, faded, with the blank face in place of its own -----
 
 /** Brings each colour toward a lilac grey scale, keeping a shade of the original hue */
-function faded(canvas, keep = 0.34) {
+function faded(canvas: Sprite, keep = 0.34) {
   return offscreen(
     canvas.width,
     canvas.height,
@@ -358,7 +358,7 @@ function faded(canvas, keep = 0.34) {
 }
 
 /** Spider legs behind a figure; legs as in LEGS, axis the axis */
-function spiderLegs(p, legs, axis) {
+function spiderLegs(p: Pen, legs: number[][][], axis: number) {
   p.mirror(axis, () =>
     legs.forEach((leg, i) =>
       spiderLeg(
@@ -372,7 +372,7 @@ function spiderLegs(p, legs, axis) {
 }
 
 /** Mixed form: Vessara's legs and body, Kaelen's torso */
-const spiderRanger = (pose, legs = 'stand') => {
+const spiderRanger = (pose: string, legs = 'stand') => {
   const body = sculpt(
     VES_W,
     VES_H,
@@ -454,7 +454,7 @@ const wholeGolem = lazy(() =>
   offscreen(WHOLE_GOLEM_W, GOR_H, () => {
     g.drawImage(GORM_ART.stand, (WHOLE_GOLEM_W - GOR_W) / 2, 0);
     for (const side of [-1, 1]) {
-      const x = (n) => WHOLE_GOLEM_W / 2 + side * n;
+      const x = (n: number) => WHOLE_GOLEM_W / 2 + side * n;
       for (const [dx, y] of [
         [39, 41],
         [44, 50],
@@ -466,8 +466,8 @@ const wholeGolem = lazy(() =>
 );
 
 /** Grizzak's sidestep raises and lowers the head by one pixel (glider) */
-const sidleBob = (step) => (Math.sin((step / 8) * Math.PI * 2 - 0.8) > 0.4 ? 1 : 0);
-const across = (names, face) => Object.fromEntries(names.map((name) => [name, face]));
+const sidleBob = (step: number) => (Math.sin((step / 8) * Math.PI * 2 - 0.8) > 0.4 ? 1 : 0);
+const across = (names: Ramp, face: number[]) => Object.fromEntries(names.map((name) => [name, face]));
 
 /**
  * art: where the drawing comes from; feet: the row it stands on; crack: the light in the crack, in the boss's colour;
@@ -475,7 +475,7 @@ const across = (names, face) => Object.fromEntries(names.map((name) => [name, fa
  */
 const FORMS = {
   grizzak: {
-    art: (pose) => GRIZZAK[pose],
+    art: (pose: string) => GRIZZAK[pose],
     feet: 54,
     crack: '#d8a800',
     strings: [
@@ -655,7 +655,7 @@ for (const name of ['fist', 'link', 'boulder', 'boulderWorn']) {
 }
 
 /** A string stretched from the point (x, y) to the dark above the screen; from: where it starts, if it is cut */
-function drawString(x, y, axis, from = 0) {
+function drawString(x: number, y: number, axis: number, from = 0) {
   const top = axis + (x - axis) * 0.75;
   for (let row = Math.round(from); row < y; row++) {
     const at = Math.round(top + ((x - top) * row) / Math.max(1, y));
@@ -666,7 +666,7 @@ function drawString(x, y, axis, from = 0) {
 }
 
 /** The puppet. cx: its axis; feet: the height of the feet; art: as in drawForm */
-function drawMimeth(pose, cx, feet, art = MIMETH_ART[pose]) {
+function drawMimeth(pose: string, cx: number, feet: number, art = MIMETH_ART[pose]) {
   const look = DOLL_POSES[pose];
   const top = feet - MIM_FEET;
   if (look && !look.cut)
@@ -676,7 +676,7 @@ function drawMimeth(pose, cx, feet, art = MIMETH_ART[pose]) {
 }
 
 /** A copied form, hanging from the strings. art: another drawing instead of the normal one, for silhouette and flash */
-function drawForm(form, pose, cx, feet, art = FORM_ART[form][pose]) {
+function drawForm(form: string, pose: string, cx: number, feet: number, art = FORM_ART[form][pose]) {
   const { feet: row, strings, jump } = FORMS[form];
   for (const [dx, y] of (pose === 'jump' && jump) || strings) drawString(cx + dx, feet - row + y, cx);
   drawSprite(art, cx - art.width / 2, feet - row);
@@ -687,7 +687,7 @@ SHOT_LOOKS.mask = {
   frames: Array.from({ length: 8 }, (_, i) =>
     sculpt(19, 19, (p) => {
       const a = (i * Math.PI) / 4;
-      const to = (x, y) =>
+      const to = (x: number, y: number) =>
         `${9.5 + Math.cos(a) * x - Math.sin(a) * y} ${9.5 + Math.sin(a) * x + Math.cos(a) * y}`;
       p.poly([to(0, -6.5), to(4, 2), to(0, 6), to(-3.5, 1)].join('L'), PORCELAIN);
     }),

@@ -7,28 +7,29 @@ const USUAL_ROWS = ['bat', 'skeleton', 'ghoul', 'widow', 'butcher'];
 const USUAL_HORDE = { rows: USUAL_ROWS, opening: USUAL_ROWS, moves: [] };
 
 /** The sheet of the zone wave n belongs to, boss wave included */
-const hordeOf = (n) => HORDES[Math.floor((n - 1) / BOSS_EVERY)] ?? USUAL_HORDE;
+const hordeOf = (n: number): HordeSheet => HORDES[Math.floor((n - 1) / BOSS_EVERY)] ?? USUAL_HORDE;
 const horde = () => hordeOf(wave);
 
 /** From the top. The first wave of a zone lacks the farthest row */
-function waveRows(n) {
+function waveRows(n: number) {
   const { rows, opening = rows.slice(1) } = hordeOf(n);
   return n % BOSS_EVERY === 1 ? opening : rows;
 }
 
 /** Whoever has left the rows and comes down on its own: little slimes, boulders, wyrmlings. The wave does not end before they do */
-let strays = [];
+let strays: Stray[] = [];
 
-function moveHorde(dt) {
+function moveHorde(dt: number) {
   for (const move of horde().moves) if (foes.length) move(dt);
   horde().moveStrays?.(dt);
 }
 
 /** Are the guards keeping their shields up? */
-const shielded = (f) => Boolean(horde().shielded?.(f));
+const shielded = (f: Foe) => Boolean(horde().shielded?.(f));
 
 /** Whoever is about to attack, as [who, seconds left, how long its warning lasts]; move: { f, t }, or null */
-const warning = (move, total) => (move ? [[move.f, move.t, total]] : []);
+const warning = (move: FoeMove | null, total: number): FoeWarning[] =>
+  move ? [[move.f, move.t, total]] : [];
 
 // Seconds between one step and the next: it starts from the wave and speeds up only every 3 descents
 let descents = 0;
@@ -51,17 +52,24 @@ let heroSpeed = 0;
 let lastHeroX = 0;
 
 // Where the ranger will be: from wave 5 the enemies lead his movement
-function target(y, vy) {
+function target(y: number, vy: number) {
   const lead = wave >= 5 ? Math.min(0.7, (wave - 4) * 0.12) : 0;
   return Math.max(16, Math.min(W - 16, heroX + 16 + (heroSpeed * lead * (HERO_Y - y)) / vy));
 }
 
 /** look: look of the enemy shot: 'fire', 'venom', 'blob' (venom that splits), 'rock' (sling stone), 'crag', 'plaster', 'soul' or 'bone'; force: how much it damages a barricade */
-function throwFireball(x, y, vx = 0, vy = Math.min(190, 95 + wave * 8), look = 'fire', force = 1) {
+function throwFireball(
+  x: number,
+  y: number,
+  vx = 0,
+  vy = Math.min(190, 95 + wave * 8),
+  look: ProjectileKind = 'fire',
+  force = 1,
+) {
   fireballs.push({ x, y, w: 6, h: 6, vx, vy, look, force });
 }
 
-function minionFire(dt) {
+function minionFire(dt: number) {
   fireTimer -= dt;
   if (foes.every((f) => f.drop)) return; // only the widow on her thread is left: she spits on her own
   if (horde().busy?.() || fireTimer > 0 || fireballs.length >= Math.min(7, 2 + (wave >> 1))) return;

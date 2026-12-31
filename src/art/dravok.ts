@@ -14,8 +14,8 @@ const EDGE = ['#5d6884', '#a3b0cc', '#eef4ff'];
 const SLIT = '#ff3326';
 
 /** A blade from (x, y) toward (dx, dy), with a golden guard and pommel */
-function greatsword(p, x, y, dx, dy, length = 38) {
-  const to = (along, side = 0) => [x + dx * along - dy * side, y + dy * along + dx * side];
+function greatsword(p: Pen, x: number, y: number, dx: number, dy: number, length = 38) {
+  const to = (along: number, side = 0) => [x + dx * along - dy * side, y + dy * along + dx * side];
   p.line(...to(-6), ...to(4), '#4a2030', 2);
   p.ball(...to(-7), 2.4, 2.4, TRIM, false);
   p.poly(
@@ -31,8 +31,8 @@ function greatsword(p, x, y, dx, dy, length = 38) {
   p.line(...to(4, -6), ...to(4, 6), TRIM[1], 2);
 }
 
-function spear(p, x, y, dx, dy, back = 14, front = 22) {
-  const to = (along, side = 0) => [x + dx * along - dy * side, y + dy * along + dx * side];
+function spear(p: Pen, x: number, y: number, dx: number, dy: number, back = 14, front = 22) {
+  const to = (along: number, side = 0) => [x + dx * along - dy * side, y + dy * along + dx * side];
   p.line(...to(-back), ...to(front), '#a5794e', 2);
   p.line(...to(front - 5), ...to(front - 3), CRIMSON[2], 3);
   p.poly(
@@ -44,10 +44,10 @@ function spear(p, x, y, dx, dy, back = 14, front = 22) {
 }
 
 /** Helm: x, y are the centre; look: 0 bowed, 1 straight, 2 thrown back; eyes: the slit is lit */
-function helm(p, x, y, look = 1, eyes = true) {
+function helm(p: Pen, x: number, y: number, look = 1, eyes = true) {
   const face = y + [4, 1, -2][look];
   for (const side of [-1, 1]) {
-    const at = (dx) => x + side * dx;
+    const at = (dx: number) => x + side * dx;
     p.limb(at(8), y - 4, 3.2, at(15), y - 7, 2.4, HORN);
     p.limb(at(15), y - 7, 2.4, at(17), y - 17, 0.8, HORN);
   }
@@ -69,8 +69,8 @@ function helm(p, x, y, look = 1, eyes = true) {
   if (look) for (const dy of [5, 8]) for (const dx of [-3, 0, 3]) p.dot(x + dx, face + dy, '#07060c');
 }
 
-function cape(p, { top = 42, hem = 74, sway = 0, wide = 21 } = {}) {
-  const x = (n) => 42 + n + sway;
+function cape(p: Pen, { top = 42, hem = 74, sway = 0, wide = 21 } = {}) {
+  const x = (n: number) => 42 + n + sway;
   p.poly(
     `32 ${top}L52 ${top}L${x(wide - 4)} ${hem - 14}L${x(wide)} ${hem}L${x(wide - 6)} ${hem - 4}L${x(wide - 10)} ${hem + 1}L${x(4)} ${hem - 3}L${x(-3)} ${hem + 1}L${x(-10)} ${hem - 3}L${x(-15)} ${hem + 1}L${x(-wide)} ${hem - 2}L${x(4 - wide)} ${hem - 14}`,
     CRIMSON,
@@ -79,7 +79,7 @@ function cape(p, { top = 42, hem = 74, sway = 0, wide = 21 } = {}) {
   );
 }
 
-function leg(p, side, hip, foot, lift = 0) {
+function leg(p: Pen, side: number, hip: number, foot: number, lift = 0) {
   const x = 42 + side * 6;
   const end = 42 + side * foot;
   p.limb(x, hip, 4.6, end, 66 - lift, 4, PLATE);
@@ -91,7 +91,7 @@ function leg(p, side, hip, foot, lift = 0) {
   );
 }
 
-function trunk(p, y) {
+function trunk(p: Pen, y: number) {
   p.poly(`31 ${y}L53 ${y}L50 ${y + 15}L34 ${y + 15}`, STEEL);
   p.poly(`36 ${y + 2}L48 ${y + 2}L42 ${y + 11}`, PLATE);
   p.poly(`42 ${y + 2}L45 ${y + 5}L42 ${y + 9}L39 ${y + 5}`, ['#a32030', '#ff5a4a'], 0, false);
@@ -101,7 +101,7 @@ function trunk(p, y) {
 }
 
 /** The arm from shoulder to hand, then the pointed pauldron */
-function arm(p, side, y, hand) {
+function arm(p: Pen, side: number, y: number, hand: number[]) {
   const x = 42 + side * 13;
   const elbow = [(x + hand[0]) / 2 + side * 3, (y + 3 + hand[1]) / 2 + 1];
   p.limb(x, y + 3, 3.8, ...elbow, 3.4, PLATE);
@@ -109,7 +109,7 @@ function arm(p, side, y, hand) {
   p.ball(...hand, 3.8, 3.6, PLATE);
 }
 
-function pauldron(p, side, y) {
+function pauldron(p: Pen, side: number, y: number) {
   const x = 42 + side * 14;
   p.poly(`${x} ${y - 5}L${x + side * 9} ${y - 9}L${x + side * 7} ${y + 1}`, STEEL);
   p.ball(x, y + 1, 7, 6, STEEL);
@@ -151,7 +151,7 @@ function knight(
 }
 
 /** Seated: knees forward, the greatsword planted between the feet */
-function seated(p, look, eyes) {
+function seated(p: Pen, look: number, eyes: boolean) {
   const y = 42;
   cape(p, { top: y + 2, hem: 66, wide: 17 });
   trunk(p, y);
@@ -172,7 +172,7 @@ function seated(p, look, eyes) {
 
 const resting = (p) => () => greatsword(p, 63, 52, 0.12, 1, 24);
 
-const kneelingKnight = (p, look) =>
+const kneelingKnight = (p, look: number) =>
   knight(p, {
     drop: 11,
     look,
@@ -348,7 +348,7 @@ const HIPS = [
   [88, 60],
 ];
 
-function horseLeg(p, i, [kx, ky, fx, fy], up) {
+function horseLeg(p: Pen, i: number, [kx, ky, fx, fy], up) {
   const [x, y] = HIPS[i];
   const coat = i % 2 ? COAT : FAR_COAT;
   const hind = i < 2;
@@ -369,7 +369,7 @@ function horseLeg(p, i, [kx, ky, fx, fy], up) {
   );
 }
 
-function horseTail(p, up, lift) {
+function horseTail(p: Pen, up, lift) {
   if (lift === undefined)
     return p.poly('27 48L18 50L13 60L12 72L16 84L20 76L22 80L26 66L29 58', EMBERS, 0, false);
   const y = up + lift;
@@ -382,8 +382,8 @@ function horseTail(p, up, lift) {
 }
 
 /** The caparison: one cloth on the croup and one on the chest, edged with gold */
-function caparison(p, up) {
-  const at = (points) => points.map(([x, y]) => `${x} ${y + up}`).join('L');
+function caparison(p: Pen, up) {
+  const at = (points: number[][]) => points.map(([x, y]) => `${x} ${y + up}`).join('L');
   p.poly(
     at([
       [24, 49],
@@ -439,8 +439,8 @@ function caparison(p, up) {
 }
 
 /** Arched neck and head bent onto the chest; the chanfron has a spike on the forehead */
-function horseHead(p, up) {
-  const at = (points) => points.map(([x, y]) => `${x} ${y + up}`).join('L');
+function horseHead(p: Pen, up) {
+  const at = (points: number[][]) => points.map(([x, y]) => `${x} ${y + up}`).join('L');
   p.poly(
     at([
       [85, 16],
@@ -543,7 +543,7 @@ function horseHead(p, up) {
 }
 
 /** The neck comes down, the muzzle toward the ground */
-function bowedHead(p) {
+function bowedHead(p: Pen) {
   p.poly('66 46L76 43L88 45L99 52L106 60L102 68L94 64L88 62L76 62', COAT);
   p.poly('97 52L105 54L109 62L109 74L107 81L101 81L99 73L96 63', COAT);
   p.poly('98 54L104 45L106 55', COAT);
@@ -555,7 +555,7 @@ function bowedHead(p) {
 }
 
 /** step: 0 to 3 at the gallop, 'still' standing, 'bow' standing with the head bowed */
-function steed(p, step) {
+function steed(p: Pen, step) {
   const { up, tail, legs } = GAITS[step === 'bow' ? 'still' : step];
   horseLeg(p, 0, legs[0], up);
   horseLeg(p, 2, legs[2], up);
@@ -586,7 +586,7 @@ function steed(p, step) {
 }
 
 /** In the saddle, lance couched */
-function rider(p, step) {
+function rider(p: Pen, step: number) {
   const y = GAITS[step].up;
   const flap = step % 2 ? 0 : 5;
   p.poly(
@@ -625,7 +625,7 @@ const LANCER_FEET = 70;
 const GUARD_STEEL = ['#2c3040', '#4c5266', '#7c8498', '#b4bccc'];
 
 /** hand: the right hand; armed(p) draws the spear in front */
-function lancer(p, { drop = 0, hand = [41, 46], lift = 0, armed }) {
+function lancer(p: Pen, { drop = 0, hand = [41, 46], lift = 0, armed }) {
   const y = 32 + drop;
   for (const side of [-1, 1]) {
     const x = 28 + side * 5;
@@ -666,7 +666,7 @@ for (const [name, pose] of Object.entries(LANCER_POSES)) {
 }
 
 const DRAVOK_ART = {};
-const dravokLazy = (name, make) =>
+const dravokLazy = (name: string, make) =>
   Object.defineProperty(DRAVOK_ART, name, { get: lazy(make), enumerable: true });
 
 for (const [name, pose] of Object.entries(DRAVOK_POSES)) dravokLazy(name, () => sculpt(DRA_W, DRA_H, pose));
@@ -675,7 +675,7 @@ for (const step of [0, 1, 2, 3]) {
     ['ride', true],
     ['steed', false],
   ]) {
-    const paint = (p) => {
+    const paint = (p: Pen) => {
       steed(p, step);
       if (mounted) rider(p, step);
     };
@@ -692,7 +692,7 @@ for (const step of ['still', 'bow']) {
 }
 
 /** cx: its axis; feet: the height it stands on */
-function drawDravok(pose, cx, feet) {
+function drawDravok(pose: string | undefined, cx: number, feet: number) {
   const onHorse = pose.startsWith('ride') || pose.startsWith('steed');
   drawSprite(DRAVOK_ART[pose], cx - (onHorse ? RIDE_W : DRA_W) / 2, feet - (onHorse ? RIDE_FEET : DRA_FEET));
 }
@@ -734,12 +734,12 @@ const SLASH_ART = lazy(() =>
     SLASH_W,
     SLASH_H,
     (p) => {
-      const arc = (depth, rise, y0) =>
+      const arc = (depth: number, rise: number, y0: number) =>
         Array.from({ length: 15 }, (_, i) => {
           const k = i / 7 - 1;
           return [35 + k * 34, y0 + depth * Math.sqrt(1 - k * k) - rise * Math.abs(k)];
         });
-      const moon = (outer, inner, ramp) =>
+      const moon = (outer: number[][], inner: number[][], ramp: Ramp) =>
         p.poly([...outer, ...inner.reverse()].map((q) => q.join(' ')).join('L'), ramp, 0, false);
       moon(arc(16, 0, 2), arc(3, 0, 1), ['#a32030']);
       moon(arc(14, 0, 2), arc(6, 0, 1), ['#ff5a4a']);

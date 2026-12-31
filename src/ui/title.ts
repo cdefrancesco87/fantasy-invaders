@@ -41,7 +41,7 @@ function titleMenu() {
       ];
 }
 
-function titleKey(key) {
+function titleKey(key: string) {
   if (!titleSave.data) return newGame();
   if (key === 'u') chosen = 0;
   else if (key === 'b')
@@ -50,12 +50,12 @@ function titleKey(key) {
 }
 
 /** The point touched, in game units: outside the panels nothing happens */
-function titleTap(x, y) {
+function titleTap(x: number, y: number) {
   const at = titleLayout().items.findIndex((o) => hit({ x, y, w: 0, h: 0 }, o));
   if (at >= 0) pickTitle(at);
 }
 
-function pickTitle(index) {
+function pickTitle(index: number) {
   if (!erasing && index === 0) return newGame(titleSave.data);
   if (erasing && index === 1) {
     saveGame.clear();

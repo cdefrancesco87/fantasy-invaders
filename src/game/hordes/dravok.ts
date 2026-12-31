@@ -8,7 +8,7 @@ const MACE_WARN = 0.6; // the maces flash
 const MACE_STEP = 0.1; // between one throw and the next
 const MACE_SPEED = 100;
 
-let maceWall = null; // { t, list: [{ f, at }] }
+let maceWall: { t: number; list: { f: Foe; at: number }[] } | null = null;
 let maceWait = MACE_FIRST;
 
 function resetMaces() {
@@ -37,7 +37,7 @@ function startMaceWall() {
   maceWall = { t: 0, list: ready.map((f, i) => ({ f, at: MACE_WARN + i * MACE_STEP })) };
 }
 
-function moveMaces(dt) {
+function moveMaces(dt: number) {
   if (!maceWall) {
     maceWait -= dt;
     if (maceWait <= 0) startMaceWall();
@@ -61,7 +61,7 @@ const maceWarnings = () =>
 
 // ----- The sheet -----
 
-const dravokHorde = {
+const dravokHorde: HordeSheet = {
   rows: ['banner', 'halberdier', 'maceman', 'greatsword', 'squire'],
   moves: [moveMaces],
   busy: wallTime,

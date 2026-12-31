@@ -35,7 +35,7 @@ const ROAD_TO_GORM = (() => {
   } = SceneKit;
 
   /** 16: the mouth of the mine */
-  function vMine(p, d, W) {
+  function vMine(p: Pen, d: number, W: Ramp) {
     const x = d + 262,
       b = 308;
     PG(
@@ -76,7 +76,7 @@ const ROAD_TO_GORM = (() => {
   }
 
   /** 17: the heart, at the end of the gallery */
-  function vHeart(p, d, O) {
+  function vHeart(p, d: number, O: Ramp) {
     for (const [w, h, c] of [
       [25, 46, '#24161a'],
       [19, 36, '#3a201c'],
@@ -120,14 +120,14 @@ const ROAD_TO_GORM = (() => {
       [470, 110, 1],
     ])
       cloud('#20364a', x, y, s);
-    const L = (k) => dim(['#26262e', '#40424c', '#5e626e', '#868c98'], k, amb),
+    const L = (k: number) => dim(['#26262e', '#40424c', '#5e626e', '#868c98'], k, amb),
       W = dim(T_BARK, 0.2, amb),
       I = T_IRON;
     const S = [L(0.42)[0], L(0.42)[1], L(0.42)[2], L(0.42)[3]],
       R = ['#12161e', '#1e2430', '#2b3442', '#465266'],
       R2 = ['#171c27', '#28303e', '#38414f', '#566274'];
     /* a stepped quarry wall: squared blocks, lit edge, snow of dust */
-    const terraces = (p, steps, c) => {
+    const terraces = (p: Pen, steps: number[][], c: Ramp) => {
       for (const [a, b, y] of steps) {
         ashlar(p, r, a, b, y, 310, c);
         PG(
@@ -146,7 +146,7 @@ const ROAD_TO_GORM = (() => {
     };
     // the distant walls
     yield* layer((p) => {
-      rep((d) => {
+      rep((d: number) => {
         terraces(
           p,
           [
@@ -163,8 +163,8 @@ const ROAD_TO_GORM = (() => {
       });
     }, '#0b0f18');
     yield;
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         const x = d + 160;
         terraces(
           p,
@@ -248,7 +248,7 @@ const ROAD_TO_GORM = (() => {
           p.line(x + side * 58, 248, x + side * 90, 246, S[3], 3);
         }
         const Y = -44;
-        const P = (pts, c) =>
+        const P = (pts: number[][], c: string) =>
           PG(
             p,
             pts.map(([a, b]) => [x + a, b + Y]),
@@ -416,8 +416,8 @@ const ROAD_TO_GORM = (() => {
     patches(r, '#40444f', 70, 322, 356, 18, 46);
     patches(r, '#2c303a', 50, 322, 356, 14, 38);
     yield* trail(r, ['#22212a', '#3a383e', '#4a474a', '#605b5a', '#7e7872']);
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         // stacked squared blocks
         const C = [mix(S[0], '#000000', 0.2), S[2], S[3]];
         for (const [x, y, w, h] of [
@@ -471,7 +471,7 @@ const ROAD_TO_GORM = (() => {
 
   const QTORCH = [-380, 0, 380].flatMap((d) => [d + 96, d + 224, d + 30]);
   /** The torches of the work site */
-  function quarryLive(T) {
+  function quarryLive(T: number) {
     QTORCH.forEach((x, i) => {
       box('#3a2418', x - 1, 280, 3, 24);
       box('#5c6478', x - 4, 276, 9, 5);
@@ -530,7 +530,14 @@ const ROAD_TO_GORM = (() => {
   ];
 
   /** A beam: lit on top, in shadow below, with the nails */
-  function beam(p, x0, y0, x1, y1, w) {
+  function beam(
+    p: Pen,
+    x0: number,
+    y0: string | number,
+    x1: number,
+    y1: string | number,
+    w: string | number,
+  ) {
     p.line(x0, y0, x1, y1, TIMBER[1], w);
     p.line(x0 - w * 0.25, y0 - w * 0.25, x1 - w * 0.25, y1 - w * 0.25, TIMBER[2], Math.max(1, w * 0.4));
     for (const [x, y] of [
@@ -541,7 +548,7 @@ const ROAD_TO_GORM = (() => {
   }
 
   /** A loaded mine cart */
-  function cart(p, x, y, s, load) {
+  function cart(p: Pen, x: number, y: number, s: number, load: Ramp) {
     for (const [a, h, c] of [
       [-13, 7, 0],
       [0, 11, 1],
@@ -585,7 +592,7 @@ const ROAD_TO_GORM = (() => {
   }
 
   /** A crate of dynamite: planks, iron corners, the red label and the sticks poking out */
-  function dynamite(p, x, y, w) {
+  function dynamite(p: Pen, x: number, y: number, w: number) {
     const h = w * 0.8;
     for (const a of [-0.24, 0, 0.24]) {
       PG(
@@ -618,7 +625,7 @@ const ROAD_TO_GORM = (() => {
     const r = randomFrom(171);
     box(EARTH[0], X0, 0, WIDE, 310);
     // banded rock, with the lit edge
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (let y = -8; y < 304; y += 28)
         for (let x = X0 - int(r, 10, 60); x < X1;) {
           const w = int(r, 34, 90),
@@ -635,7 +642,7 @@ const ROAD_TO_GORM = (() => {
             p.line(edge[i][0], edge[i][1] + 1, edge[i + 1][0], edge[i + 1][1] + 1, '#4a3c40', 2);
           x += w + int(r, 1, 4);
         }
-      rep((d) => {
+      rep((d: number) => {
         for (const [x, y, pts] of VEINS) {
           for (let i = 0; i < pts.length - 1; i++) {
             const [a, b] = pts[i],
@@ -643,7 +650,7 @@ const ROAD_TO_GORM = (() => {
             p.line(d + x + a, y + b, d + x + c, y + e, ORE[1], 2);
             p.line(d + x + a, y + b - 1, d + x + c, y + e - 1, ORE[2]);
           }
-          for (const [a, b] of pts.filter((_, i) => i % 2 === 0))
+          for (const [a, b] of pts.filter((_, i: number) => i % 2 === 0))
             PG(
               p,
               [
@@ -661,7 +668,7 @@ const ROAD_TO_GORM = (() => {
 
     // the main gallery: four frames of beams, smaller and smaller, and the glow of the heart at the end
     yield* layer((p) => {
-      rep((d) => {
+      rep((d: number) => {
         const x = d + 160;
         const frames = [
           [82, 138, 9, '#181216'],
@@ -692,8 +699,8 @@ const ROAD_TO_GORM = (() => {
     yield;
 
     // at the sides: the scaffolding with the ladders and the upper galleries
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         for (const side of [-1, 1]) {
           const x = d + 160 + side * 124;
           // mouth of an upper gallery, propped up
@@ -794,8 +801,8 @@ const ROAD_TO_GORM = (() => {
     patches(r, '#40383a', 70, 322, 356, 18, 46);
     patches(r, '#2a2428', 50, 322, 356, 14, 38);
     yield* trail(r, ['#1e181c', '#363032', '#464040', '#5a524e', '#767066']);
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         // the rails entering the gallery, seen from the front
         const x = d + 160;
         for (let y = 306, k = 0; y < 356; y += 4 + k * 1.3, k++) {
@@ -834,7 +841,7 @@ const ROAD_TO_GORM = (() => {
         p.line(d + 279, 320, d + 300, 330, IRONS[3], 3);
         p.line(d + 279, 320, d + 274, 327, IRONS[2], 3);
         // the dynamite store: stacked crates and kegs, at the foot of the scaffolding
-        const barrel = (a, y) => {
+        const barrel = (a: number, y: number) => {
           barrelP(p, d + a, y, TIMBER.slice(1, 4));
           PG(
             p,
@@ -925,7 +932,7 @@ const ROAD_TO_GORM = (() => {
   }
 
   /** The lanterns flicker, the gold glitters */
-  function mineLive(T) {
+  function mineLive(T: number) {
     for (const [i, x] of MLAMP.entries()) {
       const k = Math.floor(T / 130 + i * 2) % 3;
       box('#e8702a', x - 4, 68, 8, 11);
@@ -953,7 +960,7 @@ const ROAD_TO_GORM = (() => {
   });
 
   /** A stone guardian asleep in its niche */
-  function sleeper(p, x) {
+  function sleeper(p: Pen, x: number) {
     PG(
       p,
       [
@@ -999,8 +1006,8 @@ const ROAD_TO_GORM = (() => {
   }
 
   /** One of the two stone hands holding the heart */
-  function hand(p, x, side) {
-    const at = (pts) => pts.map(([a, b]) => [x + side * a, b]);
+  function hand(p: Pen, x: number, side: number) {
+    const at = (pts: number[][]) => pts.map(([a, b]) => [x + side * a, b]);
     PG(
       p,
       at([
@@ -1039,7 +1046,7 @@ const ROAD_TO_GORM = (() => {
   function* heart() {
     const r = randomFrom(181);
     box(ROCKS[0], X0, 0, WIDE, 310);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (let y = -8; y < 304; y += 30)
         for (let x = X0 - int(r, 10, 60); x < X1;) {
           const w = int(r, 38, 96),
@@ -1060,10 +1067,10 @@ const ROAD_TO_GORM = (() => {
     yield;
 
     // the sanctuary: an arch of carved voussoirs, and the dark inside
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         const x = d + 160,
-          at = (a, q) => [x + Math.cos(a) * q, 230 + Math.sin(a) * q * 0.74];
+          at = (a: number, q: number) => [x + Math.cos(a) * q, 230 + Math.sin(a) * q * 0.74];
         PG(
           p,
           [[x - 96, 310], ...[...Array(13)].map((_, i) => at(Math.PI * (1 + i / 12), 96)), [x + 96, 310]],
@@ -1123,8 +1130,8 @@ const ROAD_TO_GORM = (() => {
     disc('#44241e', 160, 222, 52, 48);
 
     // at the sides: the sleeping guardian and the snowy pass beyond the breach
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         for (const x of [28, 292]) {
           PG(p, arcP(d + x, 196, 33, 310), [CARVED[2]]);
           PG(p, arcP(d + x, 196, 28, 310), ['#110c12']);
@@ -1161,7 +1168,7 @@ const ROAD_TO_GORM = (() => {
         );
         p.line(x - 6, -2, x - 1, h - 6, ROCKS[3], 2);
       }
-      rep((d) => {
+      rep((d: number) => {
         for (const [x, y, q] of [
           [52, 34, 1.3],
           [268, 40, 1.5],
@@ -1195,8 +1202,8 @@ const ROAD_TO_GORM = (() => {
     yield* trail(r, ['#1e181c', '#383032', '#484040', '#5e5450', '#7a7068']);
 
     // the veins and the heart: same shape, the dark gem uses it too
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         for (const [a, b, c, e] of [
           [-28, 214, -70, 176],
           [-70, 176, -96, 196],
@@ -1252,7 +1259,7 @@ const ROAD_TO_GORM = (() => {
     yield;
 
     // the foreground: sanctuary slabs, lava cracks, the remains of a giant and the crystals
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (let j = 0, y = 307; y < 357; j++) {
         const h = 9 + j * 3;
         for (let x = X0 - int(r, 0, 30); x < X1;) {
@@ -1275,8 +1282,8 @@ const ROAD_TO_GORM = (() => {
         y += h + 1;
       }
     }, '#171116');
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         // the cracks: wide in the middle, pointed at the ends, with the lava inside
         for (const pts of [
           [
@@ -1300,7 +1307,7 @@ const ROAD_TO_GORM = (() => {
             [168, 341],
           ],
         ]) {
-          const side = (w) =>
+          const side = (w: string | number) =>
             pts.map(([x, y], n) => [d + x + w * Math.sin((n / (pts.length - 1)) * Math.PI), y]);
           for (const [w, col] of [
             [6, '#100a0e'],
@@ -1317,7 +1324,7 @@ const ROAD_TO_GORM = (() => {
     yield;
 
     /** Prism crystals on a rock base */
-    const bed = (p, x, y, q) => {
+    const bed = (p: Pen, x: number, y: number, q: number) => {
       for (const [dx, lean, h, w] of [
         [-12, -8, 22, 5],
         [12, 9, 27, 5],
@@ -1325,7 +1332,7 @@ const ROAD_TO_GORM = (() => {
         [6, 4, 30, 5],
         [-18, -9, 11, 4],
       ]) {
-        const at = (pts) => pts.map(([a, b]) => [x + (dx + a - (lean * b) / h) * q, y + b * q]);
+        const at = (pts: number[][]) => pts.map(([a, b]) => [x + (dx + a - (lean * b) / h) * q, y + b * q]);
         PG(
           p,
           at([
@@ -1374,8 +1381,8 @@ const ROAD_TO_GORM = (() => {
       rock(p, x, y + 7, 18 * q, 8 * q, ROCKS);
     };
 
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         bed(p, d + 30, 342, 1);
         bed(p, d + 296, 338, 0.9);
 
@@ -1543,7 +1550,7 @@ const ROAD_TO_GORM = (() => {
   }
 
   /** The heart pulses, the runes light up one after another and the sparks rise */
-  function heartLive(T) {
+  function heartLive(T: number) {
     const k = Math.sin(T / 420);
     if (k > 0) {
       g.globalAlpha = 0.16 * k;
@@ -1658,7 +1665,7 @@ const HEARTSTONE_CRACKS = [
 ];
 
 /** crack: how far the cracks have grown; dark: how dark it has gone; flare: the last flash. All from 0 to 1 */
-function drawHeartstone(crack, dark, flare) {
+function drawHeartstone(crack: number, dark: number, flare: number) {
   // on wide screens the scene repeats at the sides
   for (const d of [0, -380, 380, -760, 760]) {
     if (dark > 0) {

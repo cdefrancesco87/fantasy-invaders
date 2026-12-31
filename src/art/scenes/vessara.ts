@@ -23,7 +23,7 @@ const ROAD_TO_VESSARA = (() => {
     flame,
   } = SceneKit;
 
-  function sag(col, x0, y0, x1, y1, d, t = 1) {
+  function sag(col: string, x0: number, y0: number, x1: number, y1: number, d: number, t = 1) {
     let px = x0,
       py = y0;
     for (let i = 1; i <= 14; i++) {
@@ -41,15 +41,15 @@ const ROAD_TO_VESSARA = (() => {
   const A_SILK = '#1c1430';
 
   /** A web drawn without outline, straight onto the scene */
-  function web(cx, cy, R, n, c, c2, a0 = 0, a1 = 6.283) {
-    const q = { line: (a, b, d, e, col) => line(col, a, b, d, e) };
+  function web(cx: number, cy: number, R: number, n: number, c: string, c2: string, a0 = 0, a1 = 6.283) {
+    const q = { line: (a: number, b: number, d: number, e: number, col: string) => line(col, a, b, d, e) };
     webP(q, cx, cy, R, n, c, c2, a0, a1);
   }
 
   const CR = ['#173a56', '#25668a', '#48a6bc', '#b4ecec'];
 
   /** The mouth of the grotto: a profile of broken rock, narrower and lower the further in */
-  function gape(k) {
+  function gape(k: string | number) {
     return [
       [62, 310],
       [70, 272],
@@ -74,7 +74,7 @@ const ROAD_TO_VESSARA = (() => {
   }
 
   /** A cluster of crystals: slanted prisms, with the face in light and the pale tip */
-  function cluster(p, x, y, s) {
+  function cluster(p: Pen, x: number, y: number, s: number) {
     for (const [dx, lean, h, w] of [
       [-13, -9, 24, 5],
       [13, 10, 28, 5],
@@ -82,7 +82,7 @@ const ROAD_TO_VESSARA = (() => {
       [7, 3, 34, 6],
       [-1, 1, 18, 5],
     ]) {
-      const at = (pts) => pts.map(([a, b]) => [x + (dx + a + (lean * -b) / h) * s, y + b * s]);
+      const at = (pts: number[][]) => pts.map(([a, b]) => [x + (dx + a + (lean * -b) / h) * s, y + b * s]);
       PG(
         p,
         at([
@@ -132,7 +132,7 @@ const ROAD_TO_VESSARA = (() => {
     const r = randomFrom(63);
     // the wall: overlapping banks of rock, with the lit edge, long and irregular
     box('#171428', X0, 0, WIDE, 310);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (let y = -8, j = 0; y < 304; y += 30, j++)
         for (let x = X0 - int(r, 10, 60); x < X1;) {
           const w = int(r, 38, 96),
@@ -160,7 +160,7 @@ const ROAD_TO_VESSARA = (() => {
     yield;
 
     // inside the mouth: three wings of rock toward the dark, and the green of the lair at the end
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       const rings = [
         ['#1d1736', '#3c3464'],
         ['#161129', '#2c2650'],
@@ -245,12 +245,12 @@ const ROAD_TO_VESSARA = (() => {
     }
 
     // frame of the mouth, columns, vault
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       const e = gape(1.06);
       for (let i = 0; i < e.length - 1; i++) {
         const [x0, y0] = e[i],
           [x1, y1] = e[i + 1],
-          out = (x, y, k) => [x + (x - 160) * k * 0.01, y - (310 - y) * k * 0.008],
+          out = (x: number, y: number, k: number) => [x + (x - 160) * k * 0.01, y - (310 - y) * k * 0.008],
           k = int(r, 12, 20);
         PG(
           p,
@@ -383,7 +383,7 @@ const ROAD_TO_VESSARA = (() => {
     }
 
     // crystals, glowing mushrooms and the remains of those who came in before
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (const d of [-760, -380, 0, 380, 760]) {
         for (const [x, y, w, h] of [
           [14, 318, 40, 18],
@@ -442,7 +442,7 @@ const ROAD_TO_VESSARA = (() => {
   }
 
   /** Glints on the crystals, and every now and then two eyes opening at the back of the throat */
-  function caveLive(T) {
+  function caveLive(T: number) {
     for (const d of [-380, 0, 380]) {
       [
         [26, 272],
@@ -464,10 +464,10 @@ const ROAD_TO_VESSARA = (() => {
   const SILK = ['#2a2342', '#453b66', '#6f6494', '#aaa2c4'];
 
   /** A silk sheet: a band stretched between two points, sagging in the middle, with the threads in light */
-  function drape(p, x0, y0, x1, y1, d, w) {
-    const at = (k, o) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + d * 4 * k * (1 - k) + o],
+  function drape(p: Pen, x0: number, y0: number, x1: number, y1: number, d: number, w: number) {
+    const at = (k: number, o: number) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + d * 4 * k * (1 - k) + o],
       ks = [...Array(13)].map((_, i) => i / 12),
-      wide = (k) => w * (0.25 + Math.sin(Math.PI * k));
+      wide = (k: number) => w * (0.25 + Math.sin(Math.PI * k));
     PG(
       p,
       [
@@ -487,13 +487,13 @@ const ROAD_TO_VESSARA = (() => {
   }
 
   /** A thread hanging between two points, on the sheet */
-  function thread(p, col, x0, y0, x1, y1, d, t = 1) {
-    const at = (k) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + d * 4 * k * (1 - k)];
+  function thread(p: Pen, col: string, x0: number, y0: number, x1: number, y1: number, d: number, t = 1) {
+    const at = (k: number) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + d * 4 * k * (1 - k)];
     for (let i = 0; i < 12; i++) p.line(...at(i / 12), ...at((i + 1) / 12), col, t);
   }
 
   /** A big cocoon: hanging from a thread, wrapped in silk, with what is left poking out */
-  function wrapped(p, x, y, s, boot) {
+  function wrapped(p: Pen, x: number, y: number, s: number, boot: boolean) {
     p.line(x, -4, x, y - s, SILK[2], 2);
     for (const a of [-0.7, 0.7]) p.line(x + a * s * 1.6, y - s * 2.1, x, y - s * 0.7, SILK[2]);
     PG(
@@ -542,7 +542,7 @@ const ROAD_TO_VESSARA = (() => {
   }
 
   /** A cluster of eggs: each with its green glimmer */
-  function eggs(p, x, y, q) {
+  function eggs(p: Pen, x: number, y: number, q: number) {
     for (const [a, b, s] of [
       [-14, 0, 7],
       [13, 0, 8],
@@ -565,7 +565,7 @@ const ROAD_TO_VESSARA = (() => {
     const r = randomFrom(88);
     box('#181230', X0, 0, WIDE, 310);
     // the wall: the same layers as the cavern, darker and purple
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (let y = -8; y < 304; y += 34)
         for (let x = X0 - int(r, 10, 60); x < X1;) {
           const w = int(r, 40, 100),
@@ -586,7 +586,7 @@ const ROAD_TO_VESSARA = (() => {
     yield;
 
     // the gallery: wings of rock turning toward the lair, each with its silk
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       const rings = [
         [1.34, 0, '#2b2150', '#54427e'],
         [1.08, 6, '#1f183c', '#40336a'],
@@ -693,7 +693,7 @@ const ROAD_TO_VESSARA = (() => {
       web(d + 318, 232, 46, 9, SILK[2], SILK[1], 2, 4.4);
     }
 
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (const d of [-760, -380, 0, 380, 760]) {
         wrapped(p, d + 46, 150, 27, true);
         wrapped(p, d + 82, 94, 14);
@@ -749,7 +749,7 @@ const ROAD_TO_VESSARA = (() => {
   }
 
   /** The eggs throb, and at the end of the gallery, her eyes */
-  function tunnelLive(T) {
+  function tunnelLive(T: number) {
     for (const d of [-380, 0, 380]) {
       [
         [24, 306],
@@ -775,7 +775,7 @@ const ROAD_TO_VESSARA = (() => {
   /** The exit at the back of the lair, from which the burning land can already be seen */
   const EXIT = gape(0.56);
 
-  function inside(x, y) {
+  function inside(x: number, y: number) {
     let c = false;
     for (let i = 0, j = EXIT.length - 1; i < EXIT.length; j = i++) {
       const [a, b] = EXIT[i],
@@ -786,7 +786,7 @@ const ROAD_TO_VESSARA = (() => {
   }
 
   /** The great web: each spoke ends on something solid (vault, columns, floor), with its knot of silk */
-  function greatWeb(p, d) {
+  function greatWeb(p: Pen, d: number) {
     const cx = d + 160,
       cy = 100,
       ends = [
@@ -804,7 +804,7 @@ const ROAD_TO_VESSARA = (() => {
         [160, 0],
         [74, 0],
       ],
-      at = (i, k) => {
+      at = (i: number, k: number) => {
         const [x, y] = ends[i % ends.length];
         return [cx + (d + x - cx) * k, cy + (y - cy) * k];
       };
@@ -838,7 +838,7 @@ const ROAD_TO_VESSARA = (() => {
   }
 
   /** A stone spider on guard, on its base, facing whoever arrives */
-  function idol(p, x) {
+  function idol(p: Pen, x: number) {
     const S = ['#1b1532', '#2f2754', '#493d78', '#6c5ea0'];
     PG(
       p,
@@ -924,7 +924,7 @@ const ROAD_TO_VESSARA = (() => {
       R = ['#1a1432', '#2d2350', '#463874', '#685898'],
       B = dim(['#3c3328', '#6e6250', '#a09276', '#cdc0a0'], 0.2, A_SILK);
     box('#161029', X0, 0, WIDE, 310);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (let y = -8; y < 304; y += 34)
         for (let x = X0 - int(r, 10, 60); x < X1;) {
           const w = int(r, 40, 100),
@@ -1016,11 +1016,11 @@ const ROAD_TO_VESSARA = (() => {
     }, '#0b0910');
     yield;
     // the rock frame of the exit
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (let i = 0; i < EXIT.length - 1; i++) {
         const [x0, y0] = EXIT[i],
           [x1, y1] = EXIT[i + 1],
-          out = (x, y, k) => [x + (x - 160) * k * 0.018, y - (310 - y) * k * 0.012],
+          out = (x: number, y: number, k: number) => [x + (x - 160) * k * 0.018, y - (310 - y) * k * 0.012],
           k = int(r, 8, 13);
         PG(
           p,
@@ -1080,7 +1080,7 @@ const ROAD_TO_VESSARA = (() => {
     for (const y of [320, 338]) for (let x = 30; x < 290; x += 26) sag('#453b66', x, y, x + 26, y, -3);
     yield* trail(r, ['#241a30', '#362c44', '#43384f', '#584c64', '#746880']);
 
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       // the columns between one web and the next
       for (const x of [-790, -410, -30, 350, 730]) {
         PG(
@@ -1106,7 +1106,7 @@ const ROAD_TO_VESSARA = (() => {
     }, '#0e0920');
     yield;
 
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (const d of [-760, -380, 0, 380, 760]) {
         wrapped(p, d + 26, 148, 25);
         wrapped(p, d + 60, 90, 13);
@@ -1187,7 +1187,7 @@ const ROAD_TO_VESSARA = (() => {
   }
 
   /** Outside the smoke rises to the top of the sky; the eyes of the stone spiders light up */
-  function lairLive(T) {
+  function lairLive(T: number) {
     for (const [x0, k, seed] of [
       [137, 1.3, 0],
       [188, 0.9, 2.4],

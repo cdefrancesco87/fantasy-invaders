@@ -15,7 +15,7 @@
 //   still(b)                   the backdrop stops moving
 //   stone()                    the stones of its arms, for Gorm and whoever copies him
 
-const BOSS_VIEWS = [
+const BOSS_VIEWS: readonly BossView[] = [
   grizzakView,
   vessaraView,
   kaelenView,
@@ -27,7 +27,7 @@ const BOSS_VIEWS = [
 ];
 
 /** Everything needed to draw a boss, one small job at a time */
-function bossJobs(tier) {
+function bossJobs(tier: number) {
   const { jobs, sounds = [] } = BOSS_VIEWS[tier];
   return [...jobs(), ...sounds.map(chipJob)];
 }

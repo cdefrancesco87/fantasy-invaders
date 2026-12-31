@@ -22,17 +22,20 @@ const NYX_ART = (() => {
   };
   const CX = 130;
   /** Points written as '14 82, 25 77!': the mark makes one a corner in smooth outlines */
-  const dots = (list) =>
+  const dots = (list: string) =>
     list.split(', ').map((dot) => {
       const [x, y] = dot.replace('!', '').split(' ').map(Number);
       return dot.endsWith('!') ? [x, y, 1] : [x, y];
     });
-  const path = (l) => l.map((q) => q.join(' ')).join('L');
-  const between = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-  const quad = (a, c, b, n = 8) =>
+  const path = (l: number[][]) => l.map((q) => q.join(' ')).join('L');
+  const between = (a: number[], b: number[], k: number) => [
+    a[0] + (b[0] - a[0]) * k,
+    a[1] + (b[1] - a[1]) * k,
+  ];
+  const quad = (a: number, c: number[], b: number[], n = 8) =>
     Array.from({ length: n + 1 }, (_, i) => between(between(a, c, i / n), between(c, b, i / n), i / n));
   /** Closed smooth outline; a point written with a third value stays a corner */
-  function smooth(pts, n = 5) {
+  function smooth(pts: number[][], n = 5) {
     const out = [],
       L = pts.length;
     pts.forEach((b, i) => {
@@ -55,7 +58,7 @@ const NYX_ART = (() => {
     });
     return path(out);
   }
-  const twin = (half) => [
+  const twin = (half: number[][]) => [
     ...half,
     ...half
       .filter((q) => q[0] > 0.01)
@@ -116,18 +119,18 @@ const NYX_ART = (() => {
       end: [24, 108],
     },
   };
-  function wing(p, w) {
+  function wing(p: Pen, w) {
     const at = ([d, y]) => [CX - d, y];
     const root = [17, 84],
       { elbow, wrist, tips, end } = w;
-    const bend = tips.map((t, i) => {
+    const bend = tips.map((t: number, i: number) => {
       const m = between(wrist, t, 0.5);
       return [m[0] + [3, 7, 7, 4][i], m[1] - [9, 5, 1, -2][i]];
     });
-    const finger = tips.map((t, i) => quad(wrist, bend[i], t));
+    const finger = tips.map((t: number, i: number) => quad(wrist, bend[i], t));
     finger.push([elbow, between(elbow, root, 0.6), root, end]);
     const ends = [...tips, end];
-    tips.forEach((tip, i) => {
+    tips.forEach((tip, i: number) => {
       const next = ends[i + 1],
         m = between(tip, next, 0.5),
         hub = i === 3 ? elbow : wrist;
@@ -159,11 +162,11 @@ const NYX_ART = (() => {
         if (k < 6) p.line(at(f[k])[0], at(f[k])[1] - 1, at(f[k + 1])[0], at(f[k + 1])[1] - 1, HUE.hide[3]);
       }
     }
-    const arm = (a, b, w1, w2, bulge) => {
+    const arm = (a: number[], b, w1: number, w2: number, bulge: number) => {
       const [dx, dy] = [b[0] - a[0], b[1] - a[1]],
         l = Math.hypot(dx, dy),
         n = [-dy / l, dx / l];
-      const off = (k, w) => {
+      const off = (k: number, w: number) => {
         const m = between(a, b, k);
         return [m[0] + n[0] * w, m[1] + n[1] * w];
       };
@@ -202,7 +205,7 @@ const NYX_ART = (() => {
     p.ball(...at(wrist), 3.6, 3.6, HUE.hide);
   }
 
-  function foot(p, d, y, s = 1) {
+  function foot(p: Pen, d: number, y: number, s = 1) {
     for (const [dx, dy] of dots('6 4, -6 4, 0 6')) {
       const x = CX - d - dx * s;
       p.poly(
@@ -225,18 +228,18 @@ const NYX_ART = (() => {
       );
     }
   }
-  const side = (p, pts, ramp, seam = true) =>
+  const side = (p: Pen, pts: number[][], ramp: Ramp, seam = true) =>
     p.poly(smooth(pts.map(([d, y, c]) => [CX - d, y, c])), ramp, 0, seam);
-  const edgeLine = (p, pts, color = HUE.gold[1], t = 1) =>
+  const edgeLine = (p: Pen, pts: number[][], color = HUE.gold[1], t = 1) =>
     pts.slice(1).forEach((b, i) => p.line(CX - pts[i][0], pts[i][1], CX - b[0], b[1], color, t));
   /** Plate: gold rim, steel inside */
-  function plate(p, pts, inner) {
+  function plate(p: Pen, pts: number[][], inner: number[][]) {
     side(p, pts, HUE.gold);
     side(p, inner, HUE.steel, false);
   }
 
   /** The glow climbs in one go from the belly to the throat: rows light up between from and to */
-  function scutes(p, rows, lit, from, to) {
+  function scutes(p: Pen, rows: number[][], lit, from: number, to: number) {
     rows.forEach(([x, y, w, h], i) => {
       const ramp = lit > from + ((to - from) * i) / rows.length ? HUE.fire : HUE.belly;
       p.poly(
@@ -252,17 +255,17 @@ const NYX_ART = (() => {
     });
   }
 
-  function legs(p) {
+  function legs(p: Pen) {
     p.mirror(CX, () => {
       side(p, dots('14 115, 26 109, 34 115, 37 126, 33 138, 24 141, 16 130'), HUE.dark);
       foot(p, 29, 143, 0.7);
     });
   }
-  function arms(p, o) {
+  function arms(p: Pen, o) {
     p.mirror(CX, (which) => {
       // the paw on the right is more bent: elbow out, foot lifted
       const bent = which < 0;
-      const T = (list) =>
+      const T = (list: number[][]) =>
         list.map(([d, y, c]) =>
           bent ? [d + 2 + 3 * Math.max(0, 1 - (y - 106) / 38), 106 + (y - 106) * 0.8, c] : [d, y, c],
         );
@@ -345,14 +348,14 @@ const NYX_ART = (() => {
     });
   }
 
-  function torso(p) {
+  function torso(p: Pen) {
     const pts = twin(dots('0 76, 18 76, 27 88, 25 106, 16 124, 14 138, 0 144')).map(([x, y]) => [CX + x, y]);
     p.poly(smooth(pts), HUE.hide);
     p.mirror(CX, () => {
       for (const y of [104, 111, 118]) p.line(CX - 23 + (y - 104) * 0.5, y, CX - 13, y + 4, HUE.hide[1]);
     });
   }
-  function chest(p, o) {
+  function chest(p: Pen, o) {
     const rows = [];
     for (let i = 7; i >= 0; i--) rows.push([CX, 84 + i * 7, 11.5 - Math.abs(i - 1.5) * 0.9, 6]);
     scutes(p, rows, o.lit || 0, 0, 0.66);
@@ -383,7 +386,7 @@ const NYX_ART = (() => {
       );
       p.line(CX, y, CX, y + 9, HUE.steel[1]);
     }
-    const P = (h) => smooth(twin(h).map(([x, y, c]) => [CX + x, y, c]));
+    const P = (h: number[][]) => smooth(twin(h).map(([x, y, c]) => [CX + x, y, c]));
     p.poly(P(dots('0 80!, 13 76!, 24 82!, 26 94, 20 107, 0 118!')), HUE.gold);
     p.poly(P(dots('0 82!, 13 78!, 22 83!, 24 94, 18 105, 0 115!')), HUE.steel, 0, false);
     p.poly(
@@ -435,7 +438,7 @@ const NYX_ART = (() => {
         edgeLine(p, l, '#0b0a12');
   }
 
-  function neck(p, o, hx, hy) {
+  function neck(p: Pen, o, hx: number, hy: number) {
     const c = [
       [CX, 90, 15],
       [CX + (hx - CX) * 0.2, 76, 12],
@@ -461,7 +464,7 @@ const NYX_ART = (() => {
         );
       }
     });
-    const outline = (g, end) =>
+    const outline = (g: number, end: number) =>
       smooth([
         ...c.map(([x, y, r], i) => [x - r - g, i ? y : end]),
         ...[...c].reverse().map(([x, y, r], i) => [x + r + g, i < 3 ? y : end]),
@@ -475,7 +478,7 @@ const NYX_ART = (() => {
     }
     scutes(p, rows, o.lit || 0, 0.6, 1); // the first is behind the chest
   }
-  function gorget(p, o, hx, hy) {
+  function gorget(p: Pen, o, hx: number, hy: number) {
     if (!o.chest) return;
     for (const [y, w] of dots('58 11, 66 13, 74 15.5')) {
       const x = hx + ((CX - hx) * (y - hy - 8)) / (82 - hy);
@@ -513,12 +516,12 @@ const NYX_ART = (() => {
     '..kkegggek',
     '....kkkkkk',
   ];
-  function head(p, x, y, o) {
+  function head(p: Pen, x: number, y: number, o) {
     const { open = 0, look = 0, lit = 0 } = o,
       n = x + look * 5,
       f = x + look * 2;
-    const P = (h, ox = x) => smooth(h.map(([a, b, c]) => [ox + a, y + b, c]));
-    const M = (h, ox = x) => P(twin(h), ox);
+    const P = (h: number[][], ox = x) => smooth(h.map(([a, b, c]) => [ox + a, y + b, c]));
+    const M = (h: number[][], ox = x) => P(twin(h), ox);
     p.mirror(x, () => {
       // horns: swept back, ringed
       const c = [
@@ -663,9 +666,9 @@ const NYX_ART = (() => {
     });
   }
 
-  function stretchedLegs(p, k = 0) {
+  function stretchedLegs(p: Pen, k = 0) {
     p.mirror(CX, (which) => {
-      const toes = (d, y, drop) => {
+      const toes = (d: number, y: number, drop: number) => {
         for (const [dx, h] of dots('-3.6 0, 0 3, 3.6 -1'))
           p.poly(
             path([
@@ -726,7 +729,7 @@ const NYX_ART = (() => {
     });
   }
   /** The knee comes toward us: short thigh, round knee up high, shin hanging from it, open foot */
-  function forwardLeg(p, k = 0) {
+  function forwardLeg(p: Pen, k = 0) {
     p.flipped(CX, () => {
       foot(p, 14, 170 + k, 0.95);
       side(
@@ -769,7 +772,7 @@ const NYX_ART = (() => {
     });
   }
   /** The dive: both legs thrown at us, short shins and open claws, one a little ahead of the other */
-  function strikingLegs(p) {
+  function strikingLegs(p: Pen) {
     p.mirror(CX, (which) => {
       const low = which > 0 ? 7 : 0,
         d = 19,
@@ -810,7 +813,7 @@ const NYX_ART = (() => {
       side(p, dots('9 127, 18 122, 26 127, 27 135, 19 141, 11 136'), HUE.snout);
     });
   }
-  function tuckedArms(p, k = 0) {
+  function tuckedArms(p: Pen, k = 0) {
     p.mirror(CX, () => {
       p.poly(
         path([
@@ -854,11 +857,11 @@ const NYX_ART = (() => {
   }
   /** The tail hangs straight down behind him and swings like a pendulum, the tip late on the root. f: one of SWING steps of the swing.
    *  seated: wide swing, it shows on either side of the column; in flight: narrow, below the paws */
-  function tail(p, f, seated) {
+  function tail(p: Pen, f: number, seated: boolean) {
     const wide = seated ? 50 : 17,
       end = seated ? 206 : 192,
-      swing = (v) => Math.tanh(2 * Math.sin((f / SWING) * Math.PI * 2 - v * 1.1)),
-      at = (v) => [
+      swing = (v: number) => Math.tanh(2 * Math.sin((f / SWING) * Math.PI * 2 - v * 1.1)),
+      at = (v: number) => [
         wide * v ** (seated ? 0.85 : 1.25) * swing(v),
         132 + (end - 132) * v - (seated ? 5 : 2) * v * swing(v) ** 2,
       ];
@@ -891,12 +894,12 @@ const NYX_ART = (() => {
       [x0, y0] = at(0.84),
       l = Math.hypot(x - x0, y - y0),
       u = [(x - x0) / l, (y - y0) / l],
-      q = (d, e) => [CX + x + u[0] * d - u[1] * e, y + u[1] * d + u[0] * e];
+      q = (d: number, e: number) => [CX + x + u[0] * d - u[1] * e, y + u[1] * d + u[0] * e];
     p.poly(path([q(-2, -2.5), q(-2, 2.5), q(4, 7), q(9, 3.5), q(20, 0), q(9, -3.5), q(4, -7)]), HUE.horn);
     p.line(...q(1, 0), ...q(14, 0), HUE.horn[0]);
   }
   /** Ruined basalt column */
-  function column(p) {
+  function column(p: Pen) {
     const S = ['#120c14', '#2a2029', '#43353f', '#62505a'],
       D = ['#0f0a11', '#211820', '#352932', '#4d3e48'],
       x = 70;
@@ -961,7 +964,7 @@ const NYX_ART = (() => {
   const kept = new Map();
 
   /** A piece painted once: w, h its size, (x, y) its corner relative to the axis; s shrinks it, for when he is far away */
-  function piece(key, [x, y, w, h], draw, s = 1) {
+  function piece(key: string, [x, y, w, h], draw, s = 1) {
     const name = `${key}/${s}`;
     if (!kept.has(name)) {
       const [left, top] = [Math.floor(x * s), Math.floor(y * s)];
@@ -971,11 +974,11 @@ const NYX_ART = (() => {
     return kept.get(name);
   }
 
-  const wings = (pose, s) =>
-    piece(`wings ${pose}`, [-132, -24, 264, 172], (p) => p.mirror(CX, () => wing(p, WINGS[pose])), s);
+  const wings = (pose: string, s: number) =>
+    piece(`wings ${pose}`, [-132, -24, 264, 172], (p: Pen) => p.mirror(CX, () => wing(p, WINGS[pose])), s);
 
   /** f: one of SWING steps of its swing */
-  const hangingTail = (f, seated, s) =>
+  const hangingTail = (f: number, seated: boolean, s: number) =>
     piece(`tail ${f} ${seated}`, [-78, 118, 156, 114], (p) => tail(p, f, seated), s);
 
   /** Sitting. lost: the sides without armour (1 left, -1 right); chest: with the breastplate; lit: how far up the glow has climbed */
@@ -992,7 +995,7 @@ const NYX_ART = (() => {
     });
 
   /** In flight, without armour. k: how far the legs hang, from 0 to 2 */
-  const flying = ({ look = 0, dip = 0, lit = 0, k = 0 }, s) =>
+  const flying = ({ look = 0, dip = 0, lit = 0, k = 0 }, s: number) =>
     piece(
       `flying ${[look, dip, lit, k]}`,
       [-58, 40, 116, 168],
@@ -1021,7 +1024,7 @@ const NYX_ART = (() => {
     });
 
   /** The head by itself: it is moved by look and dip when it is drawn */
-  const face = ({ look = 0, open = 0, lit = 0, helm = false, shut = false }, s) => {
+  const face = ({ look = 0, open = 0, lit = 0, helm = false, shut = false }, s: number) => {
     const o = { look, open, lit, helm, shut };
     return piece(`head ${Object.values(o)}`, [-40, 0, 80, 94], (p) => head(p, CX, 42, o), s);
   };
@@ -1068,7 +1071,7 @@ const NYX_SHELLS = (() => {
             const c = (b + 1.15) * k - 1.15;
             return [x + (a * k * cos - c * sin) * s, y + (a * k * sin + c * cos) * s];
           };
-          const outline = (k) => HOLLOW.map((q) => spot(q, k).join(' ')).join('L');
+          const outline = (k: number) => HOLLOW.map((q) => spot(q, k).join(' ')).join('L');
           p.poly(outline(1.14), [rim], 0);
           p.poly(outline(1), ['#14060c'], 0);
           p.poly(outline(0.62), ['#3a0e10'], 0);
@@ -1104,8 +1107,8 @@ const DIVE_SHADES = DIVE_SHADE_SIZES.map((s) =>
       DIVE_SHADE_W * s,
       DIVE_SHADE_H * s,
       (p) => {
-        const part = (d) => p.poly(d, [DIVE_SHADE_DARK], 0, false);
-        const mirrored = (d) =>
+        const part = (d: string) => p.poly(d, [DIVE_SHADE_DARK], 0, false);
+        const mirrored = (d: string) =>
           d
             .split('L')
             .map((corner) => corner.split(' ').map(Number))

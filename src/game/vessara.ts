@@ -94,7 +94,7 @@ function enterVessara() {
   bannerTimer = 0; // the announcement comes when she shows herself
   Object.assign(boss, {
     area: 1,
-    from: 0, // where the jump or the shift started from
+    leapFrom: 0, // where the jump or the shift started from
     mark: 0, // where she will drop
     webs: [], // in flight until they are stuck, then patches on the ground
     webQueue: [], // at which second each of those still to be thrown sets off
@@ -105,7 +105,7 @@ function enterVessara() {
     dir: 1,
     leapStep: 0, // health thresholds for which she has already jumped
     eggs: [],
-    spits: 0, // spits still to do
+    spitsLeft: 0, // spits still to do
     sprays: 0, // sprays already done during the drop
     threadHits: 0,
     wrapped: false, // she has already made the cocoon
@@ -117,7 +117,7 @@ function enterVessara() {
   playSound(50, LURK_TIME, 'sawtooth', 85);
 }
 
-function moveVessara(dt) {
+function moveVessara(dt: number) {
   const was = boss.clock;
   boss.hurt -= dt;
   boss.clock += dt;
@@ -152,7 +152,7 @@ function moveVessara(dt) {
 
 /** Where she is and what she does in each pose; the starting height is the cruising one */
 const WEAVER_ACTS = {
-  rest(dt) {
+  rest(dt: number) {
     if (forcedLeap()) return;
     creep(dt);
     if (boss.clock < restTime()) return;
@@ -162,34 +162,34 @@ const WEAVER_ACTS = {
       return playSound(260, 0.3, 'triangle', 620);
     }
     boss.mark = clamp(heroX + 16, 4 + boss.w / 2, W - 4 - boss.w / 2);
-    boss.from = boss.x;
+    boss.leapFrom = boss.x;
     act('mark');
     playSound(1600, MARK_TIME, 'triangle', 500);
   },
   windup() {
     if (boss.clock < POISE_TIME) return;
     act('recover');
-    boss.spits = 0;
+    boss.spitsLeft = 0;
     if (boss.move === 'web') startWebs();
     else if (boss.move === 'eggs') layEggs();
     else {
       spitVenom();
-      boss.spits = desperate() ? 1 : 0;
+      boss.spitsLeft = desperate() ? 1 : 0;
     }
   },
-  recover(dt) {
+  recover(dt: number) {
     creep(dt);
-    if (boss.spits && boss.clock >= SECOND_SPIT) {
-      boss.spits = 0;
+    if (boss.spitsLeft && boss.clock >= SECOND_SPIT) {
+      boss.spitsLeft = 0;
       boss.clock = 0;
       spitVenom();
     }
-    if (boss.spits || boss.clock < SPIT_PAUSE) return;
+    if (boss.spitsLeft || boss.clock < SPIT_PAUSE) return;
     if (!forcedLeap()) act('rest');
   },
   jump() {
     const k = Math.min(1, boss.clock / JUMP_TIME);
-    boss.x = boss.from + (AREAS[boss.area] - boss.w / 2 - boss.from) * k;
+    boss.x = boss.leapFrom + (AREAS[boss.area] - boss.w / 2 - boss.leapFrom) * k;
     boss.y -= Math.sin(k * Math.PI) * JUMP_HEIGHT;
     if (k < 1) return;
     boss.home = AREAS[boss.area];
@@ -198,7 +198,7 @@ const WEAVER_ACTS = {
   },
   mark() {
     const k = Math.min(1, boss.clock / MARK_TIME);
-    boss.x = boss.from + (boss.mark - boss.w / 2 - boss.from) * k;
+    boss.x = boss.leapFrom + (boss.mark - boss.w / 2 - boss.leapFrom) * k;
     if (k < 1) return;
     act('plunge');
     playSound(900, PLUNGE_TIME, 'sawtooth', 120);
@@ -229,10 +229,10 @@ const WEAVER_ACTS = {
   },
   wrap() {
     const k = Math.min(1, boss.clock / WRAP_TIME);
-    boss.x = boss.from + ((W - boss.w) / 2 - boss.from) * k;
+    boss.x = boss.leapFrom + ((W - boss.w) / 2 - boss.leapFrom) * k;
     if (k === 1) act('cocoon');
   },
-  cocoon(dt) {
+  cocoon(dt: number) {
     if (boss.eggs.length) return spitFromKnots(dt);
     act('tumble');
     boom(bossCenter(), boss.y + 20, '#e8f0ff');
@@ -260,7 +260,7 @@ const WEAVER_ACTS = {
 const lowest = () => Math.max(boss.base, PLUNGE_Y);
 
 /** Back and forth around her point, without leaving the field */
-function creep(dt) {
+function creep(dt: number) {
   const middle = AREAS[1];
   boss.home += clamp(middle - boss.home, -HOMING_SPEED * dt, HOMING_SPEED * dt);
   const reach = boss.w / 2 + 4;
@@ -278,14 +278,14 @@ function creep(dt) {
 
 /** What she had on the field gives way to the four eggs that hold her up */
 function startCocoon() {
-  Object.assign(boss, { wrapped: true, from: boss.x, guards: [], webQueue: [], knotIn: KNOT_EVERY });
+  Object.assign(boss, { wrapped: true, leapFrom: boss.x, guards: [], webQueue: [], knotIn: KNOT_EVERY });
   boss.eggs = KNOTS.map(([x, y]) => ({ x, y, t: 0, hp: KNOT_HITS, knot: true, lit: 0 }));
   act('wrap');
   playSound(900, WRAP_TIME, 'triangle', 200);
 }
 
 /** One at a time, at random: it lights up, then spits where the ranger is */
-function spitFromKnots(dt) {
+function spitFromKnots(dt: number) {
   const egg = boss.eggs.find((o) => o.lit > 0);
   if (egg) {
     if ((egg.lit -= dt) > 0) return;
@@ -301,7 +301,8 @@ function spitFromKnots(dt) {
 }
 
 /** The arrow that hits the silk bounces off */
-const hitCocoon = (shot) => ['wrap', 'cocoon'].includes(boss.act) && hit(shot, boss) && bounceArrow(shot);
+const hitCocoon = (shot: Shot) =>
+  ['wrap', 'cocoon'].includes(boss.act) && hit(shot, boss) && bounceArrow(shot);
 
 /** How many health thresholds she has passed */
 const leapStep = () => Math.floor((1 - life()) / LEAP_EVERY + 1e-9);
@@ -316,11 +317,11 @@ function forcedLeap() {
 
 /** She jumps to an area other than the nearest one */
 function leap() {
-  const far = (i) => Math.abs(AREAS[i] - bossCenter());
+  const far = (i: number) => Math.abs(AREAS[i] - bossCenter());
   const from = [0, 1, 2].reduce((best, i) => (far(i) < far(best) ? i : best));
   const others = [0, 1, 2].filter((i) => i !== from);
   boss.area = others[(Math.random() * others.length) | 0];
-  boss.from = boss.x;
+  boss.leapFrom = boss.x;
   act('jump');
   playSound(180, 0.2, 'square', 420);
 }
@@ -349,7 +350,7 @@ function pickWeaverMove() {
 }
 
 /** Hit while hanging from the thread: at the third hit the thread snaps */
-function vessaraHit(damage) {
+function vessaraHit(damage: number) {
   if (boss.act !== 'hang') return;
   boss.threadHits += Math.min(1, damage); // the explosive counts as one
   if (boss.threadHits < THREAD_HITS) return;
@@ -390,7 +391,7 @@ function throwWeb() {
   playSound(1100, 0.25, 'triangle', 300);
 }
 
-function moveWebs(dt) {
+function moveWebs(dt: number) {
   while (boss.webQueue.length && boss.webQueue[0] <= boss.webClock + 1e-6) {
     boss.webQueue.shift();
     throwWeb();
@@ -436,7 +437,7 @@ function layEggs() {
   playSound(700, 0.3, 'triangle', 200);
 }
 
-function moveEggs(dt) {
+function moveEggs(dt: number) {
   for (const guard of boss.guards) guard.t += dt;
   for (const egg of boss.eggs) {
     egg.t += dt;
@@ -453,13 +454,13 @@ function moveEggs(dt) {
   boss.eggs = boss.eggs.filter((egg) => egg.t < EGG_TIME || egg.knot);
 }
 
-function burstEgg(egg) {
+function burstEgg(egg: boolean | Egg | undefined) {
   boom(egg.x, egg.y, '#9aff3a');
   playSound(480, 0.12, 'square', 120);
 }
 
 /** For a few seconds the spiders cover her and acid rains from the ceiling; then they set off one at a time */
-function moveShield(dt) {
+function moveShield(dt: number) {
   if (!boss.guards.length) {
     boss.shieldClock = boss.rainIn = 0;
     return;
@@ -478,7 +479,7 @@ function moveShield(dt) {
 
 /** The spider nearest to the ranger sets off */
 function sendSpider() {
-  const away = (guard) => Math.abs(guardBox(guard).x + 11 - heroX - 16);
+  const away = (guard: Guard) => Math.abs(guardBox(guard).x + 11 - heroX - 16);
   const next = boss.guards.reduce((best, guard) => (away(guard) < away(best) ? guard : best));
   boss.guards = boss.guards.filter((guard) => guard !== next);
   imps.push({ ...guardBox(next), hp: next.hp, kind: 'spider', vx: 0, vy: 0, speed: SPIDER_SPEED });
@@ -486,10 +487,10 @@ function sendSpider() {
 }
 
 /** The egg touched by box, if any */
-const eggAt = (box) => boss.eggs.find((egg) => hit(box, aroundPoint(egg, EGG_SIZE)));
+const eggAt = (box: Shot) => boss.eggs.find((egg) => hit(box, aroundPoint(egg, EGG_SIZE)));
 
 /** Does the arrow end on a web in flight or on an egg? */
-function hitSilk(shot) {
+function hitSilk(shot: Shot) {
   const web = boss.webs.find((o) => !o.stuck && hit(shot, aroundPoint(o, 18)));
   const egg = !web && eggAt(shot);
   if (!web && !egg) return false;
@@ -537,7 +538,7 @@ const VESSARA_CUES = [
 
 // ----- The sheet -----
 
-const vessaraBoss = {
+const vessaraBoss: BossSheet = {
   w: 62,
   hp: 45,
   y: 76,

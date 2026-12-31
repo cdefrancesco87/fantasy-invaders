@@ -33,7 +33,7 @@ const CLUMPS = [
 ];
 
 /** The ground splits: k from 0 to 1, how close the blades are */
-function drawBrokenGround(x, ground, k, color) {
+function drawBrokenGround(x: number, ground: number, k: number, color: string) {
   for (const [tone, grow] of [
     [INK, 1],
     [color, 0],
@@ -49,7 +49,7 @@ function drawBrokenGround(x, ground, k, color) {
     }
 }
 
-function drawClumps(x, ground, k) {
+function drawClumps(x: number, ground: number, k: number) {
   for (const [dx, high, tone] of CLUMPS) {
     const up = Math.round(high * Math.min(1, k * 3));
     box(INK, x + dx - 1, ground + 2 - up, 6, up + 1);
@@ -58,7 +58,7 @@ function drawClumps(x, ground, k) {
 }
 
 /** The tip of a blade that has come up by so much */
-function drawBladeTip(x, ground, up) {
+function drawBladeTip(x: number, ground: number, up: number) {
   g.save();
   g.beginPath();
   g.rect(x - 6, ground - up, 12, up);
@@ -84,7 +84,7 @@ function drawTraps() {
 }
 
 /** A patch of shadow with blurred edges, slowly seething */
-function drawShade(cx, cy, size) {
+function drawShade(cx: number, cy: number, size: number) {
   const T = Date.now() / 260;
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2;
@@ -95,7 +95,7 @@ function drawShade(cx, cy, size) {
   glow(cx, cy, 30 * size, 'rgba(3,2,8,.95)');
 }
 
-function drawEyes(cx, y) {
+function drawEyes(cx: number, y: number) {
   for (const dx of [-4, 4]) {
     glow(cx + dx, y, 6, 'rgba(255,215,40,.7)');
     box('#ffe34a', cx + dx - 1, y - 1, 3, 2);
@@ -148,7 +148,7 @@ function drawVanished() {
 }
 
 /** The fake eyes now and then jump by one pixel, for an instant */
-function drawFakeEyes(cx, y, seed) {
+function drawFakeEyes(cx: number, y: number, seed: number) {
   const t = boss.clock + seed * 0.37;
   if (t % 0.9 > 0.07) return drawEyes(cx, y);
   drawEyes(cx + 1, y);
@@ -178,7 +178,7 @@ function grizzakShake() {
 // ----- The finale: the loot, the crown, the fall, the cloak -----
 
 /** Where a piece of the loot is, t seconds after it started falling */
-function lootSpot({ dx, deep }, { x, y }, t) {
+function lootSpot({ dx, deep }, { x, y }, t: number) {
   const k = Math.min(1, t / LOOT_FLIGHT);
   const ledge = { x: x + dx * k, y: y - 24 * (1 - k) - Math.sin(k * Math.PI) * 14 };
   if (!deep || k < 1) return ledge;
@@ -189,14 +189,14 @@ function lootSpot({ dx, deep }, { x, y }, t) {
   };
 }
 
-const drawLoot = (art, x, y) =>
+const drawLoot = (art: string, x: number, y: number) =>
   drawSprite(LOOT_ART[art], x - LOOT_ART[art].width / 2, y - LOOT_ART[art].height + 1);
 
-function grizzakFinale(b, t, at) {
-  const cx = clamp(b.from.x, 40, W - 40);
-  const x = b.from.x + (cx - b.from.x) * span(t, 0, 0.4);
+function grizzakFinale(b, t: number, at) {
+  const cx = clamp(b.fallFrom.x, 40, W - 40);
+  const x = b.fallFrom.x + (cx - b.fallFrom.x) * span(t, 0, 0.4);
   // if he was coming down to steal a bonus, first he climbs back onto the walkway
-  const feet = b.from.y + (118 - b.from.y) * span(t, 0, 0.3);
+  const feet = b.fallFrom.y + (118 - b.fallFrom.y) * span(t, 0, 0.3);
   const spot = { x, y: feet };
   const fallen = Math.max(0, t - at.fall);
   const bodyY = Math.min(GROUND, feet + (FALL_PULL / 2) * fallen * fallen);
@@ -269,7 +269,7 @@ function grizzakFinale(b, t, at) {
 
 // ----- The sheet -----
 
-const grizzakView = {
+const grizzakView: BossView = {
   glow: 'rgba(120,230,90,.25)',
   figure: (pose, cx, cy, hurt) => drawSprite(GRIZZAK[pose], cx - 28, cy + 23 - 50 + (hurt ? 2 : 0)),
   sounds: ['laugh'],

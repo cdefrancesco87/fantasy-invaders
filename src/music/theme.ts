@@ -11,7 +11,7 @@ function readTheme({ bar, e, loop = 0, parts }) {
   parts.forEach((part, index) => {
     if (index === loop) loopBar = bars.length;
     const lines = part.mel.split('|');
-    part.ch.split(' ').forEach((name, i) => {
+    part.ch.split(' ').forEach((name, i: number) => {
       const [, root, minor] = /^([A-G]#?)(m?)$/.exec(name);
       let pos = 0;
       const notes = lines[i]
@@ -39,7 +39,7 @@ function readTheme({ bar, e, loop = 0, parts }) {
 }
 
 /** The desk: all the voices go through here; the echo comes back darker and darker */
-function themeDesk(ctx, out, e) {
+function themeDesk(ctx: AudioContext, out: GainNode, e: number) {
   const bus = ctx.createGain();
   const echo = ctx.createDelay(1);
   const dark = ctx.createBiquadFilter();
@@ -91,7 +91,7 @@ const VOICES = {
   ],
 };
 
-function themeNote(desk, voice, n, t, d, vol = 1) {
+function themeNote(desk, voice: string, n: number, t: number, d: number, vol = 1) {
   const { ctx } = desk;
   for (const { wave, vol: base, attack = 0.004, cut, shift = 0, detune = 0, vibrato, pluck } of VOICES[
     voice
@@ -143,7 +143,7 @@ const DRUM_SOUNDS = {
   c: ['highpass', 3800, 0.2, 0.9],
 };
 
-function themeDrum(desk, kind, t) {
+function themeDrum(desk, kind, t: number) {
   const { ctx } = desk;
   const a = ctx.createGain();
   if (kind === 'k') {
@@ -195,10 +195,10 @@ const BASS_LINES = {
 };
 
 /** Prepares a whole bar starting from the instant t */
-function playThemeBar(desk, theme, index, t) {
+function playThemeBar(desk, theme, index: number, t: number) {
   const { bar, e } = theme;
   const B = theme.bars[index];
-  const under = (n) => {
+  const under = (n: number) => {
     // the chord note just below the melody, at least a third away
     for (let k = n - 3; k > n - 12; k--) if (B.tones.includes((((k - B.root) % 12) + 12) % 12)) return k;
     return n - 12;

@@ -120,7 +120,7 @@ function enterDravok() {
   act('throne');
 }
 
-function moveDravok(dt) {
+function moveDravok(dt: number) {
   const was = boss.clock;
   boss.hurt -= dt;
   boss.clock += dt;
@@ -156,7 +156,7 @@ const KNIGHT_ENTRANCE = {
   laugh() {
     if (boss.clock >= KNIGHT_LAUGH_TIME) act('leap');
   },
-  leap(was) {
+  leap(was: number) {
     if (was < LEAP_CROUCH && boss.clock >= LEAP_CROUCH) playSound(160, 0.4, 'square', 620);
     const k = clamp((boss.clock - LEAP_CROUCH) / (LEAP_TIME - LEAP_CROUCH), 0, 1);
     const from = THRONE_FEET - DRAVOK_H;
@@ -173,7 +173,7 @@ const KNIGHT_ENTRANCE = {
 
 const KNIGHT_ACTS = {
   /** He goes back and forth on the gallery, across the ranger's line */
-  walk(dt) {
+  walk(dt: number) {
     prowl(knightPace() * dt);
     if (desperate() && !boss.called) return callLancers();
     if (boss.clock < marchTime()) return;
@@ -208,7 +208,7 @@ const KNIGHT_ACTS = {
     throwSwings();
     if (!boss.lances.length && !boss.swings.length && boss.clock >= boss.struck + FOLLOW_TIME) act('walk');
   },
-  charge(dt) {
+  charge(dt: number) {
     const was = bossCenter();
     march(boss.dir, CHARGE_SPEED * dt);
     dropRubble(was, bossCenter());
@@ -239,7 +239,7 @@ const knightPace = () =>
         : MARCH_SPEED;
 
 /** He passes the ranger's line and turns back. With the lancers on the field he stays between them */
-function prowl(step) {
+function prowl(step: number) {
   const [left, right] = boss.lancers.length
     ? [LANCER_SPOTS[0] + 30, LANCER_SPOTS[1] - 30 - boss.w]
     : [4, W - boss.w - 4];
@@ -249,7 +249,7 @@ function prowl(step) {
   march(boss.dir, step);
 }
 
-function march(dir, step) {
+function march(dir: number, step: number) {
   boss.walked += step;
   boss.x = clamp(boss.x + dir * step, 4, W - boss.w - 4);
 }
@@ -283,7 +283,7 @@ function pickKnightMove() {
 
 // ----- Barrier -----
 
-function raiseBarrier(count, hp = SHIELD_HITS) {
+function raiseBarrier(count: number, hp = SHIELD_HITS) {
   boss.shields = Array.from({ length: count }, (_, slot) => ({
     hp,
     slot,
@@ -295,7 +295,7 @@ function raiseBarrier(count, hp = SHIELD_HITS) {
 }
 
 /** The centre of a shield, circling him or thrown */
-function shieldSpot(iron) {
+function shieldSpot(iron: IronShield) {
   if (iron.fly) return iron.fly;
   const angle = boss.spin + (iron.slot / iron.of) * Math.PI * 2;
   const out = Math.min(1, iron.t / ORBIT_GROW);
@@ -305,16 +305,16 @@ function shieldSpot(iron) {
   };
 }
 
-function shieldBox(iron) {
+function shieldBox(iron: IronShield) {
   const { x, y } = shieldSpot(iron);
   return { x: x - SHIELD_W / 2, y: y - SHIELD_H / 2, w: SHIELD_W, h: SHIELD_H };
 }
 
 /** The shield touched by box, if any */
-const shieldAt = (box) => boss.shields.find((iron) => hit(box, shieldBox(iron)));
+const shieldAt = (box: Shot) => boss.shields.find((iron) => hit(box, shieldBox(iron)));
 
 /** force: how many hits it is worth; when the last one breaks, the sheet says what happens to him */
-function crackShield(iron, force = 1) {
+function crackShield(iron: IronShield, force = 1) {
   const { x, y } = shieldSpot(iron);
   iron.hp -= force;
   if (iron.hp > 0) {
@@ -353,18 +353,18 @@ function rebuildBarrier() {
 const sealed = () => Boolean(boss.sealed) && boss.shields.length > 0;
 
 /** The arrow that slips between two shields bounces off */
-const hitSeal = (shot) => sealed() && hit(shot, boss) && bounceArrow(shot);
+const hitSeal = (shot: Shot) => sealed() && hit(shot, boss) && bounceArrow(shot);
 
 /** Our explosive: breaks the few shields closest to the blast, and the slash */
-function blastBarrier(x, y) {
+function blastBarrier(x: number, y: number) {
   boss.slashes = [];
-  const far = (iron) => Math.hypot(shieldSpot(iron).x - x, shieldSpot(iron).y - y);
+  const far = (iron: IronShield) => Math.hypot(shieldSpot(iron).x - x, shieldSpot(iron).y - y);
   const near = boss.shields.filter((iron) => far(iron) < BOMB_RADIUS).sort((a, b) => far(a) - far(b));
   for (const iron of near.slice(0, BLAST_SHIELDS)) crackShield(iron, SHIELD_HITS);
 }
 
 /** Did the arrow hit a shield or the slash? */
-function hitIron(shot) {
+function hitIron(shot: Shot) {
   const iron = shieldAt(shot);
   const slash = !iron && boss.slashes.find((o) => slashBoxes(o).some((cut) => hit(shot, cut)));
   if (!iron && !slash) return false;
@@ -429,7 +429,7 @@ const slashBoxes = ({ x, y }) =>
   }));
 
 /** It breaks on the first barricade it touches and wears it at the point struck most squarely */
-function moveSlashes(dt) {
+function moveSlashes(dt: number) {
   for (const slash of boss.slashes) {
     slash.y += SLASH_SPEED * dt;
     slash.x += slash.vx * dt;
@@ -453,7 +453,7 @@ function startCharge() {
 }
 
 /** The hooves knock stones off the gallery, in regular columns */
-function dropRubble(from, to) {
+function dropRubble(from: number, to: number) {
   const [left, right] = [Math.min(from, to), Math.max(from, to)];
   const first = Math.floor((left - boss.column) / RUBBLE_GAP) + 1;
   for (let x = boss.column + first * RUBBLE_GAP; x <= right; x += RUBBLE_GAP) {
@@ -474,7 +474,7 @@ function hurlShield() {
 }
 
 /** It bounces off the edges, the ground and the tops of the barricades; then it goes back to its place */
-function moveHurled(dt) {
+function moveHurled(dt: number) {
   for (const iron of boss.shields) {
     const { fly } = iron;
     if (!fly) continue;
@@ -531,12 +531,12 @@ function lancerFeet({ x, from, t }) {
   };
 }
 
-const landed = (lancer) => lancer.t >= CALL_TIME;
+const landed = (lancer: Lancer) => lancer.t >= CALL_TIME;
 const lancerBox = ({ x }) => ({ x: x - LANCER_BOX.w / 2, y: LEDGE_FEET - LANCER_BOX.h, ...LANCER_BOX });
-const lancerAt = (box) => boss.lancers.find((lancer) => landed(lancer) && hit(box, lancerBox(lancer)));
+const lancerAt = (box: Shot) => boss.lancers.find((lancer) => landed(lancer) && hit(box, lancerBox(lancer)));
 
 /** In turn: they mark the column where the ranger is, then throw the spear there without correcting the aim */
-function moveLancers(dt) {
+function moveLancers(dt: number) {
   boss.lancerIn -= dt;
   for (const lancer of boss.lancers) {
     const was = lancer.t;
@@ -554,14 +554,14 @@ function moveLancers(dt) {
   playSound(880, 0.12, 'triangle', 1200);
 }
 
-function throwAtMark(lancer) {
+function throwAtMark(lancer: Lancer) {
   const [x, y] = [lancer.x + 4, LEDGE_FEET - 26];
   lancer.thrown = 0;
   throwFireball(x, y, ((lancer.mark - 3 - x) * LANCE_SPEED) / (HERO_Y - y), LANCE_SPEED, 'lance', BOSS_FORCE);
   playSound(460, 0.12, 'sawtooth', 150);
 }
 
-function strikeLancer(lancer, force) {
+function strikeLancer(lancer: Lancer, force: number) {
   const { x, y, w, h } = lancerBox(lancer);
   lancer.hp -= force;
   boom(x + w / 2, y + h / 2, '#8792b6');
@@ -572,7 +572,7 @@ function strikeLancer(lancer, force) {
   boss.lancers = boss.lancers.filter((o) => o !== lancer);
 }
 
-function hitLancer(shot) {
+function hitLancer(shot: Shot) {
   const lancer = lancerAt(shot);
   if (!lancer) return false;
   shot.dead = 1;
@@ -606,7 +606,7 @@ const DRAVOK_CUES = [
 
 // ----- The sheet -----
 
-const dravokBoss = {
+const dravokBoss: BossSheet = {
   w: 34,
   hp: 60,
   y: 70,

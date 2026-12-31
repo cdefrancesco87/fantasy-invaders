@@ -152,8 +152,8 @@ const WEARY = FRONT.map((row, y) =>
 );
 
 /** The cloak behind the figure, with the torn hem; sway: how far the hem swings sideways */
-function rags(p, sway = 0) {
-  const x = (n) => n + sway;
+function rags(p: Pen, sway = 0) {
+  const x = (n: number) => n + sway;
   p.poly(
     `16 27L32 27L36 36L${x(38)} 47L${x(34)} 43L${x(32)} 49L${x(28)} 44L${x(24)} 48L${x(20)} 44L${x(16)} 49L${x(14)} 43L${x(10)} 47L12 36`,
     RAGS,
@@ -163,7 +163,7 @@ function rags(p, sway = 0) {
 }
 
 /** Longbow held across, the belly toward up (-1 above, 1 below); pull: how taut the string is */
-function longbow(p, y, up, pull) {
+function longbow(p: Pen, y: number, up: number, pull: number) {
   p.mirror(24, () => {
     const bend = pull ? 9 : 6;
     p.line(24, y, 14, y - up * 1, YEW.dark, 3);
@@ -177,7 +177,7 @@ function longbow(p, y, up, pull) {
 }
 
 /** The nocked arrow; fire: the explosive one */
-function nocked(p, from, to, fire) {
+function nocked(p: Pen, from: number, to: number, fire: boolean) {
   const way = Math.sign(to - from);
   p.line(24, from, 24, to, '#8a5a2e', 2);
   p.dot(23, from, '#a81e2c', 2);
@@ -187,13 +187,13 @@ function nocked(p, from, to, fire) {
   if (fire) p.ball(24, to - way * 2, 3.5, 3.5, ['#d84a08', '#ff8a1e', '#ffe27a'], false);
 }
 
-const kaelenFront = (p, rows = FRONT, dip = 0) => {
+const kaelenFront = (p: Pen, rows = FRONT, dip = 0) => {
   p.map(14, 16 + dip, rows.slice(0, 22), DUSK);
   p.map(14, 38, rows.slice(22), DUSK);
 };
 
 const KAELEN_POSES = {
-  back(p) {
+  back(p: Pen) {
     rags(p);
     p.map(14, 16, BACK, DUSK);
     // the bow slung across the back
@@ -202,7 +202,7 @@ const KAELEN_POSES = {
     p.line(32, 41, 35, 46, YEW.mid, 2);
     p.line(12, 24, 35, 46, YEW.string);
   },
-  front(p) {
+  front(p: Pen) {
     rags(p);
     kaelenFront(p);
     // the bow standing next to him
@@ -212,7 +212,7 @@ const KAELEN_POSES = {
     p.line(36, 16, 36, 46, YEW.string);
     p.map(39, 31, ['ss', 'sS'], DUSK);
   },
-  draw(p, fire) {
+  draw(p: Pen, fire: boolean) {
     rags(p);
     kaelenFront(p);
     longbow(p, 44, 1, 6);
@@ -223,27 +223,27 @@ const KAELEN_POSES = {
   fire(p) {
     KAELEN_POSES.draw(p, true);
   },
-  loose(p) {
+  loose(p: Pen) {
     rags(p);
     kaelenFront(p);
     longbow(p, 44, 1, 0);
     p.map(23, 42, ['ss', 'sS'], DUSK);
     p.map(31, 28, ['ss', 'SS'], DUSK);
   },
-  sky(p) {
+  sky(p: Pen) {
     rags(p);
     kaelenFront(p);
     longbow(p, 12, -1, 5);
     nocked(p, 26, 8, false);
     p.map(23, 13, ['ss', 'sS'], DUSK);
   },
-  skyLoose(p) {
+  skyLoose(p: Pen) {
     rags(p);
     kaelenFront(p);
     longbow(p, 12, -1, 0);
     p.map(23, 13, ['ss', 'sS'], DUSK);
   },
-  tired(p) {
+  tired(p: Pen) {
     rags(p);
     kaelenFront(p, WEARY, 3);
     // he leans on the bow
@@ -260,7 +260,7 @@ const REDEEMED = { ...DUSK, s: '#e4c0a4', S: '#b08070', e: PAL.e, w: PAL.w };
 const DIMMED = { ...DUSK, e: '#3a2030', w: '#4a2c3c' };
 
 /** Kneeling, the cloak gathered around; bow: how low the head bends */
-function kneeling(p, colors, bow = 0) {
+function kneeling(p: Pen, colors, bow = 0) {
   p.poly('16 37L32 37L35 42L37 48L33 46L29 48L24 46L19 48L15 46L11 48L13 42', RAGS, 0, false);
   p.map(
     14,
@@ -295,7 +295,7 @@ const HALF_BOW = sculpt(16, 18, (p) => {
 });
 
 /** In profile facing right, bow in hand in front of him; fast: running, bent forward with the cloak in the wind */
-function kaelenSide(p, step, fast) {
+function kaelenSide(p: Pen, step: number, fast: string | boolean) {
   const lean = fast ? 2 : 0;
   const tail = fast ? 2 : 9;
   p.poly(
@@ -317,7 +317,7 @@ function kaelenSide(p, step, fast) {
 }
 
 const KAELEN_ART = {};
-const kaelenLazy = (name, make) =>
+const kaelenLazy = (name: string, make) =>
   Object.defineProperty(KAELEN_ART, name, { get: lazy(make), enumerable: true });
 
 for (const [name, pose] of Object.entries(KAELEN_POSES))
@@ -339,7 +339,7 @@ const DARK_ARROW_TILT = 0.2; // radians between one and the next
 const DARK_ARROWS = Array.from({ length: 9 }, (_, i) =>
   sculpt(21, 21, (p) => {
     const a = (i - 4) * DARK_ARROW_TILT;
-    const to = (along, side = 0) => [
+    const to = (along: number, side = 0) => [
       10 + Math.sin(a) * along + Math.cos(a) * side,
       10 + Math.cos(a) * along - Math.sin(a) * side,
     ];

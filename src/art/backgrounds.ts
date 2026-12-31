@@ -66,7 +66,7 @@ function warmScene(scene) {
 }
 
 /** Keeps only the backdrops that are needed: the wave's one (0: title screen), the next one and the first, which is always returned to */
-function keepScenes(wave) {
+function keepScenes(wave: number) {
   SCENES.forEach((scene, i) => {
     const needed = i === 0 || (wave > 0 && (i === wave - 1 || i === wave));
     if (!needed) scene.release();

@@ -11,7 +11,7 @@ const SceneKit = (() => {
 
   const OFF = -X0;
 
-  function poly(col, pts) {
+  function poly(col: string | number, pts: number[][]) {
     // fill with crisp pixels
     g.fillStyle = col;
     let a = 1e9,
@@ -36,7 +36,7 @@ const SceneKit = (() => {
     }
   }
 
-  function disc(col, x, y, rx, ry = rx) {
+  function disc(col, x: number, y: string | number | number[], rx: number, ry = rx) {
     g.fillStyle = col;
     for (let j = -ry; j <= ry; j++) {
       const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j / (ry + 0.3)) ** 2)));
@@ -44,7 +44,7 @@ const SceneKit = (() => {
     }
   }
 
-  function line(col, x0, y0, x1, y1, t = 1) {
+  function line(col: string, x0: number, y0: number, x1: number, y1: number, t = 1) {
     const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0;
     g.fillStyle = col;
     for (let i = 0; i <= n; i++)
@@ -56,10 +56,10 @@ const SceneKit = (() => {
       );
   }
 
-  const int = (r, a, b) => Math.floor(a + r() * (b - a + 1));
+  const int = (r: () => number, a: number, b: number) => Math.floor(a + r() * (b - a + 1));
 
   /** The same moon, always there */
-  function moon(c) {
+  function moon(c: Ramp) {
     disc(c[0], 222, 176, 50);
     disc(c[1], 222, 176, 41);
     disc(c[2], 222, 176, 32);
@@ -75,7 +75,7 @@ const SceneKit = (() => {
 
   const K = '#1c0f18';
 
-  const dim = (ramp, k, amb) => ramp.map((c) => mix(c, amb, k));
+  const dim = (ramp: Ramp, k: number, amb: string) => ramp.map((c) => mix(c, amb, k));
 
   const T_LEAF = ['#142a20', '#1f4a38', '#2c5f45', '#417a55'];
 
@@ -92,7 +92,7 @@ const SceneKit = (() => {
   const T_GOLD = ['#5a3410', '#a8701c', '#e0b030', '#ffe27a'];
 
   /** Puts a finished sheet back onto the scene and frees its memory at once: every backdrop uses quite a few */
-  function stamp(sheet) {
+  function stamp(sheet: Sprite) {
     g.drawImage(sheet, X0, 0);
     sheet.width = 0;
   }
@@ -106,10 +106,10 @@ const SceneKit = (() => {
     yield;
   }
 
-  const PG = (p, pts, ramp) => p.poly(pts.map((q) => q.join(' ')).join('L'), ramp);
+  const PG = (p: Pen, pts: number[][], ramp: Ramp) => p.poly(pts.map((q) => q.join(' ')).join('L'), ramp);
 
   /** Rectangle; a single colour is painted in bands, so a whole wall does not block a frame */
-  function RC(p, x, y, w, h, ramp) {
+  function RC(p: Pen, x: number, y: string | number, w: number, h: number, ramp: Ramp) {
     const tall = ramp.length === 1 ? 32 : h;
     for (let top = 0; top < h; top += tall) {
       const end = Math.min(h, top + tall);
@@ -126,10 +126,10 @@ const SceneKit = (() => {
     }
   }
 
-  const mid3 = (r) => [r[1], r[2], r[3]];
+  const mid3 = (r: Ramp) => [r[1], r[2], r[3]];
 
   /** Foliage: overlapping balls of leaves, with small commas of light */
-  function crown(p, r, cx, cy, rx, ry, n, ramp) {
+  function crown(p: Pen, r: number, cx: number, cy: number, rx: number, ry: number, n: number, ramp: Ramp) {
     const L = [];
     for (let i = 0; i < n; i++) {
       const a = i * 2.4,
@@ -150,7 +150,7 @@ const SceneKit = (() => {
     }
   }
 
-  function shroomP(p, x, y, s = 1, c = ['#4e0b10', '#8e2430', '#cc3c3c', '#e8705a']) {
+  function shroomP(p: Pen, x: number, y: number, s = 1, c = ['#4e0b10', '#8e2430', '#cc3c3c', '#e8705a']) {
     p.limb(x, y - 5 * s, 1.4 * s, x, y, 1.7 * s, ['#6e6250', '#a09276', '#cdc0a0']);
     PG(
       p,
@@ -167,7 +167,7 @@ const SceneKit = (() => {
     p.dot(x + 2 * s, y - 7 * s, '#f0e6cc');
   }
 
-  function blades(p, x, y, h, ramp) {
+  function blades(p, x: number, y: number, h: number, ramp: Ramp) {
     for (const [d, k, t] of [
       [-5, 0.6, 1],
       [4, 0.7, 1],
@@ -185,7 +185,7 @@ const SceneKit = (() => {
       );
   }
 
-  function rock(p, x, y, w, h, ramp) {
+  function rock(p: Pen, x: number, y: number, w: number, h: number, ramp: Ramp) {
     PG(
       p,
       [
@@ -201,7 +201,7 @@ const SceneKit = (() => {
     if (w > 12) p.line(x + w * 0.05, y - h * 0.8, x + w * 0.12, y - h * 0.35, ramp[0]);
   }
 
-  function crateP(p, x, y, s, W) {
+  function crateP(p: Pen, x: number, y: number, s: number, W: Ramp) {
     RC(p, x, y - s, s, s, [W[2]]);
     for (let i = 5; i < s; i += 5) p.line(x + 2, y - s + i, x + s - 2, y - s + i, W[1]);
     for (let i = 0; i < s - 5; i++) p.line(x + 2 + i, y - 3 - i, x + 4 + i, y - 3 - i, W[3]);
@@ -218,7 +218,7 @@ const SceneKit = (() => {
       p.dot(x + a, y - s + b, '#8490a6');
   }
 
-  function barrelP(p, x, y, W) {
+  function barrelP(p: Pen, x: number, y: number, W: Ramp) {
     PG(
       p,
       [
@@ -235,7 +235,7 @@ const SceneKit = (() => {
     for (const b of [-20, -6]) RC(p, x - 10, y + b, 20, 3, ['#323846', '#545e72', '#8490a6']);
   }
 
-  function goldP(p, r, x, y, w) {
+  function goldP(p: Pen, r: () => number, x: number, y: number, w: number) {
     PG(
       p,
       [
@@ -255,7 +255,7 @@ const SceneKit = (() => {
     p.ball(x + w * 0.3, y - w * 0.4, 2, 2.4, ['#a8701c', '#ffe27a']);
   }
 
-  function skullP(p, x, y, s, B) {
+  function skullP(p: Pen, x: number, y: number, s: number, B: Ramp) {
     p.ball(x, y - 5 * s, 5 * s, 4.4 * s, B);
     PG(
       p,
@@ -272,7 +272,7 @@ const SceneKit = (() => {
     p.dot(x, y - 2 * s, '#0a060c');
   }
 
-  function ribs(p, x, y, s, B) {
+  function ribs(p: Pen, x: number, y: number, s: number, B: Ramp) {
     p.limb(x - 22 * s, y - 4 * s, 1.6 * s, x + 20 * s, y - 13 * s, 1.3 * s, B);
     for (let i = 0; i < 6; i++) {
       const a = x - 16 * s + i * 6.4 * s,
@@ -283,13 +283,23 @@ const SceneKit = (() => {
     skullP(p, x - 28 * s, y, s * 1.3, B);
   }
 
-  function post(p, x, y0, y1, w, W) {
+  function post(p: Pen, x: number, y0: number, y1: number, w: number, W: Ramp) {
     RC(p, x - w / 2, y0, w, y1 - y0, W);
     for (let y = y0 + 6; y < y1 - 6; y += 11) p.line(x - w * 0.1, y, x - w * 0.1, y + 5, W[1]);
   }
 
-  function webP(p, cx, cy, R, n, c, c2, a0 = 0, a1 = 6.283) {
-    const at2 = (a, d) => [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
+  function webP(
+    p: Pen,
+    cx: number,
+    cy: number,
+    R: number,
+    n: number,
+    c: string,
+    c2: string,
+    a0 = 0,
+    a1 = 6.283,
+  ) {
+    const at2 = (a: number, d: number) => [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
     for (let i = 0; i <= n; i++) {
       const a = a0 + ((a1 - a0) * i) / n;
       p.line(cx, cy, ...at2(a, R), c);
@@ -306,7 +316,7 @@ const SceneKit = (() => {
   }
 
   /** Ground: flat tones in patches, no noise */
-  function patches(r, col, n, y0, y1, w0, w1) {
+  function patches(r: () => number, col: string, n: number, y0: number, y1: number, w0: number, w1: number) {
     for (let i = 0; i < n; i++) {
       const x = int(r, X0, X1),
         y = int(r, y0, y1),
@@ -317,7 +327,7 @@ const SceneKit = (() => {
     }
   }
 
-  function tick(r, col, n, y0, y1) {
+  function tick(r: () => number, col: string, n: number, y0: number, y1: number) {
     for (let i = 0; i < n; i++) {
       const x = int(r, X0, X1),
         y = int(r, y0, y1);
@@ -328,7 +338,7 @@ const SceneKit = (() => {
   }
 
   /** The path of the whole journey; this one with yield* too */
-  function* trail(r, c, ink = K) {
+  function* trail(r: () => number, c: Ramp, ink = K) {
     for (let x = X0; x < X1; x++) {
       const y = Math.round(Math.sin(x / 23) * 2 + Math.sin(x / 7.3)); // the edge wobbles
       box(ink, x, y + 359, 1, 30);
@@ -337,7 +347,7 @@ const SceneKit = (() => {
     }
     patches(r, c[1], 46, 366, 380, 10, 26);
     patches(r, c[3], 26, 365, 380, 6, 16);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (let i = 0; i < 40; i++) {
         const x = int(r, X0, X1),
           y = int(r, 366, 384);
@@ -346,7 +356,7 @@ const SceneKit = (() => {
     }, ink);
   }
 
-  function cloud(c, x, y, s) {
+  function cloud(c: string, x: number, y: number, s: number) {
     for (const [a, b, q] of [
       [-20, 2, 8],
       [-9, -3, 11],
@@ -357,7 +367,7 @@ const SceneKit = (() => {
     box(c, (x - 32 * s) | 0, (y + 3 * s) | 0, (62 * s) | 0, 3);
   }
 
-  function pine(col, lit, x, base, h) {
+  function pine(col: string, lit, x: number, base: number, h: number) {
     for (let y = 0; y < h; y++) {
       const s = h > 50 ? 11 : 8,
         w = Math.round(1 + y * 0.26 * (0.5 + 0.5 * ((y % s) / s)));
@@ -366,7 +376,7 @@ const SceneKit = (() => {
     }
   }
 
-  function nightSky(r, c) {
+  function nightSky(r: () => number, c: Ramp) {
     box(c[0], X0, 0, WIDE, 400);
     box(c[1], X0, 84, WIDE, 316);
     box(c[2], X0, 160, WIDE, 240);
@@ -383,7 +393,7 @@ const SceneKit = (() => {
   }
 
   /** Wall of faceted boulders */
-  function boulders(p, r, ramp, y0, y1, s, skip) {
+  function boulders(p: Pen, r, ramp: Ramp, y0: number, y1: number, s: number, skip) {
     for (let y = y0, j = 0; y < y1; y += s * 0.62, j++)
       for (let x = X0 - s + (j % 2) * s * 0.6; x < X1 + s; x += s * 1.15) {
         const a = x + int(r, -5, 5),
@@ -408,7 +418,7 @@ const SceneKit = (() => {
       }
   }
 
-  function teeth(p, r, ramp, lo, hi, extra) {
+  function teeth(p: Pen, r: () => number, ramp: Ramp, lo: number, hi: number, extra: number) {
     for (let x = X0; x < X1; x += int(r, 13, 22)) {
       const sd = Math.min(1, Math.abs(x - 160) / 170),
         w = int(r, 6, 10),
@@ -430,7 +440,7 @@ const SceneKit = (() => {
     }
   }
 
-  function pillar(p, r, x, w, ramp) {
+  function pillar(p: Pen, r: number, x: number, w: number, ramp: Ramp) {
     PG(
       p,
       [
@@ -464,7 +474,7 @@ const SceneKit = (() => {
     }
   }
 
-  function stalag(p, x, y, w, h, ramp) {
+  function stalag(p: Pen, x: number, y: number, w: number, h: number, ramp: Ramp) {
     PG(
       p,
       [
@@ -480,7 +490,7 @@ const SceneKit = (() => {
     p.line(x - w * 0.4, y - h * 0.3, x + w * 0.5, y - h * 0.26, ramp[0]);
   }
 
-  function crystal(p, x, y, s, C) {
+  function crystal(p: Pen, x: number, y: number, s: number, C: Ramp) {
     for (const [a, h, w] of [
       [-7, 0.6, 3],
       [7, 0.7, 3],
@@ -499,7 +509,7 @@ const SceneKit = (() => {
       );
   }
 
-  function caveFloor(r, c) {
+  function caveFloor(r: () => number, c: Ramp) {
     box(c[0], X0, 304, WIDE, 96);
     box(K, X0, 303, WIDE, 2);
     box(c[1], X0, 318, WIDE, 82);
@@ -508,7 +518,7 @@ const SceneKit = (() => {
   }
 
   /** An ashlar wall: staggered courses, with the line of light over the blocks. c: [shadow, base, light] */
-  function ashlar(p, r, x0, x1, y0, y1, c) {
+  function ashlar(p: Pen, r: () => number, x0: number, x1: number, y0: number, y1: number, c: Ramp) {
     PG(
       p,
       [
@@ -530,7 +540,7 @@ const SceneKit = (() => {
   }
 
   /** Banded rock in overlapping layers, with the lit edge */
-  function strata(p, r, faces, lit, y0 = -8, y1 = 304, step = 30) {
+  function strata(p: Pen, r: number, faces, lit, y0 = -8, y1 = 304, step = 30) {
     for (let y = y0; y < y1; y += step)
       for (let x = X0 - int(r, 10, 60); x < X1;) {
         const w = int(r, 38, 96),
@@ -553,16 +563,17 @@ const SceneKit = (() => {
   }
 
   /** A farmhouse on fire: stone walls, the gable half collapsed, the roof beams bare */
-  function ruin(p, x, base, s) {
+  function ruin(p: Pen, x: number, base: number, s: number) {
     const wall = ['#17121c', '#2a2230', '#3d3240', '#5a4650'],
       beam = ['#0e0a10', '#1c141a', '#2e2026'],
-      P = (pts, col = wall) =>
+      P = (pts: number[][], col = wall) =>
         PG(
           p,
           pts.map(([a, b]) => [x + a * s, base + b * s]),
           col,
         ),
-      L = (a, b, c, d, col, t = 1) => p.line(x + a * s, base + b * s, x + c * s, base + d * s, col, t);
+      L = (a: number, b: number, c: number, d: number, col: string, t = 1) =>
+        p.line(x + a * s, base + b * s, x + c * s, base + d * s, col, t);
     // the chimney, still standing
     P([
       [13, -20],
@@ -696,10 +707,10 @@ const SceneKit = (() => {
   }
 
   /** Whoever moves at x, reaching that far to each side, is not on this screen: nothing to draw */
-  const outOfView = (x, reach) => x + reach < view.left - 30 || x - reach > view.right + 30;
+  const outOfView = (x: number, reach: number) => x + reach < view.left - 30 || x - reach > view.right + 30;
 
   /** A tongue of fire: drop-shaped, with the whipping tip, in three tones and the dark edge */
-  function flame(T, x, base, w, h, seed) {
+  function flame(T: number, x: number, base: number, w: number, h: number, seed: number) {
     if (outOfView(x, w * 3 + 4)) return;
     const tall = Math.round(h * (0.82 + 0.18 * Math.sin(T / 130 + seed * 3)));
     for (const [col, kw, kh, grow] of [
@@ -730,7 +741,7 @@ const SceneKit = (() => {
 
   const T_RED = ['#360a14', '#5e1622', '#8e2430', '#b03a40'];
 
-  function blocks(p, r, c, y0, y1, bw = 30, bh = 14) {
+  function blocks(p: Pen, r: () => number, c: Ramp, y0: number, y1: number, bw = 30, bh = 14) {
     RC(p, X0, y0, WIDE, y1 - y0, [c[1]]);
     const lo = mix(c[1], c[0], 0.45),
       hi = mix(c[1], c[2], 0.35);
@@ -748,7 +759,7 @@ const SceneKit = (() => {
   }
 
   /** Walkway at the height of the boss's feet */
-  function ledge(p, y, c, step = 28) {
+  function ledge(p: Pen, y: number, c: Ramp, step = 28) {
     RC(p, X0, y, WIDE, 6, c);
     RC(p, X0, y + 6, WIDE, 7, c);
     for (let x = X0; x < X1; x += 24) {
@@ -768,7 +779,7 @@ const SceneKit = (() => {
       );
   }
 
-  function slab(r, c) {
+  function slab(r: () => number, c: Ramp) {
     box(c[1], X0, 308, WIDE, 92);
     let y = 310,
       h = 8;
@@ -789,7 +800,7 @@ const SceneKit = (() => {
   }
 
   /** Open-air ground */
-  function field(r, c, tk) {
+  function field(r: () => number, c: Ramp, tk: string) {
     box(c[0], X0, 306, WIDE, 94);
     box(c[2], X0, 306, WIDE, 2);
     box(c[1], X0, 318, WIDE, 82);
@@ -798,7 +809,7 @@ const SceneKit = (() => {
     if (tk) tick(r, tk, 100, 324, 357);
   }
 
-  function column(p, x, y0, y1, w, c) {
+  function column(p: Pen, x: number, y0: number, y1: number, w: number, c: Ramp) {
     RC(p, x - w / 2, y0, w, y1 - y0, c);
     for (const a of [-0.22, 0.05]) p.line(x + w * a, y0 + 12, x + w * a, y1 - 12, c[1]);
     for (const [y, h, e] of [
@@ -810,7 +821,7 @@ const SceneKit = (() => {
       RC(p, x - w / 2 - e, y, w + e * 2, h, c);
   }
 
-  function arcP(x, y, q, b, n = 10) {
+  function arcP(x: number, y: number, q: number, b: number, n = 10) {
     return [
       [x - q, b],
       [x - q, y],
@@ -826,7 +837,7 @@ const SceneKit = (() => {
     );
   }
 
-  function bareP(p, r, x, b, w, h, c) {
+  function bareP(p: Pen, r: () => number, x: number, b: number, w: number, h: number, c: Ramp) {
     PG(
       p,
       [
@@ -852,7 +863,7 @@ const SceneKit = (() => {
     for (let y = b - h + 12; y < b - 20; y += 16) p.line(x - w * 0.1, y, x - w * 0.1, y + 8, c[1]);
   }
 
-  function tomb(p, x, y, s, c, k) {
+  function tomb(p: Pen, x: number, y: number, s: number, c: Ramp, k: number) {
     if (k % 3 === 0) {
       PG(
         p,

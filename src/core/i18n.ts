@@ -138,13 +138,13 @@ const TEXTS = {
 let language = loadText('lang') || (navigator.language.startsWith('it') ? 'it' : 'en');
 
 /** Text in the chosen language; functions receive the arguments */
-function tr(key, ...args) {
+function tr(key: string, ...args) {
   const value = TEXTS[language][key];
   return typeof value === 'function' ? value(...args) : value;
 }
 
 /** Different texts for keyboard and touch */
-const trInput = (key, ...args) => {
+const trInput = (key: string, ...args) => {
   const value = TEXTS[language][key][TOUCH ? 1 : 0];
   return typeof value === 'function' ? value(...args) : value;
 };

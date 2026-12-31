@@ -35,7 +35,7 @@ class RectPen {
     this.tone = tone;
   }
 
-  fillRect(x, y, w, h) {
+  fillRect(x: number, y: number, w: number, h: number) {
     const { width, height, pixels, tone, globalAlpha } = this;
     this.marks++;
     const from = Math.max(0, Math.round(x) - this.left);
@@ -62,29 +62,29 @@ class RectPen {
   }
 
   /** Whether the drawing covers a pixel or leaves it alone: there are no halves in the drawings of the backdrops */
-  drawImage(image, x, y, ...resized) {
+  drawImage(image, x: number, y: number, ...resized) {
     if (resized.length || this.globalAlpha < 1) throw new TypeError('only whole drawings');
     const ink = inkOf(image);
-    this.each(image, x, y, (at, i) => {
+    this.each(image, x, y, (at, i: number) => {
       if (ink[i] >>> 24 > 127) this.pixels[at] = ink[i];
     });
   }
 
   /** What draw paints is seen only where the mask is full */
-  through(mask, x, y, draw) {
+  through(mask, x: number, y: number, draw) {
     const { pixels } = this;
     const ink = inkOf(mask);
     this.pixels = pixels.slice();
     draw();
     const painted = this.pixels;
     this.pixels = pixels;
-    this.each(mask, x, y, (at, i) => {
+    this.each(mask, x, y, (at, i: number) => {
       if (ink[i] >>> 24 > 127) pixels[at] = painted[at];
     });
   }
 
   /** Every pixel in view of a drawing placed there: where it falls, and which one it is */
-  each({ width, height }, x, y, act) {
+  each({ width, height }, x: number, y: number, act) {
     const [left, top] = [Math.round(x) - this.left, Math.round(y)];
     const [from, to] = [Math.max(0, -left), Math.min(width, this.width - left)];
     for (let row = Math.max(0, -top); row < Math.min(height, this.height - top); row++)
@@ -130,7 +130,7 @@ function withPen(pen, fn) {
   }
 }
 
-function renewPlate(T) {
+function renewPlate(T: number) {
   const { scene, ctx, pen, still, image } = plate;
   pen.pixels.set(still);
   pen.globalAlpha = 1;

@@ -9,9 +9,9 @@ const LOB_TIME = 2.4; // seconds of flight of the stone
 const LOB_UP = 90; // upward push at launch
 const GUARD_UP_TIME = 1.5;
 
-let goblinTurn = 'sling';
+let goblinTurn: 'sling' | 'shield' = 'sling';
 let goblinWait = GOBLIN_FIRST;
-let sling = null; // { f, t }
+let sling: FoeMove | null = null;
 let shieldsUp = 0; // seconds for which the guards keep the shield raised
 
 function resetGoblins() {
@@ -28,7 +28,8 @@ function dropSling() {
   goblinWait = GOBLIN_EVERY;
 }
 
-const goblinsOf = (kind) => (wave <= 2 ? foes.filter((f) => f.kind === kind && f.y < HERO_Y - 140) : []);
+const goblinsOf = (kind: string) =>
+  wave <= 2 ? foes.filter((f) => f.kind === kind && f.y < HERO_Y - 140) : [];
 
 /** Which move can start: the one whose turn it is, or the other if someone is missing for that one */
 function nextGoblin() {
@@ -42,7 +43,7 @@ const slingTime = () =>
   !!sling || fireballs.some((b) => b.lob) || (goblinWait <= 0 && nextGoblin() === 'sling');
 
 /** The stone goes up and gravity brings it back, after LOB_TIME, to where the ranger was at the throw */
-function throwStone(f) {
+function throwStone(f: Foe) {
   const x = f.x + 8;
   const y = f.y;
   const gravity = (2 * (HERO_Y + 10 - y + LOB_UP * LOB_TIME)) / LOB_TIME ** 2;
@@ -51,7 +52,7 @@ function throwStone(f) {
   playSound(260, 0.18, 'triangle', 700);
 }
 
-function moveGoblins(dt) {
+function moveGoblins(dt: number) {
   shieldsUp = Math.max(0, shieldsUp - dt);
   if (wave > 2) return;
   if (sling) {
@@ -78,7 +79,7 @@ function moveGoblins(dt) {
 
 // ----- The sheet -----
 
-const grizzakHorde = {
+const grizzakHorde: HordeSheet = {
   rows: ['gargoyle', 'slinger', 'cutthroat', 'guard'],
   moves: [moveGoblins],
   busy: slingTime,

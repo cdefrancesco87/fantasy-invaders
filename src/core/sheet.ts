@@ -3,9 +3,9 @@
 // phones and on the handheld console
 
 const pixelSheet = (() => {
-  let canvas = null;
-  let sheet;
-  let ink;
+  let canvas: Sprite | null = null;
+  let sheet: ImageData;
+  let ink: Uint32Array;
   let wide = 0;
   let [left, top, right, bottom] = [0, 0, 0, 0]; // the part in use
 
@@ -15,14 +15,14 @@ const pixelSheet = (() => {
       canvas ??= document.createElement('canvas');
       wide = canvas.width = view.width;
       canvas.height = H;
-      sheet = canvas.getContext('2d').createImageData(wide, H);
+      sheet = penOf(canvas).createImageData(wide, H);
       ink = new Uint32Array(sheet.data.buffer);
     } else for (let y = top; y < bottom; y++) ink.fill(0, y * wide + left, y * wide + right);
     [left, top, right, bottom] = [wide, H, 0, 0];
   }
 
   /** A rectangle in whole game units; tone: from pack() */
-  function fill(x, y, w, h, tone) {
+  function fill(x: number, y: number, w: number, h: number, tone: number) {
     const from = Math.max(0, x - view.left);
     const to = Math.min(wide, x - view.left + w);
     const [first, last] = [Math.max(0, y), Math.min(H, y + h)];
@@ -37,8 +37,8 @@ const pixelSheet = (() => {
   function show() {
     const [w, h] = [right - left, bottom - top];
     if (w <= 0) return;
-    canvas.getContext('2d').putImageData(sheet, 0, 0, left, top, w, h);
-    g.drawImage(canvas, left, top, w, h, view.left + left, top, w, h);
+    penOf(canvas!).putImageData(sheet, 0, 0, left, top, w, h);
+    g.drawImage(canvas!, left, top, w, h, view.left + left, top, w, h);
   }
 
   return { open, fill, show };

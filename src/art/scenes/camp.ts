@@ -13,7 +13,7 @@ const Camp = (() => {
   const FIRE_Y = 34;
 
   /** Repeatable number between 0 and 1 from two integers */
-  function chance(a, b) {
+  function chance(a: number, b: number) {
     const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
     return v - Math.floor(v);
   }
@@ -25,10 +25,10 @@ const Camp = (() => {
   const SIDE = Math.ceil((WIDE / 2 - CLEARING) / SPACING);
 
   /** The nearby trunks, mirrored but not identical: the k-th on the right (side 1) or on the left (-1) */
-  const trunkX = (side, k) =>
+  const trunkX = (side: number, k: number) =>
     MID + side * (CLEARING + k * SPACING + (k ? Math.round(chance(k, side) * 10 - 5) : 0));
 
-  function trunk(color, r, x, w) {
+  function trunk(color: string, r: () => number, x: number, w: number) {
     poly(color, [
       [x - w * 0.5, -ABOVE],
       [x + w * 0.5, -ABOVE],
@@ -67,7 +67,7 @@ const Camp = (() => {
     [X0 - 60, BELOW + 60],
   ];
 
-  function meadow(p) {
+  function meadow(p: Pen) {
     const r = randomFrom(43);
     for (let x = X0; x < X1; x += int(r, 8, 22)) {
       const near = Math.abs(x - MID) < 130;
@@ -119,7 +119,7 @@ const Camp = (() => {
         FLAME_W,
         FLAME_H,
         (p) => {
-          const jump = (i, by) => (chance(f + 1, i) - 0.5) * by;
+          const jump = (i: number, by: number) => (chance(f + 1, i) - 0.5) * by;
           // base, left tongue, dip, middle tongue, dip, right tongue
           const edge = [
             [-13, 0],
@@ -152,15 +152,15 @@ const Camp = (() => {
   );
 
   /** The frames do not play in order, so the flame does not look like a repeating loop */
-  function flameAt(T) {
+  function flameAt(T: number) {
     const n = Math.floor(T / FLAME_MS);
     return (n * 5 + (n >> 2)) % FLAMES;
   }
 
   /** The glow rises and falls by a few pixels with the flame */
-  const flicker = (T) => Math.round(chance(Math.floor(T / 170), 5) * 5);
+  const flicker = (T: number) => Math.round(chance(Math.floor(T / 170), 5) * 5);
 
-  function drawSparks(floor, T) {
+  function drawSparks(floor: number, T: number) {
     // sparks rising
     for (let i = 0; i < 22; i++) {
       const life = 1500 + chance(i, 1) * 1900;
@@ -196,7 +196,7 @@ const Camp = (() => {
   }
 
   /** The whole camp, with the ground at height floor; behind draws what stands between the meadow and the fire */
-  function draw(floor, T, behind) {
+  function draw(floor: number, T: number, behind) {
     prepare();
     box('#070a14', view.left, 0, view.width, view.height);
     const f = flicker(T);

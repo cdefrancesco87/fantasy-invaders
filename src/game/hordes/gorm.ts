@@ -9,7 +9,7 @@ const SHARD_SPREAD = 0.34; // radians between one crystal and the next
 const SHARD_SPLIT = 230; // the height at which they split
 const SHARD_FAN = 0.3;
 
-let shardCaster = null; // { f, t }
+let shardCaster: FoeMove | null = null;
 let shardWait = SHARD_FIRST;
 
 // Once the first three rows are gone, the living boulders break loose one at a time and roll down toward the ranger
@@ -21,7 +21,7 @@ const ROLL_WARN = 0.6; // it shakes before breaking loose
 const ROLL_SPEED = 130;
 const ROLL_HP = 3;
 
-let rollNext = null; // { f, t }: the one that is shaking
+let rollNext: FoeMove | null = null; // the one that is shaking
 let rollWait = ROLL_FIRST;
 
 function resetGolems() {
@@ -46,7 +46,7 @@ const golemTime = () =>
   strays.length > 0 ||
   fireballs.some((b) => b.look === 'gem' || b.look === 'shard');
 
-function moveShards(dt) {
+function moveShards(dt: number) {
   // the crystals in flight split
   for (const b of [...fireballs]) {
     if (b.look !== 'gem' || b.y < SHARD_SPLIT) continue;
@@ -86,7 +86,7 @@ function moveShards(dt) {
 }
 
 /** The boulder leaves the horde and heads for where the ranger is */
-function launchRoller(f) {
+function launchRoller(f: Foe) {
   foes = foes.filter((o) => o !== f);
   const time = Math.max(1, (HERO_Y - f.y) / 90);
   const vx = clamp((heroX + 16 - f.x - 11) / time, -90, 90);
@@ -94,7 +94,7 @@ function launchRoller(f) {
   playSound(90, 0.3, 'sawtooth', 50);
 }
 
-function moveRollers(dt) {
+function moveRollers(dt: number) {
   for (const r of strays) {
     r.vy = Math.min(ROLL_SPEED, r.vy + 70 * dt);
     r.x += r.vx * dt;
@@ -133,7 +133,7 @@ function moveRollers(dt) {
 }
 
 /** A rolling boulder takes more arrows */
-function hitRoller(shot, index) {
+function hitRoller(shot: Shot, index) {
   if (strays[index].hp > shot.pow) {
     strays[index].hp -= shot.pow;
     shot.dead = 1;
@@ -146,7 +146,7 @@ function hitRoller(shot, index) {
 
 // ----- The sheet -----
 
-const gormHorde = {
+const gormHorde: HordeSheet = {
   rows: ['stonegoyle', 'boulder', 'crystal', 'brawler', 'slab'],
   moves: [moveShards],
   moveStrays: moveRollers,

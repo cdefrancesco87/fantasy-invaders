@@ -34,7 +34,7 @@ const Feast = (() => {
   const BEAT = 560; // milliseconds: arms up, arms down
   const HOP = 5;
 
-  function dance([x, feet, who, late], floor, T) {
+  function dance([x, feet, who, late], floor: number, T: number) {
     const k = (T / BEAT + late * 2) % 2;
     const up = k < 1;
     const hop = up ? Math.round(HOP * Math.sin(k * Math.PI)) : 0;
@@ -44,9 +44,10 @@ const Feast = (() => {
   // ----- The gold -----
 
   /** A heap covered in coins: half as wide as half, high at the middle */
-  function mound(p, r, x, foot, half, high) {
-    const top = (a) => foot - high * Math.cos(((a / half) * Math.PI) / 2) ** 1.3 + 1.5 * Math.sin(a / 5 + x);
-    const under = (a) => foot + 5 * Math.sqrt(1 - (a / half) ** 2); // the foot is round, like the meadow
+  function mound(p, r: () => number, x: number, foot: number, half: number, high: number) {
+    const top = (a: number) =>
+      foot - high * Math.cos(((a / half) * Math.PI) / 2) ** 1.3 + 1.5 * Math.sin(a / 5 + x);
+    const under = (a: number) => foot + 5 * Math.sqrt(1 - (a / half) ** 2); // the foot is round, like the meadow
     const outline = [];
     for (let a = -half; a <= half; a += half / 12) outline.push([x + a, Math.min(foot, top(a))]);
     for (let a = half; a >= -half; a -= half / 12) outline.push([x + a, under(a)]);
@@ -59,7 +60,7 @@ const Feast = (() => {
       }
   }
 
-  const jewels = (p, list) => {
+  const jewels = (p, list: (number | string[])[][]) => {
     for (const [x, y, size, ramp] of list) Hoard.gem(p, x, y, size, ramp);
   };
 
@@ -126,7 +127,7 @@ const Feast = (() => {
   const SPAN = 128;
   const SAG = 20;
 
-  function garland(p) {
+  function garland(p: Pen) {
     let n = 0;
     for (let from = 160 - SPAN * 6; from < X1; from += SPAN) {
       let last = null;
@@ -152,14 +153,15 @@ const Feast = (() => {
   // ----- The whole -----
 
   const ABOVE = 80; // room above the ground line in the sheets of gold
-  const sheet = (height, draw, oy) => () => sculpt(WIDE, height, draw, { ox: OFF, oy, ink: '#0a0710' });
+  const sheet = (height: number, draw: (p: Pen) => void, oy: number) => () =>
+    sculpt(WIDE, height, draw, { ox: OFF, oy, ink: '#0a0710' });
   const PAINTERS = {
     back: sheet(130, backHeaps, ABOVE),
     front: sheet(60, frontHeaps, -20),
     flags: sheet(50, garland, 0),
   };
   const sheets = {};
-  const get = (name) => (sheets[name] ??= PAINTERS[name]());
+  const get = (name: string) => (sheets[name] ??= PAINTERS[name]());
 
   /** Everything that takes time to paint, in pieces, for warm */
   const jobs = () => [
@@ -186,7 +188,7 @@ const Feast = (() => {
     [130, 68],
   ];
 
-  function drawGlints(floor, T) {
+  function drawGlints(floor: number, T: number) {
     const n = Math.floor(T / 300);
     const reach = (T % 300) / 300 < 0.5 ? 2 : 1;
     for (const shift of [0, 3]) {
@@ -197,7 +199,7 @@ const Feast = (() => {
   }
 
   /** The bard's notes rise and sway */
-  function drawTune(floor, T) {
+  function drawTune(floor: number, T: number) {
     for (let i = 0; i < 3; i++) {
       const k = (T / 2400 + i / 3) % 1;
       const x = Math.round(BARD[0] + 16 + 7 * Math.sin(k * 9 + i * 2));
@@ -210,7 +212,7 @@ const Feast = (() => {
     }
   }
 
-  function draw(floor, T) {
+  function draw(floor: number, T: number) {
     Camp.draw(floor, T, () => {
       drawSprite(get('flags'), X0, floor - 146);
       for (const one of CROWD) dance(one, floor, T);

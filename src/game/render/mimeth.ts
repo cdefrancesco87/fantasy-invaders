@@ -17,17 +17,18 @@ const FORM_REST = {
 
 const tinted = {};
 /** The full silhouette of a drawing, in a single colour */
-function silhouette(key, canvas, color) {
+function silhouette(key: string, canvas, color: string) {
   return (tinted[key + color] ??= offscreen(canvas.width, canvas.height, () => {
     g.drawImage(canvas, 0, 0);
     g.globalCompositeOperation = 'source-in';
     box(color, 0, 0, canvas.width, canvas.height);
   }));
 }
-const formShade = (form, pose = FORM_REST[form]) => silhouette(form + pose, FORM_ART[form][pose], '#05030a');
+const formShade = (form: string, pose = FORM_REST[form]) =>
+  silhouette(form + pose, FORM_ART[form][pose], '#05030a');
 
 /** A form with its feet on the ledge, or hanging lower; lift: how far it is moved vertically */
-const showForm = (form, pose, cx, lift = 0, art) =>
+const showForm = (form: string, pose: string, cx: number, lift = 0, art) =>
   drawForm(form, pose, cx, LEDGE_FEET + (FORM_SHAPES[form].hang || 0) + lift, art);
 
 /** The pose of each form: the copied ones use the real boss's poses */
@@ -50,7 +51,7 @@ const FORM_POSES = {
 };
 const formPose = () => FORM_POSES[boss.form]();
 
-const easeOut = (k) => 1 - (1 - clamp(k, 0, 1)) ** 3;
+const easeOut = (k: number) => 1 - (1 - clamp(k, 0, 1)) ** 3;
 const dollRest = () => `rest${Math.floor(boss.clock / 0.4) % 2}`;
 
 function drawMimethFight() {
@@ -58,7 +59,7 @@ function drawMimethFight() {
   const cx = bossCenter();
   const jolt = boss.hurt > 0 ? 2 : 0;
   const feet = LEDGE_FEET + jolt;
-  const lowered = (from, time) => -HOIST_RISE * (1 - easeOut((clock - from) / time));
+  const lowered = (from: number, time: number) => -HOIST_RISE * (1 - easeOut((clock - from) / time));
   const raised = () => -HOIST_RISE * Math.min(1, clock / HOIST_TIME) ** 2;
   if (pose === 'dying') return drawUnravel(cx);
   if (pose === 'strings') {
@@ -136,7 +137,7 @@ function drawMimethFight() {
 }
 
 /** The silhouette under way comes down in the dark, lights up when it strikes and goes back up */
-function drawMasque(jolt) {
+function drawMasque(jolt: number) {
   const form = PARADE[boss.shade];
   const dark = boss.act === 'shade';
   const up = dark ? 0 : Math.max(0, (boss.clock - BARE_TIME) / 0.2 + 1) ** 2;
@@ -155,13 +156,13 @@ function drawStoneHand(side) {
 }
 
 /** The cut strings withdraw upward */
-function drawCutStrings(cx, t) {
+function drawCutStrings(cx: number, t: number) {
   const left = 58 - t * 200;
   if (left > 0) for (const dx of [-27, -12, 12, 27]) drawString(cx + dx, left, cx);
 }
 
 /** Shards of the mask flying off: scenery only, they do not wound */
-function drawFlyingShards(cx, cy, t, count) {
+function drawFlyingShards(cx: number, cy: number, t: number, count: number) {
   const { frames } = SHOT_LOOKS.mask;
   for (let i = 0; i < count; i++) {
     const a = i * 2.4;
@@ -175,7 +176,7 @@ function drawFlyingShards(cx, cy, t, count) {
 }
 
 /** It goes mad from one form to another, the strings snap, it falls to pieces; only now can its name be read */
-function drawUnravel(cx) {
+function drawUnravel(cx: number) {
   const { clock } = boss;
   const { frenzy, snap, heap } = UNRAVEL;
   cover(`rgba(3,2,8,${Math.min(0.35, clock)})`);
@@ -200,7 +201,7 @@ function drawUnravel(cx) {
 
 // ----- The sheet -----
 
-const mimethView = {
+const mimethView: BossView = {
   glow: 'rgba(230,220,255,.28)',
   jobs: () => [MIMETH_ART, ...Object.values(FORM_ART)].flatMap(posesOf),
   stone: () => FADED_STONE,

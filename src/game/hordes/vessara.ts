@@ -9,7 +9,7 @@ const DANGLE_AIM = 0.6; // she stops before spitting: time to hit her or move aw
 const DANGLE_STAY = 1.2;
 const DANGLE_SPIT = 130;
 
-let dangle = null; // { f, t, spat, up }
+let dangle: (FoeMove & { spat: boolean; up: boolean }) | null = null;
 let dangleWait = DANGLE_FIRST;
 
 function resetDangle() {
@@ -18,7 +18,7 @@ function resetDangle() {
 }
 
 /** f.drop is how far she has come down below her place; f.y includes it, so arrows hit her where she is */
-function moveDangle(dt) {
+function moveDangle(dt: number) {
   if (!dangle) {
     dangleWait -= dt;
     if (dangleWait > 0) return;
@@ -61,7 +61,7 @@ function endDangle() {
 
 // ----- The sheet -----
 
-const vessaraHorde = {
+const vessaraHorde: HordeSheet = {
   rows: ['cavebat', 'wrapped', 'spitter', 'weaver', 'armored'],
   moves: [moveDangle],
   reset: resetDangle,

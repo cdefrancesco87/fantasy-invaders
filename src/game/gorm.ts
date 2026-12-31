@@ -75,14 +75,14 @@ function enterGorm() {
     boulders: [], // { x, y, vx, hp, t }: x and y are the centre
     mark: 0, // where the fist falls
     slide: null, // { gap }: the rockslide about to fall
-    from: 0, // from where to where the current step goes
+    treadFrom: 0, // from where to where the current step goes
     to: 0,
     trail: [], // the last two moves
   });
   act('heap');
 }
 
-function moveGorm(dt) {
+function moveGorm(dt: number) {
   const was = boss.clock;
   boss.hurt -= dt;
   boss.clock += dt;
@@ -94,7 +94,7 @@ function moveGorm(dt) {
 }
 
 const GORM_ENTRANCE = {
-  heap(was) {
+  heap(was: number) {
     for (let i = 0; i < HEAP_STONES; i++) if (passes(was, (i + 1) * HEAP_EVERY)) rumble(0.1, 0.5 + i * 0.07);
     if (boss.clock < HEAP_TIME) return;
     act('kindle');
@@ -126,13 +126,13 @@ const GORM_ENTRANCE = {
 
 const GORM_ACTS = {
   /** A heavy step, then he stands still until the attack */
-  walk(was) {
+  walk(was: number) {
     const k = clamp(boss.clock / TREAD_TIME, 0, 1);
     if (was < TREAD_TIME) {
-      const x = boss.from + (boss.to - boss.from) * k * k;
+      const x = boss.treadFrom + (boss.to - boss.treadFrom) * k * k;
       boss.walked += Math.abs(x - boss.x);
       boss.x = x;
-      if (k === 1 && boss.to !== boss.from) rumble(0.12);
+      if (k === 1 && boss.to !== boss.treadFrom) rumble(0.12);
     }
     if (boss.clock < Math.max(TREAD_TIME, gormPause())) return;
     if (isGorm() && desperate()) boss.base = Math.min(SINK_FLOOR - boss.h, boss.base + SINK_STEP);
@@ -167,7 +167,7 @@ const GORM_ACTS = {
     dropSlide();
     startWalk();
   },
-  core(was) {
+  core(was: number) {
     if (passes(was, CORE_OPENS)) ringOfShards();
     if (boss.clock >= CORE_TIME) startWalk();
   },
@@ -178,7 +178,7 @@ const GORM_ACTS = {
 
 // ----- Movement -----
 
-const wallCenter = (wall) => wall.x + wall.w / 2;
+const wallCenter = (wall: Wall) => wall.x + wall.w / 2;
 
 /** The standing barricade nearest to the ranger */
 const shelter = () =>
@@ -192,7 +192,7 @@ const gormGoal = () =>
 
 function startWalk() {
   act('walk');
-  boss.from = boss.x;
+  boss.treadFrom = boss.x;
   const goal = clamp(gormGoal(), GORM_REACH, W - GORM_REACH) - boss.w / 2;
   boss.to = boss.x + clamp(goal - boss.x, -TREAD, TREAD);
 }
@@ -212,7 +212,7 @@ function pickGormMove() {
   return move;
 }
 
-function startGormMove(move) {
+function startGormMove(move: string) {
   boss.move = boss.last = move;
   if (move === 'rock') {
     act('lift');
@@ -233,13 +233,16 @@ function startGormMove(move) {
 
 // ----- Arms: boulders held together by the runes, from shoulder to fist -----
 
-const armShoulder = (arm) => ({ x: bossCenter() + arm.side * 31, y: boss.y + 16 });
+const armShoulder = (arm: StoneArm) => ({ x: bossCenter() + arm.side * 31, y: boss.y + 16 });
 
 /** The centre of the fist */
-function fistSpot(arm) {
+function fistSpot(arm: StoneArm) {
   const rest = { x: bossCenter() + arm.side * 45, y: boss.y + boss.h - 17 };
   const high = { x: bossCenter() + arm.side * 48, y: boss.y + 10 };
-  const between = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+  const between = (a: { x: number; y: number }, b: { x: number; y: number }, k: number) => ({
+    x: a.x + (b.x - a.x) * k,
+    y: a.y + (b.y - a.y) * k,
+  });
   const { act: pose, clock } = boss;
   if (arm === boss.arms.rock) {
     if (pose === 'lift') return between(rest, high, Math.min(1, clock / 0.35));
@@ -256,7 +259,7 @@ function fistSpot(arm) {
 }
 
 /** The boulders between shoulder and fist: two, more when the arm stretches down to the ground */
-function armLinks(arm) {
+function armLinks(arm: StoneArm) {
   const from = armShoulder(arm);
   const to = fistSpot(arm);
   const spots = Math.hypot(to.x - from.x, to.y - from.y) > 90 ? [0.14, 0.3, 0.46, 0.62, 0.78] : [0.3, 0.62];
@@ -266,13 +269,13 @@ function armLinks(arm) {
   }));
 }
 
-const fistBox = (arm) => ({
+const fistBox = (arm: StoneArm) => ({
   x: fistSpot(arm).x - FIST_W / 2,
   y: fistSpot(arm).y - FIST_H / 2,
   w: FIST_W,
   h: FIST_H,
 });
-const armBoxes = (arm) => [fistBox(arm), ...armLinks(arm).map((link) => aroundPoint(link, 16))];
+const armBoxes = (arm: StoneArm) => [fistBox(arm), ...armLinks(arm).map((link) => aroundPoint(link, 16))];
 
 /** The still whole arm touched by box, if any */
 const armAt = (box) =>
@@ -281,7 +284,7 @@ const armAt = (box) =>
     : undefined;
 
 /** Hits to the arm count for his health too */
-function hurtArm(arm, damage) {
+function hurtArm(arm: StoneArm, damage: number) {
   if (untouchable()) return;
   const at = fistSpot(arm);
   arm.hp -= damage;
@@ -300,7 +303,7 @@ function hurtArm(arm, damage) {
 }
 
 /** Did the arrow hit a boulder in flight or an arm? */
-function hitStone(shot) {
+function hitStone(shot: Shot) {
   if (entering()) return false;
   const boulder = boss.boulders.find((o) => hit(shot, aroundPoint(o, BOULDER_SIZE)));
   if (boulder) {
@@ -325,7 +328,7 @@ function hitStone(shot) {
 const chestForce = () => (boss.act === 'core' ? 2 : 1);
 
 /** Our explosive: away with the boulders in flight, and four hits to the arm it touched or to the chest */
-function blastGorm(box, near) {
+function blastGorm(box: Box, near: Near) {
   boss.boulders.forEach(shatter);
   const arm =
     armAt(box) || (!near(boss) && Object.values(boss.arms).find((o) => o.hp > 0 && near(fistBox(o))));
@@ -346,13 +349,13 @@ function tossBoulder({ x, y } = fistSpot(boss.arms.rock)) {
   playSound(240, 0.3, 'square', 70);
 }
 
-function shatter(boulder) {
+function shatter(boulder: FlyingBoulder) {
   boss.boulders = boss.boulders.filter((o) => o !== boulder);
   for (const dx of [-7, 0, 7]) boom(boulder.x + dx, boulder.y, '#868c98');
   playThud(0.6);
 }
 
-function moveBoulders(dt) {
+function moveBoulders(dt: number) {
   for (const boulder of boss.boulders) {
     boulder.t += dt;
     boulder.x += boulder.vx * dt;
@@ -380,7 +383,7 @@ const poundMark = () =>
   );
 
 /** Brought down whole by the fist, until the next wave */
-function crushWall(wall) {
+function crushWall(wall: Wall) {
   damageWall(wall, WALL_HP);
   wall.crushed = true;
 }
@@ -450,9 +453,12 @@ const GORM_FINALE = {
 const SLAB_FALL = 0.35; // Gorm on the slab: how long after the collapse it comes down too
 
 /** How far Gorm's heap has come down, if he was on the floating slab */
-const gormDrop = ({ clock, from }) =>
-  from.y > GORM_LEDGE + 1
-    ? Math.min(GROUND - from.y, (FALL_PULL / 2) * Math.max(0, clock - GORM_FINALE.crumble - SLAB_FALL) ** 2)
+const gormDrop = ({ clock, fallFrom }) =>
+  fallFrom.y > GORM_LEDGE + 1
+    ? Math.min(
+        GROUND - fallFrom.y,
+        (FALL_PULL / 2) * Math.max(0, clock - GORM_FINALE.crumble - SLAB_FALL) ** 2,
+      )
     : 0;
 
 /** [second, what happens] */
@@ -473,7 +479,7 @@ const GORM_CUES = [
 
 // ----- The sheet -----
 
-const gormBoss = {
+const gormBoss: BossSheet = {
   w: 52,
   hp: 120,
   y: 56,

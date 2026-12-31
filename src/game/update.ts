@@ -1,6 +1,6 @@
 // Fantasy Invaders: movement and collisions at every frame
 
-function update(dt) {
+function update(dt: number) {
   moveFlakes(dt);
   wait -= dt;
   if (state === 'clear') return updateClear(dt);
@@ -55,7 +55,7 @@ function countMisses() {
 }
 
 /** The second-phase blades bounce once off the edges */
-function moveFireballs(dt) {
+function moveFireballs(dt: number) {
   for (const b of fireballs) {
     if (b.lob) b.vy += b.lob * dt;
     b.x += b.vx * dt;
@@ -68,7 +68,7 @@ function moveFireballs(dt) {
   }
 }
 
-function tickTimers(dt) {
+function tickTimers(dt: number) {
   fade -= dt;
   bannerTimer -= dt;
   dodgeNote -= dt;
@@ -82,7 +82,7 @@ function tickTimers(dt) {
   flash -= dt;
 }
 
-function moveHero(dt) {
+function moveHero(dt: number) {
   const push = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
   heroX = Math.max(0, Math.min(W - 32, heroX + push * 140 * heroPace() * dt));
   // Smoothed speed, used by the enemies to lead the movement
@@ -138,7 +138,7 @@ function shoot() {
   playSound(520, 0.08, 'square', 900);
 }
 
-function moveFoes(dt) {
+function moveFoes(dt: number) {
   stepTimer -= dt;
   if (stepTimer <= 0) {
     stepTimer = foeStep();
@@ -157,7 +157,7 @@ function moveFoes(dt) {
   minionFire(dt);
 }
 
-function moveBomb(dt) {
+function moveBomb(dt: number) {
   if (!bomb) return;
   bomb.y -= 220 * dt;
   razeStones(bomb); // it opens its own way through the barricade
@@ -205,7 +205,7 @@ function hitWithShots() {
 }
 
 /** The ranger's own arrow wears the barricade like a monster's shot: a way to open a hole, not a missed shot */
-function chipWall(shot, wall) {
+function chipWall(shot: Shot, wall: Wall) {
   shot.dead = 1;
   shot.hit = 1;
   boom(shot.x + 3, shot.y, '#8a93aa');
@@ -213,7 +213,7 @@ function chipWall(shot, wall) {
 }
 
 /** The raised shield stops the arrow: it is not a missed shot */
-function blockArrow(shot) {
+function blockArrow(shot: Shot) {
   shot.dead = 1;
   shot.hit = 1;
   boom(shot.x + 3, shot.y + 4, '#cfd8e8');
@@ -221,7 +221,7 @@ function blockArrow(shot) {
 }
 
 /** Monsters and minions fall to one arrow, or to two of the triple: does this one hold out? */
-function holdsOut(who, shot) {
+function holdsOut(who, shot: Shot) {
   who.hp = (who.hp ?? 1) - (shot.pow ?? 1);
   if (who.hp <= 0) return false;
   shot.dead = 1;
@@ -233,7 +233,7 @@ function holdsOut(who, shot) {
 }
 
 /** It hits one of the horde's monsters or of the boss's minions */
-function hitFoe(shot, group, index) {
+function hitFoe(shot: Shot, group, index: number) {
   if (holdsOut(group[index], shot)) return;
   const [f] = group.splice(index, 1);
   shot.dead = 1;
@@ -246,7 +246,7 @@ function hitFoe(shot, group, index) {
   playSound(220, 0.12, 'square', 60);
 }
 
-function hitBoss(shot) {
+function hitBoss(shot: Shot) {
   shot.dead = 1;
   good(shot, 0);
   boom(shot.x + 4, shot.y, '#ff6b7a');
@@ -282,7 +282,7 @@ function reachedGround() {
   return foes.some((f) => f.y + f.h >= HERO_Y) || (boss && boss.y + boss.h >= HERO_Y);
 }
 
-function moveParticles(dt) {
+function moveParticles(dt: number) {
   for (const p of particles) {
     p.x += p.vx * dt;
     p.y += p.vy * dt;

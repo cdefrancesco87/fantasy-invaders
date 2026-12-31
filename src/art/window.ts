@@ -34,14 +34,14 @@ const WINDOW_STUD = [
 ];
 
 /** A drawing in letters: one tone per letter */
-function drawLetters(rows, x, y) {
+function drawLetters(rows: Ramp, x: number, y: number) {
   rows.forEach((row, dy) =>
     [...row].forEach((c, dx) => WINDOW_TONES[c] && box(WINDOW_TONES[c], x + dx, y + dy, 1, 1)),
   );
 }
 
 /** A quarter of the window, top left; side: units outside the field */
-function drawQuarter(side) {
+function drawQuarter(side: number) {
   WINDOW_RINGS.forEach((color, i) => {
     const [x, y] = [side - 1 - i, SILL - 1 - i];
     box(color, x, y, W / 2 + i + 1, 1);

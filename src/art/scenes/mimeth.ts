@@ -34,7 +34,7 @@ const ROAD_TO_MIMETH = (() => {
   } = SceneKit;
 
   /** 19: the frozen lake */
-  function* vLake(amb) {
+  function* vLake(amb: string) {
     box('#5a80a4', X0, 284, WIDE, 28);
     box('#a8c4d8', X0, 284, WIDE, 1);
     for (const [x, y, w] of [
@@ -44,7 +44,7 @@ const ROAD_TO_MIMETH = (() => {
       [170, 289, 30],
     ])
       box('#8ab0cc', x, y, w, 1);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       const W = dim(T_BARK, 0.52, amb),
         I = dim(T_ICE, 0.3, amb);
       PG(
@@ -93,9 +93,9 @@ const ROAD_TO_MIMETH = (() => {
   }
 
   /** 20: the cave of mirrors, in the mountain */
-  function* vMirrors(amb) {
+  function* vMirrors(amb: string) {
     const r = randomFrom(207);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       const V = dim(['#1e3c68', '#2c5684', '#3e70a0', '#6a9cc4'], 0.22, amb),
         I = dim(T_ICE, 0.3, amb);
       PG(
@@ -239,7 +239,7 @@ const ROAD_TO_MIMETH = (() => {
   const T_ICE = ['#1c3c5a', '#2f6488', '#5c9cb8', '#a8d8e0'],
     T_SNOW = ['#5a7090', '#8aa4c0', '#b8cce0', '#e4f0f8'];
 
-  function snowFlakes(T, col, n, v) {
+  function snowFlakes(T: number, col: string, n: number, v: number) {
     for (let i = 0; i < n; i++) {
       const x = X0 + ((i * 137.5 + Math.sin(T / 900 + i) * 8) % WIDE),
         y = (i * 71 + T * v * (1 + (i % 3) * 0.4)) % 400;
@@ -250,8 +250,8 @@ const ROAD_TO_MIMETH = (() => {
   const SN = ['#0e1a34', '#14264a', '#1e3860', '#2e5078', '#6a8cb0', '#b0c8e0'];
 
   /** Mountain range: side in shadow, gullies and snow trickling from the peaks. list: [x, half base, height] */
-  function* range(r, list, base, c, sn) {
-    yield* layer((p) => {
+  function* range(r: () => number, list: number[][], base: number, c: Ramp, sn: Ramp) {
+    yield* layer((p: Pen) => {
       for (const d of [0, -420, 420, -840])
         for (const [x0, w, h] of list) {
           const x = d + x0;
@@ -322,7 +322,7 @@ const ROAD_TO_MIMETH = (() => {
     }, '#10203c');
   }
 
-  function snowField(r) {
+  function snowField(r: () => number) {
     box('#4a6284', X0, 306, WIDE, 94);
     box('#7f9cba', X0, 306, WIDE, 2);
     box('#57708f', X0, 318, WIDE, 82);
@@ -372,7 +372,7 @@ const ROAD_TO_MIMETH = (() => {
     yield* vLake(amb);
     yield;
     // the walls of the pass, in snowy ledges
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       const C = ['#122240', '#1c3054', '#26406a', '#3c5c8a'],
         N = ['#6c8cb0', '#96b4d0', '#c4daea'];
       // rock ledges one above the other: [top, right end of the left wall, start of the right one]
@@ -383,7 +383,7 @@ const ROAD_TO_MIMETH = (() => {
         [212, 46, 270],
         [256, 66, 250],
       ];
-      rep((d) => {
+      rep((d: number) => {
         ledges.forEach(([y, xr, xl], k) => {
           const a = d + xl - 380,
             b = d + xr,
@@ -464,7 +464,7 @@ const ROAD_TO_MIMETH = (() => {
       ST = dim(T_STONE, 0.25, amb),
       PN = dim(T_LEAF, 0.5, amb),
       B = dim(T_BONE, 0.15, amb);
-    const fir = (p, x, b, h) => {
+    const fir = (p: Pen, x: number, b: number, h: number) => {
       RC(p, x - 4, b - 16, 8, 18, W);
       for (let i = 0; i < 4; i++) {
         const y = b - 10 - i * h * 0.21,
@@ -503,8 +503,8 @@ const ROAD_TO_MIMETH = (() => {
         S,
       );
     };
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         // the log hut, with the woodshed and the lantern
         RC(p, d + 214, 278, 72, 40, W);
         for (let y = 281; y < 316; y += 8) {
@@ -749,8 +749,8 @@ const ROAD_TO_MIMETH = (() => {
       IC = dim(T_ICE, 0.25, amb),
       B = dim(T_BONE, 0.15, amb),
       ST = dim(T_STONE, 0.3, amb);
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         // trapped ship: planking, sterncastle, two masts and tattered sails
         const hull = [
           [d + 188, 316],
@@ -1059,14 +1059,22 @@ const ROAD_TO_MIMETH = (() => {
     fling: DOLL_POSES.fling,
     rest: DOLL_POSES.rest1,
   };
-  function puppet(p, x, base, s, pose, amb, shade = 0.16) {
-    const X = (a) => x + (a - MIM_AXIS) * s,
-      Y = (b) => base + (b - MIM_FEET + 2) * s,
-      C = (c) => (Array.isArray(c) ? dim(c, shade, amb) : c);
+  function puppet(
+    p: Pen,
+    x: number,
+    base: string | number,
+    s: string | number,
+    pose: string | number,
+    amb: string,
+    shade = 0.16,
+  ) {
+    const X = (a: number) => x + (a - MIM_AXIS) * s,
+      Y = (b: number) => base + (b - MIM_FEET + 2) * s,
+      C = (c: Ramp) => (Array.isArray(c) ? dim(c, shade, amb) : c);
     doll(
       {
         ball: (a, b, rx, ry, c, ...more) => p.ball(X(a), Y(b), rx * s, ry * s, C(c), ...more),
-        limb: (a, b, r, c, d, q, ramp) => p.limb(X(a), Y(b), r * s, X(c), Y(d), q * s, C(ramp)),
+        limb: (a, b, r, c, d, q, ramp: Ramp) => p.limb(X(a), Y(b), r * s, X(c), Y(d), q * s, C(ramp)),
         poly: (path, c, ...more) => {
           let n = 0;
           p.poly(
@@ -1087,7 +1095,7 @@ const ROAD_TO_MIMETH = (() => {
       amb = '#16284a',
       IC = dim(T_ICE, 0.34, amb),
       V = dim(['#16305a', '#234878', '#346494', '#5488b4'], 0.3, amb);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       RC(p, X0, 0, WIDE, 310, [V[1]]);
       // ice wall: faceted columns, with the edge in light
       for (let x = X0; x < X1;) {
@@ -1126,7 +1134,7 @@ const ROAD_TO_MIMETH = (() => {
         }
         x += w;
       }
-      const fig = (x, b, s, C) => {
+      const fig = (x: number, b: number, s: number, C: Ramp) => {
         PG(
           p,
           [
@@ -1140,7 +1148,7 @@ const ROAD_TO_MIMETH = (() => {
         p.ball(x, b - 31 * s, 10 * s, 10 * s, C);
         p.ball(x, b - 29 * s, 6 * s, 6 * s, ['#0c1426'], false);
       };
-      rep((d) => {
+      rep((d: number) => {
         // mirrors on a base, with an ice frame and a spire: the ranger in each, but not all of them are him
         for (const [x, q, y, t] of [
           [36, 24, 176, 0],
@@ -1300,8 +1308,8 @@ const ROAD_TO_MIMETH = (() => {
         for (let y = 0; y < 34; y += 3)
           box('#5a90b8', d + x - q + y / 3, 312 + y, (q - y / 3) * 2 * (y % 2 ? 0.7 : 0.4), 1);
     yield* trail(r, ['#1e3152', '#3c5476', '#4e688a', '#6a86a4', '#8098b4']);
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         PG(
           p,
           [
@@ -1377,7 +1385,7 @@ const ROAD_TO_MIMETH = (() => {
 
   const BRAZIERS = [-380, 0, 380].flatMap((d) => [d + 66, d + 254]);
   /** Blue flames in the braziers, and a glow sliding over the mirrors */
-  function mirrorsLive(T) {
+  function mirrorsLive(T: number) {
     BRAZIERS.forEach((x, i) => {
       for (const [w, h, c] of [
         [7, 18, '#3a86b8'],
@@ -1410,8 +1418,8 @@ const ROAD_TO_MIMETH = (() => {
   }
 
   return [
-    { paint: pass, live: (T) => snowFlakes(T, '#c8dcec', 90, 0.03), glow: '140,210,255' },
-    { paint: lake, live: (T) => snowFlakes(T, '#c8dcec', 34, 0.016), glow: '140,210,255' },
+    { paint: pass, live: (T: number) => snowFlakes(T, '#c8dcec', 90, 0.03), glow: '140,210,255' },
+    { paint: lake, live: (T: number) => snowFlakes(T, '#c8dcec', 34, 0.016), glow: '140,210,255' },
     { paint: mirrors, live: mirrorsLive, glow: '140,210,255' },
   ];
 })();

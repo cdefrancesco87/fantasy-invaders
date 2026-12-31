@@ -125,7 +125,8 @@ function enterMimeth() {
     dodgeDir: 1,
     dir: 1,
     area: 1,
-    from: 0,
+    leapFrom: 0,
+    treadFrom: 0,
     webs: [],
     webQueue: [],
     webClock: 0,
@@ -162,7 +163,7 @@ function enterMimeth() {
 }
 
 /** Changes the hittable silhouette keeping the centre and the feet still */
-function takeShape(shape) {
+function takeShape(shape: string) {
   const { w, h, gap, hang = 0 } = FORM_SHAPES[shape];
   const center = bossCenter();
   boss.w = w;
@@ -171,7 +172,7 @@ function takeShape(shape) {
   boss.y = boss.base = LEDGE_FEET + hang - gap - h;
 }
 
-function moveMimeth(dt) {
+function moveMimeth(dt: number) {
   const was = boss.clock;
   boss.hurt -= dt;
   boss.clock += dt;
@@ -203,7 +204,7 @@ const MIMIC_ENTRANCE = {
   strings() {
     if (boss.clock >= STRINGS_TIME) act('parade');
   },
-  parade(was) {
+  parade(was: number) {
     const turn = Math.floor(boss.clock / PARADE_STEP);
     if (was === 0 || turn > Math.floor(was / PARADE_STEP))
       playSound([330, 220, 440, 165, 280, 110][turn % 6], 0.3, 'square', 90);
@@ -234,7 +235,7 @@ const MIMIC_STAGE = {
     if (boss.clock < RETIRE_TIME) return;
     act('fling');
   },
-  fling(was) {
+  fling(was: number) {
     if (was < FLING_AT && boss.clock >= FLING_AT) flingShards();
     if (boss.clock >= FLING_TIME) nextForm();
   },
@@ -252,7 +253,7 @@ const MIMIC_STAGE = {
     act('bare');
     strikeFromShade(0);
   },
-  bare(was) {
+  bare(was: number) {
     if (was < MASQUE_AGAIN && boss.clock >= MASQUE_AGAIN) strikeFromShade(1);
     if (boss.clock < BARE_TIME) return;
     if (++boss.shade < PARADE.length) return lowerShade();
@@ -288,7 +289,7 @@ function lowerShade() {
   playSound([330, 220, 440, 165, 280, 110][(Math.random() * 6) | 0], 0.3, 'square', 90);
 }
 
-function strikeFromShade(volley) {
+function strikeFromShade(volley: number) {
   const { look, speed, volleys } = MASQUE_BLOWS[PARADE[boss.shade]];
   const [x, y] = [boss.spot, LEDGE_FEET - 14];
   if (!look) return tossBoulder({ x, y });
@@ -308,7 +309,7 @@ function pickForm() {
 }
 
 /** The strings pull up the previous one and lower the new one */
-function swapTo(form) {
+function swapTo(form: string) {
   boss.before = boss.form;
   boss.form = boss.lastForm = form;
   takeShape(form);
@@ -328,7 +329,7 @@ function wear() {
     callSkulls();
   }
   // it starts again from the area nearest to where it came down
-  const far = (x) => Math.abs(x - bossCenter());
+  const far = (x: number) => Math.abs(x - bossCenter());
   boss.area = AREAS.indexOf([...AREAS].sort((a, b) => far(a) - far(b))[0]);
   boss.haunt = [bossCenter(), boss.base];
   Object.assign(boss, { home: bossCenter(), dir: 1, leapStep: leapStep() });
@@ -351,7 +352,8 @@ function dropMoves() {
     lances: [],
     swings: [],
     webQueue: [],
-    spits: 0,
+    spitsLeft: 0,
+    spits: [],
     volley: [],
     skulls: [],
   });
@@ -388,7 +390,7 @@ function flingShards() {
 }
 
 /** Hit: it counts only if it wears a form */
-function mimethHit(damage) {
+function mimethHit(damage: number) {
   if (!boss.form) return;
   boss.formHits += damage;
   if (boss.formHits >= FORM_HITS) cutStrings();
@@ -398,7 +400,7 @@ function mimethHit(damage) {
 const veiled = () => Boolean(boss.form) && !absent() && !isDying() && boss.formTime < VEIL_TIME;
 
 /** The arrow bounces: it does not wound, but the combo is not lost */
-function glance(shot) {
+function glance(shot: Shot) {
   if (!veiled() || !hit(shot, boss)) return false;
   return bounceArrow(shot);
 }
@@ -416,14 +418,14 @@ function copyMove() {
 
 const FORM_ACTS = {
   grizzak: {
-    stalk(dt) {
+    stalk(dt: number) {
       const step = boss.v * SLIDE_SPEED * dt;
       boss.walked += step;
       slide(step * direction);
       if (dodge() || boss.clock < stalkTime()) return;
       perform(copyMove());
     },
-    dodge(dt) {
+    dodge(dt: number) {
       slide(DODGE_SPEED * boss.dodgeDir * dt);
       if (boss.clock >= DODGE_TIME) act('stalk');
     },
@@ -447,7 +449,7 @@ const FORM_ACTS = {
   kaelen: ARCHER_ACTS,
   dravok: KNIGHT_ACTS,
   morvane: NECRO_ACTS,
-  gorm: { ...GORM_ACTS, walk: (dt, was) => GORM_ACTS.walk(was) },
+  gorm: { ...GORM_ACTS, walk: (dt: number, was: number) => GORM_ACTS.walk(was) },
   // jumps like Vessara, shoots Kaelen's aimed or triple
   spiderRanger: {
     rest() {
@@ -460,7 +462,7 @@ const FORM_ACTS = {
   },
   // marches with Dravok's shields, spits Vessara's venom and then opens the spear fan
   spiderKnight: {
-    walk(dt) {
+    walk(dt: number) {
       const gap = heroX + 16 - bossCenter();
       if (Math.abs(gap) > 2) march(Math.sign(gap), CRAWL_SPEED * dt);
       if (boss.clock < marchTime()) return;
@@ -471,11 +473,11 @@ const FORM_ACTS = {
       if (boss.clock < AIM_TIME) return;
       act('strike');
       spitVenom();
-      boss.spits = 1;
+      boss.spitsLeft = 1;
     },
     strike() {
-      if (boss.spits && boss.clock >= SECOND_SPIT) {
-        boss.spits = 0;
+      if (boss.spitsLeft && boss.clock >= SECOND_SPIT) {
+        boss.spitsLeft = 0;
         throwFan();
       }
       if (boss.clock >= SECOND_SPIT + FOLLOW_TIME) act('walk');
@@ -494,7 +496,7 @@ const FORM_ACTS = {
       act('toss');
       tossBoulder(stoneHand(-1));
     },
-    toss(dt, was) {
+    toss(dt: number, was: number) {
       if (was < SECOND_BOULDER && boss.clock >= SECOND_BOULDER) tossBoulder(stoneHand(1));
       if (boss.clock < SECOND_BOULDER + TOSS_TIME) return;
       if (!boss.row && roll() < 0.5) callRow();
@@ -506,7 +508,7 @@ const FORM_ACTS = {
 };
 
 /** Morvane's stone hands, still at his sides or raised with the boulder; side: -1 or 1 */
-function stoneHand(side) {
+function stoneHand(side: number) {
   const { act: pose, clock } = boss;
   const thrown = side < 0 ? 0 : SECOND_BOULDER;
   const up =
@@ -538,8 +540,8 @@ function startUnravel() {
   playSound(300, UNRAVEL.frenzy, 'sawtooth', 1400);
 }
 
-function unravel(was) {
-  const passed = (at) => was < at && boss.clock >= at;
+function unravel(was: number) {
+  const passed = (at: number) => was < at && boss.clock >= at;
   if (passed(UNRAVEL.snap)) {
     flash = 0.15;
     playSound(1500, 0.4, 'square', 120);
@@ -555,7 +557,7 @@ function unravel(was) {
 
 // ----- The sheet -----
 
-const mimethBoss = {
+const mimethBoss: BossSheet = {
   w: 30,
   hp: 50,
   y: 62,

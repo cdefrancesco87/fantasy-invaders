@@ -6,7 +6,7 @@
   const HOLE = '#0a0b12';
   const AMBER = ['#6a2a08', '#c05a10', '#ffa02a', '#ffe6a0'];
   const CRYS = ['#2a1250', '#4a2490', '#7a48d0', '#b090ff', '#f0e4ff'];
-  const eyes = (p, y, c = RUNE_GLOW, dx = 3) => {
+  const eyes = (p: Pen, y: number, c = RUNE_GLOW, dx = 3) => {
     for (const side of [-1, 1]) {
       p.poly(
         `${15 + side * dx - 2} ${y - 1}L${15 + side * dx + 2} ${y - 1}L${15 + side * dx + 2} ${y + 2}L${15 + side * dx - 2} ${y + 2}`,
@@ -18,20 +18,20 @@
       p.dot(15 + side * dx - 0.5, y, c[2]);
     }
   };
-  const feet = (p, f) => {
+  const feet = (p: Pen, f) => {
     for (const side of [-1, 1]) {
       const up = side < 0 === !f ? 1 : 0;
       golemRock(p, 15 + side * 5, 24.5 - up, 8, 5.5, BASALT);
     }
   };
-  const head = (p, y, c) => {
+  const head = (p: Pen, y: number, c: Ramp) => {
     golemRock(p, 15, y, 13, 10);
     p.poly(`9 ${y - 2}L14 ${y}L16 ${y}L21 ${y - 2}L21 ${y}L16 ${y + 1.5}L14 ${y + 1.5}L9 ${y}`, SLATE);
     eyes(p, y + 1, c);
   };
 
   // 1: the guardian: a slab of stone with the rune as a shield
-  const guard = two((p, f) => {
+  const guard = two((p: Pen, f) => {
     feet(p, f);
     golemRock(p, 15, 17, 17, 11);
     head(p, 8 + f);
@@ -49,7 +49,7 @@
     p.dot(8, y + 7, RUNE_GLOW[2], 2);
   });
   // 2: the brawler: two huge fists, like Gorm
-  const brawler = two((p, f) => {
+  const brawler = two((p: Pen, f) => {
     const b = f ? 1.5 : 0;
     feet(p, f);
     golemRock(p, 15, 16, 14, 12);
@@ -70,7 +70,7 @@
     }
   });
   // 3: crystal golem: amethysts on its back
-  const crystal = two((p, f) => {
+  const crystal = two((p: Pen, f) => {
     const b = f ? 1 : 0;
     for (const [x, y, w, h] of [
       [6, 12, 4, 11],
@@ -93,7 +93,7 @@
     golemRock(p, 25, 20 - (1 - b), 6, 7, BASALT);
   });
   // 4: the living boulder: round, cracks of embers, it rolls
-  const boulder = two((p, f) => {
+  const boulder = two((p: Pen, f) => {
     const b = f ? 1 : 0;
     p.ball(15, 15 + b, 12, 11.5, SLATE);
     p.poly(`6 ${8 + b}L11 ${4 + b}L18 ${3 + b}L23 ${7 + b}L18 ${7 + b}L15 ${9 + b}L11 ${7 + b}`, LICHEN, 0);
@@ -120,7 +120,7 @@
   const INK = '#1c0f18',
     TOOTH = '#fff6df';
   /** Membrane wing: arm, three fingers and scalloped edge */
-  function wing(p, up, skin, bone) {
+  function wing(p: Pen, up, skin: Ramp, bone: Ramp) {
     const t = up ? -7 : 5;
     p.poly(
       `12 12L7 ${6 + t / 2}L1 ${7 + t}L1 ${15 + t * 0.6}L4 ${14 + t * 0.5}L5 ${19 + t * 0.4}L8 ${17 + t * 0.2}L10 21L13 18`,
@@ -133,18 +133,18 @@
     p.line(7, 6 + t / 2, 8, 17 + t * 0.2, bone[2]);
     p.dot(7, 5 + t / 2, HORN[4]);
   }
-  const stoneEyes = (p, y, col) =>
+  const stoneEyes = (p: Pen, y: number, col: string) =>
     p.mirror(15, () => {
       p.map(11, y, ['cc.', '.cw'], { c: col, w: TOOTH });
       p.line(10, y - 2, 14, y, INK);
     });
-  const fangs = (p, y) => {
+  const fangs = (p: Pen, y: number) => {
     p.line(12, y, 18, y, '#4c0f18', 2);
     for (const x of [12.5, 17.5]) p.line(x, y, x, y + 1, TOOTH);
   };
 
   // A: made of stone, as on the cornices: ram horns, claws, mossy cracks
-  const stone = two((p, f) => {
+  const stone = two((p: Pen, f) => {
     const b = f ? 1 : 0;
     p.mirror(15, () => {
       wing(p, f, STONE, STONE);

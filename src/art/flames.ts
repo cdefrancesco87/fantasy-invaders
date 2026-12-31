@@ -8,14 +8,14 @@ const FLAME_BEATS = 4; // drawings of each flame
 const FLAME_TILT = Math.PI / 12; // between one slant and the next
 const FLAME_TILTS = 4; // on each side
 
-const flat = (points) => points.map(([x, y]) => `${x} ${y}`).join('L');
+const flat = (points: number[][]) => points.map(([x, y]) => `${x} ${y}`).join('L');
 
 /** A ball with three tongues streaming behind. head: radius; tail: how long; it falls slanting by angle */
-function comet(head, tail, beat, angle) {
+function comet(head: number, tail: number, beat: number, angle: number) {
   const [dx, dy] = [Math.sin(angle), Math.cos(angle)];
   const middle = tail + 3;
   const at = ([side, back]) => [middle + dy * side - dx * back, middle - dx * side - dy * back];
-  const sway = (k) => Math.sin(((beat + k) / FLAME_BEATS) * Math.PI * 2);
+  const sway = (k: number) => Math.sin(((beat + k) / FLAME_BEATS) * Math.PI * 2);
   return sculpt(
     middle * 2,
     middle * 2,
@@ -47,7 +47,7 @@ function comet(head, tail, beat, angle) {
 }
 
 /** Every slant and every beat of a comet, painted on first use */
-const comets = (head, tail) =>
+const comets = (head: number, tail: number) =>
   Array.from({ length: FLAME_TILTS * 2 + 1 }, (_, i) =>
     Array.from({ length: FLAME_BEATS }, (__, beat) =>
       lazy(() => comet(head, tail, beat, (i - FLAME_TILTS) * FLAME_TILT)),
@@ -80,7 +80,7 @@ const PYRE = [
 ];
 
 /** size: 1 in full blaze, less while it catches and dies out */
-function pyre(size, beat) {
+function pyre(size: number, beat: number) {
   const floor = PYRE_H - 5;
   return sculpt(
     PYRE_W,
@@ -124,7 +124,7 @@ const PYRES = PYRE_SIZES.map((size) =>
 );
 
 /** t: seconds since it caught; left: seconds before it dies out */
-function drawPyre(x, floor, t, left) {
+function drawPyre(x: number, floor: number, t: number, left: number) {
   const size = Math.min(2, Math.floor(t / 0.07), Math.floor(left / 0.14));
   const beat = Math.floor(Date.now() / 90 + x) % FLAME_BEATS;
   drawSprite(PYRES[Math.max(0, size)][beat](), Math.round(x) - PYRE_W / 2, floor - PYRE_H + 5);
@@ -166,7 +166,7 @@ const BREATH = [
 const LICK = 46; // from one lick to the next, on the same side
 
 /** How far a lick sticks out, v from 0 (its thin tail, toward the mouth) to 1 (its round head, toward the ground) */
-const lickAt = (v) => (v < 0.8 ? (v / 0.8) ** 1.7 : Math.sqrt(Math.max(0, (1 - v) / 0.2)));
+const lickAt = (v: number) => (v < 0.8 ? (v / 0.8) ** 1.7 : Math.sqrt(Math.max(0, (1 - v) / 0.2)));
 
 /**
  * The breath of a dragon: it leaves the jaws narrow and opens on the way down, with tongues of flame that run along the edges.
@@ -176,7 +176,7 @@ function drawBreathArt({ top, floor, grow = 1, girth = 1, axis }) {
   const from = Math.round(top);
   const end = from + (floor - from) * Math.min(1, grow);
   const t = Date.now() / 1000;
-  const lick = (y, shift) => lickAt((((y / LICK - t * 6 + shift) % 1) + 1) % 1);
+  const lick = (y: number, shift: number) => lickAt((((y / LICK - t * 6 + shift) % 1) + 1) % 1);
   pixelSheet.open();
   for (const { tone, half, lick: out, grown } of BREATH) {
     const ink = pack(tone);
@@ -202,7 +202,7 @@ function drawBreathArt({ top, floor, grow = 1, girth = 1, axis }) {
 }
 
 /** It breaks on what it hits and spreads to both sides. low: smaller flames, while it dies out */
-function drawSplash(x, floor, t, low) {
+function drawSplash(x: number, floor, t: number, low: number) {
   const beat = Math.floor(t * 14);
   for (const [dx, size] of [
     [-14, 1],
@@ -254,7 +254,7 @@ const SCORCHES = [
 );
 
 /** middle: centre of the strip; k: from 0 to 1, how close the breath is */
-function drawScorch(middle, floor, t, k) {
+function drawScorch(middle: number, floor: number, t: number, k: number) {
   drawSprite(SCORCHES[Math.min(3, Math.floor(k * 4))](), Math.round(middle) - SCORCH_W / 2, floor - 7);
   // sparks that come off, more and more
   for (let i = 0; i < 6 * k; i++) {

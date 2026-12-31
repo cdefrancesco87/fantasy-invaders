@@ -9,7 +9,7 @@ let songIndex = 0;
 let fanOut = null;
 let noise = null;
 
-function note(semi, t, d, type, vol, out = audioCtx.destination) {
+function note(semi: number, t: number, d: number, type: string, vol: number, out = audioCtx.destination) {
   const o = audioCtx.createOscillator();
   const a = audioCtx.createGain();
   o.type = type;
@@ -22,7 +22,7 @@ function note(semi, t, d, type, vol, out = audioCtx.destination) {
 }
 
 // Drum: a low puff of noise
-function bell(t, vol, out = audioCtx.destination) {
+function bell(t: number, vol: number, out = audioCtx.destination) {
   if (!noise) {
     noise = audioCtx.createBuffer(1, (audioCtx.sampleRate * 0.06) | 0, audioCtx.sampleRate);
     const d = noise.getChannelData(0);
@@ -40,7 +40,7 @@ function bell(t, vol, out = audioCtx.destination) {
 }
 
 // A note of the melody with its accompaniment: bass, chords, bells
-function playNote(S, i, t, e, style, out) {
+function playNote(S, i: number, t: number, e: number, style: string, out) {
   if (S.circus) return playCircus(S, i, t, e, out);
   const N = S.notes[i];
   if (N.n !== null) {
@@ -132,14 +132,14 @@ function stopFanfare() {
   }
 }
 
-function fanfare(name, e) {
+function fanfare(name: string, e: number) {
   stopFanfare();
   if (!audioCtx || muted) return;
   fanOut = audioCtx.createGain();
   fanOut.connect(audioCtx.destination);
   const S = SONGS[name];
   const t = audioCtx.currentTime + 0.25;
-  S.notes.forEach((N, i) => playNote(S, i, t + N.pos * e, e, 'brass', fanOut));
+  S.notes.forEach((N, i: number) => playNote(S, i, t + N.pos * e, e, 'brass', fanOut));
 }
 
 function toggleMusic() {

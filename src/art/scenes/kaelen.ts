@@ -51,7 +51,7 @@ const ROAD_TO_KAELEN = (() => {
       ['#6a342e', 266],
     ])
       box(col, X0, y, WIDE, 320 - y);
-    const swell = (col, lit, b, a, k, ph) => {
+    const swell = (col: string, lit: string, b: number, a: number, k: number, ph: number) => {
       for (let x = X0; x < X1; x++) {
         const y = Math.round(b - a * (0.5 + 0.5 * Math.sin(x / k + ph)));
         box(col, x, y, 1, 322 - y);
@@ -60,7 +60,7 @@ const ROAD_TO_KAELEN = (() => {
     };
     const r = randomFrom(72);
     swell('#2c2230', '#b04e2c', 274, 14, 47, 0.6);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       const C = ['#171420', '#231c2a', '#342530'];
       for (const d of [-570, 0, 420]) {
         // the village on the ridge: pointed roofs and the broken bell tower
@@ -114,7 +114,7 @@ const ROAD_TO_KAELEN = (() => {
         );
     for (let i = 0; i < 160; i++)
       box(i % 4 ? '#c8501e' : '#ffa02a', int(r, X0, X1), int(r, 292, 311), int(r, 1, 3), 1);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       const C = ['#100d16', '#1c1822', '#2c2430'];
       for (const [x, base, sc] of FIRES) ruin(p, x, base, sc);
       for (const d of [-380, 0, 380])
@@ -141,7 +141,7 @@ const ROAD_TO_KAELEN = (() => {
   ];
 
   /** The cartoon smoke column: wide, smooth, with soft curves, from the pyre up to the top of the sky */
-  function column(T, x, y0, sc, seed) {
+  function column(T: number, x: number, y0: number, sc: number, seed: number) {
     if (outOfView(x, 40 + 24 * sc)) return;
     const rows = [];
     for (let y = y0; y >= -3; y--) {
@@ -150,9 +150,9 @@ const ROAD_TO_KAELEN = (() => {
         w = (6 + 15 * h ** 0.65) * sc * Math.sqrt(1 - Math.max(0, (y - y0 + 7) / 8) ** 2);
       rows.push({ y, h, a: Math.round(cx - w), b: Math.round(cx + w) });
     }
-    const tones = (h) => SMOKE[h < 0.05 ? 0 : h < 0.11 ? 1 : 2];
+    const tones = (h: number) => SMOKE[h < 0.05 ? 0 : h < 0.11 ? 1 : 2];
     // smoke at 50% transparency, which gets thinner still higher up
-    const fade = (h) => 0.5 * (h < 0.6 ? 1 : 1 - (h - 0.6));
+    const fade = (h: number) => 0.5 * (h < 0.6 ? 1 : 1 - (h - 0.6));
     // one row at a time and without overlapping, so the transparency stays clean
     rows.forEach(({ y, h, a, b }, i) => {
       const near = [rows[i - 1] ?? rows[i], rows[i], rows[i + 1] ?? rows[i]],
@@ -195,7 +195,7 @@ const ROAD_TO_KAELEN = (() => {
     g.globalAlpha = 1;
   }
 
-  function outLive(T) {
+  function outLive(T: number) {
     for (const [i, [x, base, s, k]] of FIRES.entries()) {
       column(T, x, Math.round(base - 34 * s), k, i * 1.9);
       // the flames come out of the caved-in roof and lick the base of the smoke
@@ -214,7 +214,17 @@ const ROAD_TO_KAELEN = (() => {
     WOOD = ['#1f130f', '#3a2418', '#553620', '#74502e'];
 
   /** A stretch of ashlar wall: staggered courses, now and then a lighter or darker block */
-  function ashlar(p, r, x0, x1, y0, y1, base, lit, dark) {
+  function ashlar(
+    p: Pen,
+    r: () => number,
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+    base: string,
+    lit: string,
+    dark: string,
+  ) {
     PG(
       p,
       [
@@ -248,7 +258,7 @@ const ROAD_TO_KAELEN = (() => {
   }
 
   /** The merlon with the corbel below */
-  function crenels(p, x0, x1, y, step = 24) {
+  function crenels(p: Pen, x0: number, x1: number, y: number, step = 24) {
     for (let x = x0; x < x1 - 8; x += step) {
       PG(
         p,
@@ -288,7 +298,7 @@ const ROAD_TO_KAELEN = (() => {
   }
 
   /** A round tower of the gate: lit in the centre, shaded at the sides, with Kaelen's banner */
-  function bastion(p, r, x) {
+  function bastion(p: Pen, r: () => number, x: number) {
     ashlar(p, r, x - 30, x + 30, 112, 296, STONE[2], STONE[3], STONE[1]);
     PG(
       p,
@@ -416,7 +426,7 @@ const ROAD_TO_KAELEN = (() => {
     yield;
 
     // the curtain wall, with the wall walk
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       ashlar(p, r, X0, X1, 134, 310, STONE[1], STONE[2], STONE[0]);
       crenels(p, X0, X1, 126);
       for (const d of [-380, 0, 380]) {
@@ -453,8 +463,8 @@ const ROAD_TO_KAELEN = (() => {
     yield;
 
     // the gate: the arch, and behind it the courtyard with the torchlight
-    yield* layer((p) => {
-      const arch = (q, top) => [
+    yield* layer((p: Pen) => {
+      const arch = (q: number, top: number) => [
         [160 - q, 312],
         [160 - q, top + q],
         ...[...Array(11)].map((_, i) => [
@@ -574,7 +584,7 @@ const ROAD_TO_KAELEN = (() => {
       y += h;
     }
     yield* trail(r, ['#221f26', '#36323a', '#454046', '#5b545a', '#787076']);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       // the torch brackets
       for (const x of TORCH) {
         PG(
@@ -655,7 +665,7 @@ const ROAD_TO_KAELEN = (() => {
   }
 
   /** The smoke of the fires behind the walls and the torches */
-  function castleLive(T) {
+  function castleLive(T: number) {
     for (const [i, [x, k]] of WALL_FIRES.entries()) {
       column(T, x, 104, k, i * 2.3);
       flame(T, x - 4, 112, 6 * k + 2, 18 * k + 6, i);
@@ -671,8 +681,8 @@ const ROAD_TO_KAELEN = (() => {
   const TR = ['#241f22', '#3a3230', '#4c4238', '#655845', '#857558'];
 
   /** The beheaded stone king, on his pedestal */
-  function fallenKing(p, x, base, c, moss) {
-    const P = (pts, col = c) =>
+  function fallenKing(p: Pen, x: number, base: number, c: Ramp, moss: Ramp) {
+    const P = (pts: number[][], col = c) =>
       PG(
         p,
         pts.map(([a, b]) => [x + a, base + b]),
@@ -796,7 +806,7 @@ const ROAD_TO_KAELEN = (() => {
       V2 = dim(T_ROCK, 0.34, amb),
       B = dim(T_BONE, 0.2, amb),
       moss = dim(['#24401c', '#3f6a28', '#5c8c34'], 0.28, amb);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       [0, 380, -380].forEach((d) => {
         // collapsed arch: fluted columns with capital and drums on the ground
         for (const [x, h] of [
@@ -887,11 +897,11 @@ const ROAD_TO_KAELEN = (() => {
     yield;
 
     // the mouth of the cave you come out of: two walls closing at the top in the corners, with the open sky in the middle
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (const d of [-760, -380, 0, 380, 760])
         for (const side of [1, -1]) {
           if ((d < -100 && side === -1) || (d > 100 && side === 1)) continue;
-          const at = (pts) => pts.map(([a, b]) => [d + (side === 1 ? a : 320 - a), b]);
+          const at = (pts: number[][]) => pts.map(([a, b]) => [d + (side === 1 ? a : 320 - a), b]);
           PG(
             p,
             at([
@@ -1023,7 +1033,7 @@ const ROAD_TO_KAELEN = (() => {
   }
 
   /** A tower of the distant castle: shaft lit on the left, merlons, pointed roof and flag */
-  function keep(p, x, top, w, base, roof) {
+  function keep(p: Pen, x: number, top: number, w: number, base: number, roof: number) {
     const S = ['#1c1a28', '#2e2c40', '#45425a', '#635e78'];
     PG(
       p,
@@ -1101,7 +1111,7 @@ const ROAD_TO_KAELEN = (() => {
   }
 
   /** The wooden siege tower, on wheels, with the walkway on top */
-  function siege(p, x) {
+  function siege(p: Pen, x: number) {
     const W = ['#1f130f', '#382218', '#503220', '#6e482c'];
     PG(
       p,
@@ -1178,7 +1188,7 @@ const ROAD_TO_KAELEN = (() => {
   }
 
   /** A tent of the camp: two flaps, the dark opening, the guy lines */
-  function tent(p, x, w, h, c) {
+  function tent(p: Pen, x: number, w: number, h: number, c: Ramp) {
     PG(
       p,
       [
@@ -1266,7 +1276,7 @@ const ROAD_TO_KAELEN = (() => {
     ])
       cloud('#352e3e', x, y, s);
     // the distant hills
-    const swell = (col, lit, base, a, k, ph) => {
+    const swell = (col: string, lit: string, base: number, a: number, k: number, ph: number) => {
       for (let x = X0; x < X1; x++) {
         const y = Math.round(base - a * (0.5 + 0.5 * Math.sin(x / k + ph)) - 4 * Math.sin(x / 13 + ph));
         box(col, x, y, 1, 312 - y);
@@ -1275,7 +1285,7 @@ const ROAD_TO_KAELEN = (() => {
     };
     swell('#2a2234', '#6a3e42', 262, 30, 52, 1.4);
     // the crag with Kaelen's castle
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       PG(
         p,
         [
@@ -1393,7 +1403,7 @@ const ROAD_TO_KAELEN = (() => {
     yield;
     swell('#201a28', '#4a2c34', 292, 16, 41, 4);
     // the caved-in watchtowers burning
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (const [x, y, k] of SIEGE_FIRES) {
         const w = 8 + 5 * k;
         PG(
@@ -1425,8 +1435,8 @@ const ROAD_TO_KAELEN = (() => {
     const W = dim(T_ASH, 0.1, amb),
       WD = ['#24150f', '#40281a', '#5c3c24'],
       B = dim(T_BONE, 0.2, amb);
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         for (const [x, h] of [
           [-18, 52],
           [112, 30],
@@ -1481,7 +1491,7 @@ const ROAD_TO_KAELEN = (() => {
   }
 
   /** The smoke from the breaches, thin and thick, and the camp fires */
-  function burntLive(T) {
+  function burntLive(T: number) {
     for (const [i, [x, y, k]] of SIEGE_FIRES.entries()) {
       column(T, x, y - 6, k, i * 1.7);
       flame(T, x, y, 6 * k + 2, 16 * k + 6, i);

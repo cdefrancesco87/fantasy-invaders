@@ -16,7 +16,8 @@ const MIGRATIONS = {
   }),
 };
 
-const between = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
+const between = (value, min: number, max: number) =>
+  Number.isSafeInteger(value) && value >= min && value <= max;
 
 /** The game data with only the known fields, or null if something does not add up */
 function progressFrom({ wave, player }) {
@@ -32,7 +33,7 @@ function progressFrom({ wave, player }) {
 }
 
 /** status: 'ok', 'empty', 'corrupt' or 'newer' (written by a more recent version of the game); data is there only with 'ok' */
-function readSave(text) {
+function readSave(text: string | null) {
   if (text === null) return { status: 'empty', data: null };
   try {
     let raw = JSON.parse(text);
@@ -72,7 +73,7 @@ const saveGame = {
 
 let unsaved = false; // the last save did not succeed
 let bossScore = 0; // points right after beating the last boss
-let restart = null; // where to restart from after a defeat; null: from scratch
+let restart: Progress | null = null; // where to restart from after a defeat; null: from scratch
 
 /** Wave over: it will resume from the next one. After the last boss there is nothing left to resume */
 function checkpoint() {

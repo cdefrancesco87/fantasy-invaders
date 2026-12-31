@@ -41,8 +41,8 @@ const ROAD_TO_KNIGHT = (() => {
   } = SceneKit;
 
   /** 11: the tower of the throne room, beyond the windows */
-  function* vThrone(amb) {
-    yield* layer((p) => {
+  function* vThrone(amb: string) {
+    yield* layer((p: Pen) => {
       const S = dim(T_STONE, 0.62, amb);
       for (const d of [0, -380, 380, -760, 760]) {
         const x = d + 93;
@@ -59,7 +59,7 @@ const ROAD_TO_KNIGHT = (() => {
   }
 
   /** 12: the graveyard, beyond the arcades */
-  function vGraves(p, x) {
+  function vGraves(p: Pen, x: number) {
     const M = ['#1f3038', '#2c424a'];
     PG(p, arcP(x, 196, 27, 310), ['#1c2a3c']);
     RC(p, x - 27, 232, 55, 78, ['#263a46']);
@@ -75,7 +75,7 @@ const ROAD_TO_KNIGHT = (() => {
     tomb(p, x - 18, 304, 0.9, M, 0);
   }
 
-  function carpet(c, g2) {
+  function carpet(c: Ramp, g2: string) {
     box(K, X0, 359, WIDE, 1);
     box(c[1], X0, 360, WIDE, 28);
     box(c[2], X0, 363, WIDE, 22);
@@ -116,7 +116,7 @@ const ROAD_TO_KNIGHT = (() => {
       [690, 100, 1],
     ])
       cloud('#172a42', x, y, s);
-    const merlons = (p, a, b, y, c) => {
+    const merlons = (p: Pen, a: number, b: number, y: number, c: Ramp) => {
       for (let x = a; x + 7 <= b; x += 13) {
         PG(
           p,
@@ -152,7 +152,7 @@ const ROAD_TO_KNIGHT = (() => {
           [c[0]],
         );
     };
-    const roof = (p, x, y, w, h) => {
+    const roof = (p: Pen, x: number, y: number, w: number, h: number) => {
       PG(
         p,
         [
@@ -191,7 +191,7 @@ const ROAD_TO_KNIGHT = (() => {
         [RED[1]],
       );
     };
-    const castleWindow = (p, x, y, w, h) => {
+    const castleWindow = (p: Pen, x: number, y: number, w: number, h: number) => {
       PG(
         p,
         [
@@ -219,7 +219,7 @@ const ROAD_TO_KNIGHT = (() => {
     };
     // the keep, far away, and the towers rising
     yield* layer((p) => {
-      rep((d) => {
+      rep((d: number) => {
         const x = d + 160;
         for (const [a, w, y, h] of [
           [-92, 17, 170, 62],
@@ -240,10 +240,10 @@ const ROAD_TO_KNIGHT = (() => {
     }, '#0b1020');
     yield;
     // the outer wall with the great portal
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       ashlar(p, r, X0, X1, 196, 308, MID);
       merlons(p, X0, X1, 196, MID);
-      rep((d) => {
+      rep((d: number) => {
         const x = d + 160;
         // the two round towers of the portal
         for (const side of [-1, 1]) {
@@ -353,7 +353,7 @@ const ROAD_TO_KNIGHT = (() => {
           ['#c42838'],
         );
         // the ashlar arch, the portcullis raised, the lit hall
-        const arch = (q, top, mid, col) =>
+        const arch = (q: number, top: number, mid: number, col: string) =>
           PG(
             p,
             [
@@ -411,8 +411,8 @@ const ROAD_TO_KNIGHT = (() => {
     }, '#0b1020');
     yield;
     // the lean-tos at the sides: armoury and forge
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         for (const [a, b] of [
           [4, 80],
           [240, 316],
@@ -540,7 +540,7 @@ const ROAD_TO_KNIGHT = (() => {
       y += h;
     }
     yield* trail(r, ['#221f26', '#36323a', '#454046', '#5b545a', '#787076']);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (const x of YTOR) {
         PG(
           p,
@@ -563,7 +563,7 @@ const ROAD_TO_KNIGHT = (() => {
           [I[2]],
         );
       }
-      rep((d) => {
+      rep((d: number) => {
         barrelP(p, d + 14, 350, O.slice(1, 4));
         barrelP(p, d + 30, 355, O.slice(1, 4));
         // the arrow cart
@@ -626,7 +626,7 @@ const ROAD_TO_KNIGHT = (() => {
         }
   }
 
-  function yardLive(T) {
+  function yardLive(T: number) {
     YTOR.forEach((x, i) => flame(T, x, 267, 4, 15, i * 1.7));
     FORGE.forEach((x, i) => {
       flame(T, x, 309, 6, 17, i * 2.3);
@@ -637,7 +637,7 @@ const ROAD_TO_KNIGHT = (() => {
     });
   }
 
-  const torches = (L) => (T) => {
+  const torches = (L: number[]) => (T: number) => {
     for (const [i, x] of L.entries()) {
       const k = Math.floor(T / 110 + i * 2) % 3;
       box('#b0241a', x - 4, 256 - (k % 2), 8, 8 + (k % 2));
@@ -668,7 +668,7 @@ const ROAD_TO_KNIGHT = (() => {
           blocks(p, r, S1, 0, 310);
           RC(p, X0, 286, WIDE, 24, [W[1], W[2]]);
           for (let x = X0; x < X1; x += 26) RC(p, x, 290, 20, 16, [W[1]]);
-          rep((d) => {
+          rep((d: number) => {
             for (const x of [92, 228]) PG(p, arcP(d + x, 136, 31, 284), S2);
           });
         },
@@ -704,7 +704,7 @@ const ROAD_TO_KNIGHT = (() => {
         g.globalAlpha = 1;
       }
     carpet(dim(T_RED, 0.36, amb), '#8a6428');
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (let x = X0; x < X1; x += 54) {
         PG(
           p,
@@ -718,7 +718,7 @@ const ROAD_TO_KNIGHT = (() => {
         );
       }
       RC(p, X0, 12, WIDE, 8, W);
-      rep((d) => {
+      rep((d: number) => {
         column(p, d + 160, 20, 322, 24, S2);
         column(p, d - 30, 20, 326, 34, S2);
         for (const x of [22, 298]) {
@@ -788,7 +788,7 @@ const ROAD_TO_KNIGHT = (() => {
     });
     // the suits of armour in the hall are those of the knights fought here, at double size
     g.imageSmoothingEnabled = false;
-    rep((d) => {
+    rep((d: number) => {
       ['halberdier', 'squire', 'greatsword', 'maceman'].forEach((kind, k) => {
         g.drawImage(FOE_ART[kind][0], d + [22, 126, 194, 298][k] - 30, 278, 60, 56);
       });
@@ -805,9 +805,9 @@ const ROAD_TO_KNIGHT = (() => {
       W = dim(T_BARK, 0.2, amb),
       R3b = dim(T_RED, 0.26, amb),
       B = dim(T_BONE, 0.2, amb);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       blocks(p, r, S1, 0, 310);
-      rep((d) => {
+      rep((d: number) => {
         // dragon stained glass
         PG(p, arcP(d + 160, 56, 46, 112), S2);
         PG(p, arcP(d + 160, 56, 40, 112), ['#1e2c48']);
@@ -899,8 +899,8 @@ const ROAD_TO_KNIGHT = (() => {
 
     slab(r, dim(['#241e2c', '#38303f', '#4e4456', '#6a5e70'], 0.3, amb));
     carpet(dim(T_RED, 0.36, amb), '#8a6428');
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         column(p, d - 30, -2, 328, 36, S2);
         for (const x of [110, 210]) {
           column(p, d + x, 142, 316, 16, S2);
@@ -978,7 +978,7 @@ const ROAD_TO_KNIGHT = (() => {
     ),
   );
   const throneFire = torches(KTOR);
-  function throneLive(T) {
+  function throneLive(T: number) {
     throneFire(T);
     for (const d of [-760, -380, 0, 380, 760]) {
       for (const x of [84, 236]) {

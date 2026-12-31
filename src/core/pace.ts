@@ -11,13 +11,13 @@ const PACE_REFUSALS = 3; // useless cuts after which it stops trying
 
 const pace = { times: [], before: 0, wave: 0, refusals: 0, waiting: false };
 
-function sharpen(to) {
+function sharpen(to: number) {
   maxPixels = to;
   fit();
 }
 
 /** ms: since the last picture, during play */
-function watchPace(ms, wave) {
+function watchPace(ms: number, wave: number) {
   if (wave !== pace.wave) Object.assign(pace, { times: [], before: 0, wave, waiting: false });
   if (pace.waiting || pace.refusals >= PACE_REFUSALS || pace.times.push(ms) < PACE_TRIAL) return;
   const usual = pace.times.sort((a, b) => a - b)[PACE_TRIAL / 2];

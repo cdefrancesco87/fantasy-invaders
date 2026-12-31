@@ -11,7 +11,7 @@ const Hoard = (() => {
   const AMETHYST = ['#3a1c60', '#7a44b8', '#d0a8f8'];
 
   /** Cut stone: lit facet, dark facet, outline */
-  function gem(p, x, y, s, ramp) {
+  function gem(p: Pen, x: number, y: number | string[], s: number | string[], ramp: number | string[]) {
     PG(
       p,
       [
@@ -45,13 +45,13 @@ const Hoard = (() => {
   }
 
   /** A coin lying down, with its rim and a lit edge */
-  function coin(p, x, y, G, lit) {
+  function coin(p: Pen, x: number, y: number, G: Ramp, lit: boolean) {
     p.ball(x, y + 0.6, 3.4, 1.9, [G[0]]);
     p.ball(x, y, 3.2, 1.6, [lit ? G[3] : G[2]], false);
     p.line(x - 1, y, x + 1, y, G[1]);
   }
 
-  function pile(p, x, y, n, G) {
+  function pile(p: Pen, x: number, y: number, n: number, G: Ramp) {
     for (let i = 0; i < n; i++) {
       RC(p, x - 4, y - i * 3 - 3, 9, 3, [G[1], G[2], G[3]]);
       p.line(x - 3, y - i * 3 - 1, x + 3, y - i * 3 - 1, G[0]);
@@ -59,7 +59,7 @@ const Hoard = (() => {
     p.ball(x + 0.5, y - n * 3, 4.4, 1.5, [G[3]]);
   }
 
-  function goblet(p, x, y, G, stone) {
+  function goblet(p: Pen, x: number, y: number, G: Ramp, stone: Ramp) {
     PG(
       p,
       [
@@ -80,7 +80,7 @@ const Hoard = (() => {
     gem(p, x, y - 12, 2.6, stone);
   }
 
-  function crown(p, x, y, G, red, stones) {
+  function crown(p: Pen, x: number, y: number, G: Ramp, red: Ramp, stones: string[][]) {
     p.ball(x, y - 9, 10, 6, red);
     PG(
       p,
@@ -109,8 +109,8 @@ const Hoard = (() => {
   }
 
   /** Sword planted in the gold, leaning by lean */
-  function sword(p, x, y, lean, G, stone) {
-    const at = (up, side = 0) => [x + (lean * up) / 40 + side, y - up];
+  function sword(p: Pen, x: number, y: number, lean: number, G: Ramp, stone: Ramp) {
+    const at = (up: number, side = 0) => [x + (lean * up) / 40 + side, y - up];
     // point down: the hilt is what sticks out
     PG(p, [at(0, -3), at(26, -3), at(26, 3), at(0, 3)], [T_IRON[3]]);
     PG(p, [at(0, 0), at(26, 0), at(26, 3), at(0, 3)], [T_IRON[2]]);
@@ -122,7 +122,7 @@ const Hoard = (() => {
     p.dot(...at(41), stone[2], 2);
   }
 
-  function roundShield(p, x, y, G, red) {
+  function roundShield(p: Pen, x: number, y: number, G: Ramp, red: Ramp) {
     p.ball(x, y, 13, 14, T_IRON);
     p.ball(x, y, 10.5, 11.5, red);
     PG(
@@ -154,7 +154,7 @@ const Hoard = (() => {
   }
 
   /** Open chest, bound in iron, brimming with coins */
-  function chest(p, r, x, y, G, amb) {
+  function chest(p: Pen, r: () => number, x: number, y: number, G: Ramp, amb: string) {
     const wood = dim(['#2a150c', '#56301a', '#7e4a26', '#a86c3a'], 0.08, amb);
     PG(
       p,
@@ -194,7 +194,7 @@ const Hoard = (() => {
   }
 
   /** Tall two-handled vase with a painted band */
-  function vase(p, x, y, G, stone) {
+  function vase(p: Pen, x: number, y: number, G: Ramp, stone: Ramp) {
     for (const e of [-1, 1]) {
       p.line(x + e * 4, y - 27, x + e * 10, y - 24, G[1], 2);
       p.line(x + e * 10, y - 24, x + e * 9, y - 16, G[1], 2);
@@ -235,8 +235,8 @@ const Hoard = (() => {
   }
 
   /** Golden dragon on a pedestal, with ruby eyes; s: size */
-  function goldDragon(p, x, y, G, stone, s = 1) {
-    const at = (list, e = 1) =>
+  function goldDragon(p: Pen, x: number, y: number, G: Ramp, stone: Ramp, s = 1) {
+    const at = (list: number[][], e = 1) =>
       PG(
         p,
         list.map(([a, b]) => [x + a * e * s, y - b * s]),
@@ -279,7 +279,7 @@ const Hoard = (() => {
   }
 
   /** Bars of gold, stacked */
-  function ingots(p, x, y, G) {
+  function ingots(p: Pen, x: number, y: number, G: Ramp) {
     for (const [a, b] of [
       [-15, 0],
       [0, 0],
@@ -304,7 +304,7 @@ const Hoard = (() => {
   }
 
   /** n loose coins heaped over a width of 2w, up to h high */
-  function coins(p, r, x, y, w, h, G, n) {
+  function coins(p: Pen, r: () => number, x: number, y: number, w: number, h: number, G: Ramp, n: number) {
     for (let i = 0; i < n; i++) {
       const a = r() * 2 - 1,
         k = r() * (1 - a * a);

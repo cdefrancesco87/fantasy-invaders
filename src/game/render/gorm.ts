@@ -10,8 +10,8 @@ function gormPose(cracks = true) {
   if (pose === 'core') return `${clock > 0.25 ? 'core' : 'strain'}${worn}`;
   if (pose === 'stomp') return `${clock < 0.25 ? 'stepL' : 'strain'}${worn}`;
   if (['lift', 'heave', 'planted'].includes(pose)) return `strain${worn}`;
-  if (pose === 'walk' && clock < TREAD_TIME && boss.to !== boss.from)
-    return `${boss.to < boss.from ? 'stepL' : 'stepR'}${worn}`;
+  if (pose === 'walk' && clock < TREAD_TIME && boss.to !== boss.treadFrom)
+    return `${boss.to < boss.treadFrom ? 'stepL' : 'stepR'}${worn}`;
   return `${Math.floor(Date.now() / 600) % 2 ? 'breath' : 'stand'}${worn}`;
 }
 
@@ -106,16 +106,16 @@ const GRAVEL_FALL = 0.7; // share of each pebble's turn spent falling, then it b
 const GRAVEL_PILE = 64;
 const GRAVEL_RAIN = 44;
 
-function drawPebble(x, y, size) {
+function drawPebble(x: number, y: number, size: number) {
   box('#0a070d', x - 1, y - size - 1, size + 2, size + 2);
   box(GRAVEL_TONES[0], x, y - size, size, size);
   box(GRAVEL_TONES[1], x, y - size, size - 1, 1);
 }
 
-const scatter = (i) => ((i * 7919) % 97) / 97;
+const scatter = (i: number) => ((i * 7919) % 97) / 97;
 
 /** The gravel on the ground: how many pebbles, and where they may lie */
-function drawPile(count, here) {
+function drawPile(count: number, here) {
   for (let i = 0; i < count; i++) {
     const x = Math.round((i * 5.03 + scatter(i) * 4) % W);
     if (here(x)) drawPebble(x, HERO_Y + 32 - (i % 3) * 5, 2 + (i % 4));
@@ -123,10 +123,10 @@ function drawPile(count, here) {
 }
 
 /** Before the rockslide: gravel falls, bounces and piles up wherever rocks will come; the gap stays clean */
-function drawGravel(left, right, t) {
+function drawGravel(left: number, right: number, t: number) {
   const ground = HERO_Y + 26;
-  const clean = (x) => x > left - 5 && x < right + 1;
-  drawPile(GRAVEL_PILE * Math.min(1, (t / ROCKFALL_WARN) * 1.2), (x) => !clean(x));
+  const clean = (x: number) => x > left - 5 && x < right + 1;
+  drawPile(GRAVEL_PILE * Math.min(1, (t / ROCKFALL_WARN) * 1.2), (x: number) => !clean(x));
   for (let i = 0; i < GRAVEL_RAIN; i++) {
     const x = (i * 47 + 9) % W;
     // nothing hangs in mid-air at the start: each pebble comes in on its own first turn
@@ -158,7 +158,7 @@ function drawGormGround() {
     // once the rocks are on their way, the gravel under each stays until it lands
     const rocks = fireballs.filter((b) => b.look === 'crag');
     if (rocks.length)
-      drawPile(GRAVEL_PILE, (x) => rocks.some((b) => Math.abs(b.x + 3 - x) <= ROCKFALL_EVERY / 2));
+      drawPile(GRAVEL_PILE, (x: number) => rocks.some((b) => Math.abs(b.x + 3 - x) <= ROCKFALL_EVERY / 2));
     return;
   }
   const { gap } = boss.slide;
@@ -220,22 +220,22 @@ const RUBBLE = [
   ],
 ];
 
-function gormFinale(b, t, at) {
-  const { x } = b.from;
+function gormFinale(b, t: number, at) {
+  const { x } = b.fallFrom;
   const sunk = gormDrop(b);
-  const feet = b.from.y + sunk;
+  const feet = b.fallFrom.y + sunk;
   drawHeartstone(
     span(t, at.crack, at.cracked),
     span(t, at.cracked, at.out),
     t < at.cracked ? Math.sin(span(t, at.beat, at.beat + 0.5) * Math.PI) : 0,
   );
 
-  if (b.from.y > GORM_LEDGE + 1 && feet < GROUND) drawSprite(GORM_ART.slab, x - 37, feet - 3);
+  if (b.fallFrom.y > GORM_LEDGE + 1 && feet < GROUND) drawSprite(GORM_ART.slab, x - 37, feet - 3);
   // the arms he had left fall first
   for (const arm of Object.values(b.arms)) {
     if (arm.hp <= 0) continue;
     const k = span(t, at.arms, at.arms + 0.3) ** 2;
-    const shoulder = b.from.y - b.h + 16;
+    const shoulder = b.fallFrom.y - b.h + 16;
     const loose = t >= at.arms;
     const fist = { x: x + arm.side * 47, y: feet - 17 + (loose ? 4 * k : 0) };
     for (const share of [0.3, 0.62]) {
@@ -260,8 +260,8 @@ function gormFinale(b, t, at) {
 }
 
 /** The boulders slide down one after another; the core stays in the middle */
-function drawRubble(x, feet, t, at) {
-  const fall = (i) => span(t, at.crumble + i * 0.09, at.crumble + i * 0.09 + 0.28) ** 2;
+function drawRubble(x: number, feet: number, t: number, at) {
+  const fall = (i: number) => span(t, at.crumble + i * 0.09, at.crumble + i * 0.09 + 0.28) ** 2;
   RUBBLE.forEach(([[fx, fup], [dx, up]], i) => {
     const k = fall(i);
     drawSprite(
@@ -281,7 +281,7 @@ function drawRubble(x, feet, t, at) {
 
 // ----- The sheet -----
 
-const gormView = {
+const gormView: BossView = {
   glow: 'rgba(110,220,255,.28)',
   figure: (pose, cx, cy, hurt) => drawGorm(pose, cx, cy + 31 + (hurt ? 1 : 0)),
   sounds: ['golemRoar'],

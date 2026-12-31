@@ -27,7 +27,7 @@ const LEATHERS = ['#140d10', '#271a1c', '#3c2a28', '#574038'];
 const SKINS = ['#1c2a12', '#355224', '#527a30', '#78a544'];
 
 /** Hooded head: the face is in shadow, half covered by a cloth; only the eyes show */
-function hood(p, y, covered = false) {
+function hood(p: Pen, y: number, covered = false) {
   // goblin ears poking through the hood
   if (!covered)
     p.mirror(28, () => {
@@ -45,7 +45,7 @@ function hood(p, y, covered = false) {
 }
 
 /** Knife in hand, the blade turned by the angle (0 = down) */
-function knife(p, x, y, angle, long = 13) {
+function knife(p: Pen, x: number, y: number, angle: number, long = 13) {
   const [dx, dy] = [Math.sin(angle), Math.cos(angle)];
   p.line(x, y, x - dx * 4, y - dy * 4, '#8a5a2e', 2);
   p.line(x + dx * 2 - dy * 3, y + dy * 2 + dx * 3, x + dx * 2 + dy * 3, y + dy * 2 - dx * 3, GOB.y, 2);
@@ -54,15 +54,15 @@ function knife(p, x, y, angle, long = 13) {
 }
 
 /** Arm from shoulder to elbow to hand; side -1 left, 1 right, sizes from the centre */
-function sleeve(p, side, [ex, ey], [hx, hy]) {
-  const x = (dx) => 28 + side * dx;
+function sleeve(p: Pen, side: number, [ex, ey], [hx, hy]) {
+  const x = (dx: number) => 28 + side * dx;
   p.limb(x(6), 25, 2.8, x(ex), ey, 2.4, NIGHT);
   p.limb(x(ex), ey, 2.4, x(hx), hy, 1.9, LEATHERS);
   p.ball(x(hx), hy, 2.3, 2.3, SKINS);
 }
 
 /** A thief's thin body: jerkin, straps with spare blades, red sash, bent legs */
-function body(p) {
+function body(p: Pen) {
   p.mirror(28, () => {
     p.limb(25.5, 37, 2.8, 23.5, 43, 2.2, NIGHT);
     p.limb(23.5, 43, 2.2, 25, 50, 1.8, LEATHERS);
@@ -82,7 +82,7 @@ function body(p) {
 }
 
 /** The closed cloak, with only the eyes peeping out; step: one foot forward */
-function closedCloak(p, step) {
+function closedCloak(p: Pen, step: boolean) {
   if (step) p.poly('29 50L38 50L39 55L28 55', LEATHERS, 0.1);
   p.poly('28 14L37 20L40 34L45 52L40 50L36 54L31 50L28 54L24 50L19 54L16 50L11 52L16 34L19 20', NIGHT, 0.05);
   p.line(28, 24, step ? 31 : 27, 50, NIGHT[0]);
@@ -92,9 +92,9 @@ function closedCloak(p, step) {
 }
 
 /** In profile facing right: standing sideways, he steps with one foot and drags the other behind. step 0-7 */
-function glider(p, step, dash = false) {
+function glider(p: Pen, step: number, dash = false) {
   const phase = (step / 8) * Math.PI * 2;
-  const wave = (shift) => Math.sin(phase - shift);
+  const wave = (shift: number) => Math.sin(phase - shift);
   // the front foot lifts slightly as it advances; the back one never leaves the ground
   const lift = Math.max(0, Math.cos(phase)) * 2;
   const near = [
@@ -154,7 +154,7 @@ function glider(p, step, dash = false) {
 }
 
 /** Furious: red eyes, grin, clenched fists and the swollen vein above the hood */
-function furious(p, beat) {
+function furious(p: Pen, beat: number) {
   p.mirror(28, () =>
     p.poly(`23 20L${12 - beat * 3} ${24 - beat * 2}L${9 - beat * 2} 48L18 43L21 51L25 44`, NIGHT, -0.05),
   );
@@ -172,7 +172,7 @@ function furious(p, beat) {
 }
 
 /** poses: closed, step, laugh0-1, angry0-1, opening, open, ready, slide[LR]0-7, dash[LR], hold[LRB], throw[LRB] */
-function drawGrizzakSprite(p, pose) {
+function drawGrizzakSprite(p: Pen, pose: string) {
   if (pose === 'closed' || pose === 'step') return closedCloak(p, pose === 'step');
   if (pose.startsWith('laugh')) {
     // the shoulders jerk and the grin appears in the dark of the hood
@@ -211,7 +211,7 @@ function drawGrizzakSprite(p, pose) {
   const holding = pose.startsWith('hold');
   const throwing = pose.startsWith('throw');
   const hand = holding ? pose[4] : throwing ? pose[5] : '';
-  const active = (side) => hand === 'B' || hand === (side < 0 ? 'L' : 'R');
+  const active = (side: number) => hand === 'B' || hand === (side < 0 ? 'L' : 'R');
   for (const side of [-1, 1]) {
     if (active(side) && holding) {
       // the knife raised, ready
@@ -232,7 +232,7 @@ for (const side of 'LR')
 for (const hand of 'LRB') GRIZZAK_POSES.push(`hold${hand}`, `throw${hand}`);
 /** Each pose is drawn the first time it is needed (or earlier, with warm) */
 const GRIZZAK = {};
-const grizzakLazy = (name, make) =>
+const grizzakLazy = (name: string, make) =>
   Object.defineProperty(GRIZZAK, name, { get: lazy(make), enumerable: true });
 for (const pose of GRIZZAK_POSES) grizzakLazy(pose, () => sculpt(56, 56, (p) => drawGrizzakSprite(p, pose)));
 
@@ -248,7 +248,7 @@ grizzakLazy('shade', () =>
 // ----- His finale: without the cloak he bends, loses his balance and falls -----
 
 /** reach: 0 teetering with arms in the air, 1 bent down with one hand stretched out */
-function bending(p, reach) {
+function bending(p: Pen, reach: number) {
   p.mirror(28, () => p.poly('23 26L15 34L12 50L19 47L22 52L26 45', NIGHT, -0.05));
   p.mirror(28, () => {
     p.limb(25, 41, 2.9, 19, 44, 2.4, NIGHT);
@@ -275,7 +275,7 @@ function bending(p, reach) {
 }
 
 /** Falling, seen from the front: arms and legs spread */
-function tumbling(p) {
+function tumbling(p: Pen) {
   p.mirror(28, () => {
     p.limb(25, 36, 2.9, 17, 42, 2.4, NIGHT);
     p.limb(17, 42, 2.4, 13, 49, 1.9, LEATHERS);
@@ -291,7 +291,7 @@ function tumbling(p) {
 }
 
 /** On the ground, on one side: the hood on the left, the boots on the right */
-function fallenThief(p) {
+function fallenThief(p: Pen) {
   p.limb(24, 46, 4.6, 36, 47, 3.6, LEATHERS);
   p.limb(36, 47, 2.8, 44, 43, 2.3, NIGHT);
   p.limb(44, 43, 2.3, 49, 49, 1.9, LEATHERS);
@@ -303,7 +303,7 @@ function fallenThief(p) {
 }
 
 /** The empty cloak, puffed with air; tilt bends it to one side */
-function emptyCloak(p, tilt) {
+function emptyCloak(p: Pen, tilt: number) {
   p.poly(
     `28 12L38 ${15 + tilt}L52 ${28 + tilt * 2}L50 ${38 + tilt}L41 33L35 ${40 + tilt}L28 35L21 ${40 - tilt}L15 33L6 ${38 - tilt}L4 ${28 - tilt * 2}L18 ${15 - tilt}`,
     NIGHT,
@@ -315,7 +315,7 @@ function emptyCloak(p, tilt) {
 }
 
 /** Laid over him: the figure can be made out, a dagger sticks out */
-function restingCloak(p) {
+function restingCloak(p: Pen) {
   p.poly('1 52L6 44L12 36L22 37L30 41L40 40L48 43L55 52L46 51L38 53L28 51L18 53L10 51', NIGHT, 0.05);
   p.line(14, 40, 11, 50, NIGHT[0]);
   p.line(28, 43, 26, 50, NIGHT[0]);

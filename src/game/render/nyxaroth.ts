@@ -15,13 +15,13 @@ const BEAT = [
 const GLOW_STEPS = 14; // the plates that light up from the belly to the throat
 
 const beatNow = () => BEAT[Math.floor(Date.now() / WING_BEAT) % BEAT.length];
-const swingStep = (seconds, period) => Math.floor((seconds / period) * SWING) % SWING;
-const drawPiece = ({ image, x, y }, ax, ay) => drawSprite(image, ax + x, ay + y);
+const swingStep = (seconds: number, period: number) => Math.floor((seconds / period) * SWING) % SWING;
+const drawPiece = ({ image, x, y }, ax: number, ay: number) => drawSprite(image, ax + x, ay + y);
 
 // ----- The figure -----
 
 /** The dive, k from 0 to 1: wings gathered on the way down, wide open over the prey, then hard beats to climb back */
-function diveBeat(k) {
+function diveBeat(k: number) {
   if (k < 0.36) return { wings: 'stoop', open: 6 };
   if (k < 0.58) return { wings: 'high', open: 13 };
   return { wings: k < 0.72 ? 'down' : k < 0.86 ? 'lift' : 'up', open: 6 };
@@ -36,7 +36,7 @@ function nyxLook() {
   const still = boss.flying ? beat : { wings: 'folded', k: 0, bob: 0 };
   const flap = Math.floor(clock * 5) % 2 ? 'high' : 'up';
   const lower = boss.flying ? 0 : LOW_HEAD;
-  const settle = (k) => Math.round((lower * Math.min(1, k)) / 6.5) * 6.5;
+  const settle = (k: number) => Math.round((lower * Math.min(1, k)) / 6.5) * 6.5;
   const roar = 12 + (Math.floor(clock * 20) % 2);
   const looks = {
     land: { ...beat, open: 4 },
@@ -108,13 +108,13 @@ function diveLean() {
 }
 
 /** A piece leaning to one side: every row of pixels slides by a whole step, so that the drawing stays crisp */
-function leaning(piece, lean) {
+function leaning(piece, lean: number) {
   if (!lean) return piece;
   if (!leaned.has(piece)) leaned.set(piece, new Map());
   const kept = leaned.get(piece);
   if (!kept.has(lean)) {
     const { width, height } = piece.image;
-    const slide = (row) => Math.round((piece.y + row - LEAN_AXIS) * lean);
+    const slide = (row: number) => Math.round((piece.y + row - LEAN_AXIS) * lean);
     const [first, last] = [slide(0), slide(height - 1)];
     const left = Math.min(first, last);
     const canvas = document.createElement('canvas');
@@ -159,7 +159,7 @@ function nyxPieces() {
 const broken = {}; // the shards of each piece of armour, by name
 
 /** The shards of a piece: what the drawing loses without it */
-function shardsOf(name) {
+function shardsOf(name: string) {
   if (!broken[name]) {
     const { dx, dy } = ARMOUR[name];
     const seed = { helm: 11, left: 23, right: 37, chest: 53 }[name];
@@ -187,7 +187,7 @@ const SHARD_PULL = 330;
 const COLUMN_FLOOR = 205;
 
 /** Where a shard of armour is: it bounces once on the column, then goes on falling */
-function shardSpot(shard, v, left, top) {
+function shardSpot(shard, v: number, left: number, top: number) {
   const [x0, y0] = [left + shard.x, top + shard.y];
   const lands =
     (-shard.vy + Math.sqrt(shard.vy ** 2 + 2 * SHARD_PULL * Math.max(0, COLUMN_FLOOR - y0))) / SHARD_PULL;
@@ -203,11 +203,11 @@ function shardSpot(shard, v, left, top) {
 
 const crackSheets = {}; // the cracks of each piece so far, by name: { image, worn }
 
-function cracksOf(name, worn) {
+function cracksOf(name: string, worn: number) {
   if (crackSheets[name]?.worn === worn) return crackSheets[name].image;
   const { cracks, reach } = shardsOf(name);
   const image = crackSheets[name]?.image ?? document.createElement('canvas');
-  const size = (key) => Math.max(...cracks.map((dot) => dot[key])) + 1;
+  const size = (key: string) => Math.max(...cracks.map((dot) => dot[key])) + 1;
   Object.assign(image, { width: size('x'), height: size('y') }); // it empties it too
   const pen = image.getContext('2d');
   pen.fillStyle = '#12101a';
@@ -217,7 +217,7 @@ function cracksOf(name, worn) {
 }
 
 /** The cracks of a piece still on, spreading little by little from where the blows land */
-function drawCracks(name) {
+function drawCracks(name: string) {
   const worn = crackedBy(name);
   if (!wearing(name) || !worn) return;
   const { look, dip } = nyxLook();
@@ -231,7 +231,7 @@ function drawFallen() {
   for (const { name, at } of Object.values(boss.armour)) {
     if (at === null || at > 2.6) continue;
     const pieces = shardsOf(name);
-    const spot = (shard, v) => shardSpot(shard, v, W / 2 + pieces.x, PERCH_Y + pieces.y);
+    const spot = (shard, v: number) => shardSpot(shard, v, W / 2 + pieces.x, PERCH_Y + pieces.y);
     drawShards(pieces, at, spot, ['#cc942a', '#6c7696', '#414862']);
   }
 }
@@ -285,7 +285,7 @@ function drawColumn() {
         drawPiece(NYX_ART.tail(swingStep(Date.now() / 1000, quick), true), W / 2, PERCH_Y); // behind the column
       return drawSprite(NYX_ART.column(), left, COLUMN_TOP);
     }
-    const spot = (block, v) => [
+    const spot = (block, v: number) => [
       left + block.x + block.vx * v,
       COLUMN_TOP + block.y + block.vy * v + (SHARD_PULL * v * v) / 2,
     ];
@@ -299,7 +299,7 @@ const HOT = ['#a02c08', '#e8641a', '#ffb12a', '#fff0a0']; // fire and eyes
 const lights = new WeakMap();
 
 /** Only what gives light in a drawing: eyes, throat, jaws */
-function lightOf(image) {
+function lightOf(image: Sprite) {
   if (!lights.has(image)) {
     const { width, height } = image;
     const data = image.getContext('2d').getImageData(0, 0, width, height);
@@ -378,7 +378,7 @@ function stoneHalo() {
 }
 
 /** The barricades never get lost in the dark: a pale halo on those standing, the rubble of the fallen stones */
-function drawNightWalls(dark) {
+function drawNightWalls(dark: number) {
   for (const { x, y, stones } of walls)
     stones.forEach((stone, i) => {
       const left = x + i * STONE_W;
@@ -416,7 +416,7 @@ function drawOmen() {
 }
 
 /** Warning: the ground swells and boils, and a column of light up to the sky shows where the jet will burst, faster and faster */
-function drawGeyserWarning(x, t, floor) {
+function drawGeyserWarning(x: number, t, floor: number) {
   const k = t / GEYSER_WARN;
   const half = GEYSER_W / 2;
   const lit = !alarmRed(t, GEYSER_WARN);
@@ -682,7 +682,7 @@ function drawYoung(one) {
 const FAR_SIZES = [1, 0.92, 0.84, 0.76, 0.68]; // he moves away in steps, each one painted anew
 
 /** Which pieces he is made of, t seconds from the last hit: also used to paint them in advance */
-function dyingLook(t, at) {
+function dyingLook(t: number, at) {
   const size = FAR_SIZES[Math.min(4, Math.floor(span(t, 0, at.away) * 5))];
   const look = { ...BEAT[Math.floor(t / 0.11) % 6], look: 0, dip: 0, lit: 0, open: 0, shut: false };
   if (t < 0.5) Object.assign(look, { open: 7, look: -1 });
@@ -720,7 +720,7 @@ function dyingLook(t, at) {
   return { ...look, size };
 }
 
-function dyingPieces(t, at) {
+function dyingPieces(t: number, at) {
   const { size, wings, look, dip, lit, open, k, shut } = dyingLook(t, at);
   return {
     size,
@@ -732,10 +732,10 @@ function dyingPieces(t, at) {
   };
 }
 
-function nyxarothFinale(b, t, at) {
+function nyxarothFinale(b, t: number, at) {
   const away = span(t, 0, at.away);
   const ease = away * away * (3 - 2 * away);
-  const start = { x: b.from.x, y: b.from.y - b.h - NYX_BODY };
+  const start = { x: b.fallFrom.x, y: b.fallFrom.y - b.h - NYX_BODY };
   let x = start.x + (W / 2 - start.x) * ease + 4 * Math.sin(t * 2.6) * (t < at.slump ? 1 : 0);
   let y = start.y + (48 - start.y) * ease + 4 * Math.sin(t * 2.6);
   if (t < 0.5 || (t >= at.sputter && t < at.slump)) x += 2 * Math.sin(t * 58);
@@ -758,7 +758,7 @@ function nyxarothFinale(b, t, at) {
 }
 
 /** The fire dies: puffs of smoke */
-function drawSmoke({ x, y }, t) {
+function drawSmoke({ x, y }, t: number) {
   for (let i = 0; i < 4; i++) {
     const v = t - i * 0.16;
     if (v < 0 || v > 0.9) continue;
@@ -772,7 +772,7 @@ function drawSmoke({ x, y }, t) {
 }
 
 /** The lava rises in a crown where he fell, thick and slow; k from 0 to 1 */
-function drawCrown(x, k) {
+function drawCrown(x: number, k: number) {
   if (k <= 0 || k >= 1) return;
   for (const [size, color] of [
     [1.05, '#8a2414'],
@@ -819,7 +819,7 @@ const DAWN_TONES = [
 
 const dawn = { canvas: null, step: 0 };
 
-function paintDawn(step) {
+function paintDawn(step: number) {
   const { WIDE } = SceneKit;
   dawn.canvas ??= document.createElement('canvas');
   Object.assign(dawn.canvas, { width: WIDE, height: DAWN_FLOOR });
@@ -871,7 +871,7 @@ function nyxJobs() {
   return jobs;
 }
 
-const nyxarothView = {
+const nyxarothView: BossView = {
   glow: 'rgba(255,60,20,.4)',
   comboY: 43, // under the bar of the armour
   sounds: ['dragonRoar', 'blaze', 'puff'],

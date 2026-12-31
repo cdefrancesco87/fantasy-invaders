@@ -22,7 +22,7 @@ function startFinale() {
     hp: 0,
     guards: [],
     ...bossCard().finale.clear(),
-    from: { x: bossCenter(), y: boss.y + boss.h }, // its axis and the height of the feet
+    fallFrom: { x: bossCenter(), y: boss.y + boss.h }, // its axis and the height of the feet
   });
   act('dying');
   imps = [];
@@ -34,7 +34,7 @@ function startFinale() {
   playSound(400, 0.6, 'sawtooth', 40);
 }
 
-function moveFinale(dt) {
+function moveFinale(dt: number) {
   const was = boss.clock;
   const { times, cues } = bossCard().finale;
   boss.clock += dt;

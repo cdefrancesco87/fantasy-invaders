@@ -13,7 +13,7 @@
   const BONEZ = ['#3c3328', '#6e6250', '#a09276', '#cdc0a0', '#f0e6cc'];
 
   /** Four legs per side, high-kneed: f alternates the pairs */
-  function legs(p, f, ramp, thick = 1.3, top = 13) {
+  function legs(p: Pen, f, ramp: Ramp, thick = 1.3, top = 13) {
     p.mirror(15, (side) => {
       for (let i = 0; i < 4; i++) {
         const lift = (i + (f ^ (side > 0))) % 2 ? 1.5 : 0;
@@ -25,21 +25,21 @@
       }
     });
   }
-  const eyes = (p, y, col) =>
+  const eyes = (p: Pen, y: number, col: string) =>
     p.mirror(15, () => {
       p.dot(13, y, col, 2);
       p.dot(12.5, y - 0.5, TOOTH);
       p.dot(10.5, y - 1, col);
       p.dot(14.5, y - 2.5, col);
     });
-  const fangs = (p, y, tip = TOOTH) =>
+  const fangs = (p: Pen, y: number, tip = TOOTH) =>
     p.mirror(15, () => {
       p.limb(13, y, 1.4, 11.5, y + 3, 1, BLACK);
       p.line(11.5, y + 3, 12.5, y + 5, tip);
     });
 
   // front row: armoured spider, plated carapace and horn
-  const armored = two((p, f) => {
+  const armored = two((p: Pen, f) => {
     legs(p, f, SHELL, 1.8, 14);
     p.ball(15, 11, 9, 8.5, SHELL);
     p.line(15, 3, 15, 15, SHELL[0]);
@@ -57,7 +57,7 @@
     fangs(p, 22);
   });
   // today's widow, refined: glossy abdomen with the hourglass
-  const widow = two((p, f) => {
+  const widow = two((p: Pen, f) => {
     legs(p, f, BLACK);
     p.ball(15, 9, 7.5, 8, BLACK);
     p.dot(11, 5, BLACK[4], 2);
@@ -68,7 +68,7 @@
     fangs(p, 22);
   });
   // venom spitter: green, pointed abdomen swollen with bubbles, dripping fangs
-  const spitter = two((p, f) => {
+  const spitter = two((p: Pen, f) => {
     legs(p, f, VENOM, 1.1, 14);
     p.poly('15 0L20 5L22 11L18 15L12 15L8 11L10 5', VENOM, 0);
     for (const [x, y, r] of [
@@ -85,7 +85,7 @@
     p.dot(17.5, f ? 27 : 26, '#b8ff3a');
   });
   // the wrapped one: a victim in the silk that still walks, a little spider on its shoulder
-  const wrapped = two((p, f) => {
+  const wrapped = two((p: Pen, f) => {
     const s = f ? 1 : -1;
     p.limb(12, 20, 2.2, 11 + s, 26, 1.6, SILK);
     p.limb(18, 20, 2.2, 19 - s, 26, 1.6, SILK);
@@ -112,7 +112,7 @@
     p.dot(20.5, 10, '#ff3b3b');
   });
   // cave bat: big ears, brown-grey wings
-  const cavebat = two((p, f) => {
+  const cavebat = two((p: Pen, f) => {
     const t = f ? -7 : 4;
     p.mirror(15, () => {
       p.poly(

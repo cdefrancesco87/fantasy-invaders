@@ -2,10 +2,10 @@
 // b is the boss, or what is left of it during the summary
 
 /** How much has passed between from and to, from 0 to 1 */
-const span = (t, from, to) => clamp((t - from) / (to - from), 0, 1);
+const span = (t: number, from: number, to: number) => clamp((t - from) / (to - from), 0, 1);
 
 /** after: seconds of summary already passed; the darkness thins out */
-function drawFinale(b, after = 0) {
+function drawFinale(b: Boss, after = 0) {
   const { times = {} } = BOSSES[b.tier].finale ?? {};
   const { dawn = 1e9, day = 1e9 } = times; // it lifts with the dawn, if there is one
   const veil =
@@ -15,7 +15,7 @@ function drawFinale(b, after = 0) {
 }
 
 /** Puffs of dust spreading on the ground; k from 0 to 1 */
-function drawDust(x, y, k, wide = 26, color = '#a89a88') {
+function drawDust(x: number, y: number, k: number, wide = 26, color = '#a89a88') {
   if (k <= 0 || k >= 1) return;
   for (let i = 0; i < 16; i++) {
     const side = i % 2 ? 1 : -1;
@@ -53,7 +53,7 @@ function cellsOf(sprite) {
 }
 
 /** The drawing flakes away from the bottom into rising sparks; colors: from the brightest to the dullest */
-function drawDissolve(sprite, left, top, k, colors) {
+function drawDissolve(sprite, left: number, top: number, k: number, colors: Ramp) {
   const [ox, oy] = [Math.round(left), Math.round(top)];
   for (const { x, y, when } of cellsOf(sprite)) {
     const gone = k - when;

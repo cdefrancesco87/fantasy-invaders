@@ -11,7 +11,7 @@ const LICHEN = ['#1e3422', '#3d6236', '#6e9452'];
 const RUNE_GLOW = ['#1a6f94', '#4fd0f5', '#dcfaff'];
 
 /** A rune: lit strokes, dark when it is only stone */
-function runeMark(p, x, y, lit = true, size = 1) {
+function runeMark(p: Pen, x: number, y: number, lit = true, size = 1) {
   const color = lit ? RUNE_GLOW[1] : SLATE[0];
   p.line(x, y - 4 * size, x, y + 4 * size, color);
   p.line(x, y - 4 * size, x + 3 * size, y - 1 * size, color);
@@ -19,7 +19,7 @@ function runeMark(p, x, y, lit = true, size = 1) {
   if (lit) p.dot(x, y, RUNE_GLOW[2]);
 }
 
-function golemLeg(p, side, lift = 0) {
+function golemLeg(p: Pen, side: number, lift = 0) {
   const x = 40 + side * 13;
   const y = -lift;
   p.poly(`${x - 8} ${54 + y}L${x + 8} ${54 + y}L${x + 9} ${67 + y}L${x - 9} ${67 + y}`, BASALT);
@@ -31,7 +31,7 @@ function golemLeg(p, side, lift = 0) {
 }
 
 /** Low, broad head sunk between the shoulders: rock brow, big lit eyes, square jaw */
-function golemHead(p, y, { eyes = 1, jaw = 0 } = {}) {
+function golemHead(p: Pen, y: number, { eyes = 1, jaw = 0 } = {}) {
   p.poly(
     `28 ${y + 14}L52 ${y + 14}L50 ${y + 23 + jaw}L46 ${y + 26 + jaw}L34 ${y + 26 + jaw}L30 ${y + 23 + jaw}`,
     BASALT,
@@ -67,7 +67,7 @@ function golemHead(p, y, { eyes = 1, jaw = 0 } = {}) {
 }
 
 /** The core: open, the chest slabs move apart and the crystal shows */
-function golemChest(p, y, open, lit) {
+function golemChest(p: Pen, y: number, open: boolean, lit: boolean) {
   p.poly(
     `17 ${y + 4}L25 ${y - 2}L55 ${y - 2}L63 ${y + 4}L60 ${y + 24}L51 ${y + 33}L29 ${y + 33}L20 ${y + 24}`,
     SLATE,
@@ -102,7 +102,7 @@ const CRACK_LIT = RUNE_GLOW;
 const CRACK_DEAD = [SLATE[0], SLATE[0], SLATE[0]];
 
 function golem(
-  p,
+  p: Pen,
   { drop = 0, eyes = 1, jaw = 0, open = false, lit = true, lift = [0, 0], cracked = false } = {},
 ) {
   const y = 29 + drop;
@@ -149,7 +149,7 @@ const GORM_POSES = {
 };
 
 /** An irregular boulder, centred on (x, y) */
-function golemRock(p, x, y, w, h, ramp = SLATE) {
+function golemRock(p: Pen, x: number, y: number, w: number, h: number, ramp = SLATE) {
   const [a, b] = [w / 2, h / 2];
   p.poly(
     `${x - a} ${y - b * 0.3}L${x - a * 0.5} ${y - b}L${x + a * 0.6} ${y - b * 0.9}L${x + a} ${y - b * 0.1}L${x + a * 0.7} ${y + b * 0.8}L${x - a * 0.2} ${y + b}L${x - a * 0.9} ${y + b * 0.6}`,
@@ -158,7 +158,7 @@ function golemRock(p, x, y, w, h, ramp = SLATE) {
 }
 
 /** The fist: a block with four knuckles and the rune on the back. worn: cracked */
-function golemFist(p, worn, lit = true) {
+function golemFist(p: Pen, worn: boolean, lit = true) {
   p.poly('5 9L10 3L31 3L36 9L36 23L31 28L9 28L5 23', SLATE);
   p.poly('8 5L16 1L28 1L33 5L24 8L14 7', LICHEN);
   for (const x of [5, 13, 21, 29])
@@ -172,7 +172,8 @@ function golemFist(p, worn, lit = true) {
 }
 
 const GORM_ART = {};
-const gormLazy = (name, make) => Object.defineProperty(GORM_ART, name, { get: lazy(make), enumerable: true });
+const gormLazy = (name: string, make) =>
+  Object.defineProperty(GORM_ART, name, { get: lazy(make), enumerable: true });
 for (const [name, pose] of Object.entries(GORM_POSES)) {
   gormLazy(name, () => sculpt(GOR_W, GOR_H, (p) => golem(p, pose)));
   gormLazy(`${name}Worn`, () => sculpt(GOR_W, GOR_H, (p) => golem(p, { ...pose, cracked: true })));
@@ -228,7 +229,7 @@ SHOT_LOOKS.shard = {
       21,
       (p) => {
         const a = (i - 4) * DARK_ARROW_TILT;
-        const at = (along, side) =>
+        const at = (along: number, side: number) =>
           `${10 + Math.sin(a) * along + Math.cos(a) * side} ${10 + Math.cos(a) * along - Math.sin(a) * side}`;
         p.poly(`${at(9, 0)}L${at(0, 3.6)}L${at(-7, 0)}L${at(0, -3.6)}`, RUNE_GLOW, 0, false);
         p.dot(10, 10, RUNE_GLOW[2], 2);
@@ -240,7 +241,8 @@ SHOT_LOOKS.shard = {
 };
 
 /** cx: its axis; feet: the height it stands on */
-const drawGorm = (pose, cx, feet) => drawSprite(GORM_ART[pose], cx - GOR_W / 2, feet - GOR_FEET);
+const drawGorm = (pose: string, cx: number, feet: number) =>
+  drawSprite(GORM_ART[pose], cx - GOR_W / 2, feet - GOR_FEET);
 
 // ----- The shadow of the fist -----
 
@@ -248,7 +250,7 @@ const FIST_SHADE_DARK = '#0a070d';
 const FIST_SHADE_SIZES = [0.45, 0.6, 0.75, 0.9, 1];
 
 /** The fist seen from above: squared back and four knuckles. edge: how far the rim sticks out */
-function fistShade(p, edge, ink) {
+function fistShade(p: Pen, edge: number, ink: string) {
   p.poly(
     `${7 - edge} ${9 - edge}L${12 - edge} ${3 - edge}L${42 + edge} ${3 - edge}L${47 + edge} ${9 - edge}L${47 + edge} 17L${7 - edge} 17`,
     [ink],

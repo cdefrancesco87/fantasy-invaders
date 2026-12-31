@@ -70,7 +70,7 @@ const SONGS = {
 for (const k in SONGS) {
   const [bar, sp, ch, src] = SONGS[k];
   let pos = 0;
-  const semi = (n) => {
+  const semi = (n: number) => {
     const m = /^([A-G])(#?)(\d)$/.exec(n);
     return { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0) + (m[3] - 5) * 12;
   };

@@ -2,7 +2,8 @@
 // (chosen by Claudio on 2026-12-26). Archer and skull are the duel's ones, redrawn small.
 
 (() => {
-  const two = (look, options) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f), options));
+  const two = (look, options: { s: number; ox: number; oy: number }) =>
+    [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f), options));
   const S = 0.63;
   const small = { s: S, ox: 15 - 18 * S, oy: 0.5 };
 
@@ -10,7 +11,7 @@
   const RUST = ['#241610', '#44281a', '#6e4428', '#a06a3a'];
   const IRON = ['#1c2024', '#343c44', '#58646c', '#8c9aa0', '#d0dce0'];
   const warrior = two(
-    (p, f) => {
+    (p: Pen, f) => {
       for (const side of [-1, 1]) {
         const foot = 18 + side * (4 + (f ? side * 2 : 0));
         p.limb(18 + side * 3, 29, 2.2, foot, 35, 1.9, OLD_BONE);
@@ -61,7 +62,7 @@
 
   // 4: graveyard slime: it has swallowed a skull, big eyes
   const GOO = ['#10301c', '#1e5630', '#2f8444', '#52b85a', '#b8f8a0'];
-  const gooLook = (p, f) => {
+  const gooLook = (p: Pen, f) => {
     const w = f ? 1.5 : 0;
     const top = f ? 9 : 6;
     p.poly(
@@ -87,7 +88,7 @@
 
   // 5: black bat, red eyes
   const BLACK = ['#08070c', '#15131e', '#242133', '#3a3652', '#5c5880'];
-  const bat = two((p, f) => {
+  const bat = two((p: Pen, f) => {
     const t = f ? -7 : 4;
     p.mirror(15, () => {
       p.poly(

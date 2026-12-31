@@ -87,7 +87,7 @@ function enterKaelen() {
   playSound(55, SHADOW_TIME, 'triangle', 82);
 }
 
-function moveKaelen(dt) {
+function moveKaelen(dt: number) {
   const was = boss.clock;
   boss.hurt -= dt;
   boss.clock += dt;
@@ -123,7 +123,7 @@ function moveKaelen(dt) {
 
 const ARCHER_ACTS = {
   /** He goes back and forth across the ranger's line */
-  walk(dt) {
+  walk(dt: number) {
     const off = bossCenter() - heroX - 16;
     if (off * boss.dir > OVERSHOOT) boss.dir = -boss.dir;
     stride(KAELEN_PACE * dt);
@@ -148,7 +148,7 @@ const ARCHER_ACTS = {
     if (!boss.quiver.length && boss.clock >= LOOSE_TIME) act('walk');
   },
   /** From one side to the other: the arrows set off at equal distances */
-  run(dt) {
+  run(dt: number) {
     const length = Math.abs(boss.runTo - boss.runFrom);
     const before = Math.abs(boss.x - boss.runFrom);
     stride(RUN_SPEED * dt);
@@ -180,7 +180,7 @@ const ARCHER_ACTS = {
     act('peek');
     playSound(300, PEEK_SHOT, 'triangle', 620);
   },
-  peek(dt) {
+  peek(dt: number) {
     if (boss.clock - dt < PEEK_SHOT && boss.clock >= PEEK_SHOT) shootFan();
     if (boss.clock < PEEK_TIME) return;
     if (--boss.storms) return duck();
@@ -189,7 +189,7 @@ const ARCHER_ACTS = {
 };
 
 /** He advances toward dir; at the edges he turns */
-function stride(step) {
+function stride(step: number) {
   boss.walked += step;
   boss.x += step * boss.dir;
   const [left, right] = [4, W - boss.w - 4];
@@ -199,7 +199,7 @@ function stride(step) {
 }
 
 /** He stops and draws the bow: that is the warning of every move */
-function bend(move) {
+function bend(move: string) {
   boss.move = move;
   act('draw');
   playSound(move === 'bolt' ? 160 : 300, DRAW_TIME, 'triangle', move === 'bolt' ? 900 : 620);
@@ -225,7 +225,7 @@ function pickArcherMove() {
 const bowTip = () => [bossCenter() - 3, boss.y + boss.h - 4];
 
 /** follow: how much it follows the aim, from 0 (straight) to 1 */
-function shootArrow(speed, off = 0, follow = 1, force = 1) {
+function shootArrow(speed: number, off = 0, follow = 1, force = 1) {
   const [x, y] = bowTip();
   throwFireball(x, y, aimAt(x, y, speed) * speed * follow + off, speed, 'arrow', force);
   playSound(700, 0.08, 'square', 240);
@@ -294,7 +294,7 @@ function startRain() {
   playSound(400, 0.4, 'square', 1500);
 }
 
-function moveRain(dt) {
+function moveRain(dt: number) {
   for (const drop of boss.rain) {
     drop.t += dt;
     if (drop.t >= RAIN_WARN) throwFireball(drop.x - 3, -10, 0, RAIN_FALL, 'arrow');
@@ -314,7 +314,7 @@ function throwBolt() {
   playSound(200, 0.4, 'sawtooth', 700);
 }
 
-function moveBolt(dt) {
+function moveBolt(dt: number) {
   const { bolt } = boss;
   if (!bolt) return;
   bolt.x = clamp(bolt.x + bolt.vx * dt, 8, W - 8);
@@ -340,7 +340,7 @@ function burstBolt() {
 }
 
 /** Did our arrow hit his explosive? */
-function hitBolt(shot) {
+function hitBolt(shot: Shot) {
   if (!boss.bolt || !hit(shot, aroundPoint(boss.bolt, BOLT_SIZE))) return false;
   const { bolt } = boss;
   shot.dead = 1;
@@ -381,7 +381,7 @@ const KAELEN_CUES = [
 
 // ----- The sheet -----
 
-const kaelenBoss = {
+const kaelenBoss: BossSheet = {
   w: 30,
   hp: 45,
   y: 82,

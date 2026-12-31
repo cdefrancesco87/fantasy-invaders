@@ -1,6 +1,6 @@
 // Start-up and main loop
 
-function press(key) {
+function press(key: string) {
   audio();
   if (state === 'title') return wakeTitle() ? undefined : titleKey(key);
   if (key === 'b') return fireBomb();
@@ -45,14 +45,14 @@ let warmedScene = 0;
 let scenesFor = 0; // wave for which the backdrops are kept in memory; 0: title screen
 
 /** During the waves the drawings of the boss about to arrive are prepared */
-function prepareBoss(wave) {
+function prepareBoss(wave: number) {
   warmedWave = wave;
   const tier = Math.ceil(wave / BOSS_EVERY) - 1;
   if (BOSSES[tier]) warm(bossJobs(tier));
 }
 
 /** The next wave's backdrop, or the final feast, is drawn during the summary, or after a defeat: when there is nothing to dodge */
-function prepareScene(next) {
+function prepareScene(next: number) {
   warmedScene = next;
   if (warmedScene <= BOSSES.length * BOSS_EVERY) warmScene(SCENES[warmedScene - 1]);
   else warm(Feast.jobs());

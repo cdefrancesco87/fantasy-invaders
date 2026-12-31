@@ -133,7 +133,7 @@ function enterNyxaroth() {
     ruin: null, // seconds since the column began to collapse
     path: 0, // where he is along the figure eight
     spread: 0, // how wide the eight is: it opens after the take-off
-    from: null, // where the glide starts from
+    glideFrom: null, // where the glide starts from
     gaze: 0, // -1 left, 1 right
     charred: [], // where the breath has passed: { x, t }, only to look at
     side: 1, // from which edge the breath or the dive starts
@@ -151,7 +151,7 @@ function enterNyxaroth() {
   act('omen');
 }
 
-function moveNyxaroth(dt) {
+function moveNyxaroth(dt: number) {
   const was = boss.clock;
   boss.hurt -= dt;
   boss.clock += dt;
@@ -208,7 +208,7 @@ function takeOff() {
 }
 
 const NYX_SCENES = {
-  omen(was) {
+  omen(was: number) {
     for (const at of [0.1, 1.3]) if (passes(was, at)) playSound(90, 0.9, 'sawtooth', 45);
     if (boss.clock >= OMEN_TIME) act('land');
   },
@@ -247,12 +247,12 @@ const NYX_SCENES = {
     act('blaze');
     playBlaze();
   },
-  blaze(was) {
+  blaze(was: number) {
     quake = 0.05;
     for (let i = 0; i < 6; i++) if (passes(was, i * 0.18)) playThud(0.9 - i * 0.1);
     if (boss.clock >= BLAZE_TIME) takeOff();
   },
-  part(was, dt) {
+  part(was: number, dt: number) {
     for (const at of [0.2, 0.45, 0.7]) if (passes(was, at)) rumble(0.15, 0.8);
     fly(dt);
     if (boss.clock >= PART_TIME) act('rest');
@@ -262,26 +262,26 @@ const NYX_SCENES = {
 // ----- Moves -----
 
 const NYX_ACTS = {
-  rest(was, dt) {
+  rest(was: number, dt: number) {
     if (boss.flying) fly(dt);
     boss.gaze = 0;
     if (boss.clock >= nyxPause()) startNyxMove(chooseMove(pickNyxMove));
   },
   /** Three fireballs in a row; the ground burns where they land */
-  spit(was, dt) {
+  spit(was: number, dt: number) {
     if (boss.flying) fly(dt);
     const lean = heroX + 16 - bossCenter();
     boss.gaze = Math.abs(lean) < 30 ? 0 : Math.sign(lean);
     for (const at of SPIT_SHOTS) if (passes(was, at)) spitFire();
     if (boss.clock >= SPIT_TIME) act('rest');
   },
-  inhale(was, dt) {
+  inhale(was: number, dt: number) {
     if (boss.flying) fly(dt * 0.5);
     if (boss.clock < INHALE_TIME) return;
     act('sweep');
     playBlaze();
   },
-  sweep(was, dt) {
+  sweep(was: number, dt: number) {
     if (boss.flying) fly(dt * 0.5);
     boss.sweep += (boss.flying ? SWEEP_FAST : SWEEP_SPEED) * dt;
     boss.gaze = Math.sign(Math.trunc((flameGround() - bossCenter()) / 45));
@@ -291,7 +291,7 @@ const NYX_ACTS = {
     act('rest');
   },
   /** He slams his wings down: three jets of lava, each where the ranger is */
-  erupt(was, dt) {
+  erupt(was: number, dt: number) {
     fly(dt * 0.4);
     for (const at of ERUPT_JETS) {
       if (!passes(was, at)) continue;
@@ -302,13 +302,13 @@ const NYX_ACTS = {
     if (boss.clock >= ERUPT_TIME) act('rest');
   },
   /** He roars, and three eggs of the nest open */
-  hatch(was, dt) {
+  hatch(was: number, dt: number) {
     fly(dt * 0.4);
     if (boss.clock < HATCH_TIME - 0.4) quake = 0.05;
     for (const egg of CLUTCH) if (passes(was, egg.at)) openEgg(egg);
     if (boss.clock >= HATCH_TIME) act('rest');
   },
-  gust(was, dt) {
+  gust(was: number, dt: number) {
     fly(dt * 0.4);
     const since = boss.clock - GUST_WARN;
     if (since < 0) return;
@@ -318,7 +318,7 @@ const NYX_ACTS = {
     if (since >= GUST_TIME) act('rest');
   },
   /** Off the screen, upward */
-  climb(was, dt) {
+  climb(was: number, dt: number) {
     boss.y -= (240 + 900 * boss.clock) * dt;
     if (boss.clock < SOAR_TIME) return;
     act('stoop');
@@ -332,40 +332,43 @@ const NYX_ACTS = {
     act('swoop');
     playSound(700, SWOOP_TIME, 'sawtooth', 90);
   },
-  swoop(was) {
+  swoop(was: number) {
     const k = Math.min(1, boss.clock / SWOOP_TIME);
     placeNyx(boss.mark + boss.side * SWOOP_RUN * (k * 2 - 1), SWOOP_LOW - 330 * Math.abs(k * 2 - 1) ** 1.6);
     if (passes(was, SWOOP_TIME / 2)) landSwoop();
     if (k < 1) return;
-    boss.from = nyxOrigin();
+    boss.glideFrom = nyxOrigin();
     act('glide');
   },
   /** He climbs back without attacking: the moment to hit him */
-  glide(was, dt) {
+  glide(was: number, dt: number) {
     fly(dt);
     if (boss.clock < GLIDE_TIME) return;
-    boss.from = null;
+    boss.glideFrom = null;
     act('rest');
   },
 };
 
-function placeNyx(x, y) {
+function placeNyx(x: number, y: number) {
   boss.x = x - boss.w / 2;
   boss.y = y + NYX_BODY;
 }
 
 /** Along a wide figure eight; after a swoop he joins it again little by little */
-function fly(dt) {
+function fly(dt: number) {
   boss.path += dt;
   boss.spread = Math.min(1, boss.spread + dt);
   const home = {
     x: W / 2 + 96 * boss.spread * Math.sin(boss.path * 0.85),
     y: FLIGHT_Y + 8 * boss.spread * Math.sin(boss.path * 1.7),
   };
-  if (!boss.from) return placeNyx(home.x, home.y);
+  if (!boss.glideFrom) return placeNyx(home.x, home.y);
   const k = Math.min(1, boss.clock / GLIDE_TIME);
   const ease = k * k * (3 - 2 * k);
-  placeNyx(boss.from.x + (home.x - boss.from.x) * ease, boss.from.y + (home.y - boss.from.y) * ease);
+  placeNyx(
+    boss.glideFrom.x + (home.x - boss.glideFrom.x) * ease,
+    boss.glideFrom.y + (home.y - boss.glideFrom.y) * ease,
+  );
 }
 
 /** Never the same move twice in a row, except the fireballs; the new ones debut as soon as they can */
@@ -385,7 +388,7 @@ function pickNyxMove() {
   return weighted(table);
 }
 
-function startNyxMove(move) {
+function startNyxMove(move: string) {
   boss.move = boss.last = move;
   act(move);
   if (move === 'inhale') {
@@ -420,7 +423,7 @@ function spitFire() {
 }
 
 /** The fireballs that reach the ground leave it burning */
-function moveBurning(dt) {
+function moveBurning(dt: number) {
   for (const ball of fireballs) {
     if (!ball.burns || ball.dead || ball.y < HERO_Y + 20) continue;
     ball.dead = 1;
@@ -440,7 +443,7 @@ function moveBurning(dt) {
 const flameGround = () => (boss.side < 0 ? boss.sweep : W - boss.sweep);
 
 /** Its axis at that height: it comes down slanting from the mouth */
-function flameAt(y) {
+function flameAt(y: number) {
   const mouth = nyxMouth();
   return mouth.x + (flameGround() - mouth.x) * clamp((y - mouth.y) / (HERO_Y + 26 - mouth.y), 0, 1);
 }
@@ -470,7 +473,7 @@ function burnWithBreath() {
 
 // ----- Geysers -----
 
-function moveGeysers(dt) {
+function moveGeysers(dt: number) {
   for (const jet of boss.geysers) {
     const before = jet.t;
     jet.t += dt;
@@ -484,7 +487,7 @@ function moveGeysers(dt) {
 // ----- Wind -----
 
 /** It pushes the ranger, without counting as his own step, and bends his arrows */
-function blow(dt) {
+function blow(dt: number) {
   const to = clamp(heroX + boss.wind * GUST_PUSH * dt, 0, W - 32);
   lastHeroX += to - heroX;
   heroX = to;
@@ -528,7 +531,7 @@ function openEgg({ x, y, home }) {
 }
 
 /** They hover in front of him, in the way of the arrows, and spit in turn */
-function moveYoung(dt) {
+function moveYoung(dt: number) {
   for (const one of boss.young) {
     one.t += dt;
     one.hurt -= dt;
@@ -547,7 +550,7 @@ function moveYoung(dt) {
   }
 }
 
-function hurtYoung(one, damage) {
+function hurtYoung(one: Hatchling, damage: number) {
   one.hp -= damage;
   one.hurt = 0.1;
   if (one.hp > 0) return;
@@ -556,10 +559,10 @@ function hurtYoung(one, damage) {
   playSound(420, 0.2, 'square', 70);
 }
 
-const youngAt = (box) => boss.young.find((one) => hit(box, youngBox(one)));
+const youngAt = (box: Shot) => boss.young.find((one) => hit(box, youngBox(one)));
 
 /** The arrow ends on one of his young */
-function hitYoung(shot) {
+function hitYoung(shot: Shot) {
   const one = youngAt(shot);
   if (!one) return false;
   shot.dead = 1;
@@ -571,19 +574,19 @@ function hitYoung(shot) {
 
 // ----- Armour -----
 
-const wearing = (name) => boss.armour[name].at === null;
+const wearing = (name: string) => boss.armour[name].at === null;
 const piecesLeft = () => Object.keys(ARMOUR).filter(wearing);
 
 /** How cracked a piece is, from 0 to 1: they all wear out from the first arrow, the next to fall faster */
-const crackedBy = (name) =>
+const crackedBy = (name: string) =>
   Math.min(1, (ARMOUR_HITS - boss.steel) / STEEL_STEP / (Object.keys(ARMOUR).indexOf(name) + 1));
 
 /** Which part of him that box touches: chest, left, right, helm, body or wing */
-function nyxPart(box) {
+function nyxPart(box: Shot) {
   if (absent()) return null;
   const { x, y } = nyxOrigin();
   const middle = box.x + box.w / 2 - x;
-  const inside = (reach, top, bottom) =>
+  const inside = (reach: number, top: number, bottom: number) =>
     Math.abs(middle) < reach + box.w / 2 && box.y < y + bottom && box.y + box.h > y + top;
   if (boss.flying) {
     if (inside(NYX_HALF, 40, 190)) return 'body';
@@ -596,7 +599,7 @@ function nyxPart(box) {
 }
 
 /** On the column, wherever the arrow lands it is the armour that pays */
-function hitNyxaroth(shot) {
+function hitNyxaroth(shot: Shot) {
   if (entering()) return false;
   const part = nyxPart(shot);
   if (!part) return false;
@@ -612,7 +615,7 @@ function hitNyxaroth(shot) {
   return true;
 }
 
-function hurtSteel(damage) {
+function hurtSteel(damage: number) {
   if (untouchable() || boss.flying) return;
   boss.hurt = 0.1;
   boss.steel = Math.max(0, boss.steel - damage);
@@ -620,7 +623,7 @@ function hurtSteel(damage) {
   if (!boss.steel) startWrath();
 }
 
-function breakPlate(name) {
+function breakPlate(name: string) {
   const { dx, dy } = ARMOUR[name];
   const { x, y } = nyxOrigin();
   boss.armour[name].at = 0;
@@ -652,20 +655,20 @@ function startWrath() {
 }
 
 /** Half on the wings in flight, double on the chest while he charges the breath */
-function nyxForce(shot) {
+function nyxForce(shot: Shot) {
   if (boss.flying && nyxPart(shot) === 'wing') return 0.5;
   return throatLit() && Math.abs(shot.x + shot.w / 2 - bossCenter()) < PLATE_HALF ? 2 : 1;
 }
 
 /** Our explosive: four hits to the armour, or to him if he no longer has it */
-function blastNyxaroth(near, box) {
+function blastNyxaroth(near: Near, box) {
   if (!nyxPart(box) && !near(boss)) return;
   if (boss.flying) damageBoss(BOMB_DMG);
   else hurtSteel(BOMB_DMG);
 }
 
 /** The blast also lights up the night and burns the young nearby */
-function lightNight(near) {
+function lightNight(near: Near) {
   boss.flare = FLARE_TIME;
   for (const one of boss.young) if (near(youngBox(one))) hurtYoung(one, BOMB_DMG);
 }
@@ -707,7 +710,7 @@ const NYXAROTH_CUES = [
 
 // ----- The sheet -----
 
-const nyxarothBoss = {
+const nyxarothBoss: BossSheet = {
   w: NYX_HALF * 2,
   hp: 90,
   y: PERCH_Y + NYX_BODY,

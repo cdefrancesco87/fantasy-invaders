@@ -126,7 +126,7 @@ function enterMorvane() {
   act('grave');
 }
 
-function moveMorvane(dt) {
+function moveMorvane(dt: number) {
   const was = boss.clock;
   boss.hurt -= dt;
   boss.clock += dt;
@@ -143,7 +143,7 @@ function moveMorvane(dt) {
 }
 
 const NECRO_ENTRANCE = {
-  grave(was) {
+  grave(was: number) {
     for (const at of TOLL_AT) if (was < at && boss.clock >= at) playToll();
     if (boss.clock < GRAVE_TIME) return;
     act('bones');
@@ -204,7 +204,7 @@ const NECRO_ACTS = {
     else if (boss.move === 'vise') closeVise();
     else loadSpits();
   },
-  cast(dt) {
+  cast(dt: number) {
     if (boss.vise) return squeeze(dt);
     while (boss.spits.length && boss.spits[0].at <= boss.clock) spit(boss.spits.shift().slot);
     const end = boss.move === 'flames' ? boss.spitsEnd : 0;
@@ -264,7 +264,7 @@ function callSkulls() {
 }
 
 /** Where a skull must be at this moment */
-function skullGoal(skull) {
+function skullGoal(skull: Skull) {
   const [cx, bottom] = [bossCenter(), boss.y + boss.h];
   const busy = boss.act === 'windup' || boss.act === 'cast';
   const away =
@@ -283,7 +283,7 @@ function skullGoal(skull) {
   return { x: boss.guardX + (i - (boss.skulls.length - 1) / 2) * SKULL_GAP, y: bottom + 12 };
 }
 
-function moveSkulls(dt) {
+function moveSkulls(dt: number) {
   boss.skullIn -= dt;
   if (boss.skullIn <= 0 && !absent()) callSkulls();
   const line = clamp(heroX + 16, bossCenter() - SKULL_REACH, bossCenter() + SKULL_REACH);
@@ -305,7 +305,7 @@ const skullBox = ({ x, y }) => ({
   h: SKULL_SIZE,
 });
 
-function breakSkull(skull) {
+function breakSkull(skull: Skull) {
   boss.skulls = boss.skulls.filter((o) => o !== skull);
   boom(skull.x, skull.y, '#7be030');
   boom(skull.x, skull.y, '#e8e0c8');
@@ -321,7 +321,7 @@ function loadSpits() {
 }
 
 /** slot null: he throws it himself. A skull broken in the meantime does not spit */
-function spit(slot) {
+function spit(slot: number | null) {
   const skull = boss.skulls.find((o) => o.slot === slot);
   if (slot !== null && !skull) return;
   const [x, y] = skull ? [skull.x - 3, skull.y + 4] : [bossCenter() - 3, boss.y + boss.h - 8];
@@ -335,7 +335,7 @@ function spit(slot) {
 /** How many are needed now */
 const archerCount = () => (desperate() ? 3 : secondPhase() ? 2 : 0);
 
-function moveArchers(dt) {
+function moveArchers(dt: number) {
   const count = archerCount();
   if (boss.archers.length < count && !boss.vises) {
     while (boss.archers.length < count) {
@@ -385,7 +385,7 @@ function looseBone({ x }) {
 
 const archerBox = ({ x }) => ({ x, y: LEDGE_FEET - ARCHER_H, w: ARCHER_W, h: ARCHER_H });
 
-function dropArcher(archer) {
+function dropArcher(archer: SkeletonArcher) {
   Object.assign(archer, { down: true, t: 0, aim: 0 });
   boom(archer.x + ARCHER_W / 2, LEDGE_FEET - 16, '#e8e0c8');
   playSound(260, 0.2, 'square', 70);
@@ -414,7 +414,7 @@ function callRow() {
 
 const soulBox = ({ i }) => ({ x: i * SOUL_W + 3, y: boss.row.y, w: SOUL_W - 6, h: SOUL_H });
 
-function moveRow(dt) {
+function moveRow(dt: number) {
   if (!boss.row) return;
   boss.row.y += SOUL_SPEED * dt;
   boss.row.souls = boss.row.souls.filter((soul) => {
@@ -444,7 +444,7 @@ function closeVise() {
   playSound(110, 1, 'sawtooth', 330);
 }
 
-function squeeze(dt) {
+function squeeze(dt: number) {
   const { vise } = boss;
   vise.t += dt;
   const [left, right] = viseEdges();
@@ -468,7 +468,7 @@ function squeeze(dt) {
 // ----- The ranger's arrows -----
 
 /** What the arrow meets before him: skulls, souls, skeletons */
-function boneAt(box) {
+function boneAt(box: Shot) {
   if (entering()) return undefined;
   const skull = !absent() && boss.skulls.find((o) => hit(box, skullBox(o)));
   if (skull) return { skull };
@@ -478,7 +478,7 @@ function boneAt(box) {
   return archer && { archer };
 }
 
-function breakSoul(soul, force) {
+function breakSoul(soul: Soul, force: number) {
   const { x, y, w } = soulBox(soul);
   soul.hp -= force;
   boom(x + w / 2, y + SOUL_H / 2, '#7be030');
@@ -489,7 +489,7 @@ function breakSoul(soul, force) {
 const FADING_POINTS = 0.25; // how much less it is worth, each time, whatever Morvane puts back on the field
 
 /** Skulls, souls and skeletons always come back: each one gives 30, 23, 15, 8 and then nothing more */
-function bonePoints({ skull, soul, archer }, force) {
+function bonePoints({ skull, soul, archer }, force: number) {
   if (soul?.hp > force) return 5;
   const who = skull ? `skull${skull.slot}` : soul ? `soul${soul.i}` : `archer${boss.archers.indexOf(archer)}`;
   boss.felled ??= {};
@@ -498,7 +498,7 @@ function bonePoints({ skull, soul, archer }, force) {
   return Math.round(FOE_POINTS * Math.max(0, 1 - times * FADING_POINTS));
 }
 
-function hitBones(shot) {
+function hitBones(shot: Shot) {
   const found = boneAt(shot);
   if (!found) return false;
   if (!found.soul && holdsOut(found.skull || found.archer, shot)) return true;
@@ -511,7 +511,7 @@ function hitBones(shot) {
 }
 
 /** Our explosive sweeps away everything it has nearby */
-function blastBones(near) {
+function blastBones(near: Near) {
   if (entering()) return;
   if (!absent()) for (const skull of boss.skulls.filter((o) => near(skullBox(o)))) breakSkull(skull);
   if (boss.row) for (const soul of boss.row.souls.filter((o) => near(soulBox(o)))) breakSoul(soul, SOUL_HITS);
@@ -524,7 +524,13 @@ function startDying() {
   for (const skull of [...boss.skulls]) breakSkull(skull);
   crumbleArchers();
   if (boss.row) for (const { i } of boss.row.souls) boom((i + 0.5) * SOUL_W, boss.row.y + 10, '#7be030');
-  Object.assign(boss, { hp: 0, row: null, vise: null, spits: [], from: [bossCenter(), boss.y - 8] });
+  Object.assign(boss, {
+    hp: 0,
+    row: null,
+    vise: null,
+    spits: [],
+    fallFrom: { x: bossCenter(), y: boss.y - 8 },
+  });
   act('dying');
   fireballs = [];
   shots = [];
@@ -536,8 +542,8 @@ function startDying() {
 }
 
 /** Aura and vortices rise, flicker and go out; then the skull falls and crumbles */
-function fadeAway(was) {
-  const passed = (at) => was < at && boss.clock >= at;
+function fadeAway(was: number) {
+  const passed = (at: number) => was < at && boss.clock >= at;
   if (passed(DEATH.gather)) playSound(60, DEATH.flare - DEATH.gather, 'sawtooth', 700);
   if (passed(DEATH.flare)) playSound(600, DEATH.fizzle - DEATH.flare, 'triangle', 50);
   if (passed(DEATH.fall + 0.35)) {
@@ -553,7 +559,7 @@ function fadeAway(was) {
 
 // ----- The sheet -----
 
-const morvaneBoss = {
+const morvaneBoss: BossSheet = {
   w: 34,
   hp: 75,
   y: 76,

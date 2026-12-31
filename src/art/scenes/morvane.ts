@@ -50,14 +50,17 @@ const ROAD_TO_MORVANE = (() => {
   const GN = ['#0c1424', '#121c30', '#1c2a3c', '#2a3c48', '#4c6470', '#8a9cb0'];
 
   /** A point of the pointed arch: s is the side, r the radius, a the angle from the springing */
-  const onArch = (x, y, q, s, r, a) => [x + s * (q * 0.5 - r * Math.cos(a)), y - r * Math.sin(a)];
+  const onArch = (x: number, y: number, q: number, s: number, r: number, a: number) => [
+    x + s * (q * 0.5 - r * Math.cos(a)),
+    y - r * Math.sin(a),
+  ];
 
   /** Voussoirs laid in an arch: the archivolt of doors and windows, pointed, t wide */
-  function voussoirs(p, x, y, q, t, c, n = 7) {
+  function voussoirs(p: Pen, x: number, y: number, q: number, t: number, c: Ramp, n = 7) {
     const r0 = q * 1.5,
       r1 = r0 + t;
     for (const s of [1, -1]) {
-      const at = (r, i) => onArch(x, y, q, s, r, (i / n) * Math.acos((q * 0.5) / r));
+      const at = (r: number, i: number) => onArch(x, y, q, s, r, (i / n) * Math.acos((q * 0.5) / r));
       for (let i = 0; i < n; i++) {
         PG(p, [at(r0, i), at(r1, i), at(r1, i + 1), at(r0, i + 1)], c);
         p.line(...at(r0, i), ...at(r1, i), c[0]);
@@ -66,22 +69,23 @@ const ROAD_TO_MORVANE = (() => {
   }
 
   /** The opening of a pointed arch, from the springing y down to b */
-  function ogive(x, y, q, b, n = 8) {
+  function ogive(x: number, y: number, q: number, b: number, n = 8) {
     const r = q * 1.5,
       top = Math.acos(1 / 3);
-    const side = (s) => [...Array(n + 1)].map((_, i) => onArch(x, y, q, s, r, (i / n) * top));
+    const side = (s: number) => [...Array(n + 1)].map((_, i) => onArch(x, y, q, s, r, (i / n) * top));
     return [[x - q, b], ...side(1), ...side(-1).reverse(), [x + q, b]];
   }
 
   /** Carved gravestone: five styles */
-  function stele(p, x, y, s, c, kind) {
-    const P = (pts, col = c) =>
+  function stele(p: Pen, x: number, y: number, s: number, c: Ramp, kind: number) {
+    const P = (pts: number[][], col = c) =>
       PG(
         p,
         pts.map(([a, b]) => [x + a * s, y + b * s]),
         col,
       );
-    const L = (a, b, d, e, col = c[0]) => p.line(x + a * s, y + b * s, x + d * s, y + e * s, col);
+    const L = (a: number, b: number, d: number, e: number, col = c[0]) =>
+      p.line(x + a * s, y + b * s, x + d * s, y + e * s, col);
     if (kind === 0) {
       // Celtic cross
       P([
@@ -192,7 +196,7 @@ const ROAD_TO_MORVANE = (() => {
     }
   }
 
-  function candle(p, x, y, h) {
+  function candle(p: Pen, x: number, y: number, h: number) {
     RC(p, x - 2, y - h, 4, h, ['#8a7c64', '#cdc0a0']);
     p.line(x + 1, y - h + 1, x + 1, y - h + 4, '#cdc0a0');
     p.dot(x - 1, y - h - 3, '#7be030', 3);
@@ -200,7 +204,7 @@ const ROAD_TO_MORVANE = (() => {
   }
 
   /** Iron lantern with the warm flame */
-  function lantern(p, x, y) {
+  function lantern(p: Pen, x: number, y: number) {
     PG(
       p,
       [
@@ -215,7 +219,7 @@ const ROAD_TO_MORVANE = (() => {
     RC(p, x - 5, y - 3, 10, 3, T_IRON);
   }
 
-  function ivy(p, r, x, y, h, c) {
+  function ivy(p: Pen, r: () => number, x: number, y: number, h: number, c: Ramp) {
     for (let i = 0; i < h; i += 5) {
       const a = x + Math.sin(i / 8 + x) * 4;
       p.line(a, y - i, x + Math.sin((i + 5) / 8 + x) * 4, y - i - 5, c[0]);
@@ -238,13 +242,13 @@ const ROAD_TO_MORVANE = (() => {
   }
 
   /** 13: the ruined chapel on the hill */
-  function* vChapel(amb) {
+  function* vChapel(amb: string) {
     for (let x = -4; x < 208; x++) {
       const y = Math.round(306 - 30 * Math.max(0, Math.sin(((x + 4) / 212) * Math.PI)) ** 0.7);
       box('#1b2c36', x, y, 1, 330 - y);
       box('#35505a', x, y, 1, 1);
     }
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       const S = dim(T_STONE, 0.42, amb),
         D = dim(T_STONE, 0.62, amb),
         R = dim(['#1c1a2a', '#2e2a40', '#443c58', '#5c5272'], 0.4, amb),
@@ -340,7 +344,7 @@ const ROAD_TO_MORVANE = (() => {
   }
 
   /** 14: the trapdoor open onto the crypt */
-  function vCrypt(p, d, S) {
+  function vCrypt(p: Pen, d: number, S: Ramp) {
     const W = ['#1c100c', '#3a2418', '#54361f', '#6e4a2a'];
     // the lid, flipped back
     PG(
@@ -393,7 +397,7 @@ const ROAD_TO_MORVANE = (() => {
   }
 
   /** 15: the quarry, beyond the open gate */
-  function vQuarry(p, x) {
+  function vQuarry(p: Pen, x: number) {
     PG(p, ogive(x, 226, 32, 310), ['#1a2c48']);
     PG(p, ogive(x, 246, 32, 310), ['#243c58']);
     for (const [a, b] of [
@@ -507,7 +511,7 @@ const ROAD_TO_MORVANE = (() => {
       LF = dim(T_LEAF, 0.2, amb),
       E = dim(T_CLAY, 0.3, amb);
     // the stone boundary wall, the railing on top and the great entrance arch
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       const WALL = [mix(FAR[0], '#0c1420', 0.3), FAR[1], FAR[2]];
       for (let x = X0; x < X1; x += 9) {
         const h = 22 + (((x + 540) / 9) % 2) * 5;
@@ -534,7 +538,7 @@ const ROAD_TO_MORVANE = (() => {
         ],
         [FAR[2]],
       );
-      rep((d) => {
+      rep((d: number) => {
         for (const x of [12, 196, 316]) {
           ashlar(p, r, d + x - 9, d + x + 9, 262, 330, [ST[0], ST[1], ST[2]]);
           PG(
@@ -586,7 +590,7 @@ const ROAD_TO_MORVANE = (() => {
           [28, 18],
         ])
           for (let i = 0; i < 16; i++) {
-            const at = (k) => [
+            const at = (k: number) => [
               x + Math.cos(Math.PI * (1 + k / 16)) * q,
               238 + Math.sin(Math.PI * (1 + k / 16)) * h,
             ];
@@ -624,8 +628,8 @@ const ROAD_TO_MORVANE = (() => {
         }
       y += h;
     }
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         // the mausoleum
         const m = d + 254;
         for (const [a, y] of [
@@ -823,8 +827,8 @@ const ROAD_TO_MORVANE = (() => {
     });
   }
 
-  function mist(col, y0) {
-    return (T) => {
+  function mist(col: string, y0: number) {
+    return (T: number) => {
       g.globalAlpha = 0.16;
       for (let i = 0; i < 9; i++) {
         const x = X0 + ((i * 190 + T * 0.008 * (1 + (i % 2))) % (WIDE + 200)) - 100;
@@ -837,7 +841,7 @@ const ROAD_TO_MORVANE = (() => {
 
   const graveMist = mist('#8aa0a8', 312);
   /** The fog, and the green souls rising from the graves */
-  function gravesLive(T) {
+  function gravesLive(T: number) {
     graveMist(T);
     for (const d of [-430, 0, 430])
       [
@@ -866,7 +870,7 @@ const ROAD_TO_MORVANE = (() => {
   }
 
   /** Stone saint in his niche */
-  function saint(p, x, y, c, head) {
+  function saint(p: Pen, x: number, y: number, c: Ramp, head: boolean) {
     PG(p, ogive(x, y - 34, 12, y + 2), ['#0c1018']);
     voussoirs(p, x, y - 34, 12, 4, c, 5);
     PG(
@@ -922,7 +926,7 @@ const ROAD_TO_MORVANE = (() => {
         310,
         (p) => {
           blocks(p, r, S1, 40, 310, 26, 13);
-          rep((d) => {
+          rep((d: number) => {
             for (const [x, q, y, b] of WIN) {
               voussoirs(p, d + x, y, q + 2, 9, S2, 8);
               for (let j = y; j < b; j += 14)
@@ -957,8 +961,8 @@ const ROAD_TO_MORVANE = (() => {
     yield;
 
     // tracery, broken stained glass and vaults
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         for (const [x, q, y, b] of WIN) {
           const big = q > 30,
             top = y - q * 1.1;
@@ -1024,8 +1028,8 @@ const ROAD_TO_MORVANE = (() => {
 
     slab(r, dim(T_STONE, 0.56, amb));
     yield* trail(r, ['#1e1c22', '#34303a', '#443e46', '#585058', '#706870']);
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         // the altar on the steps
         for (const [a, y] of [
           [64, 310],
@@ -1171,7 +1175,7 @@ const ROAD_TO_MORVANE = (() => {
   const BRAZIERS = [52, 268];
 
   /** The stone king guarding the door: crowned, with the sword pointed at the ground */
-  function king(p, x, y, c) {
+  function king(p: Pen, x: number, y: number, c: Ramp) {
     PG(
       p,
       [
@@ -1227,9 +1231,9 @@ const ROAD_TO_MORVANE = (() => {
       S1 = dim(T, 0.34, amb),
       S2 = dim(['#1e282e', '#34444a', '#4e6264', '#728886'], 0.16, amb),
       B = dim(T_BONE, 0.14, amb);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       blocks(p, r, S1, 0, 310, 30, 14);
-      rep((d) => {
+      rep((d: number) => {
         // the seal of the buried king
         const m = d + 160;
         PG(p, ogive(m, 70, 44, 118), ['#0b1216']);
@@ -1315,8 +1319,8 @@ const ROAD_TO_MORVANE = (() => {
 
     slab(r, dim(T, 0.16, amb));
     yield* trail(r, ['#16181c', '#2a2e32', '#383c3e', '#4c5050', '#666a66']);
-    yield* layer((p) => {
-      rep((d) => {
+    yield* layer((p: Pen) => {
+      rep((d: number) => {
         column(p, d - 30, -2, 328, 34, S2);
         for (const a of [-7, 7]) p.line(d - 30 + a, 20, d - 30 + a, 300, S2[0]);
         for (const y of [150, 210, 270]) {
@@ -1411,7 +1415,7 @@ const ROAD_TO_MORVANE = (() => {
       });
     });
     yield;
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (const x of [-20, 340, -400, 660]) {
         for (let y = 0; y < 66; y += 6) p.ball(x, y, 2, 3, T_IRON);
         PG(
@@ -1429,7 +1433,7 @@ const ROAD_TO_MORVANE = (() => {
     });
   }
 
-  function cryptLive(T) {
+  function cryptLive(T: number) {
     for (const [i, x] of [-20, 340, -400, 660].entries()) {
       const k = Math.floor(T / 120 + i) % 3;
       box('#1d5a12', x - 9, 56 - k, 18, 8 + k);

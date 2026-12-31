@@ -16,7 +16,7 @@ function vessaraPose() {
 }
 
 /** The silk thread she hangs from */
-function drawThread(x, from, to) {
+function drawThread(x: number, from: number, to: number) {
   box('rgba(232,240,255,.85)', Math.round(x), from, 1, to - from);
   for (let y = from + (Math.floor(Date.now() / 60) % 14); y < to; y += 14)
     box('#ffffff', Math.round(x) - 1, y, 3, 1);
@@ -124,10 +124,10 @@ function drawPlungeThread() {
 
 // ----- The finale: the thread, the fall, the eyes, the cocoon -----
 
-function vessaraFinale(b, t, at) {
-  const x = b.from.x;
+function vessaraFinale(b, t: number, at) {
+  const x = b.fallFrom.x;
   const lying = clamp(x, 52, W - 52);
-  const mid = b.from.y - b.h / 2;
+  const mid = b.fallFrom.y - b.h / 2;
   const top = mid + VES_FLOOR - VES_H;
   const flat = GROUND - (VES_H - 9); // overturned, she rests on her abdomen
   if (t < at.snap) {
@@ -187,7 +187,7 @@ function vessaraFinale(b, t, at) {
 }
 
 /** They come from the sides, circle her stretching the silk, then stay to watch over her */
-function drawSpiderlings(bx, t, at, edge) {
+function drawSpiderlings(bx, t: number, at, edge: number) {
   const step = Math.floor(t / 0.09);
   for (let i = 0; i < 6; i++) {
     const side = i % 2 ? 1 : -1;
@@ -216,7 +216,7 @@ function drawSpiderlings(bx, t, at, edge) {
 
 // ----- The sheet -----
 
-const vessaraView = {
+const vessaraView: BossView = {
   glow: 'rgba(120,255,110,.22)',
   figure: (pose, cx, cy, hurt) =>
     drawSprite(VESSARA_ART[pose], cx - VES_W / 2, cy + VES_FLOOR - VES_H + (hurt ? 2 : 0)),

@@ -12,19 +12,19 @@
   const OAK = ['#241208', '#44240f', '#6e3d19', '#965a27', '#c0813c'];
   const SKIN = ['#3a2420', '#6a4438', '#96685a', '#bc9080', '#dcb8a4'];
   const STRAW = ['#4a3808', '#7a5c14', '#aa8422', '#d4ac3c', '#f4d870'];
-  const legs = (p, f, ramp = LEATHER) => {
+  const legs = (p: Pen, f, ramp = LEATHER) => {
     const s = f ? 1.5 : -1.5;
     p.limb(12, 20, 2.2, 11 + s, 26, 1.6, ramp);
     p.limb(18, 20, 2.2, 19 - s, 26, 1.6, ramp);
   };
-  const hood = (p, y, ramp = CAPE) => {
+  const hood = (p: Pen, y: number, ramp = CAPE) => {
     p.poly(`15 ${y - 8}L22 ${y - 2}L22 ${y + 5}L8 ${y + 5}L8 ${y - 2}`, ramp, 0.1);
     p.ball(15, y + 1, 4.2, 4.2, ['#030206'], false);
     p.mirror(15, () => p.dot(13, y, '#ff3b3b', 2));
   };
 
   // front row: deserter squire with his pavise
-  const pavise = two((p, f) => {
+  const pavise = two((p: Pen, f) => {
     const b = f ? 1 : 0;
     legs(p, f);
     p.poly('8 12L22 12L23 22L7 22', LEATHER, 0);
@@ -41,7 +41,7 @@
     p.poly(`11.5 ${16 - b}L15 ${20 - b}L11.5 ${23 - b}L8 ${20 - b}`, CAPE, 0.2);
   });
   // deserter crossbowman
-  const crossbow = two((p, f) => {
+  const crossbow = two((p: Pen, f) => {
     const b = f ? 1 : 0;
     legs(p, f);
     p.poly('9 11L21 11L25 24L21 22L19 24L11 24L9 22L5 24', CAPE, 0);
@@ -57,7 +57,7 @@
     p.ball(17, 20 + b, 1.8, 1.8, SKIN);
   });
   // wolf of the burnt fields, facing front, with embers on its back
-  const wolf = two((p, f) => {
+  const wolf = two((p: Pen, f) => {
     const s = f ? 1.5 : -1.5;
     p.limb(8, 17, 2.4, 6 + s, 26, 1.6, ASH);
     p.limb(22, 17, 2.4, 24 - s, 26, 1.6, ASH);
@@ -87,7 +87,7 @@
     for (const x of [6 + s, 24 - s]) p.line(x - 2, 26, x + 2, 26, ASH[4]);
   });
   // burnt scarecrow
-  const scarecrow = two((p, f) => {
+  const scarecrow = two((p: Pen, f) => {
     const s = f ? 1 : -1;
     p.line(15, 18, 15, 27, OAK[2], 2);
     p.line(3, 13 + s, 27, 13 - s, OAK[3], 2);
@@ -108,7 +108,7 @@
     for (const x of [8, 22]) p.line(x, 5, x, 8, STRAW[3]);
   });
   // crow
-  const crow = two((p, f) => {
+  const crow = two((p: Pen, f) => {
     const t = f ? -7 : 5;
     const INKY = ['#0a0a12', '#181a28', '#282c42', '#3e4462', '#606a90'];
     p.mirror(15, () => {

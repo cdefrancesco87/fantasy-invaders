@@ -12,7 +12,7 @@ const FLESH = ['#241416', '#45262a', '#6a3c40', '#905658', '#b87a74'];
 const IRON = ['#181a22', '#323846', '#545e72', '#8490a6', '#c0cade'];
 
 /** Winged gargoyle: torn wings, horns, fangs */
-function drawBat(p, f) {
+function drawBat(p: Pen, f: number) {
   const up = f ? 8 : -4;
   p.mirror(15, () => {
     p.poly(
@@ -38,7 +38,7 @@ function drawBat(p, f) {
 }
 
 /** Undead: split skull, lit sockets, rusty sword */
-function drawSkeleton(p, f) {
+function drawSkeleton(p: Pen, f) {
   const sway = f ? 1.5 : -1.5;
   p.poly(
     '8 11L22 11L24 24L20 20L18 25L15 19L11 24L9 20L6 23',
@@ -65,7 +65,7 @@ function drawSkeleton(p, f) {
 }
 
 /** Hunched ghoul: long claws, drooling jaws, ribs showing */
-function drawGhoul(p, f) {
+function drawGhoul(p: Pen, f) {
   const step = f ? 2 : -2;
   p.limb(12, 19, 2.2, 9 + step, 26, 1.3, ROT);
   p.limb(18, 19, 2.2, 21 - step, 26, 1.3, ROT);
@@ -90,7 +90,7 @@ function drawGhoul(p, f) {
 }
 
 /** Black widow: hairy pointed legs, red hourglass, cluster of eyes */
-function drawWidow(p, f) {
+function drawWidow(p: Pen, f) {
   p.mirror(15, (side) => {
     for (let i = 0; i < 4; i++) {
       const lift = (i + (f ^ (side > 0))) % 2 ? 2 : -1;
@@ -113,7 +113,7 @@ function drawWidow(p, f) {
 }
 
 /** Butcher: a hulk of stitched flesh, iron helmet and cleaver */
-function drawButcher(p, f) {
+function drawButcher(p: Pen, f) {
   const step = f ? 1.5 : -1.5;
   p.limb(11, 20, 3, 10 + step, 26, 2.2, CLOTH);
   p.limb(19, 20, 3, 20 - step, 26, 2.2, CLOTH);

@@ -31,14 +31,14 @@ const FULL_POINTS = 500; // to whoever beats a boss with all hearts, instead of 
 
 let power = 0;
 let shield = 0;
-let drops = [];
-let dropWait = { triple: 0, shield: 0, walls: 0 };
+let drops: PowerUp[] = [];
+let dropWait: Record<PowerUpKind, number> = { triple: 0, shield: 0, walls: 0 };
 let charge = 0;
-let bomb = null;
+let bomb: Bomb | null = null;
 let flash = 0;
-let bonus = []; // rows [name, points] shown at the end of the wave
+let bonus: BonusRow[] = []; // rows [name, points] shown at the end of the wave
 
-function drop(x, y, type = 'triple') {
+function drop(x: number, y: number, type: PowerUpKind = 'triple') {
   const useless = type === 'triple' ? power > 0 : type === 'shield' ? shield > 0 : !wallsWorn();
   if (useless || dropWait[type] > 0 || drops.some((d) => d.type === type)) return;
   dropWait[type] = DROP_PAUSE;
@@ -46,19 +46,19 @@ function drop(x, y, type = 'triple') {
 }
 
 /** The gap between the barricades nearest to the bonus: it comes down in there, always in reach. middle: around where it sways */
-function dropLane({ x, w }) {
+function dropLane({ x, w }: Box) {
   const from = [2, ...WALL_X.map((left) => left + WALL_W + DROP_MARGIN)];
   const to = [...WALL_X.map((left) => left - DROP_MARGIN - w), W - 2 - w];
-  const away = (i) => Math.abs(clamp(x, from[i], to[i]) - x);
+  const away = (i: number) => Math.abs(clamp(x, from[i], to[i]) - x);
   const i = from.map((_, k) => k).sort((a, b) => away(a) - away(b))[0];
   const sway = Math.min(DROP_SWAY, (to[i] - from[i]) / 2);
   return { middle: clamp(x, from[i] + sway, to[i] - sway), sway };
 }
 
 /** The barricades among the bonuses only if one needs rebuilding */
-const usefulDrops = () => ['triple', 'shield', ...(wallsWorn() ? ['walls'] : [])];
+const usefulDrops = (): PowerUpKind[] => ['triple', 'shield', ...(wallsWorn() ? ['walls'] : [])];
 
-function collect(d) {
+function collect(d: PowerUp) {
   d.dead = 1;
   if (d.type === 'shield') shield = SHIELD_TIME;
   else if (d.type === 'walls') buildWalls();
@@ -68,7 +68,7 @@ function collect(d) {
 }
 
 // The bonuses slide into the nearest gap and come down slowly, swaying
-function moveDrops(dt) {
+function moveDrops(dt: number) {
   for (const d of drops) {
     d.t += dt;
     d.y += DROP_SPEED * dt;
@@ -91,7 +91,7 @@ function explode() {
   const blast = bomb;
   const cx = bomb.x + 8;
   const cy = bomb.y + 8;
-  const near = (o) =>
+  const near: Near = (o) =>
     Math.hypot(Math.max(o.x - cx, 0, cx - o.x - o.w), Math.max(o.y - cy, 0, cy - o.y - o.h)) < BOMB_RADIUS;
   bomb = null;
   for (const f of [...foes, ...strays, ...imps].filter(near)) {
@@ -116,7 +116,7 @@ function explode() {
 }
 
 /** At half health the boss drops a bonus. */
-function damageBoss(damage) {
+function damageBoss(damage: number) {
   if (untouchable()) return;
   const { beforeHit, onHit, defeat } = bossCard();
   beforeHit?.();
@@ -157,7 +157,7 @@ function killBoss(quiet = false) {
   for (const imp of imps) boom(imp.x + 11, imp.y + 11, '#ffd23f');
   imps = [];
   fallen = { tier: boss.tier, last: quiet ? boss : null };
-  boss = null;
+  boss = NO_BOSS;
   passers = [];
   flash = quiet ? 0 : 0.35;
   playSound(400, 0.7, 'sawtooth', 1600);

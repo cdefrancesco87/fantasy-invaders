@@ -43,7 +43,7 @@ const drawInferno = (() => {
   const cuts = new Float64Array(H * CROSSINGS);
   const crossed = new Uint8Array(H); // how many, row by row
 
-  function cross(y, x) {
+  function cross(y: number, x: number) {
     const row = y * CROSSINGS;
     let i = crossed[y];
     if (i === CROSSINGS) return;
@@ -53,7 +53,7 @@ const drawInferno = (() => {
   }
 
   /** Fills a polygon with one tone, row by row */
-  function fill(pts, tone) {
+  function fill(pts: number[][], tone: number) {
     let [first, last] = [H, -1];
     pts.forEach((from, i) => {
       const next = pts[(i + 1) % pts.length];
@@ -78,7 +78,7 @@ const drawInferno = (() => {
   const wreaths = {};
 
   /** The tongues of a wreath, each with its own width, length and hook. Kept by number: the same from frame to frame */
-  function wreath(k) {
+  function wreath(k: number) {
     if (wreaths[k]) return wreaths[k];
     const random = randomFrom(900 + k * 13);
     const count = 13 + Math.floor(random() * 4);
@@ -97,7 +97,7 @@ const drawInferno = (() => {
   }
 
   /** A wreath, tongue by tongue, the long ones behind. way -1: they point inward, and the outside is full */
-  function tongues(k, r, t, tones, way = 1) {
+  function tongues(k: number, r: number, t: number, tones: number[], way = 1) {
     const ring = Array.from({ length: 48 }, (_, i) => {
       const a = (i / 48) * TURN;
       return [mx + Math.cos(a) * r, my + Math.sin(a) * r * 1.04];
@@ -117,7 +117,7 @@ const drawInferno = (() => {
     for (const { mid, w, len, hook, beat } of [...wreath(k)].sort((a, b) => b.len - a.len)) {
       const tall = len * (1 + 0.14 * Math.sin(t * 13 + beat));
       const reach = way > 0 ? tall : -Math.min(0.6, tall * 0.5);
-      const spot = (i, v, half, side) => {
+      const spot = (i: number, v: number, half: number, side: number) => {
         // the S of a flame, running toward the tip; and fire always climbs
         const q = v * SHORT[i];
         const bend =
@@ -135,7 +135,7 @@ const drawInferno = (() => {
   }
 
   /** Flames that come loose from the longest tips */
-  function sparks(k, r, t) {
+  function sparks(k: number, r: number, t: number) {
     for (const { mid, len, hook, beat } of wreath(k)) {
       if (len <= 1.1) continue;
       const v = (t * 1.7 + beat) % 1;
@@ -160,7 +160,7 @@ const drawInferno = (() => {
   }
 
   /** x, y: the mouth; t: seconds since it was breathed; parting: since it began to open, 0 before */
-  return (x, y, t, parting = 0) => {
+  return (x: number, y: number, t: number, parting = 0) => {
     prepare();
     [mx, my] = [x - view.left, y];
     const flow = t < 0.6 ? 7.2 * t : 4.32 + (t - 0.6) * 2.7;

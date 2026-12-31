@@ -47,7 +47,7 @@ const KNIFE_SPEED = 170;
 const KNIFE_GAP = 0.22; // between the first knife and the second
 
 /** A volley: at which second each blade comes out, how far it veers sideways and how fast it is */
-const volley = (start, gap, offs, speed = KNIFE_SPEED) =>
+const volley = (start: number, gap: number, offs: number[], speed = KNIFE_SPEED) =>
   offs.map((off, i) => ({ at: start + gap * i, off, speed }));
 
 // After the dodge: from the centre outward
@@ -110,7 +110,7 @@ function enterGrizzak() {
   playSound(60, EMERGE_TIME, 'sawtooth', 110);
 }
 
-function moveGrizzak(dt) {
+function moveGrizzak(dt: number) {
   boss.hurt -= dt;
   boss.clock += dt;
   boss.dodgeWait -= dt;
@@ -175,7 +175,7 @@ function moveGrizzak(dt) {
 }
 
 /** He drags himself sideways from one side to the other */
-function stalk(dt) {
+function stalk(dt: number) {
   const step = boss.v * SLIDE_SPEED * (life() <= 0.25 ? FAST_STALK : 1) * dt;
   boss.walked += step;
   slide(step * direction);
@@ -187,7 +187,7 @@ function stalk(dt) {
   perform(pickMove());
 }
 
-function perform(move) {
+function perform(move: string | number) {
   boss.last = move;
   if (move === 'vanish') vanish();
   else if (move === 'cloak') {
@@ -216,7 +216,7 @@ function hide() {
 }
 
 /** Did the arrow end on a fake shadow? Then the trap goes off */
-function hitDecoy(shot) {
+function hitDecoy(shot: Shot) {
   if (boss.act !== 'hide') return false;
   const i = SPOTS.findIndex((x) => hit(shot, { x: x - boss.w / 2, y: boss.y, w: boss.w, h: boss.h }));
   if (i < 0 || i === boss.spot) return false;
@@ -226,7 +226,7 @@ function hitDecoy(shot) {
 }
 
 /** The marked shadows burst into blades, and he reappears above the ranger */
-function ambush(decoys) {
+function ambush(decoys: number[]) {
   const y = boss.y + boss.h / 2;
   for (const i of decoys) {
     const aim = aimAt(SPOTS[i] - 3, y, KNIFE_SPEED) * KNIFE_SPEED;
@@ -239,7 +239,7 @@ function ambush(decoys) {
 }
 
 /** The real one hit: stunned, then furious. The first time he reaches half health, he vanishes at once */
-function grizzakHit(damage) {
+function grizzakHit(damage: number) {
   if (boss.act === 'hide') {
     act('stunned');
     boss.stunHits = 0;
@@ -256,7 +256,7 @@ function enrage() {
 }
 
 /** He raises the knives before throwing them */
-function windUp(move) {
+function windUp(move: string) {
   boss.move = move;
   if (move === 'knife') boss.hand = -boss.hand;
   act('windup');
@@ -311,7 +311,7 @@ function startVolley(blades, hand = 0) {
   fireVolley();
 }
 
-function throwKnife(x, y, vx, vy, force) {
+function throwKnife(x: number, y: number, vx: number, vy: number, force: number) {
   throwFireball(x, y, vx, vy, 'knife', force);
   if (secondPhase()) fireballs[fireballs.length - 1].bounce = 1;
 }
@@ -335,7 +335,7 @@ function crossThresholds() {
 
 // ----- Thief: he goes to destroy certain bonuses -----
 
-function dealLoot(dt) {
+function dealLoot(dt: number) {
   boss.lootIn -= dt;
   if (boss.lootIn > 0 || drops.length) return;
   boss.lootIn = LOOT_EVERY;
@@ -353,7 +353,7 @@ function wantedDrop() {
 }
 
 /** He comes down on the bonus; while he does he does not dodge */
-function steal(dt) {
+function steal(dt: number) {
   const prize = wantedDrop();
   if (!prize) return act('return');
   const dx = prize.x + prize.w / 2 - boss.x - boss.w / 2;
@@ -371,7 +371,7 @@ function steal(dt) {
   playSound(240, 0.3, 'sawtooth', 60);
 }
 
-function climbBack(dt) {
+function climbBack(dt: number) {
   boss.reach = Math.max(0, boss.reach - STEAL_SPEED * dt);
   if (boss.reach === 0) act('stalk');
 }
@@ -391,7 +391,7 @@ function startTraps() {
   boss.trapClock = 0;
 }
 
-function moveTraps(dt) {
+function moveTraps(dt: number) {
   // places those whose time has come, each where the ranger is at that instant
   while (boss.pending.length && boss.pending[0] <= boss.trapClock + 1e-6) {
     boss.pending.shift();
@@ -410,7 +410,7 @@ function moveTraps(dt) {
   boss.traps = live;
 }
 
-function plantTrap(x) {
+function plantTrap(x: number) {
   boss.traps.push({ x: clamp(x, TRAP_W / 2, W - TRAP_W / 2), t: 0 });
   playSound(700, 0.1, 'triangle', 1400);
 }
@@ -464,7 +464,7 @@ const GRIZZAK_CUES = [
 
 // ----- The sheet -----
 
-const grizzakBoss = {
+const grizzakBoss: BossSheet = {
   w: 48,
   hp: 30,
   y: 72,

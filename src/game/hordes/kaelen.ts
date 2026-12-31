@@ -6,7 +6,7 @@ const AIM_EVERY = 5;
 const BOLT_AIM = 0.7;
 const FOE_BOLT_SPEED = 240;
 
-let aimer = null; // { f, x, t }: x is the point aimed at, fixed when it starts
+let aimer: (FoeMove & { x: number }) | null = null; // x is the point aimed at, fixed when it starts
 let aimWait = AIM_FIRST;
 
 function resetAim() {
@@ -14,7 +14,7 @@ function resetAim() {
   aimWait = AIM_FIRST;
 }
 
-function moveAim(dt) {
+function moveAim(dt: number) {
   if (!aimer) {
     aimWait -= dt;
     if (aimWait > 0) return;
@@ -37,7 +37,7 @@ function moveAim(dt) {
 
 // ----- The sheet -----
 
-const kaelenHorde = {
+const kaelenHorde: HordeSheet = {
   rows: ['crow', 'scarecrow', 'crossbow', 'wolf', 'pavise'],
   moves: [moveAim],
   reset: resetAim,

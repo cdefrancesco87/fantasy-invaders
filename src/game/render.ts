@@ -70,10 +70,10 @@ function draw() {
   if (state === 'over') endScreen(tr('lost'), score, best, beaten, restart);
 }
 
-const foeArt = (f) => FOE_ART[shielded(f) ? 'guardup' : f.kind][walkFrame];
+const foeArt = (f: Foe) => FOE_ART[shielded(f) ? 'guardup' : f.kind][walkFrame];
 
 /** Where its drawing starts: whoever is about to break loose or hatch shakes */
-const foeLeft = (f) => f.x - 4 + (horde().shakes?.(f) ? Math.sin(Date.now() / 25) * 2 : 0);
+const foeLeft = (f: Foe) => f.x - 4 + (horde().shakes?.(f) ? Math.sin(Date.now() / 25) * 2 : 0);
 
 const RIM = [
   [-2, 0],
@@ -104,7 +104,7 @@ function drawWindups() {
 const shadows = new WeakMap();
 
 /** The silhouette of a drawing, in one colour */
-function shadeOf(image, color) {
+function shadeOf(image: Sprite, color: string) {
   if (!shadows.has(image)) shadows.set(image, new Map());
   const kept = shadows.get(image);
   if (!kept.has(color)) {
@@ -167,7 +167,7 @@ function drawStuck(who, at = who) {
 }
 
 /** The shield in front of the boss; look: which minions they are */
-function drawGuards(look) {
+function drawGuards(look: string) {
   if (hiddenAway()) return;
   const looks = monsterSprites[IMP_LOOKS[look]];
   boss.guards.forEach((guard, i) => {
@@ -178,7 +178,7 @@ function drawGuards(look) {
 }
 
 /** Little stars in a circle above the head of whoever is stunned */
-function drawDaze(cx, y) {
+function drawDaze(cx: number, y: number) {
   for (let i = 0; i < 3; i++) {
     const a = boss.clock * 7 + (i * Math.PI * 2) / 3;
     const x = cx + Math.cos(a) * 14;
@@ -200,7 +200,7 @@ function drawBossFight() {
 const drawHalo = () => glow(bossCenter(), boss.y + boss.h / 2, boss.w * 0.8, bossView().glow);
 
 /** The boss in that pose; when hit, it jerks down a couple of pixels */
-const drawBody = (pose, shake = 0) =>
+const drawBody = (pose: string | undefined, shake = 0) =>
   bossView().figure(pose, bossCenter() + shake, boss.y + boss.h / 2, boss.hurt > 0);
 
 const BAR_Y = 19; // under the bar starts the fairy's corridor
@@ -219,14 +219,14 @@ function drawBossBar({ marks = [], name = tr('bosses')[boss.tier] } = {}) {
   for (const x of marks) box('#0b0712', x, BAR_Y + 2, 2, 5);
 }
 
-function drawDrops(T) {
+function drawDrops(T: number) {
   for (const d of drops) {
     glow(d.x + 9, d.y + 10, 20, Math.floor(T / 150) % 2 ? 'rgba(120,210,255,.7)' : 'rgba(255,220,90,.6)');
     drawSprite({ shield: RUNE, walls: STONES, triple: QUIVER }[d.type], d.x, d.y);
   }
 }
 
-function drawBomb(T) {
+function drawBomb(T: number) {
   glow(bomb.x + 8, bomb.y + 8, 26, 'rgba(255,170,40,.7)');
   drawSprite(BOMB, bomb.x - 2, bomb.y - 6);
   box('#ffd23f', bomb.x + 6 + (Math.floor(T / 60) % 3), bomb.y + 22, 3, 3);
@@ -255,13 +255,13 @@ const ALARM_ART = [ALARM_YELLOW, ALARM_RED].map((tone, red) =>
 );
 
 /** The alarm over the spot x, above the barricades: see js/game/alarm.js. When it turns red it jumps */
-function drawAlarm(x, t, total) {
+function drawAlarm(x: number, t: number, total: number) {
   const red = alarmRed(t, total) ? 1 : 0;
   drawSprite(ALARM_ART[red](), Math.round(x) - 6, WALL_Y - 42 - red * 2);
 }
 
 /** The line of a shot about to come, dash after dash, and a sight that closes on the point where it lands */
-function drawAimLine(fromX, fromY, toX, toY, t, total) {
+function drawAimLine(fromX: number, fromY: number, toX: number, toY: number, t: number, total: number) {
   const k = Math.min(1, t / total);
   const color = alarmColor(t, total);
   const x = Math.round(toX);
@@ -282,7 +282,7 @@ function drawAimLine(fromX, fromY, toX, toY, t, total) {
 }
 
 /** A stone in flight: its column says which shape it is and which way it turns, its height how far it has turned */
-function drawTumble({ tumble, crumbs = [] }, b) {
+function drawTumble({ tumble, crumbs = [] }, b: Projectile) {
   const seed = b.vx ? 1 : Math.abs(Math.round(b.x * 7)); // a lobbed one changes column as it flies
   const turn = Math.floor(b.y / 14 + seed);
   const spin = seed % 2 ? turn : -turn;
@@ -337,7 +337,7 @@ function drawShield(x = heroX) {
   g.fillRect(x + 2, HERO_Y, 4, 3);
 }
 
-function drawHud(T) {
+function drawHud(T: number) {
   text(`${score}`, 16, 14, '#fff', 6, 'left');
   if (!boss) text(tr('wave', wave), 15, 12, '#cdd9ff'); // with a boss there, its name is there
   drawHearts(lives);

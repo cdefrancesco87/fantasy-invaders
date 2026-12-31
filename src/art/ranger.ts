@@ -68,16 +68,16 @@ const SIDE_QUIVER = [
   '....ddd',
 ];
 
-function heroBoot(p, x, y, dir = 0) {
+function heroBoot(p: Pen, x: number, y: number, dir = 0) {
   p.poly(`${x - 2} ${y - 5}L${x + 2} ${y - 5}L${x + 2} ${y}L${x - 2} ${y}`, TAN, 0, false);
   p.line(x - 2, y - 5, x + 1, y - 5, TAN[3]);
   p.line(x - 2 - (dir < 0 ? 1 : 0), y - 1, x + 1 + (dir > 0 ? 1 : 0), y - 1, TAN_DARK[1]);
 }
 
 /** Loaded crossbow: (x, y) the end of the stock, (dx, dy) where it points */
-function heroCrossbow(p, x, y, dx, dy, len) {
+function heroCrossbow(p: Pen, x: number, y: number, dx: number, dy: number, len: number) {
   const span = 6;
-  const to = (along, side = 0) => [x + dx * along - dy * side, y + dy * along + dx * side];
+  const to = (along: number, side = 0) => [x + dx * along - dy * side, y + dy * along + dx * side];
   p.line(...to(0), ...to(len), PAL.k, 3);
   p.line(...to(0), ...to(len), PAL.K);
   p.line(...to(len - 7), ...to(len + 1), PAL.q);
@@ -90,7 +90,7 @@ function heroCrossbow(p, x, y, dx, dy, len) {
   p.dot(...to(len + 1), LIMBS[2], 2);
 }
 
-function drawRangerFront(p) {
+function drawRangerFront(p: Pen) {
   p.map(8, 18, ['.R.R.', 'RrRrR', '.rRrR', '.lLlL', '..lLl'], FIGURE);
   // cloak
   p.poly('14 25L26 25L30 33L31 41L28 39L26 42L17 40L14 42L12 39L9 41L10 33', CLOAK, 0, false);
@@ -134,7 +134,7 @@ const STRIDE = [
   { near: [18, 42], far: [21, 44], rise: 1, sway: 1 },
 ];
 
-function heroLeg(p, [foot, y], cloth, hide) {
+function heroLeg(p: Pen, [foot, y], cloth: Ramp, hide: Ramp) {
   const knee = (19.5 + foot) / 2 + 1;
   p.limb(19.5, 34, 2.6, knee, 37, 2.2, cloth, false);
   p.limb(knee, 37.5, 2, foot, y - 2, 1.8, hide, false);
@@ -148,9 +148,9 @@ function heroLeg(p, [foot, y], cloth, hide) {
 }
 
 /** Facing right */
-function drawRangerSide(p, step) {
+function drawRangerSide(p: Pen, step: number) {
   const { near, far, rise, sway } = STRIDE[step];
-  const y = (n) => n - rise;
+  const y = (n: number) => n - rise;
   heroLeg(p, far, [BREECHES[0], BREECHES[0], BREECHES[1]], TAN_DARK);
   // cloak
   p.poly(
@@ -189,7 +189,7 @@ function drawRangerSide(p, step) {
 }
 
 /** twang: right after the shot the bolt is gone and the bow snaps forward */
-function drawRangerAim(p, twang = 0) {
+function drawRangerAim(p: Pen, twang = 0) {
   if (!twang) p.map(18, 5, ['.TT.', 'TTTt', '.Kk.', '.Kk.', '.Kk.', '.Kk.'], PAL);
   const tip = 19 - twang * 2;
   p.mirror(20, () => {
@@ -238,7 +238,7 @@ const RANGER = hero(drawRangerFront);
 /** [right, left][step] */
 const RANGER_SIDE = [false, true].map((left) =>
   STRIDE.map((_, step) =>
-    hero((p) => (left ? p.flipped(20, () => drawRangerSide(p, step)) : drawRangerSide(p, step))),
+    hero((p: Pen) => (left ? p.flipped(20, () => drawRangerSide(p, step)) : drawRangerSide(p, step))),
   ),
 );
 /** [still, just fired] */

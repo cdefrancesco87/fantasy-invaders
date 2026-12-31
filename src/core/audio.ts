@@ -1,10 +1,10 @@
 // Sound effects
 
-let audioCtx;
+let audioCtx: AudioContext | undefined;
 // eslint-disable-next-line prefer-const -- the tests switch it
 let quiet = false; // silences the effects while the rules are shown
 
-function playSound(f, d, type = 'square', to) {
+function playSound(f: number, d: number, type: OscillatorType = 'square', to?: number) {
   if (!audioCtx || quiet) return;
   const o = audioCtx.createOscillator();
   const a = audioCtx.createGain();
@@ -62,7 +62,14 @@ function audio() {
  * The bosses' voices, with their volume. Those of the chip have frames and score (new at every render, because some have a
  * memory); the richer ones their own steps and sample rate.
  */
-const CHIP_SOUNDS = {
+/** Renders a voice a little at a time; the last step gives the samples */
+type VoiceSteps = Generator<undefined, Float32Array<ArrayBuffer>, void>;
+
+type Voice = { volume: number; rate?: number } & (
+  { frames: number; score: () => ChipScore; steps?: undefined } | { steps: () => VoiceSteps }
+);
+
+const CHIP_SOUNDS: Record<ChipSound, Voice> = {
   roar: { frames: ROAR_FRAMES, score: roarScore, volume: 0.08 }, // Vessara's roar
   laugh: { frames: LAUGH_FRAMES, score: () => laughScore, volume: 0.13 }, // Grizzak's laugh
   knightLaugh: { frames: KNIGHT_LAUGH_FRAMES, score: () => knightLaughScore, volume: 0.1 }, // Dravok's laugh
@@ -73,22 +80,22 @@ const CHIP_SOUNDS = {
   golemRoar: { frames: GOLEM_ROAR_FRAMES, score: golemRoarScore, volume: 0.13 }, // Gorm's roar
 };
 
-const chipSounds = {}; // the ones already rendered
+const chipSounds: Partial<Record<ChipSound, AudioBuffer>> = {}; // the ones already rendered
 
 /** The voice a little at a time: every next() goes on, the last one gives the samples */
-function voiceSteps(name, out) {
+function voiceSteps(name: ChipSound, out: BaseAudioContext): VoiceSteps {
   const { frames, score, steps } = CHIP_SOUNDS[name];
   return steps ? steps() : chipSteps(out.sampleRate, frames, score());
 }
 
-function keepChip(name, out, samples) {
+function keepChip(name: ChipSound, out: BaseAudioContext, samples: Float32Array<ArrayBuffer>) {
   chipSounds[name] = out.createBuffer(1, samples.length, CHIP_SOUNDS[name].rate ?? out.sampleRate);
   chipSounds[name].copyToChannel(samples, 0);
 }
 
 /** Job for warm: renders the voice a little at a time; returns false until it is done */
-function chipJob(name) {
-  let steps = null;
+function chipJob(name: ChipSound): Job {
+  let steps: VoiceSteps | null = null;
   return () => {
     if (!audioCtx || chipSounds[name]) return true;
     steps ??= voiceSteps(name, audioCtx);
@@ -99,7 +106,7 @@ function chipJob(name) {
 }
 
 /** Plays a voice; if it is not ready yet it renders it at once. out and start only serve to record it outside the game */
-function playChip(name, out = audioCtx, start = out?.currentTime) {
+function playChip(name: ChipSound, out: BaseAudioContext | undefined = audioCtx, start = out?.currentTime) {
   if (!out || quiet) return;
   const { volume } = CHIP_SOUNDS[name];
   if (!chipSounds[name]) keepChip(name, out, lastStep(voiceSteps(name, out)));
@@ -111,11 +118,11 @@ function playChip(name, out = audioCtx, start = out?.currentTime) {
   source.start(start);
 }
 
-const playRoar = (out, start) => playChip('roar', out, start);
-const playLaugh = (out, start) => playChip('laugh', out, start);
-const playKnightLaugh = (out, start) => playChip('knightLaugh', out, start);
-const playToll = (out, start) => playChip('toll', out, start);
-const playDragonRoar = (out, start) => playChip('dragonRoar', out, start);
-const playBlaze = (out, start) => playChip('blaze', out, start);
-const playPuff = (out, start) => playChip('puff', out, start);
-const playGolemRoar = (out, start) => playChip('golemRoar', out, start);
+const playRoar = (out?: BaseAudioContext, start?: number) => playChip('roar', out, start);
+const playLaugh = (out?: BaseAudioContext, start?: number) => playChip('laugh', out, start);
+const playKnightLaugh = (out?: BaseAudioContext, start?: number) => playChip('knightLaugh', out, start);
+const playToll = (out?: BaseAudioContext, start?: number) => playChip('toll', out, start);
+const playDragonRoar = (out?: BaseAudioContext, start?: number) => playChip('dragonRoar', out, start);
+const playBlaze = (out?: BaseAudioContext, start?: number) => playChip('blaze', out, start);
+const playPuff = (out?: BaseAudioContext, start?: number) => playChip('puff', out, start);
+const playGolemRoar = (out?: BaseAudioContext, start?: number) => playChip('golemRoar', out, start);

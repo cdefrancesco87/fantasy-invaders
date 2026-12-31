@@ -18,8 +18,8 @@ const GOLD_ROOM = 70; // room needed below the horde
 
 const NOTE_TIME = 0.8;
 
-let passers = [];
-let notes = []; // texts rising from the point hit: { x, y, t, text }, without text it is a heart
+let passers: Passer[] = [];
+let notes: Note[] = []; // texts rising from the point hit: { x, y, t, text }, without text it is a heart
 let heartLuck = 1; // a single roll of the die per wave: if hearts are lost the threshold rises and may be enough
 let heartWait = 0;
 let goldWait = 0;
@@ -36,7 +36,7 @@ function resetPassers() {
 /** Highest height the beetle can be at: just below the horde */
 const goldTop = () => Math.max(60, ...foes.map((f) => f.y - (f.drop || 0) + f.h + 8));
 
-function movePassers(dt) {
+function movePassers(dt: number) {
   if (foes.length || (boss && !entering())) callPassers(dt);
   for (const o of passers) {
     o.t += dt;
@@ -48,7 +48,7 @@ function movePassers(dt) {
   moveNotes(dt);
 }
 
-function callPassers(dt) {
+function callPassers(dt: number) {
   heartWait -= dt;
   goldWait -= dt;
   if (heartWait <= 0 && heartLuck < (HEART_CHANCE[lives] ?? 0) && !passers.some((o) => o.kind === 'heart')) {
@@ -63,7 +63,7 @@ function callPassers(dt) {
   }
 }
 
-function crossOver(o, dt) {
+function crossOver(o: Passer, dt: number) {
   o.x += o.dir * HEART_SPEED * dt;
   o.y = HEART_Y + Math.sin(o.t * 4) * 1.5;
   if (o.dir > 0 ? o.x < W : o.x > -o.w) return;
@@ -72,7 +72,7 @@ function crossOver(o, dt) {
 }
 
 /** It bobs halfway between the horde and the barricades; if the horde comes down, it comes down too */
-function flutter(o, dt) {
+function flutter(o: Passer, dt: number) {
   const floor = GOLD_FLOOR - o.h;
   const middle = (Math.min(goldTop(), floor) + floor) / 2;
   const goal = middle + Math.sin(o.t * 3) * Math.min(GOLD_BOB, floor - middle);
@@ -81,7 +81,7 @@ function flutter(o, dt) {
   if (o.x <= -o.w) o.dead = 1;
 }
 
-function moveNotes(dt) {
+function moveNotes(dt: number) {
   for (const n of notes) {
     n.t -= dt;
     n.y -= 24 * dt;
@@ -89,7 +89,7 @@ function moveNotes(dt) {
   notes = notes.filter((n) => n.t > 0);
 }
 
-function hitPasser(shot, o) {
+function hitPasser(shot: Shot, o: Passer) {
   shot.dead = 1;
   if (o.kind === 'gold') {
     good(shot, GOLD_POINTS);
@@ -100,21 +100,21 @@ function hitPasser(shot, o) {
   }
 }
 
-function payGold(o) {
+function payGold(o: Passer) {
   o.hurt = 0.1;
   notes.push({ x: o.x + 11, y: o.y, t: NOTE_TIME, text: `+${GOLD_POINTS * mult()}` });
   boom(o.x + 11, o.y + 11, '#ffd23f');
   playSound(1300, 0.12, 'square', 1900);
 }
 
-function freeHeart(o) {
+function freeHeart(o: Passer) {
   o.dead = 1;
   heartLuck = 1; // enough for this wave
   gainHeart(o.x + 11, o.y);
 }
 
 /** One more heart, seen rising from that point */
-function gainHeart(x, y) {
+function gainHeart(x: number, y: number) {
   lives = Math.min(MAX_LIVES, lives + 1);
   notes.push({ x, y, t: NOTE_TIME });
   boom(x, y + 11, '#ff5a64');
@@ -122,7 +122,7 @@ function gainHeart(x, y) {
 }
 
 /** The explosive arrow frees the heart; for the beetle it counts as one arrow on target */
-function blastPassers(near) {
+function blastPassers(near: Near) {
   for (const o of passers.filter((p) => !p.dead && near(p))) {
     if (o.kind === 'heart') {
       score += FOE_POINTS * mult();

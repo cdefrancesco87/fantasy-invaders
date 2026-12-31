@@ -32,7 +32,7 @@ const VILLAGERS = [
 
 const CHILD_DROP = 8; // how much lower a child's head is
 
-function villagerHat(p, hat, y) {
+function villagerHat(p: Pen, hat, y: (n: number) => number) {
   if (hat === 'straw') {
     p.poly(`14 ${y(16)}L16 ${y(10)}L24 ${y(10)}L26 ${y(16)}`, VILLAGER_CLOTH.ochre, 0, false);
     p.line(15, y(14), 25, y(14), PAL.r);
@@ -77,7 +77,7 @@ function villagerHat(p, hat, y) {
   }
 }
 
-function villagerLute(p, y, up) {
+function villagerLute(p: Pen, y: (n: number) => number, up: boolean) {
   const lift = up ? 1 : 0;
   p.line(24, y(31 - lift), 34, y(24 - lift), PAL.k, 2);
   p.line(33, y(25 - lift), 35, y(22 - lift), PAL.K, 2);
@@ -89,10 +89,10 @@ function villagerLute(p, y, up) {
 }
 
 /** up: arms raised */
-function drawVillager(p, { hair, cloth, hat, apron, beard, braids, dress, child, holds }, up) {
+function drawVillager(p: Pen, { hair, cloth, hat, apron, beard, braids, dress, child, holds }, up: boolean) {
   const tones = VILLAGER_CLOTH[cloth];
   const [dark, mid, light] = HAIR_TONES[hair];
-  const y = (n) => n + (child ? CHILD_DROP : 0);
+  const y = (n: number) => n + (child ? CHILD_DROP : 0);
   const skin = [PAL.S, PAL.s, PAL.s];
   // legs
   if (!dress) {

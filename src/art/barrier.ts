@@ -45,7 +45,7 @@ const MOSS_RIGHT = [
 ];
 const MOSS_TUFT = ['.GHG.', 'GHGGG', '.g.g.'];
 
-function drawBarrier(p, { stone, moss }) {
+function drawBarrier(p: Pen, { stone, moss }) {
   const [ink, shade, , light, shine] = stone;
   for (const [x, y, w, h, tone] of WALL_STONES) {
     const [right, bottom] = [x + w - 1, y + h - 1];
@@ -81,7 +81,7 @@ const CHIPS = [8, 8, 10, 9, 11, 10, 9, 10, 11, 9, 8, 7]; // a cracked stone, col
 const RAGGED = [0, 1, 1, -1, 0, 2, 1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 0, 0]; // the edge of a hole, row by row
 
 /** Rubs out what has worn away: the stones gone and the top of the cracked ones. sculpt then outlines the broken edges */
-function wearDown(p, stones) {
+function wearDown(p: Pen, stones: number[]) {
   const width = WALL_W / stones.length;
   for (let y = 0; y < WALL_ART_H; y++) {
     for (let x = 0; x < WALL_ART_W; x++) {
@@ -95,7 +95,7 @@ function wearDown(p, stones) {
 const wornWalls = new Map();
 
 /** stones: the strength left in each, from left to right. Each state is painted only once */
-function barrierArt(stones) {
+function barrierArt(stones: number[]) {
   const worn = stones.map(Math.ceil);
   const key = worn.join('');
   if (!wornWalls.has(key))

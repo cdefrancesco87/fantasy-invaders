@@ -5,17 +5,24 @@
 // taller than 400: it reaches view.height. During the game, where there is room at the sides, the field is seen through
 // a window (js/art/window.js): its beams take view.sill units above and below the field.
 
-const canvas = document.getElementById('screen');
+/** An element of the page that is always there */
+const byId = (id: string) => document.getElementById(id)!;
+
+/** The 2D pen of a canvas: every browser that runs the game has it */
+const penOf = (c: HTMLCanvasElement, options?: CanvasRenderingContext2DSettings) =>
+  c.getContext('2d', options)!;
+
+const canvas = byId('screen') as HTMLCanvasElement;
 const W = 320;
 const H = 400;
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 
-const screenPen = canvas.getContext('2d');
+const screenPen = penOf(canvas);
 let g = screenPen; // whoever paints on another canvas changes it for a moment
 
-const keys = {};
+const keys: Partial<Record<Command, 0 | 1 | boolean>> = {};
 
-const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
 const SILL = 8; // height of the window's beams
 const POST = 8; // width of its posts
@@ -32,9 +39,10 @@ function fit() {
   const margin = (innerWidth - (innerHeight * W) / H) / 2;
   document.body.classList.toggle('wide', margin >= BUTTONS_WIDTH);
 
-  const area = document.getElementById('stage').getBoundingClientRect();
+  const area = byId('stage').getBoundingClientRect();
   if (!area.width || !area.height) return;
-  const sideFor = (height) => Math.ceil((Math.min(MAX_WIDTH, (area.width / area.height) * height) - W) / 2);
+  const sideFor = (height: number) =>
+    Math.ceil((Math.min(MAX_WIDTH, (area.width / area.height) * height) - W) / 2);
   view.sill = !tall && sideFor(H) >= POST ? SILL : 0;
   const shown = H + view.sill * 2; // height that must fit: field and beams
   const side = sideFor(shown);
@@ -64,16 +72,16 @@ function startFrame() {
   g.imageSmoothingEnabled = false;
 }
 
-const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const hit = (a: Box, b: Box) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-const drawSprite = (c, x, y) => g.drawImage(c, Math.round(x), Math.round(y));
+const drawSprite = (c: Sprite, x: number, y: number) => g.drawImage(c, Math.round(x), Math.round(y));
 
-function cover(color) {
+function cover(color: string) {
   g.fillStyle = color;
   g.fillRect(view.left, 0, view.width, H);
 }
 
-function glow(x, y, r, col) {
+function glow(x: number, y: number, r: number, col: string) {
   const q = g.createRadialGradient(x, y, 0, x, y, r);
   q.addColorStop(0, col);
   q.addColorStop(1, 'rgba(0,0,0,0)');
@@ -88,7 +96,7 @@ const TITLE_FONT = '"Jacquard 24", serif';
 
 for (const font of [TEXT_FONT, TITLE_FONT]) document.fonts.load(`20px ${font}`);
 
-function text(t, y, size, col, x = W / 2, align = 'center') {
+function text(t: string, y: number, size: number, col: string, x = W / 2, align: CanvasTextAlign = 'center') {
   g.font = `${size * 1.35}px ${TEXT_FONT}`;
   g.textAlign = align;
   g.lineJoin = 'round';
@@ -100,13 +108,13 @@ function text(t, y, size, col, x = W / 2, align = 'center') {
 }
 
 /** The biggest size, up to size, at which the text fits the given width */
-function fitSize(t, size, width) {
+function fitSize(t: string, size: number, width: number) {
   g.font = `${size * 1.35}px ${TEXT_FONT}`;
   return Math.min(size, (size * width) / g.measureText(t).width);
 }
 
 /** Golden gothic title with red shadow */
-function gothic(t, y, size) {
+function gothic(t: string, y: number, size: number) {
   g.font = `${size}px ${TITLE_FONT}`;
   g.textAlign = 'center';
   g.lineJoin = 'round';
@@ -130,7 +138,7 @@ const flakes = Array.from({ length: Math.ceil((FLAKES_PER_FIELD * MAX_WIDTH) / W
   s: Math.random() < 0.2 ? 2 : 1,
 }));
 
-function moveFlakes(dt) {
+function moveFlakes(dt: number) {
   for (const f of flakes) {
     f.y -= f.v * 0.5 * dt;
     f.x += (Math.sin(f.y / 30) * 0.2) / view.width;
@@ -153,4 +161,4 @@ function drawFlakes(color = '190,255,150') {
   g.globalAlpha = 1;
 }
 
-const pick = (list) => list[(Math.random() * list.length) | 0];
+const pick = <T>(list: readonly T[]): T => list[(Math.random() * list.length) | 0];

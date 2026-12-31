@@ -14,7 +14,7 @@ const BOSS_FORCE = STONE_HP; // the bosses' normal shots: a whole stone
 const HEAVY_FORCE = 2 * STONE_HP; // Dravok's slash, Gorm's boulder, Nyxaroth's breath
 
 /** hp is the strength of all the stones together */
-const newWall = (x) => ({
+const newWall = (x: number): Wall => ({
   x,
   y: WALL_Y,
   w: WALL_W,
@@ -31,21 +31,27 @@ function buildWalls() {
   walls = WALL_X.map(newWall);
 }
 
-const stoneBox = (wall, i) => ({ x: wall.x + i * STONE_W, y: wall.y, w: STONE_W, h: wall.h });
-const stoneHit = (wall, box) => wall.stones.some((stone, i) => stone > 0 && hit(box, stoneBox(wall, i)));
+const stoneBox = (wall: Wall, i: number): Box => ({
+  x: wall.x + i * STONE_W,
+  y: wall.y,
+  w: STONE_W,
+  h: wall.h,
+});
+const stoneHit = (wall: Wall, box: Box) =>
+  wall.stones.some((stone, i) => stone > 0 && hit(box, stoneBox(wall, i)));
 
 /** The barricade of which box touches a stone, if any: through the holes you pass */
-const standing = (box) => walls.find((wall) => stoneHit(wall, box));
+const standing = (box: Box) => walls.find((wall) => stoneHit(wall, box));
 
 /** The barricade with a stone above x, or within reach of it */
-const coverAt = (x, reach = 1) => standing({ x: x - reach, y: WALL_Y, w: reach * 2, h: WALL_H });
+const coverAt = (x: number, reach = 1) => standing({ x: x - reach, y: WALL_Y, w: reach * 2, h: WALL_H });
 
 const wallsWorn = () => walls.some((k) => k.hp < WALL_HP);
 
 /** It wears away from x outward: what one stone cannot take falls on the nearest one still up */
-function damageWall(wall, force, x = wall.x + wall.w / 2) {
+function damageWall(wall: Wall, force: number, x = wall.x + wall.w / 2) {
   if (wall.hp <= 0) return;
-  const far = (i) => Math.abs(wall.x + (i + 0.5) * STONE_W - x);
+  const far = (i: number) => Math.abs(wall.x + (i + 0.5) * STONE_W - x);
   const order = wall.stones.map((_, i) => i).sort((a, b) => far(a) - far(b));
   let broken = false;
   for (const i of order) {
@@ -62,7 +68,7 @@ function damageWall(wall, force, x = wall.x + wall.w / 2) {
 }
 
 /** Every stone touched by box falls, the others stay */
-function razeStones(box) {
+function razeStones(box: Box) {
   for (const wall of walls)
     wall.stones.forEach((stone, i) => {
       if (stone > 0 && hit(box, stoneBox(wall, i))) damageWall(wall, stone, wall.x + (i + 0.5) * STONE_W);

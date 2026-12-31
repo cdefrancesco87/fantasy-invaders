@@ -39,8 +39,8 @@ const ROAD_TO_GRIZZAK = (() => {
   } = SceneKit;
 
   /** 3: the mouth of the cave */
-  function* vCave(r, amb) {
-    yield* layer((p) => {
+  function* vCave(r: () => number, amb: string) {
+    yield* layer((p: Pen) => {
       const V = dim(T_ROCK, 0.6, amb);
       PG(
         p,
@@ -100,7 +100,7 @@ const ROAD_TO_GRIZZAK = (() => {
 
   const A_VILL = '#1c2734';
 
-  function bole(p, r, x, top, base, w, ramp) {
+  function bole(p: Pen, r: () => number, x: number, top: number, base: number, w: number, ramp: Ramp) {
     PG(
       p,
       [
@@ -133,7 +133,7 @@ const ROAD_TO_GRIZZAK = (() => {
     }
   }
 
-  function fern(p, x, y, h, ramp) {
+  function fern(p: Pen, x: number, y: number, h: number, ramp: Ramp) {
     for (const s of [-1, 1])
       for (const [a, k] of [
         [0.35, 1],
@@ -155,7 +155,7 @@ const ROAD_TO_GRIZZAK = (() => {
       }
   }
 
-  function lampP(p, x, y) {
+  function lampP(p: Pen, x: number, y: number) {
     post(p, x, y - 44, y, 4, T_BARK);
     PG(
       p,
@@ -172,7 +172,7 @@ const ROAD_TO_GRIZZAK = (() => {
     RC(p, x - 1, y - 54, 3, 6, ['#ffe27a']);
   }
 
-  function banner(p, x, y, s = 1) {
+  function banner(p: Pen, x: number, y: number, s = 1) {
     RC(p, x - 12 * s, y, 24 * s, 3, T_BARK);
     PG(
       p,
@@ -191,7 +191,7 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** A tiered fir: drooping tips, left side in light */
-  function fir(p, x, base, h, ramp) {
+  function fir(p, x: number, base: number, h: number, ramp: Ramp) {
     RC(p, x - 2, base - h * 0.16, 4, h * 0.16 + 1, [ramp[0]]);
     const tiers = 5;
     for (let i = 0; i < tiers; i++) {
@@ -227,9 +227,9 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** The goal that comes next: the thick woods, with the dark gap the path goes into */
-  function* deepWood(r) {
+  function* deepWood(r: () => number) {
     const air = '#1b4650',
-      tones = (k) => dim(['#06141a', '#0c232b', '#14343c', '#22505a'], k, air);
+      tones = (k: number) => dim(['#06141a', '#0c232b', '#14343c', '#22505a'], k, air);
     for (const [k, base, top, step] of [
       [0.5, 296, 74, 12],
       [0.26, 304, 62, 14],
@@ -277,7 +277,7 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** The stone mill, with lattice sails */
-  function mill(p, x, base, c) {
+  function mill(p: Pen, x: number, base: number, c) {
     const { wall, roof, wood, lit } = c;
     PG(
       p,
@@ -324,7 +324,7 @@ const ROAD_TO_GRIZZAK = (() => {
       [-0.78, 0.62],
       [-0.62, -0.78],
     ]) {
-      const at = (l, w) => [x + dx * l - dy * w, hy + dy * l + dx * w];
+      const at = (l: number, w: number) => [x + dx * l - dy * w, hy + dy * l + dx * w];
       PG(p, [at(7, 1), at(30, 1), at(30, 9), at(9, 8)], wood);
       for (let l = 11; l < 30; l += 5) p.line(...at(l, 1), ...at(l, 8), wood[0]);
       p.line(...at(8, 4.5), ...at(30, 5), wood[0]);
@@ -334,7 +334,7 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** The crown of an oak at the edges: tufts of leaves, from the highest to the lowest */
-  function oakCrown(p, r, x, y, side, ramp) {
+  function oakCrown(p: Pen, r: () => number, x: number, y: number, side: number, ramp: Ramp) {
     for (const [a, b, w, h] of [
       [-8, -50, 26, 15],
       [20, -42, 24, 14],
@@ -365,9 +365,9 @@ const ROAD_TO_GRIZZAK = (() => {
       [780, 170, 1.2],
     ])
       cloud('#1b4650', x, y, s);
-    const ridge = (x, base, amp, k, ph) =>
+    const ridge = (x: number, base: number, amp: number, k: number, ph: number) =>
       Math.round(base - amp * (0.5 + 0.5 * Math.sin(x / k + ph) + 0.25 * Math.sin(x / (k * 0.37) + ph)));
-    const hill = (col, lit, base, amp, k, ph) => {
+    const hill = (col: string, lit: string, base: number, amp: number, k: number, ph: number) => {
       for (let x = X0; x < X1; x++) {
         const y = ridge(x, base, amp, k, ph);
         box(col, x, y, 1, 320 - y);
@@ -430,7 +430,7 @@ const ROAD_TO_GRIZZAK = (() => {
       B = dim(T_BONE, 0.3, A_NIGHT),
       moss = dim(['#24401c', '#3f6a28', '#5c8c34', '#88b44c'], 0.3, A_NIGHT),
       HAY = dim(['#5a3410', '#8a6428', '#b08a3c', '#cfae5c'], 0.3, A_NIGHT);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       // bushes along the meadow
       for (const d of [-760, -380, 0, 380, 760])
         for (const [x, w] of [
@@ -705,7 +705,7 @@ const ROAD_TO_GRIZZAK = (() => {
     yield;
 
     // the oaks at the edges, framing the start
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (const [x, w, side] of [
         [-4, 24, 1],
         [326, 22, -1],
@@ -729,9 +729,9 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** A pointed leaf: attached at (x, y), l long, turned toward the angle a */
-  function leaf(p, x, y, a, l, ramp) {
+  function leaf(p: Pen, x: number, y: number, a: number, l: number, ramp: Ramp) {
     const [c, s] = [Math.cos(a), Math.sin(a)],
-      at = (u, v) => [x + c * u - s * v, y + s * u + c * v],
+      at = (u: number, v: number) => [x + c * u - s * v, y + s * u + c * v],
       w = l * 0.34;
     PG(
       p,
@@ -742,7 +742,7 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** A tuft: leaves in a crown around the centre, the lower ones in front and drooping */
-  function tuft(p, r, x, y, rx, ry, ramp) {
+  function tuft(p: Pen, r: () => number, x: number, y: number, rx: number, ry: number, ramp: Ramp) {
     p.ball(x, y - ry * 0.25, rx * 0.8, ry * 0.75, [ramp[0]], false);
     const leaves = [];
     for (let i = 0; i < 18; i++) {
@@ -763,10 +763,10 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** The canopy of the woods: three layers of tufts, from the farthest and darkest, with hanging branches and fronds */
-  function* canopy(r) {
+  function* canopy(r: () => number) {
     const night = '#0a1a24';
     // lower at the sides, high in the middle to leave the field clear
-    const low = (x) => Math.abs(((((x - 160 + 190) % 380) + 380) % 380) - 190) / 190;
+    const low = (x: number) => Math.abs(((((x - 160 + 190) % 380) + 380) % 380) - 190) / 190;
     for (const [k, base, drop, step, sprigs] of [
       [0.66, 17, 40, 21, 0],
       [0.52, 7, 34, 24, 9],
@@ -774,7 +774,7 @@ const ROAD_TO_GRIZZAK = (() => {
     ]) {
       const G = dim(['#102219', '#1f4a38', '#2f6648', '#4a8a5c'], k, night),
         W = dim(T_BARK, k, night);
-      yield* layer((p) => {
+      yield* layer((p: Pen) => {
         // branches coming in from the big trunks
         if (k < 0.4)
           for (const x of [-28, 346, -266, -508, 600, 828]) {
@@ -811,7 +811,7 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** A house of the lair: timbered walls, shingled plank roof, chimney and lit windows */
-  function hut(p, x, base, w, h, tall, c) {
+  function hut(p: Pen, x: number, base: number, w: number, h: number, tall: number, c) {
     const { wall, roof, wood, lit, side } = c,
       top = base - h,
       peak = top - tall,
@@ -860,7 +860,11 @@ const ROAD_TO_GRIZZAK = (() => {
   function* farVillage() {
     const air = '#143a42',
       far = dim(T_STONE, 0.72, air),
-      c = (roof, k) => ({ wall: dim(T_CLAY, k, air), roof: dim(roof, k, air), wood: dim(T_BARK, k, air) }),
+      c = (roof: Ramp, k: number) => ({
+        wall: dim(T_CLAY, k, air),
+        roof: dim(roof, k, air),
+        wood: dim(T_BARK, k, air),
+      }),
       back = c(T_ROOF, 0.74),
       front = c(T_ROOF, 0.56),
       straw = c(['#3c3012', '#6a5520', '#94782c', '#b89c48'], 0.6),
@@ -878,7 +882,7 @@ const ROAD_TO_GRIZZAK = (() => {
       }
     }, '#0f2c34');
     yield;
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (const d of [-570, 0, 390]) {
         hut(p, d + 58, 307, 24, 17, 17, { ...front, lit: '#e8a03e', side: 1 });
         hut(p, d + 94, 309, 20, 14, 14, { ...straw, lit: '#d07c2c', side: -1 });
@@ -957,7 +961,7 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** A fern frond: curved rib and leaflets on both sides */
-  function frond(p, x, y, dx, h, ramp) {
+  function frond(p: Pen, x: number, y: number, dx: number, h: number, ramp: Ramp) {
     let px = x,
       py = y;
     for (let i = 1; i <= 5; i++) {
@@ -973,7 +977,7 @@ const ROAD_TO_GRIZZAK = (() => {
     }
   }
 
-  function fernClump(p, r, x, y, h, ramp) {
+  function fernClump(p: Pen, r: () => number, x: number, y: number, h: number, ramp: Ramp) {
     for (const [dx, k] of [
       [-1.1, 0.7],
       [1.1, 0.65],
@@ -983,13 +987,13 @@ const ROAD_TO_GRIZZAK = (() => {
       frond(p, x + dx * 3, y, dx * h + int(r, -2, 2), h * k, ramp);
   }
 
-  function bush(p, r, x, y, w, ramp) {
+  function bush(p: Pen, r: () => number, x: number, y: number, w: number, ramp: Ramp) {
     tuft(p, r, x - w * 0.55, y - 5, w * 0.6, 8, ramp);
     tuft(p, r, x + w * 0.55, y - 4, w * 0.6, 7, ramp);
     tuft(p, r, x, y - 10, w * 0.75, 11, ramp);
   }
 
-  function grass(p, r, x, y, h, ramp) {
+  function grass(p: Pen, r: () => number, x: number, y: number, h: number, ramp: Ramp) {
     for (let i = -3; i <= 3; i++) {
       const t = h - Math.abs(i) * 2 + int(r, -2, 2);
       PG(
@@ -1008,7 +1012,7 @@ const ROAD_TO_GRIZZAK = (() => {
     BLADE = ['#183020', '#2c6244', '#468c58', '#74bc70'];
 
   /** The low bushes at the back of the meadow, behind everything: they break the line of the horizon */
-  function hedge(p, r) {
+  function hedge(p: Pen, r: () => number) {
     const back = dim(SHRUB, 0.4, A_NIGHT);
     for (const d of [-760, -380, 0, 380, 760])
       for (const [x, w] of [
@@ -1024,7 +1028,7 @@ const ROAD_TO_GRIZZAK = (() => {
   }
 
   /** The undergrowth just above the path: ferns, tall grass, mossy stones and mushrooms, without covering signpost, fire and log */
-  function undergrowth(p, r) {
+  function undergrowth(p: Pen, r: () => number) {
     const mid = dim(SHRUB, 0.12, A_NIGHT),
       front = dim(BLADE, 0.2, A_NIGHT),
       stone = dim(T_STONE, 0.35, A_NIGHT),
@@ -1097,7 +1101,7 @@ const ROAD_TO_GRIZZAK = (() => {
       if (x < 32 || x > 306) pine('#143a42', '#1b4a50', x, 310, int(r, 40, 84));
     // trunks at middle distance
     const MB = dim(T_BARK, 0.66, '#123440');
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (const x of [-92, -205, -330, -450, -520, 66, 266, 404, 520, 650, 752, 840]) {
         // the whole trunk has its own draw; the other one, wasted, leaves the rest of the scene where it was
         bole({ ball() {}, line() {}, poly() {} }, r, x, 40, 314, 11, MB);
@@ -1118,7 +1122,7 @@ const ROAD_TO_GRIZZAK = (() => {
       LF = dim(T_LEAF, 0.42, A_NIGHT),
       ST = dim(T_STONE, 0.35, A_NIGHT),
       B = dim(['#3c3328', '#6e6250', '#a09276', '#cdc0a0'], 0.28, A_NIGHT);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       hedge(p, randomFrom(774));
       // signpost with the skull
       for (const x of [92, -420, 540]) {
@@ -1222,7 +1226,7 @@ const ROAD_TO_GRIZZAK = (() => {
     yield;
 
     yield* canopy(randomFrom(771));
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       // owls on the branches
       for (const x of [4, 314, -104, 566]) {
         const y = 70;
@@ -1260,7 +1264,7 @@ const ROAD_TO_GRIZZAK = (() => {
     });
   }
 
-  function forestLive(T) {
+  function forestLive(T: number) {
     [
       [8, 309],
       [306, 308],
@@ -1279,7 +1283,7 @@ const ROAD_TO_GRIZZAK = (() => {
 
   const VL = [30, 96, 224, 290, -118, -316, -474, 462, 646, 806];
 
-  function houseP(p, r, x, w, h, o) {
+  function houseP(p: Pen, r: () => number, x: number, w: number, h: number, o) {
     const b = 313,
       t = b - h,
       C = o.c,
@@ -1297,7 +1301,7 @@ const ROAD_TO_GRIZZAK = (() => {
       p.line(a + 5, c, a + 6, c + 3, C[1]);
     }
     // beams
-    const V = (a) => RC(p, a, t, 4, h - 8, W),
+    const V = (a: number) => RC(p, a, t, 4, h - 8, W),
       m = (t + h * 0.45) | 0;
     V(x - w / 2);
     V(x + w / 2 - 4);
@@ -1419,7 +1423,7 @@ const ROAD_TO_GRIZZAK = (() => {
       ST = dim(T_STONE, 0.36, A_VILL),
       B = dim(['#3c3328', '#6e6250', '#a09276', '#cdc0a0'], 0.2, A_VILL);
     const WF = dim(T_BARK, 0.45, A_VILL);
-    yield* layer((p) => {
+    yield* layer((p: Pen) => {
       for (let x = X0, i = 0; x < X1; x += 9, i++) {
         const t = 252 + [0, 3, -2, 4, 1][i % 5];
         PG(
@@ -1484,8 +1488,8 @@ const ROAD_TO_GRIZZAK = (() => {
       }
     box(K, X0, 309, WIDE, 2);
     yield* trail(r, ['#241f22', '#3a3230', '#4a4038', '#625545', '#80705a']);
-    yield* layer((p) => {
-      const o = (c, q, e) => ({ c, q, w: W, st: ST, ...e });
+    yield* layer((p: Pen) => {
+      const o = (c: Ramp, q: Ramp, e: number) => ({ c, q, w: W, st: ST, ...e });
       houseP(
         p,
         r,
@@ -1835,7 +1839,7 @@ const ROAD_TO_GRIZZAK = (() => {
       }
   }
 
-  function villageLive(T) {
+  function villageLive(T: number) {
     for (const [i, x] of VL.entries()) {
       const k = Math.floor(T / 130 + i * 2) % 3;
       box('#7a3c10', x - 3, 284, 6, 10);
