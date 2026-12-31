@@ -178,7 +178,7 @@ function moveMimeth(dt: number) {
   boss.clock += dt;
   quake -= dt;
   if (boss.act === 'dying') return unravel(was);
-  if (MIMIC_ENTRANCE[boss.act]) return MIMIC_ENTRANCE[boss.act](was);
+  if (MIMIC_ENTRANCE[boss.act]) return (MIMIC_ENTRANCE[boss.act] as PoseStep)(was);
   boss.dodgeWait -= dt;
   boss.spin += (dt * Math.PI * 2) / SHIELD_TURN;
   for (const iron of boss.shields) iron.t += dt;
@@ -200,7 +200,7 @@ function moveMimeth(dt: number) {
   if (calm && boss.formTime >= (isMixed() ? MIXED_TIME : FORM_TIME)) timeUp();
 }
 
-const MIMIC_ENTRANCE = {
+const MIMIC_ENTRANCE: PoseTable = {
   strings() {
     if (boss.clock >= STRINGS_TIME) act('parade');
   },
@@ -302,7 +302,7 @@ function strikeFromShade(volley: number) {
 
 /** First those never seen, then at random; never the same one twice in a row */
 function pickForm() {
-  const { above, ...table } = FORM_TABLE.find((r) => life() > r.above);
+  const { above, ...table } = FORM_TABLE.find((r) => life() > r.above) as WeightRow<MimethMove>; // the last row is above nothing
   delete table[boss.lastForm];
   const fresh = Object.fromEntries(Object.entries(table).filter(([form]) => !boss.worn[form]));
   return weighted(Object.keys(fresh).length ? fresh : table);
@@ -416,13 +416,13 @@ function glance(shot: Shot) {
 function copyMove() {
   const table = { ...COPIED_MOVES[boss.form] };
   const [plain] = Object.keys(table);
-  if (boss.last !== plain) delete table[boss.last];
+  if (boss.last !== plain) delete table[boss.last as MimethMove];
   if (boss.webs.length || boss.webQueue.length) delete table.web;
   if (boss.row) delete table.souls;
   return weighted(table);
 }
 
-const FORM_ACTS = {
+const FORM_ACTS: PoseTable = {
   grizzak: {
     stalk(dt: number) {
       const step = boss.v * SLIDE_SPEED * dt;

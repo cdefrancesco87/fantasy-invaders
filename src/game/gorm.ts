@@ -53,7 +53,7 @@ const SHARD_ARC = 1.2; // half a fan, in radians
 const SHARD_SPEED = 125;
 
 /** Weight of each move by health left: rock boulder, pound stomp, slide rockslide, core core */
-const GORM_TABLE = [
+const GORM_TABLE: readonly WeightRow<GormMove>[] = [
   { above: 0.75, rock: 60, pound: 40 },
   { above: 0.5, rock: 40, pound: 30, slide: 30 },
   { above: 0.25, rock: 30, pound: 25, slide: 25, core: 20 },
@@ -87,13 +87,13 @@ function moveGorm(dt: number) {
   boss.hurt -= dt;
   boss.clock += dt;
   quake -= dt;
-  if (GORM_ENTRANCE[boss.act]) return GORM_ENTRANCE[boss.act](was);
+  if (GORM_ENTRANCE[boss.act]) return (GORM_ENTRANCE[boss.act] as PoseStep)(was);
   boss.y = Math.min(boss.base, boss.y + SINK_SPEED * dt);
   moveBoulders(dt);
-  GORM_ACTS[boss.act](was);
+  (GORM_ACTS[boss.act] as PoseStep)(was); /* a fighting pose has its step */
 }
 
-const GORM_ENTRANCE = {
+const GORM_ENTRANCE: PoseTable = {
   heap(was: number) {
     for (let i = 0; i < HEAP_STONES; i++) if (passes(was, (i + 1) * HEAP_EVERY)) rumble(0.1, 0.5 + i * 0.07);
     if (boss.clock < HEAP_TIME) return;
@@ -124,7 +124,7 @@ const GORM_ENTRANCE = {
   },
 };
 
-const GORM_ACTS = {
+const GORM_ACTS: PoseTable = {
   /** A heavy step, then he stands still until the attack */
   walk(was: number) {
     const k = clamp(boss.clock / TREAD_TIME, 0, 1);
@@ -200,7 +200,7 @@ function startWalk() {
 // ----- Choice of move -----
 
 function pickGormMove() {
-  const { above, ...table } = GORM_TABLE.find((r) => life() > r.above);
+  const { above, ...table } = GORM_TABLE.find((r) => life() > r.above) as WeightRow<GormMove>; // the last row is above nothing
   for (const name in boss.arms) if (boss.arms[name].hp <= 0) delete table[name];
   // never with a single move: the next new one comes early
   for (const move of ['slide', 'core']) if (Object.keys(table).length < 2) table[move] ??= 40;
@@ -307,7 +307,7 @@ function hitStone(shot: Shot) {
   if (entering()) return false;
   const boulder = boss.boulders.find((o) => hit(shot, aroundPoint(o, BOULDER_SIZE)));
   if (boulder) {
-    shot.dead = 1;
+    shot.dead = true;
     good(shot, 5);
     playSound(500, 0.07, 'square', 150);
     boom(shot.x + 3, shot.y, '#868c98');
@@ -316,7 +316,7 @@ function hitStone(shot: Shot) {
   }
   const arm = armAt(shot);
   if (!arm) return false;
-  shot.dead = 1;
+  shot.dead = true;
   good(shot, 0);
   boom(shot.x + 3, shot.y, '#7fe4ff');
   playSound(160, 0.08);
@@ -462,15 +462,15 @@ const gormDrop = ({ clock, fallFrom }) =>
     : 0;
 
 /** [second, what happens] */
-const GORM_CUES = [
+const GORM_CUES: (readonly [at: number, play: () => void])[] = [
   [GORM_FINALE.dim, () => playSound(440, 0.6, 'triangle', 70)],
   [GORM_FINALE.arms + 0.3, () => rumble(0.2, 0.9)],
-  ...[0.2, 0.35, 0.5, 0.65, 0.8].map((late) => [
+  ...[0.2, 0.35, 0.5, 0.65, 0.8].map((late): [number, () => void] => [
     GORM_FINALE.crumble + late,
     () => rumble(0.2, 0.5 + late / 2),
   ]),
   [GORM_FINALE.beat, () => playSound(70, 0.35, 'triangle', 45)],
-  ...[0, 0.25, 0.5, 0.7].map((late) => [
+  ...[0, 0.25, 0.5, 0.7].map((late): [number, () => void] => [
     GORM_FINALE.crack + late,
     () => playSound(1900 - late * 900, 0.1, 'square', 300),
   ]),

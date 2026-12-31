@@ -24,7 +24,8 @@ interface Imp extends Target {
 /** Whoever the boss calls and that acts by itself: what archers, lancers and young have in common */
 interface Minion {
   x: number;
-  hp: number;
+  /** Hits left; one if it is not written */
+  hp?: number;
   /** Seconds since it arrived, or since it fell */
   t: number;
 }
@@ -40,6 +41,7 @@ interface SkeletonArcher extends Minion {
 
 /** Dravok's suit of armour come to life */
 interface Lancer extends Minion {
+  hp: number;
   readonly from: number;
   /** The column marked on the ground, and how long until the throw */
   mark: number;
@@ -50,6 +52,7 @@ interface Lancer extends Minion {
 
 /** One of Nyxaroth's young */
 interface Hatchling extends Minion {
+  hp: number;
   y: number;
   readonly from: Point;
   readonly home: number;

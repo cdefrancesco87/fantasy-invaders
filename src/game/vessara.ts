@@ -77,16 +77,16 @@ const SPRAYS = [
 ];
 
 /** Weight of each move by health left: venom venom, web web, eggs eggs, drop drop */
-const WEAVER_TABLE = [
+const WEAVER_TABLE: readonly WeightRow<VessaraMove>[] = [
   { above: 0.75, venom: 65, web: 35 },
   { above: 0.5, venom: 45, web: 25, eggs: 30 },
   { above: 0.25, venom: 35, web: 20, eggs: 25, drop: 20 },
   { above: -1, venom: 30, web: 20, eggs: 20, drop: 30 },
 ];
-const WEAVER_DEBUTS = [
+const WEAVER_DEBUTS: readonly (readonly [move: VessaraMove, at: number])[] = [
   ['drop', 0.5],
   ['eggs', 0.75],
-] as const;
+];
 
 const restTime = () => (desperate() ? 0.45 : secondPhase() ? 0.6 : 0.8);
 
@@ -147,11 +147,11 @@ function moveVessara(dt: number) {
   moveShield(dt);
   boss.y = boss.base;
   if (boss.act === 'rest' && !boss.wrapped && secondPhase()) startCocoon();
-  WEAVER_ACTS[boss.act](dt);
+  (WEAVER_ACTS[boss.act] as PoseStep)(dt); /* a fighting pose has its step */
 }
 
 /** Where she is and what she does in each pose; the starting height is the cruising one */
-const WEAVER_ACTS = {
+const WEAVER_ACTS: PoseTable = {
   rest(dt: number) {
     if (forcedLeap()) return;
     creep(dt);
@@ -342,9 +342,9 @@ function pickWeaverMove() {
     boss.opened[debut[0]] = true;
     return debut[0];
   }
-  const { above, ...table } = WEAVER_TABLE.find((r) => life() > r.above);
+  const { above, ...table } = WEAVER_TABLE.find((r) => life() > r.above) as WeightRow<VessaraMove>; // the last row is above nothing
   // never the same special move twice in a row
-  if (boss.last !== 'venom') delete table[boss.last];
+  if (boss.last !== 'venom') delete table[boss.last as VessaraMove];
   for (const move of crowded) delete table[move];
   return weighted(table);
 }
@@ -487,14 +487,14 @@ function sendSpider() {
 }
 
 /** The egg touched by box, if any */
-const eggAt = (box: Shot) => boss.eggs.find((egg) => hit(box, aroundPoint(egg, EGG_SIZE)));
+const eggAt = (box: Box) => boss.eggs.find((egg) => hit(box, aroundPoint(egg, EGG_SIZE)));
 
 /** Does the arrow end on a web in flight or on an egg? */
 function hitSilk(shot: Shot) {
   const web = boss.webs.find((o) => !o.stuck && hit(shot, aroundPoint(o, 18)));
   const egg = !web && eggAt(shot);
   if (!web && !egg) return false;
-  shot.dead = 1;
+  shot.dead = true;
   if (web) {
     boss.webs = boss.webs.filter((o) => o !== web);
     boom(web.x, web.y, '#e8f0ff');
@@ -522,7 +522,7 @@ const VESSARA_FINALE = {
 };
 
 /** [second, what happens] */
-const VESSARA_CUES = [
+const VESSARA_CUES: (readonly [at: number, play: () => void])[] = [
   [VESSARA_FINALE.fray, () => playSound(900, 0.12, 'square', 1500)],
   [VESSARA_FINALE.snap, () => playSound(1800, 0.45, 'square', 120)],
   [VESSARA_FINALE.land, () => playThud(1)],

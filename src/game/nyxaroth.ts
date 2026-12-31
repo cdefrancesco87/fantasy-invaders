@@ -261,7 +261,7 @@ const NYX_SCENES = {
 
 // ----- Moves -----
 
-const NYX_ACTS = {
+const NYX_ACTS: PoseTable = {
   rest(was: number, dt: number) {
     if (boss.flying) fly(dt);
     boss.gaze = 0;
@@ -384,7 +384,7 @@ function pickNyxMove() {
   }
   if (boss.flying && boss.debuts.length) return boss.debuts.shift();
   const table = { ...(!boss.flying ? PERCH_TABLE : late ? LATE_TABLE : FLIGHT_TABLE) };
-  if (boss.last !== 'spit') delete table[boss.last];
+  if (boss.last !== 'spit') delete table[boss.last as NyxarothMove];
   return weighted(table);
 }
 
@@ -559,13 +559,13 @@ function hurtYoung(one: Hatchling, damage: number) {
   playSound(420, 0.2, 'square', 70);
 }
 
-const youngAt = (box: Shot) => boss.young.find((one) => hit(box, youngBox(one)));
+const youngAt = (box: Box) => boss.young.find((one) => hit(box, youngBox(one)));
 
 /** The arrow ends on one of his young */
 function hitYoung(shot: Shot) {
   const one = youngAt(shot);
   if (!one) return false;
-  shot.dead = 1;
+  shot.dead = true;
   good(shot, one.hp <= shot.pow ? FOE_POINTS : 0);
   playSound(260, 0.08, 'square', 120);
   hurtYoung(one, shot.pow);
@@ -582,7 +582,7 @@ const crackedBy = (name: string) =>
   Math.min(1, (ARMOUR_HITS - boss.steel) / STEEL_STEP / (Object.keys(ARMOUR).indexOf(name) + 1));
 
 /** Which part of him that box touches: chest, left, right, helm, body or wing */
-function nyxPart(box: Shot) {
+function nyxPart(box: Box) {
   if (absent()) return null;
   const { x, y } = nyxOrigin();
   const middle = box.x + box.w / 2 - x;
@@ -607,7 +607,7 @@ function hitNyxaroth(shot: Shot) {
     hitBoss(shot);
     return true;
   }
-  shot.dead = 1;
+  shot.dead = true;
   good(shot, 0);
   boom(shot.x + 3, shot.y, '#aab5d2');
   playSound(1100, 0.06, 'square', 420);
@@ -689,9 +689,9 @@ const NYXAROTH_FINALE = {
 };
 
 /** [second, what happens] */
-const NYXAROTH_CUES = [
+const NYXAROTH_CUES: (readonly [at: number, play: () => void])[] = [
   [NYXAROTH_FINALE.away, () => playSound(90, 1.7, 'sawtooth', 380)],
-  ...[0, 0.16, 0.32].map((late) => [
+  ...[0, 0.16, 0.32].map((late): [number, () => void] => [
     NYXAROTH_FINALE.sputter + late,
     () => playSound(300 - late * 400, 0.12, 'square', 60),
   ]),

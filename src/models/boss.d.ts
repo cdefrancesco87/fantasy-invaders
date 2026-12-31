@@ -135,7 +135,7 @@ type BossPose =
   | NyxarothPose;
 
 /** One frame in a pose. was: the clock before this frame, for passes(was, at) */
-type PoseStep = (dt: number, was: number) => void;
+type PoseStep = (dt: number, was?: number) => void;
 
 /** What the boss does in each of its poses. Tables are written with satisfies, so they keep their own names */
 type PoseTable<Pose extends BossPose = BossPose> = Partial<Record<Pose, PoseStep>>;
@@ -530,7 +530,7 @@ interface BossSheet {
   // Only for the moves Mimeth copies
   choose?(): BossMove;
   dodgeChance?(): number;
-  haunts?(): Haunt[];
+  haunts?(): readonly Haunt[];
   unshielded?(): void;
 }
 
@@ -551,3 +551,6 @@ interface BossView {
   still?(boss: Boss): boolean;
   stone?(): Record<string, Job>;
 }
+
+/** A row of a boss's table as written: above that health, these weights */
+type WeightRow<Move extends string> = { readonly above: number } & Weights<Move>;

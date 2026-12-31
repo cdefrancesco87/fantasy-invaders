@@ -53,16 +53,16 @@ const BOLT_BLAST = 34; // how far it wounds the ranger
 const BOLT_BACKFIRE = 70; // burst in flight: how close to him it wounds him
 
 /** Weight of each move by health left: aimed aimed, triple triple, rain rain, run run */
-const ARCHER_TABLE = [
+const ARCHER_TABLE: readonly WeightRow<KaelenMove>[] = [
   { above: 0.75, aimed: 65, triple: 35 },
   { above: 0.5, aimed: 45, triple: 25, rain: 30 },
   { above: 0.25, aimed: 35, triple: 20, rain: 25, run: 20 },
   { above: -1, aimed: 25, triple: 20, rain: 25, run: 30 },
 ];
-const ARCHER_DEBUTS = [
+const ARCHER_DEBUTS: readonly (readonly [move: KaelenMove, at: number])[] = [
   ['run', 0.5],
   ['rain', 0.75],
-] as const;
+];
 
 const paceTime = () => (desperate() ? 0.3 : secondPhase() ? 0.45 : 0.6);
 
@@ -118,14 +118,14 @@ function moveKaelen(dt: number) {
   moveRain(dt);
   moveBolt(dt);
   if (boss?.act === 'walk' && stormDue()) startStorm();
-  if (boss) ARCHER_ACTS[boss.act](dt); // his own arrow may have brought him down
+  if (boss) (ARCHER_ACTS[boss.act] as PoseStep)(dt); /* a fighting pose has its step */ // his own arrow may have brought him down
 }
 
-const ARCHER_ACTS = {
+const ARCHER_ACTS: PoseTable = {
   /** He goes back and forth across the ranger's line */
   walk(dt: number) {
     const off = bossCenter() - heroX - 16;
-    if (off * boss.dir > OVERSHOOT) boss.dir = -boss.dir;
+    if (off * boss.dir > OVERSHOOT) boss.dir = -boss.dir as Side;
     stride(KAELEN_PACE * dt);
     if (boss.fuse >= FUSE_TIME) return bend('bolt');
     if (boss.clock < paceTime()) return;
@@ -213,9 +213,9 @@ function pickArcherMove() {
     boss.opened[debut[0]] = true;
     return debut[0];
   }
-  const { above, ...table } = ARCHER_TABLE.find((r) => life() > r.above);
+  const { above, ...table } = ARCHER_TABLE.find((r) => life() > r.above) as WeightRow<KaelenMove>; // the last row is above nothing
   // never the same special move twice in a row
-  if (boss.last !== 'aimed') delete table[boss.last];
+  if (boss.last !== 'aimed') delete table[boss.last as KaelenMove];
   if (boss.rain.length) delete table.rain;
   return weighted(table);
 }
@@ -343,7 +343,7 @@ function burstBolt() {
 function hitBolt(shot: Shot) {
   if (!boss.bolt || !hit(shot, aroundPoint(boss.bolt, BOLT_SIZE))) return false;
   const { bolt } = boss;
-  shot.dead = 1;
+  shot.dead = true;
   good(shot, 5);
   playSound(500, 0.07, 'square', 150);
   if ((bolt.hp -= shot.pow) > 0) {
@@ -372,12 +372,12 @@ const KAELEN_FINALE = {
 };
 
 /** [second, what happens] */
-const KAELEN_CUES = [
+const KAELEN_CUES: (readonly [at: number, play: () => void])[] = [
   [KAELEN_FINALE.snap, () => playSound(1100, 0.12, 'square', 160)],
   [KAELEN_FINALE.kneel, () => playThud(0.5)],
   [KAELEN_FINALE.human, () => playSound(440, 0.5, 'triangle', 660)],
   [KAELEN_FINALE.fade, () => playSound(660, 0.9, 'triangle', 1320)],
-] as const;
+];
 
 // ----- The sheet -----
 

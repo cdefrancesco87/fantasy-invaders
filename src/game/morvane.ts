@@ -13,7 +13,7 @@ const KINDLE_TIME = 0.9;
 const RISEN_TIME = 1;
 
 // Teleport: [centre, height]. From each one he can be hit through a gap
-const HAUNTS = [
+const HAUNTS: readonly Haunt[] = [
   [34, 76],
   [160, 76],
   [286, 76],
@@ -92,16 +92,16 @@ const DEATH = { gather: 0.9, flare: 3.1, fizzle: 4, fall: 4.7, dust: 5.6 };
 const DEATH_FLOAT = 84; // the height of the skull, above the ledge
 
 /** Weight of each move by health left: flames skull flames, souls wall, vise vice */
-const NECRO_TABLE = [
+const NECRO_TABLE: readonly WeightRow<MorvaneMove>[] = [
   { above: 0.75, flames: 100 },
   { above: 0.5, flames: 65, souls: 35 },
   { above: 0.25, flames: 45, souls: 30, vise: 25 },
   { above: -1, flames: 35, souls: 30, vise: 35 },
 ];
-const NECRO_DEBUTS = [
+const NECRO_DEBUTS: readonly (readonly [move: MorvaneMove, at: number])[] = [
   ['vise', 0.5],
   ['souls', 0.75],
-] as const;
+];
 
 const hoverTime = () => (desperate() ? 0.6 : secondPhase() ? 0.8 : 1);
 
@@ -131,7 +131,7 @@ function moveMorvane(dt: number) {
   boss.hurt -= dt;
   boss.clock += dt;
   if (isDying()) return fadeAway(was);
-  if (NECRO_ENTRANCE[boss.act]) return NECRO_ENTRANCE[boss.act](was);
+  if (NECRO_ENTRANCE[boss.act]) return (NECRO_ENTRANCE[boss.act] as PoseStep)(was);
   moveSkulls(dt);
   if (boss.act === 'reveal') {
     if (boss.clock >= RISEN_TIME) leaveFor();
@@ -139,10 +139,10 @@ function moveMorvane(dt: number) {
   }
   moveRow(dt);
   moveArchers(dt);
-  NECRO_ACTS[boss.act](dt);
+  (NECRO_ACTS[boss.act] as PoseStep)(dt); /* a fighting pose has its step */
 }
 
-const NECRO_ENTRANCE = {
+const NECRO_ENTRANCE: PoseTable = {
   grave(was: number) {
     for (const at of TOLL_AT) if (was < at && boss.clock >= at) playToll();
     if (boss.clock < GRAVE_TIME) return;
@@ -164,7 +164,7 @@ const NECRO_ENTRANCE = {
   },
 };
 
-const NECRO_ACTS = {
+const NECRO_ACTS: PoseTable = {
   hover() {
     // in the same series no waiting: the flame has already marked the corridor
     if (boss.vises) {
@@ -206,7 +206,8 @@ const NECRO_ACTS = {
   },
   cast(dt: number) {
     if (boss.vise) return squeeze(dt);
-    while (boss.spits.length && boss.spits[0].at <= boss.clock) spit(boss.spits.shift().slot);
+    while (boss.spits.length && boss.spits[0].at <= boss.clock)
+      spit((boss.spits.shift() as (typeof boss.spits)[number]).slot); // the loop checks there is one
     const end = boss.move === 'flames' ? boss.spitsEnd : 0;
     if (!boss.spits.length && boss.clock >= end + CAST_REST) leaveFor();
   },
@@ -230,7 +231,7 @@ const NECRO_ACTS = {
 /** He already picks the next move: for the Vice he must reappear above a gap */
 function leaveFor() {
   boss.next = boss.vises ? 'vise' : chooseMove(pickNecroMove);
-  const spots = bossCard().haunts();
+  const spots = (bossCard().haunts as () => readonly Haunt[])(); // whoever vanishes has them
   boss.haunt = spots[Math.floor(roll() * spots.length)];
   act('fade');
   playSound(600, FADE_OUT, 'sine', 120);
@@ -243,8 +244,8 @@ function pickNecroMove() {
     boss.opened[debut[0]] = true;
     return debut[0];
   }
-  const { above, ...table } = NECRO_TABLE.find((r) => life() > r.above);
-  if (boss.last !== 'flames') delete table[boss.last];
+  const { above, ...table } = NECRO_TABLE.find((r) => life() > r.above) as WeightRow<MorvaneMove>; // the last row is above nothing
+  if (boss.last !== 'flames') delete table[boss.last as MorvaneMove];
   if (boss.row) return 'flames';
   return weighted(table);
 }
@@ -298,7 +299,7 @@ function moveSkulls(dt: number) {
   }
 }
 
-const skullBox = ({ x, y }) => ({
+const skullBox = ({ x, y }: Point) => ({
   x: x - SKULL_SIZE / 2,
   y: y - SKULL_SIZE / 2,
   w: SKULL_SIZE,
@@ -317,7 +318,7 @@ function loadSpits() {
   const slots = boss.skulls.map((skull) => skull.slot);
   const turns = slots.length ? (desperate() ? [...slots, ...slots] : slots) : [null];
   boss.spits = turns.map((slot, i) => ({ at: SPIT_AFTER + i * SPIT_GAP, slot }));
-  boss.spitsEnd = boss.spits.at(-1).at;
+  boss.spitsEnd = (boss.spits.at(-1) as (typeof boss.spits)[number]).at; // never empty here
 }
 
 /** slot null: he throws it himself. A skull broken in the meantime does not spit */
@@ -377,13 +378,13 @@ function moveArchers(dt: number) {
   });
 }
 
-function looseBone({ x }) {
+function looseBone({ x }: { x: number }) {
   const [ax, ay] = [x + ARCHER_W / 2 - 3, LEDGE_FEET - 14];
   throwFireball(ax, ay, aimAt(ax, ay, BONE_ARROW_SPEED) * BONE_ARROW_SPEED, BONE_ARROW_SPEED, 'bone');
   playSound(600, 0.09, 'square', 260);
 }
 
-const archerBox = ({ x }) => ({ x, y: LEDGE_FEET - ARCHER_H, w: ARCHER_W, h: ARCHER_H });
+const archerBox = ({ x }: { x: number }) => ({ x, y: LEDGE_FEET - ARCHER_H, w: ARCHER_W, h: ARCHER_H });
 
 function dropArcher(archer: SkeletonArcher) {
   Object.assign(archer, { down: true, t: 0, aim: 0 });
@@ -412,31 +413,35 @@ function callRow() {
   playSound(140, 0.8, 'triangle', 60);
 }
 
-const soulBox = ({ i }) => ({ x: i * SOUL_W + 3, y: boss.row.y, w: SOUL_W - 6, h: SOUL_H });
+/** The wall of souls under way: whoever asks has checked there is one */
+const wallOfSouls = () => boss.row as NonNullable<Boss['row']>;
+const soulBox = ({ i }: Soul) => ({ x: i * SOUL_W + 3, y: wallOfSouls().y, w: SOUL_W - 6, h: SOUL_H });
 
 function moveRow(dt: number) {
-  if (!boss.row) return;
-  boss.row.y += SOUL_SPEED * dt;
-  boss.row.souls = boss.row.souls.filter((soul) => {
+  const { row } = boss;
+  if (!row) return;
+  row.y += SOUL_SPEED * dt;
+  row.souls = row.souls.filter((soul) => {
     const wall = standing(soulBox(soul));
     if (wall) {
       // a wall takes 1 off each barricade, however many souls hit it
-      if (!boss.row.struck.includes(wall)) damageWall(wall, 1, (soul.i + 0.5) * SOUL_W);
-      boss.row.struck.push(wall);
+      if (!row.struck.includes(wall)) damageWall(wall, 1, (soul.i + 0.5) * SOUL_W);
+      row.struck.push(wall);
       boom(wall.x + WALL_W / 2, wall.y, '#7be030');
     }
     return !wall;
   });
-  if (vulnerable() && boss.row.souls.some((soul) => hit(soulBox(soul), heroBox()))) hurt();
-  if (boss.row.y > H || !boss.row.souls.length) boss.row = null;
+  if (vulnerable() && row.souls.some((soul) => hit(soulBox(soul), heroBox()))) hurt();
+  if (row.y > H || !row.souls.length) boss.row = null;
 }
 
 // ----- Vice -----
 
 /** The edges of the safe corridor: it narrows from the sides and then stays still */
 function viseEdges() {
-  const k = Math.min(1, boss.vise.t / VISE_CLOSE);
-  return [(boss.vise.x - VISE_HALF) * k, W - (W - boss.vise.x - VISE_HALF) * k];
+  const vise = boss.vise as NonNullable<Boss['vise']>; // there is one in that pose
+  const k = Math.min(1, vise.t / VISE_CLOSE);
+  return [(vise.x - VISE_HALF) * k, W - (W - vise.x - VISE_HALF) * k];
 }
 
 function closeVise() {
@@ -445,7 +450,7 @@ function closeVise() {
 }
 
 function squeeze(dt: number) {
-  const { vise } = boss;
+  const vise = boss.vise as NonNullable<Boss['vise']>; // the pose starts by closing one
   vise.t += dt;
   const [left, right] = viseEdges();
   const hero = heroBox();
@@ -468,7 +473,7 @@ function squeeze(dt: number) {
 // ----- The ranger's arrows -----
 
 /** What the arrow meets before him: skulls, souls, skeletons */
-function boneAt(box: Shot) {
+function boneAt(box: Box) {
   if (entering()) return undefined;
   const skull = !absent() && boss.skulls.find((o) => hit(box, skullBox(o)));
   if (skull) return { skull };
@@ -483,15 +488,27 @@ function breakSoul(soul: Soul, force: number) {
   soul.hp -= force;
   boom(x + w / 2, y + SOUL_H / 2, '#7be030');
   playSound(soul.hp > 0 ? 700 : 500, 0.12, 'triangle', 150);
-  if (soul.hp <= 0) boss.row.souls = boss.row.souls.filter((o) => o !== soul);
+  const row = wallOfSouls();
+  if (soul.hp <= 0) row.souls = row.souls.filter((o) => o !== soul);
 }
 
 const FADING_POINTS = 0.25; // how much less it is worth, each time, whatever Morvane puts back on the field
 
+/** What boneAt finds: one of the three */
+interface Bone {
+  skull?: Skull;
+  soul?: Soul;
+  archer?: SkeletonArcher;
+}
+
 /** Skulls, souls and skeletons always come back: each one gives 30, 23, 15, 8 and then nothing more */
-function bonePoints({ skull, soul, archer }, force: number) {
-  if (soul?.hp > force) return 5;
-  const who = skull ? `skull${skull.slot}` : soul ? `soul${soul.i}` : `archer${boss.archers.indexOf(archer)}`;
+function bonePoints({ skull, soul, archer }: Bone, force: number) {
+  if (soul && soul.hp > force) return 5;
+  const who = skull
+    ? `skull${skull.slot}`
+    : soul
+      ? `soul${soul.i}`
+      : `archer${boss.archers.indexOf(archer as SkeletonArcher)}`; // no skull and no soul: an archer
   boss.felled ??= {};
   const times = boss.felled[who] || 0;
   boss.felled[who] = times + 1;
@@ -501,8 +518,8 @@ function bonePoints({ skull, soul, archer }, force: number) {
 function hitBones(shot: Shot) {
   const found = boneAt(shot);
   if (!found) return false;
-  if (!found.soul && holdsOut(found.skull || found.archer, shot)) return true;
-  shot.dead = 1;
+  if (!found.soul && holdsOut((found.skull || found.archer) as SkeletonArcher, shot)) return true;
+  shot.dead = true;
   good(shot, bonePoints(found, shot.pow));
   if (found.skull) breakSkull(found.skull);
   else if (found.soul) breakSoul(found.soul, shot.pow);

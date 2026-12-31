@@ -77,17 +77,17 @@ const HURL_RETURN = 320;
 const HURL_ROOF = 135;
 
 /** Weight of each move by health left: lance spear, fan fan, slash slash, charge charge, hurl thrown shield */
-const KNIGHT_TABLE = [
+const KNIGHT_TABLE: readonly WeightRow<DravokMove>[] = [
   { above: 0.75, lance: 60, slash: 40 },
   { above: 0.55, lance: 45, slash: 25, charge: 30 },
   { above: 0.25, lance: 20, fan: 10, slash: 20, charge: 25, hurl: 25 },
   { above: -1, lance: 20, fan: 10, slash: 20, charge: 30, hurl: 20 },
 ];
-const KNIGHT_DEBUTS = [
+const KNIGHT_DEBUTS: readonly (readonly [move: DravokMove, at: number])[] = [
   ['fan', 0.55],
   ['hurl', 0.55],
   ['charge', 0.75],
-] as const;
+];
 
 const BREATHER = 1.3; // after the slashes the ranger catches his breath
 function marchTime() {
@@ -124,7 +124,7 @@ function moveDravok(dt: number) {
   const was = boss.clock;
   boss.hurt -= dt;
   boss.clock += dt;
-  if (KNIGHT_ENTRANCE[boss.act]) return KNIGHT_ENTRANCE[boss.act](was);
+  if (KNIGHT_ENTRANCE[boss.act]) return (KNIGHT_ENTRANCE[boss.act] as PoseStep)(was);
   boss.spin += (dt * Math.PI * 2) / SHIELD_TURN;
   for (const iron of boss.shields) iron.t += dt;
   if (boss.act === 'reveal') {
@@ -134,10 +134,10 @@ function moveDravok(dt: number) {
   moveSlashes(dt);
   moveHurled(dt);
   moveLancers(dt);
-  KNIGHT_ACTS[boss.act](dt);
+  (KNIGHT_ACTS[boss.act] as PoseStep)(dt); /* a fighting pose has its step */
 }
 
-const KNIGHT_ENTRANCE = {
+const KNIGHT_ENTRANCE: PoseTable = {
   throne() {
     if (boss.clock < SEATED_TIME) return;
     act('gaze');
@@ -171,7 +171,7 @@ const KNIGHT_ENTRANCE = {
   },
 };
 
-const KNIGHT_ACTS = {
+const KNIGHT_ACTS: PoseTable = {
   /** He goes back and forth on the gallery, across the ranger's line */
   walk(dt: number) {
     prowl(knightPace() * dt);
@@ -217,7 +217,7 @@ const KNIGHT_ACTS = {
     dropRubble(was, bossCenter());
     if (boss.x > 4 && boss.x < W - boss.w - 4) return;
     if (--boss.laps <= 0) return act('walk');
-    boss.dir = -boss.dir;
+    boss.dir = -boss.dir as Side;
     boss.column = heroX + 16;
     playSound(75, 0.3, 'square', 150);
   },
@@ -246,7 +246,7 @@ function prowl(step: number) {
   const [left, right] = boss.lancers.length
     ? [LANCER_SPOTS[0] + 30, LANCER_SPOTS[1] - 30 - boss.w]
     : [4, W - boss.w - 4];
-  if ((bossCenter() - heroX - 16) * boss.dir > OVERSHOOT) boss.dir = -boss.dir;
+  if ((bossCenter() - heroX - 16) * boss.dir > OVERSHOOT) boss.dir = -boss.dir as Side;
   if (boss.x <= left) boss.dir = 1;
   if (boss.x >= right) boss.dir = -1;
   march(boss.dir, step);
@@ -269,7 +269,7 @@ function pickKnightMove() {
     boss.opened[debut[0]] = true;
     return debut[0];
   }
-  const { above, ...table } = KNIGHT_TABLE.find((r) => life() > r.above);
+  const { above, ...table } = KNIGHT_TABLE.find((r) => life() > r.above) as WeightRow<DravokMove>; // the last row is above nothing
   // never the same special move twice in a row; with no shields to throw, the spear in their place
   if (table.hurl && !armed) {
     table.lance += table.hurl;
@@ -280,7 +280,7 @@ function pickKnightMove() {
     delete table.slash;
     delete table.charge;
   }
-  if (boss.last !== 'lance') delete table[boss.last];
+  if (boss.last !== 'lance') delete table[boss.last as DravokMove];
   return weighted(table);
 }
 
@@ -314,7 +314,7 @@ function shieldBox(iron: IronShield) {
 }
 
 /** The shield touched by box, if any */
-const shieldAt = (box: Shot) => boss.shields.find((iron) => hit(box, shieldBox(iron)));
+const shieldAt = (box: Box) => boss.shields.find((iron) => hit(box, shieldBox(iron)));
 
 /** force: how many hits it is worth; when the last one breaks, the sheet says what happens to him */
 function crackShield(iron: IronShield, force = 1) {
@@ -369,15 +369,16 @@ function blastBarrier(x: number, y: number) {
 /** Did the arrow hit a shield or the slash? */
 function hitIron(shot: Shot) {
   const iron = shieldAt(shot);
-  const slash = !iron && boss.slashes.find((o) => slashBoxes(o).some((cut) => hit(shot, cut)));
+  const slash = iron ? undefined : boss.slashes.find((o) => slashBoxes(o).some((cut) => hit(shot, cut)));
   if (!iron && !slash) return false;
-  shot.dead = 1;
-  good(shot, iron?.hp <= shot.pow ? FOE_POINTS : 5);
+  shot.dead = true;
+  good(shot, iron && iron.hp <= shot.pow ? FOE_POINTS : 5);
   if (iron) crackShield(iron, shot.pow);
   else {
     boom(shot.x + 3, shot.y, '#ff5a4a');
     playSound(500, 0.07, 'square', 150);
-    if ((slash.hp -= shot.pow) <= 0) boss.slashes = boss.slashes.filter((o) => o !== slash);
+    const cut = slash as Slash; // no shield, so it was the slash
+    if ((cut.hp -= shot.pow) <= 0) boss.slashes = boss.slashes.filter((o) => o !== slash);
   }
   return true;
 }
@@ -526,7 +527,7 @@ function callLancers() {
 }
 
 /** Where its feet are: on the pedestal, in flight, on the gallery */
-function lancerFeet({ x, from, t }) {
+function lancerFeet({ x, from, t }: Lancer) {
   const k = clamp((t - LANCER_WAKE) / LANCER_LEAP, 0, 1);
   return {
     x: from + (x - from) * k,
@@ -535,8 +536,12 @@ function lancerFeet({ x, from, t }) {
 }
 
 const landed = (lancer: Lancer) => lancer.t >= CALL_TIME;
-const lancerBox = ({ x }) => ({ x: x - LANCER_BOX.w / 2, y: LEDGE_FEET - LANCER_BOX.h, ...LANCER_BOX });
-const lancerAt = (box: Shot) => boss.lancers.find((lancer) => landed(lancer) && hit(box, lancerBox(lancer)));
+const lancerBox = ({ x }: Lancer) => ({
+  x: x - LANCER_BOX.w / 2,
+  y: LEDGE_FEET - LANCER_BOX.h,
+  ...LANCER_BOX,
+});
+const lancerAt = (box: Box) => boss.lancers.find((lancer) => landed(lancer) && hit(box, lancerBox(lancer)));
 
 /** In turn: they mark the column where the ranger is, then throw the spear there without correcting the aim */
 function moveLancers(dt: number) {
@@ -578,7 +583,7 @@ function strikeLancer(lancer: Lancer, force: number) {
 function hitLancer(shot: Shot) {
   const lancer = lancerAt(shot);
   if (!lancer) return false;
-  shot.dead = 1;
+  shot.dead = true;
   good(shot, lancer.hp <= shot.pow ? LANCER_POINTS : 5);
   strikeLancer(lancer, shot.pow);
   return true;
@@ -600,10 +605,13 @@ const DRAVOK_FINALE = {
 };
 
 /** [second, what happens] */
-const DRAVOK_CUES = [
+const DRAVOK_CUES: (readonly [at: number, play: () => void])[] = [
   [DRAVOK_FINALE.kneel, () => playThud(0.9)],
   [DRAVOK_FINALE.dim, () => playSound(320, 0.5, 'triangle', 60)],
-  ...[0, 0.18, 0.36, 0.54, 0.72].map((late) => [DRAVOK_FINALE.steed + late, () => playThud(0.35 + late / 3)]),
+  ...[0, 0.18, 0.36, 0.54, 0.72].map((late): [number, () => void] => [
+    DRAVOK_FINALE.steed + late,
+    () => playThud(0.35 + late / 3),
+  ]),
   [DRAVOK_FINALE.ash, () => playSound(90, 0.9, 'sawtooth', 400)],
 ];
 
@@ -631,8 +639,8 @@ const dravokBoss: BossSheet = {
     times: DRAVOK_FINALE,
     cues: DRAVOK_CUES,
     scatter: () => [
-      ...boss.shields.map((iron) => [shieldSpot(iron).x, shieldSpot(iron).y, '#8792b6']),
-      ...boss.lancers.map(({ x }) => [x, LEDGE_FEET - 24, '#8792b6']),
+      ...boss.shields.map((iron): Burst => [shieldSpot(iron).x, shieldSpot(iron).y, '#8792b6']),
+      ...boss.lancers.map(({ x }): Burst => [x, LEDGE_FEET - 24, '#8792b6']),
     ],
     clear: () => ({ shields: [], slashes: [], lancers: [] }),
   },

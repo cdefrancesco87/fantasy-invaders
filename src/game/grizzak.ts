@@ -64,7 +64,7 @@ const HAND_GAP = 16; // distance of each hand from the centre
  * Weight of each move by health left (the first row from the top applies).
  * knife knife, cloak fan, vanish three shadows, traps traps, guards shield of minions.
  */
-const MOVE_TABLE = [
+const MOVE_TABLE: readonly WeightRow<GrizzakMove>[] = [
   { above: 0.6, knife: 100 },
   { above: 0.5, knife: 65, cloak: 35 },
   { above: 0.25, knife: 45, cloak: 35, vanish: 20 },
@@ -75,10 +75,10 @@ const MOVE_TABLE = [
 const RAGE_TABLE = { knife: 60, cloak: 40 };
 
 function pickMove() {
-  const { above, ...row } = MOVE_TABLE.find((r) => life() > r.above);
+  const { above, ...row } = MOVE_TABLE.find((r) => life() > r.above) as WeightRow<GrizzakMove>; // the last row is above nothing
   const table = boss.rage > 0 ? { ...RAGE_TABLE, traps: row.traps } : row;
   // never the same special move twice in a row, nor what is still under way
-  if (boss.last !== 'knife') delete table[boss.last];
+  if (boss.last !== 'knife') delete table[boss.last as GrizzakMove];
   if (boss.guards.length) delete table.guards;
   if (boss.pending.length || boss.traps.length) delete table.traps;
   return weighted(table);
@@ -220,7 +220,7 @@ function hitDecoy(shot: Shot) {
   if (boss.act !== 'hide') return false;
   const i = SPOTS.findIndex((x) => hit(shot, { x: x - boss.w / 2, y: boss.y, w: boss.w, h: boss.h }));
   if (i < 0 || i === boss.spot) return false;
-  shot.dead = 1;
+  shot.dead = true;
   ambush([i]);
   return true;
 }
@@ -319,11 +319,11 @@ function throwKnife(x: number, y: number, vx: number, vy: number, force: number)
 // ----- Health thresholds: what he does as soon as he passes them -----
 
 // The moves that debut at a threshold: the lowest takes precedence
-const DEBUTS = [
+const DEBUTS: readonly (readonly [move: GrizzakMove, at: number])[] = [
   ['guards', 0.2],
   ['traps', 0.25],
   ['cloak', 0.6],
-] as const;
+];
 
 function crossThresholds() {
   if (!['stalk', 'recover'].includes(boss.act)) return;
@@ -452,7 +452,7 @@ const LOOT = [
 const LOOT_FLIGHT = 0.45;
 
 /** [second, what happens] */
-const GRIZZAK_CUES = [
+const GRIZZAK_CUES: (readonly [at: number, play: () => void])[] = [
   ...LOOT.map(({ at }, i) => [
     GRIZZAK_FINALE.spill + at + LOOT_FLIGHT,
     () => playSound(1300 + (i % 3) * 350, 0.14, 'triangle', 2100),
