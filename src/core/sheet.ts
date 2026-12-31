@@ -37,8 +37,9 @@ const pixelSheet = (() => {
   function show() {
     const [w, h] = [right - left, bottom - top];
     if (w <= 0) return;
-    penOf(canvas!).putImageData(sheet, 0, 0, left, top, w, h);
-    g.drawImage(canvas!, left, top, w, h, view.left + left, top, w, h);
+    const image = canvas as HTMLCanvasElement; // made by prepare, which runs first
+    penOf(image).putImageData(sheet, 0, 0, left, top, w, h);
+    g.drawImage(image, left, top, w, h, view.left + left, top, w, h);
   }
 
   return { open, fill, show };

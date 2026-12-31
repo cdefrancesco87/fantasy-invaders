@@ -1,9 +1,9 @@
 {
   "name": "fantasy-invaders",
   "private": true,
-  "description": "Tools for checking the game: the game itself has no dependencies; tsc compiles src/ into js/",
+  "description": "Tools for checking the game: the game itself has no dependencies; tsc checks src/ and compiles it into js/",
   "scripts": {
-    "build": "tsc --noCheck",
+    "build": "tsc",
     "prelint": "npm run build",
     "pretest": "npm run build",
     "preplay": "npm run build",

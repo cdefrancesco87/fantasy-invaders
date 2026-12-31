@@ -6,11 +6,11 @@
 // a window (js/art/window.js): its beams take view.sill units above and below the field.
 
 /** An element of the page that is always there */
-const byId = (id: string) => document.getElementById(id)!;
+const byId = (id: string) => document.getElementById(id) as HTMLElement;
 
 /** The 2D pen of a canvas: every browser that runs the game has it */
 const penOf = (c: HTMLCanvasElement, options?: CanvasRenderingContext2DSettings) =>
-  c.getContext('2d', options)!;
+  c.getContext('2d', options) as CanvasRenderingContext2D;
 
 const canvas = byId('screen') as HTMLCanvasElement;
 const W = 320;

@@ -29,7 +29,7 @@ function cool(job: Job) {
 function warmNext() {
   warming = warmQueue.length > 0;
   if (!warming) return;
-  const job = warmQueue.shift()!;
+  const job = warmQueue.shift() as Job; // the queue is not empty, see above
   const unfinished = job() === false;
   if (unfinished) warmQueue.unshift(job);
   if (warmQueue.length) whenIdle(warmNext, unfinished);
