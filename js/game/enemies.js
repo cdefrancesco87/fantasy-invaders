@@ -727,6 +727,7 @@ function throwFireball(x, y, vx = 0, vy = Math.min(190, 95 + wave * 8), look = '
 
 function minionFire(dt) {
   fireTimer -= dt;
+  if (foes.every((f) => f.drop)) return; // only the widow on her thread is left: she spits on her own
   if (
     slingTime() ||
     wallTime() ||

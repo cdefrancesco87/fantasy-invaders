@@ -130,6 +130,17 @@ test('a widow drops on her thread, spits once and goes back to her place', () =>
   assert.equal(run('f.drop'), 0);
 });
 
+test('the last monster alive hanging from the thread does not stop the game: she spits and climbs back', () => {
+  const { run, goto } = loadGame();
+  goto(4);
+  run(
+    "foes = foes.filter((f) => f.kind === 'weaver').slice(0, 1); dangleWait = 0; heartLuck = 1; goldWait = Infinity",
+  );
+  run('hurtTimer = 999; for (let i = 0; i < 60 * 4; i++) update(1 / 60)');
+  assert.equal(run('foes.length'), 1);
+  assert.equal(run('foes[0].drop'), 0);
+});
+
 test('the widow on the thread can be brought down; the next one drops after a pause', () => {
   const { run, pass } = hanging();
   pass(2);
