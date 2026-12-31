@@ -72,3 +72,50 @@ interface ShotLook {
   readonly tumble?: readonly (readonly Sprite[])[];
   readonly crumbs?: readonly string[];
 }
+
+/** One drawing of a boss painted on its own, with its corner relative to the axis */
+interface Piece {
+  readonly image: Sprite;
+  readonly x: number;
+  readonly y: number;
+}
+
+/** A square of a broken drawing: where it is in its shard, when it comes loose and how it drifts */
+interface ShardCell {
+  dx: number;
+  dy: number;
+  color: string;
+  off: number;
+  drift: number;
+  luck: number;
+}
+
+interface Shard {
+  x: number;
+  y: number;
+  cells: ShardCell[];
+  wait: number;
+  vx: number;
+  vy: number;
+  spin: number;
+}
+
+/** A drawing gone to pieces: see js/art/shards.js */
+interface Shatter {
+  readonly cracks: readonly { x: number; y: number; far: number }[];
+  readonly shards: Shard[];
+  readonly grain: number;
+  readonly reach: number;
+}
+
+interface ShatterOptions {
+  image: Sprite;
+  /** What stays when this breaks off */
+  without?: Sprite | null;
+  hitX: number;
+  hitY: number;
+  seed: number;
+  size?: number;
+  grain?: number;
+  edge?: string;
+}

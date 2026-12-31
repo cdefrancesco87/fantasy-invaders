@@ -2,16 +2,16 @@
 // (Claudio, 2026-12-26: nothing may fall whole or split in two)
 
 const shatterArt = (() => {
-  const pixelsOf = (image) =>
-    new Uint32Array(image.getContext('2d').getImageData(0, 0, image.width, image.height).data.buffer);
+  const pixelsOf = (image: Sprite) =>
+    new Uint32Array(penOf(image).getImageData(0, 0, image.width, image.height).data.buffer);
   const hexOf = (value: number) =>
     `#${[0, 8, 16].map((shift) => ((value >> shift) & 255).toString(16).padStart(2, '0')).join('')}`;
 
   /** The filled squares that image has and without does not */
-  function cellsBetween(image, without: null, grain: number) {
+  function cellsBetween(image: Sprite, without: Sprite | null, grain: number) {
     const full = pixelsOf(image);
     const bare = without ? pixelsOf(without) : null;
-    const cells = [];
+    const cells: { x: number; y: number; color: string }[] = [];
     for (let y = 0; y < image.height; y += grain)
       for (let x = 0; x < image.width; x += grain) {
         const i = y * image.width + x;
@@ -22,9 +22,9 @@ const shatterArt = (() => {
 
   /** Well-spaced seeds: the shards come out of similar size */
   function scatter(cells: { x: number; y: number; color: string }[], count: number, random: () => number) {
-    const seeds = [];
+    const seeds: { x: number; y: number }[] = [];
     while (seeds.length < count) {
-      let far = null;
+      let far = cells[0];
       let most = -1;
       for (let i = 0; i < 14; i++) {
         const cell = cells[Math.floor(random() * cells.length)];
@@ -40,11 +40,20 @@ const shatterArt = (() => {
    * hitX, hitY: where the blow lands, in pixels of the drawing; size: pixels of each shard; grain: side of each square.
    * Returns { cracks, shards, reach }: the cracks with their distance from the blow, and the shards with their squares.
    */
-  return ({ image, without = null, hitX, hitY, seed, size = 95, grain = 1, edge = '#1b1a26' }) => {
+  return ({
+    image,
+    without = null,
+    hitX,
+    hitY,
+    seed,
+    size = 95,
+    grain = 1,
+    edge = '#1b1a26',
+  }: ShatterOptions): Shatter => {
     const random = randomFrom(seed);
     const cells = cellsBetween(image, without, grain);
     const seeds = scatter(cells, Math.max(3, Math.round((cells.length * grain * grain) / size)), random);
-    const owner = new Map();
+    const owner = new Map<number, number>();
     const at = (x: number, y: number) => owner.get(y * image.width + x);
     for (const { x, y } of cells) {
       let best = 1e9;
@@ -55,7 +64,7 @@ const shatterArt = (() => {
       });
       owner.set(y * image.width + x, mine);
     }
-    const shards = seeds.map(({ x, y }) => ({
+    const shards: Shard[] = seeds.map(({ x, y }) => ({
       x,
       y,
       cells: [],
@@ -64,9 +73,9 @@ const shatterArt = (() => {
       vy: -25 - random() * 55,
       spin: 1 + random() * 2.5,
     }));
-    const cracks = [];
+    const cracks: { x: number; y: number; far: number }[] = [];
     for (const { x, y, color } of cells) {
-      const k = at(x, y);
+      const k = at(x, y) as number; // every cell has its shard
       const rim = [at(x + grain, y), at(x, y + grain)].some((other) => other !== undefined && other !== k);
       if (rim) cracks.push({ x, y, far: Math.hypot(x - hitX, y - hitY) });
       shards[k].cells.push({
@@ -85,7 +94,12 @@ const shatterArt = (() => {
 const GRAIN_TIME = 0.45; // how long a loose grain can be seen
 
 /** t: seconds since the blow; spot(shard, v): where a shard is v seconds after it came off; dust: the tones of the loose grains */
-function drawShards({ shards, grain }, t: number, spot, dust: Ramp) {
+function drawShards(
+  { shards, grain }: Shatter,
+  t: number,
+  spot: (shard: Shard, v: number) => [number, number],
+  dust: Ramp,
+) {
   pixelSheet.open();
   for (const shard of shards) {
     const v = t - shard.wait;

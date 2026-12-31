@@ -41,6 +41,22 @@ const NYX_ART = (() => {
     lost?: number[];
   }
 
+  interface PerchedPose {
+    look?: number;
+    dip?: number;
+    lit?: number;
+    chest?: boolean;
+    lost?: number[];
+  }
+
+  interface FacePose {
+    look?: number;
+    open?: number;
+    lit?: number;
+    helm?: boolean;
+    shut?: boolean;
+  }
+
   const CX = 130;
   /** Points written as '14 82, 25 77!': the mark makes one a corner in smooth outlines */
   const dots = (list: string) =>
@@ -982,7 +998,7 @@ const NYX_ART = (() => {
         p.line(x + l[i][0], l[i][1], x + b[0], b[1], S[0]);
       });
   }
-  const kept = new Map<string, { image: Sprite; x: number; y: number }>();
+  const kept = new Map<string, Piece>();
 
   /** A piece painted once: w, h its size, (x, y) its corner relative to the axis; s shrinks it, for when he is far away */
   function piece(key: string, [x, y, w, h]: readonly number[], draw: Draw, s = 1) {
@@ -992,18 +1008,18 @@ const NYX_ART = (() => {
       const image = sculpt(Math.ceil(w * s), Math.ceil(h * s), draw, { s, ox: -left - CX * s, oy: -top });
       kept.set(name, { image, x: left, y: top });
     }
-    return kept.get(name) as { image: Sprite; x: number; y: number }; // just painted
+    return kept.get(name) as Piece; // just painted
   }
 
-  const wings = (pose: string, s: number) =>
+  const wings = (pose: string, s = 1) =>
     piece(`wings ${pose}`, [-132, -24, 264, 172], (p: Pen) => p.mirror(CX, () => wing(p, WINGS[pose])), s);
 
   /** f: one of SWING steps of its swing */
-  const hangingTail = (f: number, seated: boolean, s: number) =>
+  const hangingTail = (f: number, seated: boolean, s = 1) =>
     piece(`tail ${f} ${seated}`, [-78, 118, 156, 114], (p: Pen) => tail(p, f, seated), s);
 
   /** Sitting. lost: the sides without armour (1 left, -1 right); chest: with the breastplate; lit: how far up the glow has climbed */
-  const perched = ({ look = 0, dip = 0, lit = 0, chest: plated = false, lost = [1, -1] }) =>
+  const perched = ({ look = 0, dip = 0, lit = 0, chest: plated = false, lost = [1, -1] }: PerchedPose) =>
     piece(`perched ${[look, dip, lit, plated, lost]}`, [-58, 40, 116, 126], (p: Pen) => {
       const o = { look, dip, lit, chest: plated, arms: true, shoulders: true, lost };
       const [hx, hy] = [CX + look * 6, 42 + dip];
@@ -1016,7 +1032,7 @@ const NYX_ART = (() => {
     });
 
   /** In flight, without armour. k: how far the legs hang, from 0 to 2 */
-  const flying = ({ look = 0, dip = 0, lit = 0, k = 0 }, s: number) =>
+  const flying = ({ look = 0, dip = 0, lit = 0, k = 0 }: PerchedPose & { k?: number }, s = 1) =>
     piece(
       `flying ${[look, dip, lit, k]}`,
       [-58, 40, 116, 168],
@@ -1034,7 +1050,7 @@ const NYX_ART = (() => {
     );
 
   /** Diving, claws first */
-  const diving = ({ look = 0, dip = 0, lit = 0 }) =>
+  const diving = ({ look = 0, dip = 0, lit = 0 }: PerchedPose) =>
     piece(`diving ${[look, dip, lit]}`, [-58, 40, 116, 162], (p: Pen) => {
       const o = { look, dip, lit };
       torso(p);
@@ -1045,7 +1061,7 @@ const NYX_ART = (() => {
     });
 
   /** The head by itself: it is moved by look and dip when it is drawn */
-  const face = ({ look = 0, open = 0, lit = 0, helm = false, shut = false }, s: number) => {
+  const face = ({ look = 0, open = 0, lit = 0, helm = false, shut = false }: FacePose, s = 1) => {
     const o = { look, open, lit, helm, shut };
     return piece(`head ${Object.values(o)}`, [-40, 0, 80, 94], (p: Pen) => head(p, CX, 42, o), s);
   };

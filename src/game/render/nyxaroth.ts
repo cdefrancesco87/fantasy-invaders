@@ -16,7 +16,7 @@ const GLOW_STEPS = 14; // the plates that light up from the belly to the throat
 
 const beatNow = () => BEAT[Math.floor(Date.now() / WING_BEAT) % BEAT.length];
 const swingStep = (seconds: number, period: number) => Math.floor((seconds / period) * SWING) % SWING;
-const drawPiece = ({ image, x, y }, ax: number, ay: number) => drawSprite(image, ax + x, ay + y);
+const drawPiece = ({ image, x, y }: Piece, ax: number, ay: number) => drawSprite(image, ax + x, ay + y);
 
 // ----- The figure -----
 
@@ -28,7 +28,20 @@ function diveBeat(k: number) {
 }
 
 /** wings, lit (from 0 to 1), look, dip, open jaws, legs (k), shut eyes: how he is now */
-function nyxLook() {
+interface NyxLook {
+  wings: string;
+  k: number;
+  bob: number;
+  look: number;
+  dip: number;
+  lit: number;
+  open: number;
+  shut?: boolean;
+  /** The jaws are full of flame */
+  fire?: boolean;
+}
+
+function nyxLook(): NyxLook {
   const { act: pose, clock, gaze } = boss;
   const toward = heroX + 16 - bossCenter();
   const idle = Math.abs(toward) < 45 ? 0 : Math.sign(toward);
@@ -91,7 +104,14 @@ function nyxLook() {
     blaze: { wings: 'high', lit: 1, open: 11, dip: 4 },
     part: { ...beat, open: 9 },
   };
-  const look = { look: 0, dip: 0, lit: 0, open: 0, ...still, ...looks[pose] };
+  const look = {
+    look: 0,
+    dip: 0,
+    lit: 0,
+    open: 0,
+    ...still,
+    ...(looks as Partial<Record<BossPose, object>>)[pose],
+  };
   look.lit = Math.min(1, Math.ceil(Math.max(0, look.lit) * GLOW_STEPS) / GLOW_STEPS);
   return look;
 }
@@ -99,7 +119,7 @@ function nyxLook() {
 const bareSides = () => [wearing('left') ? 0 : 1, wearing('right') ? 0 : -1].filter(Boolean);
 
 const LEAN_AXIS = 100; // the height, in his drawing, that stays put when he leans
-const leaned = new WeakMap();
+const leaned = new WeakMap<Piece, Map<number, Piece>>();
 
 /** How much he leans in the dive: claws ahead on the way down, upright over the prey, head ahead on the way up */
 function diveLean() {
@@ -108,10 +128,10 @@ function diveLean() {
 }
 
 /** A piece leaning to one side: every row of pixels slides by a whole step, so that the drawing stays crisp */
-function leaning(piece, lean: number) {
+function leaning(piece: Piece, lean: number): Piece {
   if (!lean) return piece;
   if (!leaned.has(piece)) leaned.set(piece, new Map());
-  const kept = leaned.get(piece);
+  const kept = leaned.get(piece) as Map<number, Piece>;
   if (!kept.has(lean)) {
     const { width, height } = piece.image;
     const slide = (row: number) => Math.round((piece.y + row - LEAN_AXIS) * lean);
@@ -119,16 +139,16 @@ function leaning(piece, lean: number) {
     const left = Math.min(first, last);
     const canvas = document.createElement('canvas');
     Object.assign(canvas, { width: width + Math.abs(first - last), height });
-    const pen = canvas.getContext('2d');
+    const pen = penOf(canvas);
     for (let row = 0; row < height; row++)
       pen.drawImage(piece.image, 0, row, width, 1, slide(row) - left, row, width, 1);
     kept.set(lean, { image: canvas, x: piece.x + left, y: piece.y });
   }
-  return kept.get(lean);
+  return kept.get(lean) as Piece; // just made
 }
 
 /** The pieces he is made of now, from the farthest to the nearest, with where they go */
-function nyxPieces() {
+function nyxPieces(): [piece: Piece, x: number, y: number][] {
   const { x, y } = nyxOrigin();
   const { wings, look, dip, lit, open, k, bob, fire } = nyxLook();
   const airborne = boss.flying || boss.act === 'land';
@@ -147,7 +167,9 @@ function nyxPieces() {
     ? NYX_ART.flying({ look, dip, lit, k })
     : NYX_ART.perched({ look, dip, lit, chest: wearing('chest'), lost: bareSides() });
   return [
-    ...(boss.flying ? [[NYX_ART.tail(swingStep(Date.now() / 1000, 1.9), false), x, top]] : []),
+    ...(boss.flying
+      ? [[NYX_ART.tail(swingStep(Date.now() / 1000, 1.9), false), x, top] as [Piece, number, number]]
+      : []),
     [NYX_ART.wings(wings), x, top],
     [body, x, top],
     [head, x + look * 6, top + dip],
@@ -156,12 +178,13 @@ function nyxPieces() {
 
 // ----- Armour in pieces -----
 
-const broken = {}; // the shards of each piece of armour, by name
+const broken: Record<string, Shatter & { x: number; y: number }> = {}; // the shards of each piece of armour, by name
 
 /** The shards of a piece: what the drawing loses without it */
 function shardsOf(name: string) {
   if (!broken[name]) {
-    const { dx, dy } = ARMOUR[name];
+    // name is a piece of ARMOUR
+    const { dx, dy } = ARMOUR[name as ArmourPiece];
     const seed = { helm: 11, left: 23, right: 37, chest: 53 }[name];
     const lost = [1, -1].filter((side) => side !== { left: 1, right: -1 }[name]);
     const [whole, bare] =
@@ -175,7 +198,7 @@ function shardsOf(name: string) {
       without: bare.image,
       hitX: dx - whole.x,
       hitY: dy - whole.y,
-      seed,
+      seed: seed as number,
       size: name === 'helm' ? 42 : 95,
     });
     broken[name] = { ...pieces, x: whole.x, y: whole.y };
@@ -187,7 +210,7 @@ const SHARD_PULL = 330;
 const COLUMN_FLOOR = 205;
 
 /** Where a shard of armour is: it bounces once on the column, then goes on falling */
-function shardSpot(shard, v: number, left: number, top: number) {
+function shardSpot(shard: Shard, v: number, left: number, top: number): [number, number] {
   const [x0, y0] = [left + shard.x, top + shard.y];
   const lands =
     (-shard.vy + Math.sqrt(shard.vy ** 2 + 2 * SHARD_PULL * Math.max(0, COLUMN_FLOOR - y0))) / SHARD_PULL;
@@ -201,15 +224,15 @@ function shardSpot(shard, v: number, left: number, top: number) {
   ];
 }
 
-const crackSheets = {}; // the cracks of each piece so far, by name: { image, worn }
+const crackSheets: Record<string, { image: Sprite; worn: number }> = {}; // the cracks of each piece so far, by name: { image, worn }
 
 function cracksOf(name: string, worn: number) {
   if (crackSheets[name]?.worn === worn) return crackSheets[name].image;
   const { cracks, reach } = shardsOf(name);
   const image = crackSheets[name]?.image ?? document.createElement('canvas');
-  const size = (key: string) => Math.max(...cracks.map((dot) => dot[key])) + 1;
+  const size = (key: 'x' | 'y') => Math.max(...cracks.map((dot) => dot[key])) + 1;
   Object.assign(image, { width: size('x'), height: size('y') }); // it empties it too
-  const pen = image.getContext('2d');
+  const pen = penOf(image);
   pen.fillStyle = '#12101a';
   for (const { x, y, far } of cracks) if (far < reach * worn) pen.fillRect(x, y, 1, 1);
   crackSheets[name] = { image, worn };
@@ -231,14 +254,14 @@ function drawFallen() {
   for (const { name, at } of Object.values(boss.armour)) {
     if (at === null || at > 2.6) continue;
     const pieces = shardsOf(name);
-    const spot = (shard, v: number) => shardSpot(shard, v, W / 2 + pieces.x, PERCH_Y + pieces.y);
+    const spot = (shard: Shard, v: number) => shardSpot(shard, v, W / 2 + pieces.x, PERCH_Y + pieces.y);
     drawShards(pieces, at, spot, ['#cc942a', '#6c7696', '#414862']);
   }
 }
 
 // ----- The column -----
 
-let columnBlocks = null;
+let columnBlocks: Shatter | null = null;
 
 /** The blocks of the column: they come away from the top and sink into the lava */
 function columnRuin() {
@@ -264,7 +287,7 @@ function columnRuin() {
 const RUIN_TIME = 2.4;
 
 /** Everything that stands behind the nest is cut at the lava; then the nest again, in front */
-function behindNest(draw) {
+function behindNest(draw: () => void) {
   g.save();
   g.beginPath();
   g.rect(view.left, 0, view.width, LAVA_EDGE);
@@ -285,7 +308,7 @@ function drawColumn() {
         drawPiece(NYX_ART.tail(swingStep(Date.now() / 1000, quick), true), W / 2, PERCH_Y); // behind the column
       return drawSprite(NYX_ART.column(), left, COLUMN_TOP);
     }
-    const spot = (block, v: number): [number, number] => [
+    const spot = (block: Shard, v: number): [number, number] => [
       left + block.x + block.vx * v,
       COLUMN_TOP + block.y + block.vy * v + (SHARD_PULL * v * v) / 2,
     ];
@@ -302,13 +325,13 @@ const lights = new WeakMap();
 function lightOf(image: Sprite) {
   if (!lights.has(image)) {
     const { width, height } = image;
-    const data = image.getContext('2d').getImageData(0, 0, width, height);
+    const data = penOf(image).getImageData(0, 0, width, height);
     const pixels = new Uint32Array(data.data.buffer);
     const hot = new Set(HOT.map(pack));
     for (let i = 0; i < pixels.length; i++) if (!hot.has(pixels[i])) pixels[i] = 0;
     const canvas = document.createElement('canvas');
     Object.assign(canvas, { width, height });
-    canvas.getContext('2d').putImageData(data, 0, 0);
+    penOf(canvas).putImageData(data, 0, 0);
     lights.set(image, canvas);
   }
   return lights.get(image);
@@ -317,7 +340,7 @@ function lightOf(image: Sprite) {
 /** How dark it is now: the explosive arrow brings the light back for a while, and his last hit for good */
 const darkness = () => boss.night * (1 - clamp(isDying() ? boss.clock / 1.2 : boss.flare / 0.5, 0, 1));
 
-let eggLight = null;
+let eggLight: { canvas: Sprite; left: number; top: number } | null = null;
 
 /** The cracks of the eggs: the only light left on the ground */
 function eggCracks() {
@@ -325,7 +348,7 @@ function eggCracks() {
   const [left, top, width, height] = [112, 255, 96, 58];
   const canvas = document.createElement('canvas');
   Object.assign(canvas, { width, height });
-  const pen = canvas.getContext('2d');
+  const pen = penOf(canvas);
   pen.drawImage(
     SCENES[NYXAROTH * 3 + 2].image(),
     left - SceneKit.X0,
@@ -359,7 +382,7 @@ function drawNight() {
 }
 
 const HALO = 18;
-let halo = null; // { image, pixels }
+let halo: { image: Sprite; pixels: number } | null = null;
 
 /** The pale light around a stone, painted once: there are ten of them at every frame */
 function stoneHalo() {
@@ -367,7 +390,7 @@ function stoneHalo() {
   const image = document.createElement('canvas');
   const size = HALO * pixels;
   image.width = image.height = size * 2;
-  const pen = image.getContext('2d');
+  const pen = penOf(image);
   const light = pen.createRadialGradient(size, size, 0, size, size, size);
   light.addColorStop(0, 'rgba(170,200,255,.35)');
   light.addColorStop(1, 'rgba(0,0,0,0)');
@@ -416,7 +439,7 @@ function drawOmen() {
 }
 
 /** Warning: the ground swells and boils, and a column of light up to the sky shows where the jet will burst, faster and faster */
-function drawGeyserWarning(x: number, t, floor: number) {
+function drawGeyserWarning(x: number, t: number, floor: number) {
   const k = t / GEYSER_WARN;
   const half = GEYSER_W / 2;
   const lit = !alarmRed(t, GEYSER_WARN);
@@ -429,7 +452,7 @@ function drawGeyserWarning(x: number, t, floor: number) {
 }
 
 /** It shoots up to the sky, then the column thins out until it is gone */
-function drawGeyser({ x, t }) {
+function drawGeyser({ x, t }: Trap) {
   const floor = HERO_Y + 28;
   if (t < GEYSER_WARN) return drawGeyserWarning(Math.round(x), t, floor);
   const since = t - GEYSER_WARN;
@@ -565,7 +588,7 @@ function drawCharred() {
 }
 
 /** Embers sucked toward the mouth */
-function drawIntake({ x, y }, count = 26) {
+function drawIntake({ x, y }: Point, count = 26) {
   const t = Date.now() / 1000;
   for (let i = 0; i < count; i++) {
     const v = (t * 1.5 + i * 0.137) % 1;
@@ -661,7 +684,7 @@ function drawShells() {
 }
 
 /** In the dark, like him, only the eyes are left; a blow shows them for an instant */
-function drawYoung(one) {
+function drawYoung(one: Hatchling) {
   const sprite = FOE_ART.wyrmling[Math.floor(one.t * 7) % 2];
   const [x, y] = [Math.round(one.x) - 15, Math.round(one.y) - 14];
   const dark = darkness();
@@ -682,7 +705,7 @@ function drawYoung(one) {
 const FAR_SIZES = [1, 0.92, 0.84, 0.76, 0.68]; // he moves away in steps, each one painted anew
 
 /** Which pieces he is made of, t seconds from the last hit: also used to paint them in advance */
-function dyingLook(t: number, at) {
+function dyingLook(t: number, at: FinaleTimes) {
   const size = FAR_SIZES[Math.min(4, Math.floor(span(t, 0, at.away) * 5))];
   const look = { ...BEAT[Math.floor(t / 0.11) % 6], look: 0, dip: 0, lit: 0, open: 0, shut: false };
   if (t < 0.5) Object.assign(look, { open: 7, look: -1 });
@@ -720,7 +743,7 @@ function dyingLook(t: number, at) {
   return { ...look, size };
 }
 
-function dyingPieces(t: number, at) {
+function dyingPieces(t: number, at: FinaleTimes) {
   const { size, wings, look, dip, lit, open, k, shut } = dyingLook(t, at);
   return {
     size,
@@ -732,7 +755,7 @@ function dyingPieces(t: number, at) {
   };
 }
 
-function nyxarothFinale(b, t: number, at) {
+function nyxarothFinale(b: Boss, t: number, at: FinaleTimes) {
   const away = span(t, 0, at.away);
   const ease = away * away * (3 - 2 * away);
   const start = { x: b.fallFrom.x, y: b.fallFrom.y - b.h - NYX_BODY };
@@ -758,7 +781,7 @@ function nyxarothFinale(b, t: number, at) {
 }
 
 /** The fire dies: puffs of smoke */
-function drawSmoke({ x, y }, t: number) {
+function drawSmoke({ x, y }: Point, t: number) {
   for (let i = 0; i < 4; i++) {
     const v = t - i * 0.16;
     if (v < 0 || v > 0.9) continue;
@@ -817,14 +840,14 @@ const DAWN_TONES = [
   ['#c4603e', '#fff6d0'],
 ];
 
-const dawn = { canvas: null, step: 0 };
+const dawn: { canvas: Sprite | null; step: number } = { canvas: null, step: 0 };
 
 function paintDawn(step: number) {
   const { WIDE } = SceneKit;
   dawn.canvas ??= document.createElement('canvas');
   Object.assign(dawn.canvas, { width: WIDE, height: DAWN_FLOOR });
   dawn.step = step;
-  const pen = dawn.canvas.getContext('2d', { willReadFrequently: true });
+  const pen = penOf(dawn.canvas, { willReadFrequently: true });
   pen.drawImage(currentScene().image(), 0, 0);
   const data = pen.getImageData(0, 0, WIDE, DAWN_FLOOR);
   const pixels = new Uint32Array(data.data.buffer);
@@ -836,13 +859,13 @@ function paintDawn(step: number) {
 }
 
 /** After his fall the sky changes, in steps like the rest of the drawing, and stays so during the summary */
-function drawDawn(b) {
+function drawDawn(b: Boss) {
   if (b.act !== 'dying') return;
   const { dawn: from, day } = NYXAROTH_FINALE;
   const step = Math.floor(span(b.clock, from, day) * DAWN_STEPS);
   if (!step) return;
   if (dawn.step !== step || !dawn.canvas) paintDawn(step);
-  drawSprite(dawn.canvas, SceneKit.X0, 0);
+  drawSprite(dawn.canvas as Sprite, SceneKit.X0, 0); // paintDawn has made it
 }
 
 // ----- The sheet -----

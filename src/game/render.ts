@@ -208,7 +208,10 @@ const drawBody = (pose: string, shake = 0) =>
 const BAR_Y = 19; // under the bar starts the fairy's corridor
 
 /** Name and health, at the top; marks: where to put a notch. name: if it is not the real one */
-function drawBossBar({ marks = [], name = tr('bosses')[boss.tier] } = {}) {
+function drawBossBar({
+  marks = [],
+  name = tr('bosses')[boss.tier],
+}: { marks?: number[]; name?: string } = {}) {
   g.fillStyle = '#0b0712';
   g.fillRect(58, BAR_Y, 204, 9);
   g.fillStyle = '#4a1020';
