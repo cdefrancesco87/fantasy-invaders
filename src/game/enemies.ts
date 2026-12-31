@@ -2,12 +2,8 @@
 
 // The monsters and the moves of each zone are in js/game/hordes/, one file per boss: here is what they all share.
 
-// Beyond the last boss, the usual monsters
-const USUAL_ROWS = ['bat', 'skeleton', 'ghoul', 'widow', 'butcher'];
-const USUAL_HORDE = { rows: USUAL_ROWS, opening: USUAL_ROWS, moves: [] };
-
 /** The sheet of the zone wave n belongs to, boss wave included */
-const hordeOf = (n: number): HordeSheet => HORDES[Math.floor((n - 1) / BOSS_EVERY)] ?? USUAL_HORDE;
+const hordeOf = (n: number): HordeSheet => HORDES[Math.floor((n - 1) / BOSS_EVERY)];
 const horde = () => hordeOf(wave);
 
 /** From the top. The first wave of a zone lacks the farthest row */

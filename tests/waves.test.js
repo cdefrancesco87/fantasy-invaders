@@ -6,7 +6,7 @@ const { loadGame } = require('./harness');
 const rows = (run) =>
   JSON.parse(run('JSON.stringify(foes.filter((f, i) => i % 8 === 0).map((f) => f.kind))'));
 
-test('rows per wave: 3 and 4 at the start, then 4 after the boss and 5, always 5 from the 25th', () => {
+test('rows per wave: 3 and 4 at the start, then 4 after the boss and 5', () => {
   const { run, goto } = loadGame();
   for (const [wave, count] of [
     [1, 3],
@@ -25,8 +25,6 @@ test('rows per wave: 3 and 4 at the start, then 4 after the boss and 5, always 5
     [20, 5],
     [22, 4],
     [23, 5],
-    [25, 5],
-    [26, 5],
   ]) {
     goto(wave);
     assert.equal(run('foes.length'), count * 8, `wave ${wave}`);
@@ -95,12 +93,6 @@ test("Nyxaroth's zone: the dragon's court, with the ember armours only at the 23
   assert.deepEqual(rows(run), ['wyrmling', 'dragonegg', 'cultist', 'drakeguard']);
   goto(23);
   assert.deepEqual(rows(run), ['emberarmor', 'wyrmling', 'dragonegg', 'cultist', 'drakeguard']);
-});
-
-test('beyond the dragon, the usual monsters', () => {
-  const { run, goto } = loadGame();
-  goto(26);
-  assert.deepEqual(rows(run), ['bat', 'skeleton', 'ghoul', 'widow', 'butcher']);
 });
 
 /** Wave 4 standing still and not shooting: only the thread is left */

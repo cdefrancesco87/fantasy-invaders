@@ -29,7 +29,7 @@ function draw() {
   if (boss) drawBossFight();
   else if (fallen?.last) drawFinale(fallen.last, clearTime);
   for (const imp of imps) {
-    drawSprite(monsterSprites[IMP_LOOKS[imp.kind]][Math.floor(T / 180) % 2], imp.x - 4, imp.y - 3);
+    drawSprite(FOE_ART[IMP_LOOKS[imp.kind]][Math.floor(T / 180) % 2], imp.x - 4, imp.y - 3);
     drawStuck(imp);
   }
   // After a hit the ranger flashes
@@ -171,7 +171,7 @@ function drawStuck(who: { hp?: number }, at: Box = who as Box) {
 /** The shield in front of the boss; look: which minions they are */
 function drawGuards(look: keyof typeof IMP_LOOKS) {
   if (hiddenAway()) return;
-  const looks = monsterSprites[IMP_LOOKS[look]];
+  const looks = FOE_ART[IMP_LOOKS[look]];
   boss.guards.forEach((guard, i) => {
     const { x, y } = guardBox(guard);
     drawSprite(looks[(Math.floor(Date.now() / 180) + i) % 2], x - 4, y - 3);

@@ -41,7 +41,6 @@ test('every boss has its drawing sheet, in the same order', () => {
 test('the places used by name match the line', () => {
   const { run } = loadCards();
   for (const [place, card] of Object.entries({
-    MORVANE: 'morvane',
     GORM: 'gorm',
     MIMETH: 'mimeth',
     NYXAROTH: 'nyxaroth',

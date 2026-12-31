@@ -366,6 +366,3 @@ const LOOT_ART = {
   quiver: QUIVER,
   rune: RUNE,
 };
-
-/** The minions are the cutthroats of the hordes (goblins.js): the drawing after the usual monsters */
-monsterSprites.push(FOE_ART.cutthroat);

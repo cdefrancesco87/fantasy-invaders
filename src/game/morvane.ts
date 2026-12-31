@@ -1,7 +1,5 @@
 // Morvane, the Graveless: skulls that serve as his shield and weapon, skeletons he raises, teleport
 
-/* exported MORVANE */
-const MORVANE = 4; // its place in BOSSES (only the tests use it by name)
 const MORVANE_H = 48;
 
 // Entrance: a gravestone on the ledge, three tolls, the bones reassembling, the eyes
