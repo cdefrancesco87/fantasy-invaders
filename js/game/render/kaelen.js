@@ -58,6 +58,19 @@ function drawKaelenGround() {
   }
 }
 
+/** He drops behind the walkway of the wall, and climbs back from there */
+function drawBehindWall() {
+  if (boss.act === 'storm') return;
+  const k = Math.min(1, boss.clock / LEAVE_TIME);
+  const sunk = (boss.act === 'leave' ? k * k : (1 - k) ** 2) * 60;
+  g.save();
+  g.beginPath();
+  g.rect(0, 0, W, boss.y + boss.h);
+  g.clip();
+  kaelenView.figure('front', bossCenter(), boss.y + boss.h / 2 + sunk, false);
+  g.restore();
+}
+
 function drawDarkBolt() {
   const { x, y, hp } = boss.bolt;
   const shake = hp < BOLT_HITS ? Math.sin(Date.now() / 25) : 0;
@@ -85,6 +98,10 @@ const kaelenView = {
   floor: drawKaelenGround,
   fight() {
     if (boss.act === 'shadow' || boss.act === 'turn') return drawShadowRanger();
+    if (disarmed()) {
+      drawBehindWall();
+      return drawBossBar();
+    }
     drawHalo();
     drawBody(kaelenPose());
     if (boss.act !== 'reveal') drawFuse();

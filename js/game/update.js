@@ -89,6 +89,7 @@ function moveFireballs(dt) {
 function tickTimers(dt) {
   fade -= dt;
   bannerTimer -= dt;
+  dodgeNote -= dt;
   hurtTimer -= dt;
   reloadTimer -= dt * heroPace();
   dropWait.triple -= dt;
@@ -132,7 +133,7 @@ function heroPose() {
   const shake = twang();
   return {
     view:
-      !entering() && (keys.f || keys.u || RELOAD - reloadTimer < AIM_HOLD)
+      !entering() && !disarmed() && (keys.f || keys.u || RELOAD - reloadTimer < AIM_HOLD)
         ? 'aim'
         : walkTimer > 0
           ? 'side'
@@ -145,7 +146,8 @@ function heroPose() {
 
 function shoot() {
   const triple = power > 0;
-  if (entering() || !(keys.f || keys.u) || reloadTimer > 0 || shots.length >= (triple ? 9 : 3)) return;
+  if (entering() || disarmed() || !(keys.f || keys.u) || reloadTimer > 0 || shots.length >= (triple ? 9 : 3))
+    return;
   const spread = triple ? [-TRIPLE_SPREAD, 0, TRIPLE_SPREAD] : [0];
   const flight = { left: spread.length, hit: 0 }; // the arrows of the same shot count together for the combo
   for (const vx of spread) {

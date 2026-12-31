@@ -48,6 +48,20 @@ const SHIELD_CLIMB = 0.8; // to reach her from the egg
 const RAIN_EVERY = 0.7;
 const RAIN_SPEED = 105;
 
+// The cocoon, once at half health: four eggs hold it up with their threads. Nothing wounds her until they are all broken
+const WRAP_TIME = 0.9;
+const KNOTS = [
+  [42, 205],
+  [112, 172],
+  [208, 172],
+  [278, 205],
+];
+const KNOT_HITS = 3;
+const KNOT_EVERY = 0.75; // they spit in turn
+const KNOT_WARN = 0.4; // the egg about to spit lights up
+const TUMBLE_TIME = 0.35;
+const TORN_TIME = 2.5; // how long she stays stunned when the cocoon tears
+
 const MARK_TIME = 0.9; // the thread marks where she will drop
 const PLUNGE_TIME = 0.4;
 const PLUNGE_Y = 225; // the bottom of the silhouette stays above the barricades
@@ -96,6 +110,9 @@ function enterVessara() {
     spits: 0, // spits still to do
     sprays: 0, // sprays already done during the drop
     threadHits: 0,
+    wrapped: false, // she has already made the cocoon
+    knotIn: 0, // how long until the next egg of the cocoon lights up
+    daze: FALLEN_TIME,
   });
   act('lurk');
   boss.y = boss.base - LURK_DROP;
@@ -131,6 +148,7 @@ function moveVessara(dt) {
   moveEggs(dt);
   moveShield(dt);
   boss.y = boss.base;
+  if (boss.act === 'rest' && !boss.wrapped && secondPhase()) startCocoon();
   WEAVER_ACTS[boss.act](dt);
 }
 
@@ -207,7 +225,30 @@ const WEAVER_ACTS = {
   },
   stunned() {
     boss.y = lowest() + FALL;
-    if (boss.clock >= FALLEN_TIME) act('climb');
+    if (boss.clock < boss.daze) return;
+    boss.daze = FALLEN_TIME;
+    act('climb');
+  },
+  wrap() {
+    const k = Math.min(1, boss.clock / WRAP_TIME);
+    boss.x = boss.from + ((W - boss.w) / 2 - boss.from) * k;
+    if (k === 1) act('cocoon');
+  },
+  cocoon(dt) {
+    if (boss.eggs.length) return spitFromKnots(dt);
+    act('tumble');
+    boom(bossCenter(), boss.y + 20, '#e8f0ff');
+    boom(bossCenter(), boss.y + 40, '#ffffff');
+    playSound(1500, 0.35, 'square', 150);
+  },
+  /** The cocoon torn, she falls to where she can be hit from up close */
+  tumble() {
+    const k = Math.min(1, boss.clock / TUMBLE_TIME);
+    boss.y += (lowest() + FALL - boss.base) * k * k;
+    if (k < 1) return;
+    boss.threadHits = THREAD_HITS;
+    boss.daze = TORN_TIME;
+    act('stunned');
   },
   climb() {
     const k = Math.min(1, boss.clock / (boss.threadHits >= THREAD_HITS ? FAST_CLIMB : CLIMB_TIME));
@@ -234,6 +275,35 @@ function creep(dt) {
   else if (x >= right) boss.dir = -1;
   boss.x = clamp(x, left, right) - boss.w / 2;
 }
+
+// ----- The cocoon -----
+
+/** What she had on the field gives way to the four eggs that hold her up */
+function startCocoon() {
+  Object.assign(boss, { wrapped: true, from: boss.x, guards: [], webQueue: [], knotIn: KNOT_EVERY });
+  boss.eggs = KNOTS.map(([x, y]) => ({ x, y, t: 0, hp: KNOT_HITS, knot: true, lit: 0 }));
+  act('wrap');
+  playSound(900, WRAP_TIME, 'triangle', 200);
+}
+
+/** One at a time, at random: it lights up, then spits where the ranger is */
+function spitFromKnots(dt) {
+  const egg = boss.eggs.find((o) => o.lit > 0);
+  if (egg) {
+    if ((egg.lit -= dt) > 0) return;
+    egg.lit = 0;
+    const vx = aimAt(egg.x - 3, egg.y, EGG_SPIT) * EGG_SPIT;
+    throwFireball(egg.x - 3, egg.y, vx, EGG_SPIT, 'venom');
+    return playSound(320, 0.2, 'sawtooth', 110);
+  }
+  boss.knotIn -= dt;
+  if (boss.knotIn > 0) return;
+  boss.knotIn = KNOT_EVERY - KNOT_WARN;
+  boss.eggs[(Math.random() * boss.eggs.length) | 0].lit = KNOT_WARN;
+}
+
+/** The arrow that hits the silk bounces off */
+const hitCocoon = (shot) => ['wrap', 'cocoon'].includes(boss.act) && hit(shot, boss) && bounceArrow(shot);
 
 /** How many health thresholds she has passed */
 const leapStep = () => Math.floor((1 - life()) / LEAP_EVERY + 1e-9);
@@ -370,7 +440,7 @@ function moveEggs(dt) {
   for (const guard of boss.guards) guard.t += dt;
   for (const egg of boss.eggs) {
     egg.t += dt;
-    if (egg.t < EGG_TIME) continue;
+    if (egg.t < EGG_TIME || egg.knot) continue;
     throwFireball(egg.x - 3, egg.y, aimAt(egg.x - 3, egg.y, EGG_SPIT) * EGG_SPIT, EGG_SPIT, 'venom');
     boss.guards.push({
       dx: -Math.cos(egg.angle) * SHIELD_WIDTH,
@@ -380,7 +450,7 @@ function moveEggs(dt) {
     });
     burstEgg(egg);
   }
-  boss.eggs = boss.eggs.filter((egg) => egg.t < EGG_TIME);
+  boss.eggs = boss.eggs.filter((egg) => egg.t < EGG_TIME || egg.knot);
 }
 
 function burstEgg(egg) {
@@ -446,9 +516,12 @@ const vessaraBoss = {
   enter: enterVessara,
   move: moveVessara,
   entrance: ['lurk', 'eyes', 'reveal'],
-  arrowStops: [hitSilk],
+  immune: ['wrap', 'cocoon', 'tumble'],
+  arrowStops: [hitSilk, hitCocoon],
   bombStops: [eggAt],
   blast(near) {
+    // wasted on the silk alone: the charge is not spent
+    if (untouchable() && !boss.eggs.some((egg) => near(aroundPoint(egg, EGG_SIZE)))) charge = BOMB_HITS;
     boss.eggs = boss.eggs.filter((egg) => !near(aroundPoint(egg, EGG_SIZE)));
   },
   onHit: vessaraHit,

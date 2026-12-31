@@ -2,8 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const { loadGame } = require('./harness');
 
-/** Kaelen at wave 9, already on the field unless intro; until advances to the requested pose */
-function kaelen({ intro = false, hp = 1 } = {}) {
+/** Kaelen at wave 9, already on the field unless intro; stormed: the storm at half health is already over; until advances to the requested pose */
+function kaelen({ intro = false, hp = 1, stormed = true } = {}) {
   const game = loadGame();
   game.goto(9);
   game.run('walls = []');
@@ -15,6 +15,7 @@ function kaelen({ intro = false, hp = 1 } = {}) {
     assert.fail(`never in pose ${act}`);
   };
   if (!intro) until('walk');
+  game.run(`boss.stormed = ${stormed}`);
   if (hp < 1) game.run(`boss.hp = Math.floor(boss.max * ${hp}); boss.opened = { rain: true, run: true }`);
   /** The next move is this one, and the explosive arrow does not get in the way */
   const force = (move) => game.run(`pickArcherMove = () => '${move}'; boss.fuse = -999`);
@@ -217,4 +218,42 @@ test('Kaelen defeated, the wave ends even with arrows in the air', () => {
   const { run } = kaelen({ hp: 0.5 });
   run('startRain(); throwBolt(); damageBoss(99); for (let i = 0; i < 360; i++) update(1 / 60)');
   assert.equal(run('state'), 'clear');
+});
+
+test('at half health, once, he drops behind the wall and six rows of arrows come down; the ranger can only dodge', () => {
+  const { run, until, wait } = kaelen({ hp: 0.5, stormed: false });
+  run(
+    'combo = 12; charge = 0; bomb = { x: 0, y: 200, w: 16, h: 16 }; shots = [{ x: 0, y: 100, w: 6, h: 14 }]',
+  );
+  until('leave');
+  assert.equal(run('shots.length'), 0);
+  assert.equal(run('bomb'), null);
+  assert.equal(run('charge'), run('BOMB_HITS'), 'the explosive in flight comes back');
+  until('storm');
+  run('keys.f = 1; reloadTimer = -1; shoot(); fireBomb(); countMisses(); damageBoss(5)');
+  assert.equal(run('shots.length'), 0);
+  assert.equal(run('bomb'), null);
+  assert.equal(run('combo'), 12);
+  assert.equal(run('boss.hp'), 22);
+  const fuse = run('boss.fuse');
+  run('fireballs = []; var gaps = []');
+  run(`const loose = looseRow; looseRow = () => { fireballs = []; loose(); gaps.push(boss.gap); globalThis.rowsOk = (globalThis.rowsOk ?? true) &&
+    fireballs.every((b, i, all) => Math.abs(b.x + 3 - boss.gap) >= 38 && (!i || b.x - all[i - 1].x === 16 || (all[i - 1].x < boss.gap && b.x > boss.gap))); }`);
+  until('back');
+  assert.equal(run('gaps.length'), 6);
+  assert.equal(run('rowsOk'), true);
+  assert.equal(run('boss.fuse'), fuse, 'his explosive does not charge meanwhile');
+  const gaps = JSON.parse(run('JSON.stringify(gaps)'));
+  gaps.slice(1).forEach((gap, i) => {
+    assert.ok(gap >= 38 && gap <= 282);
+    assert.ok(Math.abs(gap - gaps[i]) <= 70, 'it can be reached before the next row');
+  });
+  until('tired');
+  wait(2.4);
+  assert.equal(run('boss.act'), 'tired');
+  run('damageBoss(1)');
+  assert.equal(run('boss.hp'), 21);
+  until('walk');
+  wait(1);
+  assert.notEqual(run('boss.act'), 'leave', 'only once');
 });

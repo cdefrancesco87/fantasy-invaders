@@ -31,6 +31,34 @@ const SECOND_BOULDER = 0.35; // Morvane with Gorm's hands: how long after the fi
 const STONE_REACH = 27; // how far its stone hands sit from the axis
 
 // Finale: it goes mad from one form to another, the strings snap, it collapses and its name appears
+
+// The masquerade, once at 40%: the strings leave the stage and the silhouettes of the beaten bosses come down one at
+// a time, each with a blow of its own. Nobody can strike: the ranger only dodges. Then the puppet falls, exposed
+const EXIT_TIME = 0.6;
+const MASQUE_AT = 0.4;
+const MASQUE_EVERY = 1.3; // between one silhouette and the next
+const MASQUE_WARN = 0.55; // it comes down in the dark, then it lights up and strikes
+const MASQUE_AGAIN = 0.35; // the second volley
+const MASQUE_END = 1.6; // the last shots reach the ground
+const MASQUE_SPOTS = [60, 160, 260];
+const EXPOSED_TIME = 2.5;
+/** What each one throws: look, speed and how far the shots spread, volley by volley */
+const MASQUE_BLOWS = {
+  grizzak: {
+    look: 'knife',
+    speed: 170,
+    volleys: [
+      [-60, -20, 20, 60],
+      [-40, 0, 40],
+    ],
+  },
+  vessara: { look: 'blob', speed: VENOM_SPEED, volleys: [[0], [0]] },
+  kaelen: { look: 'arrow', speed: 220, volleys: [[-55, 0, 55], [0]] },
+  dravok: { look: 'lance', speed: LANCE_SPEED, volleys: [[-110, -55, 0, 55, 110], [0]] },
+  morvane: { look: 'soul', speed: 150, volleys: [[-30, 30], [0]] },
+  gorm: { volleys: [[0], [0]] }, // two boulders
+};
+
 const UNRAVEL = { frenzy: 1.6, snap: 2.3, heap: 3.6, end: 6 };
 const FRENZY_STEP = 0.1;
 
@@ -88,6 +116,9 @@ function enterMimeth() {
     worn: {}, // forms already seen
     formTime: 0,
     formHits: 0,
+    masqued: false, // the masquerade has already been
+    spot: 0, // where the silhouette under way comes down
+    daze: LIMP_TIME,
     // what the copied moves need
     v: STALK_SPEED,
     hand: -1,
@@ -166,6 +197,7 @@ function moveMimeth(dt) {
   // it does not interrupt an attack halfway
   const calm = ['stalk', 'rest', 'walk', 'hover'].includes(boss.act) && !rowHigh();
   if (calm) boss.clock += dt * (HASTE - 1);
+  if (calm && masqueDue()) return startMasque();
   if (calm && boss.formTime >= (isMixed() ? MIXED_TIME : FORM_TIME)) timeUp();
 }
 
@@ -206,12 +238,66 @@ const MIMIC_STAGE = {
   },
   fling(was) {
     if (was < FLING_AT && boss.clock >= FLING_AT) flingShards();
-    if (boss.clock >= FLING_TIME) swapTo(pickForm());
+    if (boss.clock >= FLING_TIME) nextForm();
   },
   stunned() {
-    if (boss.clock >= LIMP_TIME) swapTo(pickForm());
+    if (boss.clock < boss.daze) return;
+    boss.daze = LIMP_TIME;
+    nextForm();
+  },
+  exit() {
+    if (boss.clock < EXIT_TIME) return;
+    boss.before = '';
+    act('masque');
+  },
+  masque(was) {
+    PARADE.forEach((form, i) => {
+      MASQUE_BLOWS[form].volleys.forEach((spread, n) => {
+        const at = i * MASQUE_EVERY + MASQUE_WARN + n * MASQUE_AGAIN;
+        if (was < at && boss.clock >= at) strikeFromShade(form, spread);
+      });
+      if (boss.clock > i * MASQUE_EVERY && was <= i * MASQUE_EVERY) pickSpot();
+    });
+    if (boss.clock < PARADE.length * MASQUE_EVERY + MASQUE_END) return;
+    boss.x = (W - boss.w) / 2;
+    cutStrings();
+    boss.daze = EXPOSED_TIME;
   },
 };
+
+// ----- The masquerade -----
+
+/** The wall of souls has to be broken with arrows: first it must be over */
+const masqueDue = () => !boss.masqued && life() <= MASQUE_AT && !boss.row;
+
+const nextForm = () => (masqueDue() ? startMasque() : swapTo(pickForm()));
+
+function startMasque() {
+  dropMoves();
+  boss.masqued = true;
+  boss.before = boss.form;
+  boss.form = '';
+  takeShape('doll');
+  act('exit');
+  startDodging();
+  playSound(900, EXIT_TIME, 'triangle', 200);
+}
+
+/** Never twice in a row from the same place */
+function pickSpot() {
+  const others = MASQUE_SPOTS.filter((x) => x !== boss.spot);
+  boss.spot = others[(Math.random() * others.length) | 0];
+  playSound([330, 220, 440, 165, 280, 110][(Math.random() * 6) | 0], 0.3, 'square', 90);
+}
+
+function strikeFromShade(form, spread) {
+  const { look, speed } = MASQUE_BLOWS[form];
+  const [x, y] = [boss.spot, LEDGE_FEET - 14];
+  if (!look) return tossBoulder({ x, y });
+  const aim = aimAt(x - 3, y, speed) * speed;
+  for (const off of spread) throwFireball(x - 3, y, aim + off, speed, look);
+  playSound(420, 0.15, 'sawtooth', 130);
+}
 
 // ----- The forms -----
 
@@ -276,7 +362,7 @@ function dropMoves() {
 /** Time is up: the puppet goes back to throwing the shards. The mixed forms take turns at once */
 function timeUp() {
   dropMoves();
-  if (isMixed()) return swapTo(pickForm());
+  if (isMixed()) return nextForm();
   boss.before = boss.form;
   boss.form = '';
   takeShape('doll');
@@ -316,10 +402,7 @@ const veiled = () => Boolean(boss.form) && !absent() && !isDying() && boss.formT
 /** The arrow bounces: it does not wound, but the combo is not lost */
 function glance(shot) {
   if (!veiled() || !hit(shot, boss)) return false;
-  shot.dead = shot.hit = 1;
-  boom(shot.x + 3, shot.y, '#e9e4ee');
-  playSound(1500, 0.07, 'triangle', 2200);
-  return true;
+  return bounceArrow(shot);
 }
 
 // ----- The copied moves -----
@@ -476,14 +559,15 @@ function unravel(was) {
 
 const mimethBoss = {
   w: 30,
-  hp: 60,
+  hp: 50,
   y: 62,
   song: 'clown',
   enter: enterMimeth,
   move: moveMimeth,
   entrance: ['strings', 'parade', 'lowered', 'bow', 'reveal'],
   veiled,
-  absent: ['swap', 'retire', 'gone'], // above the screen while the strings change the form, or vanished like Morvane
+  disarms: ['exit', 'masque'],
+  absent: ['swap', 'retire', 'gone', 'exit', 'masque'], // above the screen while the strings change the form, or vanished like Morvane
   choose: copyMove,
   dodgeChance: () => COPIED_DODGE,
   haunts: () => COPIED_HAUNTS.map((x) => [x, boss.base]).filter(([x]) => x !== boss.haunt[0]),

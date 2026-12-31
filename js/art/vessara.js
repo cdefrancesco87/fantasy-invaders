@@ -378,6 +378,35 @@ function drawEggSac(p, ripe) {
 }
 const [EGG, EGG_CRACKED] = [false, true].map((ripe) => sculpt(EGG_W, EGG_H, (p) => drawEggSac(p, ripe)));
 
+/** The cocoon she closes herself in: bands of silk, and the green eyes glowing through */
+const COCOON_W = 60;
+const COCOON_H = 78;
+const COCOON = lazy(() =>
+  sculpt(COCOON_W, COCOON_H, (p) => {
+    p.poly('30 1L36 14L24 14', ['#c9c6dc'], 0, false);
+    p.ball(30, 42, 26, 33, ['#77718f', '#a9a4c2', '#d9d6ea', '#f6f4ff']);
+    for (const [x1, y1, x2, y2, tone] of [
+      [10, 26, 40, 13, '#ffffff'],
+      [6, 38, 52, 24, '#8b85a6'],
+      [5, 50, 55, 35, '#ffffff'],
+      [8, 60, 54, 48, '#8b85a6'],
+      [15, 69, 49, 60, '#ffffff'],
+      [14, 18, 53, 34, '#a9a4c2'],
+      [6, 32, 53, 56, '#a9a4c2'],
+      [8, 53, 41, 72, '#a9a4c2'],
+    ]) {
+      p.line(x1, y1, x2, y2, tone);
+      p.line(x1, y1 + 1, x2, y2 + 1, tone);
+    }
+    p.ball(30, 43, 13, 7, ['#2a2338', '#3b3150'], false);
+    p.mirror(30, () => {
+      p.ball(25, 43, 2.6, 2.2, ['#3fa01c', '#b8ff6a'], false);
+      p.dot(20, 41, '#7bff3a');
+      p.dot(21, 46, '#7bff3a');
+    });
+  }),
+);
+
 /** In flight: a ball of web unfolding */
 const WEB_BALL = sculpt(20, 20, (p) => {
   p.ball(10, 10, 6.5, 6.5, ['#8f96b8', '#c9d2f0', '#ffffff'], false);

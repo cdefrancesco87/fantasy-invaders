@@ -80,7 +80,7 @@ function moveDrops(dt) {
 }
 
 function fireBomb() {
-  if (state !== 'play' || charge < BOMB_HITS || bomb || entering()) return;
+  if (state !== 'play' || charge < BOMB_HITS || bomb || entering() || disarmed()) return;
   charge = 0;
   bomb = { x: heroX + 8, y: HERO_Y - 18, w: 16, h: 16 };
   playSound(200, 0.4, 'sawtooth', 700);

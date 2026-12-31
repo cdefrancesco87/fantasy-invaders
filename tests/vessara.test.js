@@ -2,8 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const { loadGame } = require('./harness');
 
-/** Vessara at wave 6, already on the field unless intro; until advances to the requested pose */
-function vessara({ intro = false, hp = 1 } = {}) {
+/** Vessara at wave 6, already on the field unless intro; wrapped: the cocoon at half health is already over; until advances to the requested pose */
+function vessara({ intro = false, hp = 1, wrapped = true } = {}) {
   const game = loadGame();
   game.goto(6);
   game.run('walls = []');
@@ -15,6 +15,7 @@ function vessara({ intro = false, hp = 1 } = {}) {
     assert.fail(`never in pose ${act}`);
   };
   if (!intro) until('rest');
+  game.run(`boss.wrapped = ${wrapped}`);
   if (hp < 1) game.run(`boss.hp = Math.floor(boss.max * ${hp}); boss.opened = { eggs: true, drop: true }`);
   /** The next move is this one */
   const force = (move) => game.run(`pickWeaverMove = () => '${move}'`);
@@ -408,4 +409,35 @@ test('the explosive arrow bursts on the eggs', () => {
   run('for (let i = 0; i < 60 && bomb; i++) { at = bomb.y; moveBomb(1 / 60) }');
   assert.ok(run('at > 200'));
   assert.equal(run('boss.eggs.length'), 0);
+});
+
+test('at half health, once, she closes herself in a cocoon: nothing wounds her until its four eggs are broken', () => {
+  const { run, until, wait } = vessara({ hp: 0.5, wrapped: false });
+  until('cocoon');
+  assert.equal(run('boss.eggs.length'), 4);
+  run('combo = 7; heroX = 144');
+  shootAt(run, run('bossCenter()'), run('boss.y + 30'));
+  run('countMisses()');
+  assert.equal(run('shots[0].dead'), 1);
+  assert.equal(run('combo'), 7, 'the arrow bounces, the combo stays');
+  assert.equal(run('boss.hp'), 22);
+  run('fireballs = []');
+  wait(4);
+  assert.equal(run('boss.eggs.length'), 4, 'they do not open by themselves');
+  const spat = run('fireballs.length');
+  assert.ok(spat >= 3 && spat <= 5, `one at a time: ${spat}`);
+  for (let i = 0; i < 4; i++)
+    for (let k = 0; k < 3; k++) {
+      assert.equal(run('boss.act'), 'cocoon');
+      run('fireballs = []');
+      shootAt(run, run('boss.eggs[0].x'), run('boss.eggs[0].y'));
+    }
+  until('stunned');
+  run('damageBoss(1)');
+  assert.equal(run('boss.hp'), 21);
+  wait(2.4);
+  assert.equal(run('boss.act'), 'stunned');
+  until('rest');
+  wait(0.1);
+  assert.notEqual(run('boss.act'), 'wrap', 'only once');
 });

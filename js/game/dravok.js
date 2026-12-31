@@ -16,7 +16,7 @@ const CROWN_TIME = 1.1; // sword to the sky: flash, announcement, music and shie
 
 // Barrier
 const SHIELD_COUNT = 6;
-const LAST_SHIELDS = 8; // at 25%
+const LAST_SHIELDS = 10; // at 25%: the closed barrier, a shield per arrow, but nothing wounds him until it is all broken
 const SHIELD_HITS = 2;
 const SHIELD_TURN = 3; // seconds for one turn
 const ORBIT_X = 40;
@@ -105,6 +105,7 @@ function enterDravok() {
     dir: 1,
     shields: [], // { hp, slot, of, t, fly }: slot is the place in the turn, fly when it is thrown
     spin: 0,
+    sealed: false, // the last barrier lets nothing through
     rebuilt: 0, // how many times he has already rebuilt the barrier
     slashes: [], // { x, y, hp, vx }
     swings: [], // at which second each of the slashes still to be dealt sets off
@@ -282,9 +283,9 @@ function pickKnightMove() {
 
 // ----- Barrier -----
 
-function raiseBarrier(count) {
+function raiseBarrier(count, hp = SHIELD_HITS) {
   boss.shields = Array.from({ length: count }, (_, slot) => ({
-    hp: SHIELD_HITS,
+    hp,
     slot,
     of: count,
     t: 0,
@@ -343,8 +344,16 @@ function rebuildBarrier() {
   const due = REBUILD_AT.filter((at) => life() <= at).length;
   if (due <= boss.rebuilt) return;
   boss.rebuilt = due;
-  raiseBarrier(due === REBUILD_AT.length ? LAST_SHIELDS : SHIELD_COUNT);
+  boss.sealed = due === REBUILD_AT.length;
+  if (boss.sealed) raiseBarrier(LAST_SHIELDS, 1);
+  else raiseBarrier(SHIELD_COUNT);
 }
+
+/** Behind the last barrier nothing wounds him: every shield has to go (Claudio, 2026-12-31) */
+const sealed = () => Boolean(boss.sealed) && boss.shields.length > 0;
+
+/** The arrow that slips between two shields bounces off */
+const hitSeal = (shot) => sealed() && hit(shot, boss) && bounceArrow(shot);
 
 /** Our explosive: breaks the few shields closest to the blast, and the slash */
 function blastBarrier(x, y) {
@@ -582,7 +591,8 @@ const dravokBoss = {
   enter: enterDravok,
   move: moveDravok,
   entrance: ['throne', 'gaze', 'rise', 'laugh', 'leap', 'reveal'],
-  arrowStops: [hitIron, hitLancer],
+  veiled: sealed,
+  arrowStops: [hitIron, hitLancer, hitSeal],
   bombStops: [shieldAt, lancerAt],
   blast(near, x, y) {
     blastBarrier(x, y);

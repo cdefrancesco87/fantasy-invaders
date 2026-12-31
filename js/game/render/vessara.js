@@ -7,7 +7,8 @@ function vessaraPose() {
   if (pose === 'windup') return 'windup';
   if (pose === 'recover') return 'cast';
   if (pose === 'jump') return 'jump';
-  if (pose === 'mark') return 'windup';
+  if (pose === 'mark' || pose === 'wrap') return 'windup';
+  if (pose === 'tumble') return 'fallen';
   if (pose === 'plunge' || pose === 'climb') return 'hang';
   if (pose === 'hang') return clock > SPRAYS[0].at - 0.2 ? 'spray' : 'hang';
   if (pose === 'stunned') return 'fallen';
@@ -50,17 +51,51 @@ function drawLurk() {
 /** Hanging eggs: they shake and crack before opening */
 function drawEggs() {
   for (const egg of boss.eggs) {
-    const ripe = egg.t > EGG_TIME - EGG_CRACK;
+    const ripe = egg.knot ? egg.lit > 0 : egg.t > EGG_TIME - EGG_CRACK;
     const grow = Math.min(1, egg.t / 0.15);
     const y = 56 + (egg.y - 56) * grow; // the thread starts from under the boss's name
-    drawThread(egg.x, 56, y - EGG_H / 2 + 2);
+    if (egg.knot) drawKnotThread(egg);
+    else drawThread(egg.x, 56, y - EGG_H / 2 + 2);
     if (ripe) glow(egg.x, egg.y, 26, `rgba(140,255,60,${0.4 + 0.3 * Math.sin(egg.t * 20)})`);
     drawSprite(
-      ripe || egg.hp < EGG_HITS ? EGG_CRACKED : EGG,
+      ripe || egg.hp < (egg.knot ? KNOT_HITS : EGG_HITS) ? EGG_CRACKED : EGG,
       egg.x - EGG_W / 2 + (ripe ? Math.sin(egg.t * 45) : 0),
       y - EGG_H / 2,
     );
   }
+}
+
+/** From the egg up to the cocoon it holds */
+function drawKnotThread({ x, y, t }) {
+  const [cx, cy] = [bossCenter(), boss.y + 26];
+  const k = Math.min(1, t / WRAP_TIME);
+  const steps = Math.round(Math.hypot(cx - x, cy - y) / 2);
+  for (let i = 0; i < steps * k; i++) {
+    const s = i / steps;
+    const sag = Math.sin(s * Math.PI) * 7;
+    const shine = (i + Math.floor(Date.now() / 60)) % 12 < 2;
+    box(
+      shine ? '#ffffff' : '#c9c6dc',
+      Math.round(x + (cx - x) * s),
+      Math.round(y - 14 + (cy - y + 14) * s + sag),
+      2,
+      2,
+    );
+  }
+}
+
+/** The silk closes around her from below; inside, the eyes keep glowing */
+function drawCocoon() {
+  const closed = boss.act === 'wrap' ? Math.min(1, boss.clock / WRAP_TIME) : 1;
+  const [x, bottom] = [bossCenter() - COCOON_W / 2, boss.y + 70];
+  const shown = Math.round(COCOON_H * closed);
+  const sway = boss.act === 'cocoon' ? Math.round(Math.sin(boss.clock * 3)) : 0;
+  g.save();
+  g.beginPath();
+  g.rect(x - 4, bottom - shown, COCOON_W + 8, shown);
+  g.clip();
+  drawSprite(COCOON(), x + sway, bottom - COCOON_H);
+  g.restore();
 }
 
 /** The patches on the ground; in the last moments they flash */
@@ -101,7 +136,8 @@ const vessaraView = {
     drawEggs();
     drawPlungeThread();
     drawHalo();
-    drawBody(vessaraPose());
+    if (boss.act !== 'cocoon') drawBody(vessaraPose());
+    if (boss.act === 'wrap' || boss.act === 'cocoon') drawCocoon();
     if (boss.act === 'stunned') drawDaze(bossCenter(), boss.y - 4);
     drawGuards('spider');
     drawBossBar();

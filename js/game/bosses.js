@@ -91,6 +91,30 @@ function blastBody(near) {
   if (near(boss)) damageBoss(BOMB_DMG);
 }
 
+// ----- Only dodging: for a few seconds there is nothing to hit (Claudio, 2026-12-31) -----
+
+const DODGE_NOTE = 1.6; // how long "Dodge!" stays on the screen
+let dodgeNote = 0;
+
+/** The ranger lowers the crossbow: he can only dodge */
+const disarmed = () => Boolean(boss) && Boolean(bossCard().disarms?.includes(boss.act));
+
+/** The arrows in flight vanish without costing the combo; an explosive just fired comes back */
+function startDodging() {
+  shots = [];
+  if (bomb) charge = BOMB_HITS;
+  bomb = null;
+  dodgeNote = DODGE_NOTE;
+}
+
+/** The arrow bounces off what protects the boss: it does not wound, but the combo is not lost */
+function bounceArrow(shot) {
+  shot.dead = shot.hit = 1;
+  boom(shot.x + 3, shot.y, '#e9e4ee');
+  playSound(1500, 0.07, 'triangle', 2200);
+  return true;
+}
+
 // ----- Health and choice of moves -----
 
 /** The chance behind its choices: tests freeze it */

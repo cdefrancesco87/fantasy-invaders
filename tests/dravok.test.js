@@ -124,7 +124,7 @@ test('he rebuilds the barrier once at 55% and once at 25%; if stunned, only when
   run('boss.shields = []; damageBoss(1)');
   assert.equal(run('boss.shields.length'), 0, 'only once');
   run('boss.hp = 16; damageBoss(1)');
-  assert.equal(run('boss.shields.length'), 8);
+  assert.equal(run('boss.shields.length'), 10);
   run('boss.shields = []; damageBoss(1)');
   assert.equal(run('boss.shields.length'), 0);
 });
@@ -467,4 +467,24 @@ test('charge and thrown shield debut at their threshold; no special move twice i
     for (let i = 0; i < 50; i++)
       assert.notEqual(run(`boss.last = '${last}'; roll = () => ${i / 50}; pickKnightMove()`), last);
   }
+});
+
+test('behind the last barrier nothing wounds him: every shield, one arrow each, has to go', () => {
+  const { run } = dravok({ hp: 16, bare: true });
+  run('boss.rebuilt = 1; damageBoss(1); boss.shields.forEach((iron) => (iron.t = 1))');
+  assert.equal(run('boss.hp'), 15);
+  assert.ok(run('boss.shields.every((iron) => iron.hp === 1)'));
+  run('combo = 9; boss.shields.length = 1; damageBoss(4)');
+  assert.equal(run('boss.hp'), 15);
+  run('boss.shields[0].slot = 0; boss.spin = 0'); // off to the side: the way to him is open
+  run(
+    'shots = [{ x: bossCenter() - 3, y: boss.y + 20, w: 6, h: 14, pow: 1 }]; hitWithShots(); countMisses()',
+  );
+  assert.equal(run('shots[0].dead'), 1);
+  assert.equal(run('boss.hp'), 15);
+  assert.equal(run('combo'), 9);
+  run('crackShield(boss.shields[0])');
+  assert.equal(run('boss.act'), 'stunned');
+  run('damageBoss(1)');
+  assert.equal(run('boss.hp'), 14);
 });

@@ -63,6 +63,18 @@ function drawShields(front) {
   }
 }
 
+/** The last barrier is closed: a red ring ties the shields, as long as one is standing */
+function drawSeal(front) {
+  if (!sealed()) return;
+  const [cx, cy] = [bossCenter(), boss.y + boss.h / 2 + ORBIT_DROP];
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2;
+    if (Math.sin(a) >= 0 !== front) continue;
+    const lit = (i + Math.floor(boss.spin * 8)) % 6 < 3;
+    box(lit ? '#ff9a6a' : '#c8202c', cx + Math.cos(a) * ORBIT_X - 1, cy + Math.sin(a) * ORBIT_Y - 1, 3, 2);
+  }
+}
+
 function drawSlashes() {
   for (const slash of boss.slashes) {
     glow(slash.x + SLASH_W / 2, slash.y + 8, 40, 'rgba(255,60,40,.35)');
@@ -123,10 +135,12 @@ const dravokView = {
   fight() {
     if (KNIGHT_ENTRANCE[boss.act]) return drawThroneScene();
     drawLancers();
+    drawSeal(false);
     drawShields(false);
     if (boss.act === 'windup' && boss.move === 'charge') drawSteed();
     drawHalo();
     drawBody(dravokPose());
+    drawSeal(true);
     drawShields(true);
     if (boss.act === 'stunned') drawDaze(bossCenter(), boss.y - 4);
     const bar = { marks: REBUILD_AT.map((at) => 59 + 200 * at) }; // where he rebuilds the barrier

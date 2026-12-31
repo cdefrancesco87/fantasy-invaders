@@ -108,6 +108,7 @@ function nextWave() {
   walkFrame = 0;
   hurtTimer = 0;
   bannerTimer = 1.6;
+  dodgeNote = 0;
   foes = [];
   boss = null;
   imps = [];
