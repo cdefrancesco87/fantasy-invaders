@@ -3,7 +3,7 @@
 const UNKNOWN = '???'; // until it is beaten, its name is unknown
 const HOIST_RISE = 180; // from how high the figures come down
 /** The pose of each form while it comes down or goes up */
-const FORM_REST = {
+const FORM_REST: Record<MimethForm, string> = {
   grizzak: 'ready',
   vessara: 'rest0',
   kaelen: 'front',
@@ -15,7 +15,7 @@ const FORM_REST = {
   lichGolem: 'whole',
 };
 
-const tinted = {};
+const tinted: Record<string, Sprite> = {};
 /** The full silhouette of a drawing, in a single colour */
 function silhouette(key: string, canvas: Sprite, color: string) {
   return (tinted[key + color] ??= offscreen(canvas.width, canvas.height, () => {
@@ -24,21 +24,21 @@ function silhouette(key: string, canvas: Sprite, color: string) {
     box(color, 0, 0, canvas.width, canvas.height);
   }));
 }
-const formShade = (form: string, pose = FORM_REST[form]) =>
+const formShade = (form: MimethForm, pose = FORM_REST[form]) =>
   silhouette(form + pose, FORM_ART[form][pose], '#05030a');
 
 /** A form with its feet on the ledge, or hanging lower; lift: how far it is moved vertically */
-const showForm = (form: string, pose: string, cx: number, lift = 0, art) =>
+const showForm = (form: MimethForm, pose: string, cx: number, lift = 0, art?: Sprite) =>
   drawForm(form, pose, cx, LEDGE_FEET + (FORM_SHAPES[form].hang || 0) + lift, art);
 
 /** The pose of each form: the copied ones use the real boss's poses */
-const FORM_POSES = {
+const FORM_POSES: Record<MimethForm, () => string> = {
   grizzak: grizzakPose,
   vessara: vessaraPose,
   kaelen: kaelenPose,
   dravok: dravokPose,
   morvane: morvanePose,
-  gorm: () => gormPose(false),
+  gorm: () => gormPose(false) ?? '',
   lichGolem: () =>
     ['lift', 'toss'].includes(boss.act) ? 'raise' : `rest${Math.floor(boss.clock / 0.3) % 2}`,
   spiderRanger: () => ({ draw: 'draw', loose: 'loose', jump: 'jump' })[boss.act] || 'front',
@@ -49,7 +49,8 @@ const FORM_POSES = {
         ? 'stand'
         : `walk${Math.floor(boss.walked / 9) % 2}`,
 };
-const formPose = () => FORM_POSES[boss.form]();
+// it is asked only while a form is worn
+const formPose = () => FORM_POSES[boss.form as MimethForm]();
 
 const easeOut = (k: number) => 1 - (1 - clamp(k, 0, 1)) ** 3;
 const dollRest = () => `rest${Math.floor(boss.clock / 0.4) % 2}`;

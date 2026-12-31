@@ -5,7 +5,7 @@ const MIMETH = 6; // its place in BOSSES
 
 // Entrance: the strings come down, the bosses' silhouettes take turns, then the puppet bows
 const STRINGS_TIME = 0.5;
-const PARADE = ['grizzak', 'vessara', 'kaelen', 'dravok', 'morvane', 'gorm'];
+const PARADE: readonly MimethForm[] = ['grizzak', 'vessara', 'kaelen', 'dravok', 'morvane', 'gorm'];
 const PARADE_STEP = 0.45;
 const LOWER_TIME = 0.6;
 const BOW_TIME = 1.1;
@@ -64,7 +64,7 @@ const FRENZY_STEP = 0.1;
 const SPIDER_HANG = 22;
 
 /** The hittable part of each form; gap: how far the bottom sits above the feet; hang: how far it hangs below the ledge */
-const FORM_SHAPES = {
+const FORM_SHAPES: Record<MimethShape, { w: number; h: number; gap: number; hang?: number }> = {
   doll: { w: 30, h: 56, gap: 0 },
   limp: { w: 40, h: 44, gap: 0 },
   grizzak: { w: 48, h: 46, gap: 4 },

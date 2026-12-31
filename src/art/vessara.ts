@@ -22,7 +22,10 @@ const VES_EYES = [
 ];
 
 /** Legs: joint, knee and tip, as distance from the axis. The second and the fourth are behind */
-const LEGS = {
+/** The arrangements of the legs; half is worked out below */
+type LegSet = 'stand' | 'rear' | 'leap' | 'spread' | 'curl' | 'half';
+
+const LEGS: Record<LegSet, SpiderLeg[]> = {
   stand: [
     [
       [9, 62],
@@ -137,16 +140,29 @@ const LEGS = {
       [27, 62],
     ],
   ],
+  half: [], // worked out below
 };
 
-function spiderLeg(p: Pen, [[hx, hy], [kx, ky], [fx, fy]], ramp: Ramp, sway: number) {
+function spiderLeg(p: Pen, [[hx, hy], [kx, ky], [fx, fy]]: SpiderLeg, ramp: Ramp, sway: number) {
   p.limb(48 - hx, hy, 2.6, 48 - kx, ky + sway, 2.4, ramp);
   p.limb(48 - kx, ky + sway, 2.2, 48 - fx, fy, 0.7, ramp);
   p.line(48 - kx - 1, ky + sway - 1, 48 - kx + 1, ky + sway - 1, ramp === SHELL ? VENOM[1] : SHELL[2]);
 }
 
 /** legs: arrangement of the legs; arms: down, up, cast; mouth: open mouth; sway: breathing; spent: how many eyes have already gone out */
-function weaver(p: Pen, { legs, arms = 'down', mouth = false, sway = 0, shut = false, spent = 0 }) {
+interface WeaverPose {
+  legs: LegSet;
+  arms?: 'down' | 'up' | 'cast';
+  mouth?: boolean;
+  sway?: number;
+  shut?: boolean;
+  spent?: number;
+}
+
+function weaver(
+  p: Pen,
+  { legs, arms = 'down', mouth = false, sway = 0, shut = false, spent = 0 }: WeaverPose,
+) {
   const set = LEGS[legs];
   p.mirror(48, () => {
     spiderLeg(p, set[3], SHELL_FAR, sway);
@@ -257,9 +273,15 @@ function weaver(p: Pen, { legs, arms = 'down', mouth = false, sway = 0, shut = f
 }
 
 // halfway between spread and curled up
-LEGS.half = LEGS.spread.map((leg, i) => leg.map((q, j) => q.map((v, k) => (v + LEGS.curl[i][j][k]) / 2)));
+LEGS.half = LEGS.spread.map((leg, i) => {
+  const between = (j: number): Pt => [
+    (leg[j][0] + LEGS.curl[i][j][0]) / 2,
+    (leg[j][1] + LEGS.curl[i][j][1]) / 2,
+  ];
+  return [between(0), between(1), between(2)] as const;
+});
 
-const VES_POSES = {
+const VES_POSES: Record<string, WeaverPose> = {
   rest0: { legs: 'stand' },
   rest1: { legs: 'stand', sway: 1 },
   windup: { legs: 'rear', arms: 'up' },
@@ -279,7 +301,7 @@ for (let i = 0; i <= 8; i++) {
 }
 
 const VESSARA_ART: Record<string, Sprite> = {};
-const vessaraLazy = (name: string, make) =>
+const vessaraLazy = (name: string, make: () => Sprite) =>
   Object.defineProperty(VESSARA_ART, name, { get: lazy(make), enumerable: true });
 
 for (const [name, look] of Object.entries(VES_POSES)) {

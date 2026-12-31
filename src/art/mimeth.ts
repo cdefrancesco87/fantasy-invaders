@@ -83,6 +83,20 @@ function jesterHead(p: Pen, x: number, y: number, { broken = false, droop = 0 } 
 }
 
 /** Jointed legs, torso and arms. Sizes are distances from the axis; drop lowers torso and head */
+interface DollPose {
+  drop?: number;
+  lean?: number;
+  head?: Pt;
+  hands?: Pt[];
+  feet?: Pt[];
+  broken?: boolean;
+  droop?: number;
+  knees?: Pt[];
+  toes?: number;
+  /** Strings cut */
+  cut?: boolean;
+}
+
 function doll(
   p: Pen,
   {
@@ -104,7 +118,7 @@ function doll(
     toes = 0,
     broken = false,
     droop = 0,
-  } = {},
+  }: DollPose = {},
 ) {
   const at = (n: number) => MIM_AXIS + n;
   const y = (n: number) => n + drop;
@@ -190,13 +204,13 @@ function scattered(p: Pen) {
 }
 
 /** Where the strings attach: distance from the axis and row */
-const hung = (hands, drop = 0, lean = 0) => [
+const hung = (hands: Pt[], drop = 0, lean = 0) => [
   hands[0],
   hands[1],
   [-12 + lean, 38 + drop],
   [12 + lean, 38 + drop],
 ];
-const DOLL_POSES = {
+const DOLL_POSES: Record<string, DollPose> = {
   rest0: {},
   rest1: {
     hands: [
@@ -311,13 +325,13 @@ const DOLL_POSES = {
     droop: 6,
   },
 };
-const DOLL_HANDS = [
+const DOLL_HANDS: Pt[] = [
   [-27, 50],
   [27, 44],
 ];
 
 const MIMETH_ART: Record<string, Sprite> = {};
-const mimethLazy = (name: string, make) =>
+const mimethLazy = (name: string, make: () => Sprite) =>
   Object.defineProperty(MIMETH_ART, name, { get: lazy(make), enumerable: true });
 for (const [name, pose] of Object.entries(DOLL_POSES))
   mimethLazy(name, () => sculpt(MIM_W, MIM_H, (p) => doll(p, pose)));
@@ -358,12 +372,12 @@ function faded(canvas: Sprite, keep = 0.34) {
 }
 
 /** Spider legs behind a figure; legs as in LEGS, axis the axis */
-function spiderLegs(p: Pen, legs: number[][][], axis: number) {
+function spiderLegs(p: Pen, legs: readonly SpiderLeg[], axis: number) {
   p.mirror(axis, () =>
     legs.forEach((leg, i) =>
       spiderLeg(
         p,
-        leg.map(([x, y]) => [x + 48 - axis, y]),
+        leg.map(([x, y]): Pt => [x + 48 - axis, y]) as unknown as SpiderLeg, // the same three points, moved
         i ? SHELL : SHELL_FAR,
         0,
       ),
@@ -372,7 +386,7 @@ function spiderLegs(p: Pen, legs: number[][][], axis: number) {
 }
 
 /** Mixed form: Vessara's legs and body, Kaelen's torso */
-const spiderRanger = (pose: string, legs = 'stand') => {
+const spiderRanger = (pose: string, legs: keyof typeof LEGS = 'stand') => {
   const body = sculpt(
     VES_W,
     VES_H,
@@ -395,7 +409,7 @@ const spiderRanger = (pose: string, legs = 'stand') => {
 };
 
 /** Mixed form: Dravok with Vessara's legs */
-const KNIGHT_LEGS = [
+const KNIGHT_LEGS: SpiderLeg[] = [
   [
     [9, 46],
     [30, 8],
@@ -413,7 +427,7 @@ const KNIGHT_LEGS = [
   ],
 ];
 const SPIDER_KNIGHT_W = DRA_W + 20;
-const spiderKnight = (pose) => {
+const spiderKnight = (pose: string) => {
   const legs = sculpt(SPIDER_KNIGHT_W, DRA_H, (p) => spiderLegs(p, KNIGHT_LEGS, SPIDER_KNIGHT_W / 2));
   return offscreen(SPIDER_KNIGHT_W, DRA_H, () => {
     g.drawImage(legs, 0, 0);
@@ -422,7 +436,7 @@ const spiderKnight = (pose) => {
 };
 
 /** Mixed form: Morvane with Gorm's shoulders; the stone hands float beside him and are drawn apart */
-const lichGolem = (pose) =>
+const lichGolem = (pose: LichPose) =>
   lazy(() =>
     sculpt(
       MOR_W,
@@ -437,7 +451,7 @@ const lichGolem = (pose) =>
       { oy: MOR_ABOVE },
     ),
   );
-const LICH_GOLEM = {
+const LICH_GOLEM: Record<string, () => Sprite> = {
   rest0: lichGolem({}),
   rest1: lichGolem({ sway: 1 }),
   raise: lichGolem({ wide: 0.15, sway: -1 }),
@@ -473,7 +487,16 @@ const across = (names: Ramp, face: number[]) => Object.fromEntries(names.map((na
  * art: where the drawing comes from; feet: the row it stands on; crack: the light in the crack, in the boss's colour;
  * strings: where the strings attach (jump: during the jump); poses: for each pose, the blank face [x, y, radius x, radius y].
  */
-const FORMS = {
+interface FormLook {
+  art: (pose: string) => Sprite;
+  feet: number;
+  crack: string;
+  strings: number[][];
+  jump?: number[][];
+  poses: Record<string, number[]>;
+}
+
+const FORMS: Record<MimethForm, FormLook> = {
   grizzak: {
     art: (pose: string) => GRIZZAK[pose],
     feet: 54,
@@ -499,7 +522,7 @@ const FORMS = {
     },
   },
   vessara: {
-    art: (pose) => VESSARA_ART[pose],
+    art: (pose: string) => VESSARA_ART[pose],
     feet: 91,
     crack: '#3fa01c',
     strings: [
@@ -517,7 +540,7 @@ const FORMS = {
     poses: across(['rest0', 'rest1', 'windup', 'cast', 'jump'], [48, 36, 10.5, 11.5]),
   },
   kaelen: {
-    art: (pose) => KAELEN_ART[pose],
+    art: (pose: string) => KAELEN_ART[pose],
     feet: 46,
     crack: '#d02020',
     strings: [
@@ -533,7 +556,7 @@ const FORMS = {
     },
   },
   dravok: {
-    art: (pose) => DRAVOK_ART[pose],
+    art: (pose: string) => DRAVOK_ART[pose],
     feet: DRA_FEET,
     crack: '#d02020',
     strings: [
@@ -549,7 +572,7 @@ const FORMS = {
     ),
   },
   morvane: {
-    art: (pose) => MORVANE_ART[pose],
+    art: (pose: string) => MORVANE_ART[pose],
     feet: MOR_FEET,
     crack: '#66d03c',
     strings: [
@@ -561,7 +584,7 @@ const FORMS = {
     poses: across(['rest0', 'rest1', 'aim', 'cast', 'raise'], [48, 36 + MOR_ABOVE, 9, 10.5]),
   },
   gorm: {
-    art: (pose) => (pose === 'whole' ? wholeGolem() : GORM_ART[pose]),
+    art: (pose: string) => (pose === 'whole' ? wholeGolem() : GORM_ART[pose]),
     feet: GOR_FEET,
     crack: '#4fd0f5',
     strings: [
@@ -582,7 +605,7 @@ const FORMS = {
   },
   // vanishes like Morvane, throws Gorm's boulders
   lichGolem: {
-    art: (pose) => LICH_GOLEM[pose](),
+    art: (pose: string) => LICH_GOLEM[pose](),
     feet: MOR_FEET,
     crack: '#4fd0f5',
     strings: [
@@ -595,7 +618,7 @@ const FORMS = {
   },
   // jumps like Vessara, shoots like Kaelen
   spiderRanger: {
-    art: (pose) => (pose === 'jump' ? spiderRanger('front', 'leap') : spiderRanger(pose)),
+    art: (pose: string) => (pose === 'jump' ? spiderRanger('front', 'leap') : spiderRanger(pose)),
     feet: 91,
     crack: '#d02020',
     strings: [
@@ -632,8 +655,9 @@ const FORMS = {
   },
 };
 
-const FORM_ART = {};
-for (const [form, { art, crack, poses }] of Object.entries(FORMS)) {
+const FORM_ART = {} as Record<MimethForm, Record<string, Sprite>>; // filled just below
+for (const [name, { art, crack, poses }] of Object.entries(FORMS)) {
+  const form = name as MimethForm; // FORMS has one entry for each
   FORM_ART[form] = {};
   for (const [pose, [x, y, rx, ry]] of Object.entries(poses)) {
     const make = lazy(() => {
@@ -649,7 +673,7 @@ for (const [form, { art, crack, poses }] of Object.entries(FORMS)) {
 }
 
 /** Gorm's stones, faded like the rest of the form */
-const FADED_STONE = {};
+const FADED_STONE: Record<string, Sprite> = {};
 for (const name of ['fist', 'link', 'boulder', 'boulderWorn']) {
   Object.defineProperty(FADED_STONE, name, { get: lazy(() => faded(GORM_ART[name])), enumerable: true });
 }
@@ -676,7 +700,7 @@ function drawMimeth(pose: string, cx: number, feet: number, art = MIMETH_ART[pos
 }
 
 /** A copied form, hanging from the strings. art: another drawing instead of the normal one, for silhouette and flash */
-function drawForm(form: string, pose: string, cx: number, feet: number, art = FORM_ART[form][pose]) {
+function drawForm(form: MimethForm, pose: string, cx: number, feet: number, art = FORM_ART[form][pose]) {
   const { feet: row, strings, jump } = FORMS[form];
   for (const [dx, y] of (pose === 'jump' && jump) || strings) drawString(cx + dx, feet - row + y, cx);
   drawSprite(art, cx - art.width / 2, feet - row);

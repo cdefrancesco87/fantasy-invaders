@@ -544,7 +544,7 @@ interface BossView {
   floor?(): void;
   fight(): void;
   air?(): void;
-  announce?(): Sprite;
+  announce?(): void;
   hud?(blink: number): void;
   readonly comboY?: number;
   finale(boss: Boss, t: number, at: FinaleTimes): void;
