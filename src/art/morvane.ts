@@ -312,10 +312,7 @@ const MORVANE_POSES = {
 
 const MORVANE_ART: Record<string, Sprite> = {};
 for (const [name, pose] of Object.entries(MORVANE_POSES)) {
-  Object.defineProperty(MORVANE_ART, name, {
-    get: lazy(() => sculpt(MOR_W, MOR_H, pose, { oy: MOR_ABOVE })),
-    enumerable: true,
-  });
+  lazyEntry(MORVANE_ART, name, () => sculpt(MOR_W, MOR_H, pose, { oy: MOR_ABOVE }));
 }
 
 /** cx: its axis; feet: the bottom of the silhouette */
@@ -372,6 +369,26 @@ const TOMBSTONE = lazy(() =>
 
 // ----- Skulls, skeletons, souls -----
 
+/** The face of a small skull in its flame: slanted sockets, hollow cheekbones; eye paints what is in a socket */
+function flameSkull(p: Pen, open: boolean, eye: (side: number) => void) {
+  const drop = open ? 3 : 0;
+  p.poly(`8 20L16 20L15 ${24 + drop}L13 ${26 + drop}L11 ${26 + drop}L9 ${24 + drop}`, OLD_BONE, 0, false);
+  p.ball(12, 15, 7, 6, OLD_BONE, false);
+  p.poly('5 16L19 16L16 22L8 22', OLD_BONE, 0, false);
+  for (const side of [-1, 1]) {
+    p.poly(
+      `${12 + side * 1.4} 17L${12 + side * 6} 14L${12 + side * 6} 18L${12 + side * 3} 19.5`,
+      [HOLLOW],
+      0,
+      false,
+    );
+    eye(side);
+  }
+  p.line(12, 19, 12, 20, HOLLOW);
+  p.line(9, 22.5, 15, 22.5, HOLLOW, open ? 3 : 1);
+  for (const x of [9.5, 11.5, 13.5]) p.dot(x, 22, OLD_BONE[3]);
+}
+
 const FLAME_SKULL_W = 24;
 const FLAME_SKULL_H = 30;
 /** Small skulls in a green flame; [four flickers], mouth closed and open */
@@ -382,29 +399,10 @@ const FLAME_SKULLS = [false, true].map((open) =>
       FLAME_SKULL_H,
       (p) => {
         ghostFlame(p, 12, 23, 9, 21, 0, (i / 4) * Math.PI * 2);
-        const drop = open ? 3 : 0;
-        p.poly(
-          `8 20L16 20L15 ${24 + drop}L13 ${26 + drop}L11 ${26 + drop}L9 ${24 + drop}`,
-          OLD_BONE,
-          0,
-          false,
-        );
-        p.ball(12, 15, 7, 6, OLD_BONE, false);
-        p.poly('5 16L19 16L16 22L8 22', OLD_BONE, 0, false);
-        for (const side of [-1, 1]) {
-          // slanted sockets, hollow cheekbones
-          p.poly(
-            `${12 + side * 1.4} 17L${12 + side * 6} 14L${12 + side * 6} 18L${12 + side * 3} 19.5`,
-            [HOLLOW],
-            0,
-            false,
-          );
+        flameSkull(p, open, (side) => {
           p.dot(12 + side * 3.6, 17, GHOST_FIRE[3]);
           p.dot(12 + side * 5.5, 21, OLD_BONE[0]);
-        }
-        p.line(12, 19, 12, 20, HOLLOW);
-        p.line(9, 22.5, 15, 22.5, HOLLOW, open ? 3 : 1);
-        for (const x of [9.5, 11.5, 13.5]) p.dot(x, 22, OLD_BONE[3]);
+        });
       },
       { ink: '#08210f' },
     ),

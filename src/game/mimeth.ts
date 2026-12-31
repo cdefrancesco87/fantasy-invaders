@@ -241,7 +241,7 @@ const MIMIC_STAGE: PoseTable = {
     act('fling');
   },
   fling(was: number) {
-    if (was < FLING_AT && boss.clock >= FLING_AT) flingShards();
+    if (passes(was, FLING_AT)) flingShards();
     if (boss.clock >= FLING_TIME) nextForm();
   },
   stunned() {
@@ -259,7 +259,7 @@ const MIMIC_STAGE: PoseTable = {
     strikeFromShade(0);
   },
   bare(was: number) {
-    if (was < MASQUE_AGAIN && boss.clock >= MASQUE_AGAIN) strikeFromShade(1);
+    if (passes(was, MASQUE_AGAIN)) strikeFromShade(1);
     if (boss.clock < BARE_TIME) return;
     if (++boss.shade < PARADE.length) return lowerShade();
     nextForm();
@@ -511,7 +511,7 @@ const FORM_ACTS: Record<MimethForm, PoseTable> = {
       tossBoulder(stoneHand(-1));
     },
     toss(dt: number, was = 0) {
-      if (was < SECOND_BOULDER && boss.clock >= SECOND_BOULDER) tossBoulder(stoneHand(1));
+      if (passes(was, SECOND_BOULDER)) tossBoulder(stoneHand(1));
       if (boss.clock < SECOND_BOULDER + TOSS_TIME) return;
       if (!boss.row && roll() < 0.5) callRow();
       leaveFor();
@@ -555,12 +555,11 @@ function startUnravel() {
 }
 
 function unravel(was: number) {
-  const passed = (at: number) => was < at && boss.clock >= at;
-  if (passed(UNRAVEL.snap)) {
+  if (passes(was, UNRAVEL.snap)) {
     flash = 0.15;
     playSound(1500, 0.4, 'square', 120);
   }
-  if (passed(UNRAVEL.heap)) {
+  if (passes(was, UNRAVEL.heap)) {
     flash = 0.3;
     for (const dx of [-24, 0, 24]) boom(bossCenter() + dx, LEDGE_FEET - 12, '#e9e4ee');
     playSound(220, 0.5, 'square', 45);

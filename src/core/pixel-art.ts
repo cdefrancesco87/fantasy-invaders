@@ -71,6 +71,10 @@ function lazy<T>(make: () => T): () => T {
   return () => (value ??= make());
 }
 
+/** A drawing of a table, painted the first time somebody asks for it */
+const lazyEntry = (table: object, name: string, make: () => unknown) =>
+  Object.defineProperty(table, name, { get: lazy(make), enumerable: true });
+
 /** Draws fn on a separate canvas, one unit per pixel; finish receives the canvas at the end */
 function offscreen(w: number, h: number, draw: () => void, finish?: (c: Sprite) => void): Sprite {
   const c = document.createElement('canvas');

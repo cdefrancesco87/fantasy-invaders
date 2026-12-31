@@ -157,7 +157,7 @@ const KNIGHT_ENTRANCE: PoseTable = {
     if (boss.clock >= KNIGHT_LAUGH_TIME) act('leap');
   },
   leap(was: number) {
-    if (was < LEAP_CROUCH && boss.clock >= LEAP_CROUCH) playSound(160, 0.4, 'square', 620);
+    if (passes(was, LEAP_CROUCH)) playSound(160, 0.4, 'square', 620);
     const k = clamp((boss.clock - LEAP_CROUCH) / (LEAP_TIME - LEAP_CROUCH), 0, 1);
     const from = THRONE_FEET - DRAVOK_H;
     boss.y = from + (boss.base - from) * k - Math.sin(k * Math.PI) * LEAP_ARC;

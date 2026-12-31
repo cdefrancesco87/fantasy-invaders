@@ -203,6 +203,25 @@ function scattered(p: Pen) {
     p.poly(`${x - 2} ${y}L${x} ${y - 4}L${x + 3} ${y}`, PORCELAIN, 0, false);
 }
 
+/** Sitting on the ground with the strings cut */
+const HEAP = {
+  cut: true,
+  drop: 14,
+  hands: [
+    [-25, 76],
+    [25, 76],
+  ],
+  knees: [
+    [-15, 71],
+    [15, 71],
+  ],
+  feet: [
+    [-23, 76],
+    [23, 76],
+  ],
+  broken: true,
+} satisfies DollPose;
+
 /** Where the strings attach: distance from the axis and row */
 const hung = (hands: Pt[], drop = 0, lean = 0) => [
   hands[0],
@@ -286,44 +305,8 @@ const DOLL_POSES: Record<string, DollPose> = {
     head: [0, 2],
   },
   // strings cut: sitting on the ground, the head lolling
-  heap0: {
-    cut: true,
-    drop: 14,
-    hands: [
-      [-25, 76],
-      [25, 76],
-    ],
-    knees: [
-      [-15, 71],
-      [15, 71],
-    ],
-    feet: [
-      [-23, 76],
-      [23, 76],
-    ],
-    head: [-2, 5],
-    broken: true,
-    droop: 5,
-  },
-  heap1: {
-    cut: true,
-    drop: 14,
-    hands: [
-      [-25, 76],
-      [25, 76],
-    ],
-    knees: [
-      [-15, 71],
-      [15, 71],
-    ],
-    feet: [
-      [-23, 76],
-      [23, 76],
-    ],
-    head: [2, 6],
-    broken: true,
-    droop: 6,
-  },
+  heap0: { ...HEAP, head: [-2, 5], droop: 5 },
+  heap1: { ...HEAP, head: [2, 6], droop: 6 },
 };
 const DOLL_HANDS: Pt[] = [
   [-27, 50],
@@ -331,8 +314,7 @@ const DOLL_HANDS: Pt[] = [
 ];
 
 const MIMETH_ART: Record<string, Sprite> = {};
-const mimethLazy = (name: string, make: () => Sprite) =>
-  Object.defineProperty(MIMETH_ART, name, { get: lazy(make), enumerable: true });
+const mimethLazy = (name: string, make: () => Sprite) => lazyEntry(MIMETH_ART, name, make);
 for (const [name, pose] of Object.entries(DOLL_POSES))
   mimethLazy(name, () => sculpt(MIM_W, MIM_H, (p) => doll(p, pose)));
 mimethLazy('dead', () => sculpt(MIM_W, MIM_H, scattered));
@@ -496,6 +478,22 @@ interface FormLook {
   poses: Record<string, number[]>;
 }
 
+/** Where the strings are tied, standing and jumping */
+const HIGH_STRINGS: Pt[] = [
+  [-28, 17],
+  [28, 17],
+  [-35, 29],
+  [35, 29],
+];
+
+/** And while it jumps */
+const JUMP_STRINGS: Pt[] = [
+  [-32, 39],
+  [32, 39],
+  [-34, 55],
+  [34, 55],
+];
+
 const FORMS: Record<MimethForm, FormLook> = {
   grizzak: {
     art: (pose: string) => GRIZZAK[pose],
@@ -525,18 +523,8 @@ const FORMS: Record<MimethForm, FormLook> = {
     art: (pose: string) => VESSARA_ART[pose],
     feet: 91,
     crack: '#3fa01c',
-    strings: [
-      [-28, 17],
-      [28, 17],
-      [-35, 29],
-      [35, 29],
-    ],
-    jump: [
-      [-32, 39],
-      [32, 39],
-      [-34, 55],
-      [34, 55],
-    ],
+    strings: HIGH_STRINGS,
+    jump: JUMP_STRINGS,
     poses: across(['rest0', 'rest1', 'windup', 'cast', 'jump'], [48, 36, 10.5, 11.5]),
   },
   kaelen: {
@@ -621,18 +609,8 @@ const FORMS: Record<MimethForm, FormLook> = {
     art: (pose: string) => (pose === 'jump' ? spiderRanger('front', 'leap') : spiderRanger(pose)),
     feet: 91,
     crack: '#d02020',
-    strings: [
-      [-28, 17],
-      [28, 17],
-      [-35, 29],
-      [35, 29],
-    ],
-    jump: [
-      [-32, 39],
-      [32, 39],
-      [-34, 55],
-      [34, 55],
-    ],
+    strings: HIGH_STRINGS,
+    jump: JUMP_STRINGS,
     poses: across(['front', 'draw', 'loose', 'jump'], [48, 46.5, 5.5, 5]),
   },
   // marches like Dravok, spits like Vessara
@@ -675,7 +653,7 @@ for (const [name, { art, crack, poses }] of Object.entries(FORMS)) {
 /** Gorm's stones, faded like the rest of the form */
 const FADED_STONE: Record<string, Sprite> = {};
 for (const name of ['fist', 'link', 'boulder', 'boulderWorn']) {
-  Object.defineProperty(FADED_STONE, name, { get: lazy(() => faded(GORM_ART[name])), enumerable: true });
+  lazyEntry(FADED_STONE, name, () => faded(GORM_ART[name]));
 }
 
 /** A string stretched from the point (x, y) to the dark above the screen; from: where it starts, if it is cut */

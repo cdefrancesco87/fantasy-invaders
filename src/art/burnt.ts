@@ -2,7 +2,6 @@
 // (approved by Claudio on 2026-12-26)
 
 (() => {
-  const two = (look: (p: Pen, f: number) => void) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
   const INK = '#1c0f18',
     TOOTH = '#fff6df';
   const CAPE = ['#0c120c', '#182418', '#263626', '#3a5038', '#5a7452'];
@@ -24,7 +23,7 @@
   };
 
   // front row: deserter squire with his pavise
-  const pavise = two((p: Pen, f) => {
+  const pavise = twoFrames((p: Pen, f) => {
     const b = f ? 1 : 0;
     legs(p, f);
     p.poly('8 12L22 12L23 22L7 22', LEATHER, 0);
@@ -41,7 +40,7 @@
     p.poly(`11.5 ${16 - b}L15 ${20 - b}L11.5 ${23 - b}L8 ${20 - b}`, CAPE, 0.2);
   });
   // deserter crossbowman
-  const crossbow = two((p: Pen, f) => {
+  const crossbow = twoFrames((p: Pen, f) => {
     const b = f ? 1 : 0;
     legs(p, f);
     p.poly('9 11L21 11L25 24L21 22L19 24L11 24L9 22L5 24', CAPE, 0);
@@ -57,7 +56,7 @@
     p.ball(17, 20 + b, 1.8, 1.8, SKIN);
   });
   // wolf of the burnt fields, facing front, with embers on its back
-  const wolf = two((p: Pen, f) => {
+  const wolf = twoFrames((p: Pen, f) => {
     const s = f ? 1.5 : -1.5;
     p.limb(8, 17, 2.4, 6 + s, 26, 1.6, ASH);
     p.limb(22, 17, 2.4, 24 - s, 26, 1.6, ASH);
@@ -87,7 +86,7 @@
     for (const x of [6 + s, 24 - s]) p.line(x - 2, 26, x + 2, 26, ASH[4]);
   });
   // burnt scarecrow
-  const scarecrow = two((p: Pen, f) => {
+  const scarecrow = twoFrames((p: Pen, f) => {
     const s = f ? 1 : -1;
     p.line(15, 18, 15, 27, OAK[2], 2);
     p.line(3, 13 + s, 27, 13 - s, OAK[3], 2);
@@ -108,7 +107,7 @@
     for (const x of [8, 22]) p.line(x, 5, x, 8, STRAW[3]);
   });
   // crow
-  const crow = two((p: Pen, f) => {
+  const crow = twoFrames((p: Pen, f) => {
     const t = f ? -7 : 5;
     const INKY = ['#0a0a12', '#181a28', '#282c42', '#3e4462', '#606a90'];
     p.mirror(15, () => {

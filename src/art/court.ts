@@ -2,7 +2,6 @@
 // 30x28 (approved by Claudio on 2026-12-26)
 
 (() => {
-  const two = (look: (p: Pen, f: number) => void) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
   // the dragon's own tones, one step lighter to stand out from the backdrop
   const SCALE = ['#15121f', '#2e2a42', '#4a4566', '#726c94', '#9a94bc'];
   const HORN = ['#6e6250', '#a09276', '#cdc0a0', '#f0e6cc'];
@@ -44,7 +43,7 @@
   };
 
   // 1: the drake guard: scales, breastplate, shield with the ruby and scimitar
-  const guard = two((p: Pen, f) => {
+  const guard = twoFrames((p: Pen, f) => {
     p.limb(20, 21, 2.4, 27, 24 - f, 1.2, SCALE);
     p.limb(27, 24 - f, 1.2, 28, 20 - f, 0.5, SCALE);
     legs(p, f, SCALE);
@@ -71,7 +70,7 @@
     p.dot(6.5, y + 4, PUPIL);
   });
   // 2: the cultist: crimson hood with horns, ember eyes, staff with the flame
-  const cultist = two((p: Pen, f) => {
+  const cultist = twoFrames((p: Pen, f) => {
     p.poly(`9 13L21 13L${25 - f} 27L${5 + f} 27`, ROBE, 0);
     p.line(5 + f, 26, 25 - f, 26, GOLD[1]);
     p.line(15, 15, 15, 26, GOLD[2]);
@@ -97,7 +96,7 @@
     p.ball(6.5, 19.5 - f, 1.8, 1.8, SCALE);
   });
   // 3: the dragon egg: scales, cracks of fire, a peeping eye
-  const egg = two((p: Pen, f) => {
+  const egg = twoFrames((p: Pen, f) => {
     const x = 15 + (f ? 1 : -1);
     p.poly('5 25L9 21L21 21L25 25L22 27L8 27', ['#2a1a16', '#4c3026', '#70503c'], 0);
     p.ball(x, 14, 9.4, 12, EGG);
@@ -133,7 +132,7 @@
       p.ball(15 + a, b, 2, 2.4, FIRE);
   });
   // 4: the wyrmling: a head as big as the boss's, wings open
-  const wyrmling = two((p: Pen, f) => {
+  const wyrmling = twoFrames((p: Pen, f) => {
     const tip = f ? 16 : 3;
     p.mirror(15, () => {
       p.poly(
@@ -159,7 +158,7 @@
     snout(p, 13 - f, SCALE);
   });
   // 5: the ember knight: an empty suit of armour with fire inside (wave 23 only)
-  const ember = two((p: Pen, f) => {
+  const ember = twoFrames((p: Pen, f) => {
     for (const s of [-1, 1])
       p.poly(
         `${15 + s * 2} ${20}L${15 + s * 7} ${20}L${15 + s * 8} ${27 - (s < 0 === !f ? 1 : 0)}L${15 + s * 2} ${27 - (s < 0 === !f ? 1 : 0)}`,

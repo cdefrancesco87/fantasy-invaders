@@ -317,8 +317,7 @@ function kaelenSide(p: Pen, step: number, fast: string | boolean) {
 }
 
 const KAELEN_ART: Record<string, Sprite> = {};
-const kaelenLazy = (name: string, make: () => Sprite) =>
-  Object.defineProperty(KAELEN_ART, name, { get: lazy(make), enumerable: true });
+const kaelenLazy = (name: string, make: () => Sprite) => lazyEntry(KAELEN_ART, name, make);
 
 for (const [name, pose] of Object.entries(KAELEN_POSES))
   kaelenLazy(name, () => sculpt(KAE_W, KAE_H, (p) => pose(p)));

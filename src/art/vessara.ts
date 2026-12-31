@@ -301,8 +301,7 @@ for (let i = 0; i <= 8; i++) {
 }
 
 const VESSARA_ART: Record<string, Sprite> = {};
-const vessaraLazy = (name: string, make: () => Sprite) =>
-  Object.defineProperty(VESSARA_ART, name, { get: lazy(make), enumerable: true });
+const vessaraLazy = (name: string, make: () => Sprite) => lazyEntry(VESSARA_ART, name, make);
 
 for (const [name, look] of Object.entries(VES_POSES)) {
   vessaraLazy(name, () => {

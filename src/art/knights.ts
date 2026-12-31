@@ -2,8 +2,6 @@
 // (approved by Claudio on 2026-12-26)
 
 (() => {
-  const two = (look: (p: Pen, f: number) => void) =>
-    [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f ? 1 : 0)));
   const DARK = '#07060c',
     SLIT = '#ff3326';
   const STEEL = ['#2c3040', '#4c5266', '#7c8498', '#b4bccc', '#eef4ff'];
@@ -47,7 +45,7 @@
   const glove = (p: Pen, x: number, y: number, m: Ramp) => p.ball(x, y, 1.8, 1.8, m);
 
   // 1: the squire: bucket helm, red plume, big throne shield
-  const shield = two((p: Pen, f) => {
+  const shield = twoFrames((p: Pen, f) => {
     legs(p, f, STEEL);
     body(p, f, STEEL);
     p.ball(15, 8 + f, 6, 6, STEEL);
@@ -66,7 +64,7 @@
     p.dot(8, y + 7, GOLD[2], 2);
   });
   // 2: the swordsman: pointed helm, two-handed greatsword
-  const sword = two((p: Pen, f) => {
+  const sword = twoFrames((p: Pen, f) => {
     legs(p, f, STEEL);
     body(p, f, STEEL);
     p.ball(15, 9 + f, 5.6, 5.4, STEEL);
@@ -84,7 +82,7 @@
     glove(p, 19, 23 - f, STEEL);
   });
   // 3: the maceman: black horned knight, swinging flail
-  const flail = two((p: Pen, f) => {
+  const flail = twoFrames((p: Pen, f) => {
     legs(p, f, BLACK);
     body(p, f, BLACK, { pauldron: 4 });
     p.mirror(15, () => {
@@ -111,7 +109,7 @@
     glove(p, 23.5, 18 - f, BLACK);
   });
   // 4: the halberdier: beaked visor, golden feathers, halberd
-  const halberd = two((p: Pen, f) => {
+  const halberd = twoFrames((p: Pen, f) => {
     legs(p, f, STEEL);
     body(p, f, STEEL);
     p.ball(15, 8 + f, 5.4, 5.4, STEEL);
@@ -130,7 +128,7 @@
     glove(p, 7, 20 + f, STEEL);
   });
   // 5: the standard-bearer: black and gold, Dravok's coat of arms fluttering
-  const banner = two((p: Pen, f) => {
+  const banner = twoFrames((p: Pen, f) => {
     p.line(5, 0, 5, 27, GOLD[1], 2);
     p.ball(5.5, 1.5, 1.6, 1.6, GOLD);
     p.poly(`6 2L${20 - f} ${3 + f}L${18 + f} 8L${20 - f} ${14 - f}L13 ${12 + f}L6 13`, RED.slice(0, 4), 0);

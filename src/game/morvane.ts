@@ -142,7 +142,7 @@ function moveMorvane(dt: number) {
 
 const NECRO_ENTRANCE: PoseTable = {
   grave(was: number) {
-    for (const at of TOLL_AT) if (was < at && boss.clock >= at) playToll();
+    for (const at of TOLL_AT) if (passes(was, at)) playToll();
     if (boss.clock < GRAVE_TIME) return;
     act('bones');
     playSound(60, BONES_TIME, 'square', 240);
@@ -558,10 +558,9 @@ function startDying() {
 
 /** Aura and vortices rise, flicker and go out; then the skull falls and crumbles */
 function fadeAway(was: number) {
-  const passed = (at: number) => was < at && boss.clock >= at;
-  if (passed(DEATH.gather)) playSound(60, DEATH.flare - DEATH.gather, 'sawtooth', 700);
-  if (passed(DEATH.flare)) playSound(600, DEATH.fizzle - DEATH.flare, 'triangle', 50);
-  if (passed(DEATH.fall + 0.35)) {
+  if (passes(was, DEATH.gather)) playSound(60, DEATH.flare - DEATH.gather, 'sawtooth', 700);
+  if (passes(was, DEATH.flare)) playSound(600, DEATH.fizzle - DEATH.flare, 'triangle', 50);
+  if (passes(was, DEATH.fall + 0.35)) {
     boom(W / 2, LEDGE_FEET - 6, '#e8e0c8');
     playSound(200, 0.25, 'square', 50);
   }

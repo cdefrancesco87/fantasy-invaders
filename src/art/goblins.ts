@@ -55,11 +55,9 @@
     }
   }
 
-  const two = (look: (p: Pen, f: number) => void) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
-
   // up: the shield raised in front of the snout, only the helmet and the eyes show
   const guardLook = (up: boolean) =>
-    two((p: Pen, f) => {
+    twoFrames((p: Pen, f) => {
       // tin helmet, big shield in front, spiked club
       const b = f ? 1 : 0;
       legs(p, f);
@@ -98,7 +96,7 @@
   const guard = guardLook(false);
   const guardup = guardLook(true);
 
-  const cutthroat = two((p: Pen, f) => {
+  const cutthroat = twoFrames((p: Pen, f) => {
     // knotted bandana, vest, two daggers at the ready
     const b = f ? 1 : 0;
     legs(p, f);
@@ -126,7 +124,7 @@
     p.dot(17, 3.5 + b, RED[4]);
   });
 
-  const slinger = two((p: Pen, f) => {
+  const slinger = twoFrames((p: Pen, f) => {
     // leather cap, moss cape, whirling sling
     const b = f ? 1 : 0;
     legs(p, f);
@@ -159,20 +157,6 @@
   const HORN = ['#3c3328', '#6e6250', '#a09276', '#cdc0a0', '#f0e6cc'];
   const PURP = ['#150c22', '#2a1a40', '#45306a', '#624894', '#9a74cc'];
   const DUSK = ['#1a0a10', '#3a1420', '#62222c', '#8e363a', '#bc5a50'];
-  /** Membrane wing: arm, three fingers and scalloped edge */
-  function wing(p: Pen, up: number, skin: Ramp, bone: Ramp) {
-    const t = up ? -7 : 5;
-    p.poly(
-      `12 12L7 ${6 + t / 2}L1 ${7 + t}L1 ${15 + t * 0.6}L4 ${14 + t * 0.5}L5 ${19 + t * 0.4}L8 ${17 + t * 0.2}L10 21L13 18`,
-      skin,
-      -0.2,
-    );
-    p.line(12, 12, 7, 6 + t / 2, bone[3], 2);
-    p.line(7, 6 + t / 2, 1, 7 + t, bone[3]);
-    p.line(7, 6 + t / 2, 4, 14 + t * 0.5, bone[2]);
-    p.line(7, 6 + t / 2, 8, 17 + t * 0.2, bone[2]);
-    p.dot(7, 5 + t / 2, HORN[4]);
-  }
   const eyes = (p: Pen, y: number, col: string) =>
     p.mirror(15, () => {
       p.map(11, y, ['cc.', '.cw'], { c: col, w: TOOTH });
@@ -184,10 +168,10 @@
   };
 
   /** Purple gargoyle: big head, pointed ears, fingered wings, tail */
-  const gargoyle = two((p: Pen, f) => {
+  const gargoyle = twoFrames((p: Pen, f) => {
     const b = f ? 1 : 0;
     p.mirror(15, () => {
-      wing(p, f, PURP, HORN);
+      gargoyleWing(p, f, PURP, HORN, HORN[4]);
       p.limb(13, 20 + b, 1.6, 12, 25 + b, 0.9, PURP);
       p.line(11, 26 + b, 13, 26 + b, HORN[3]);
     });

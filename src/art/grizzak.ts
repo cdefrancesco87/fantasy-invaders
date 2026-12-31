@@ -232,8 +232,7 @@ for (const side of 'LR')
 for (const hand of 'LRB') GRIZZAK_POSES.push(`hold${hand}`, `throw${hand}`);
 /** Each pose is drawn the first time it is needed (or earlier, with warm) */
 const GRIZZAK: Record<string, Sprite> = {};
-const grizzakLazy = (name: string, make: () => Sprite) =>
-  Object.defineProperty(GRIZZAK, name, { get: lazy(make), enumerable: true });
+const grizzakLazy = (name: string, make: () => Sprite) => lazyEntry(GRIZZAK, name, make);
 for (const pose of GRIZZAK_POSES) grizzakLazy(pose, () => sculpt(56, 56, (p) => drawGrizzakSprite(p, pose)));
 
 /** The black silhouette of the closed figure, to bring it out of the dark */

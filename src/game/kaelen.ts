@@ -97,8 +97,8 @@ function moveKaelen(dt: number) {
     return;
   }
   if (boss.act === 'turn') {
-    if (was < EYES_AT && boss.clock >= EYES_AT) playSound(110, 0.8, 'sawtooth', 55);
-    if (was < PLANT_AT && boss.clock >= PLANT_AT) {
+    if (passes(was, EYES_AT)) playSound(110, 0.8, 'sawtooth', 55);
+    if (passes(was, PLANT_AT)) {
       boss.planted = { x: clamp(heroX + 16, 20, W - 20), t: 0 };
       playSound(900, 0.12, 'square', 260);
     }
@@ -321,7 +321,7 @@ function moveBolt(dt: number) {
   bolt.y += BOLT_SPEED * dt;
   const box = aroundPoint(bolt, BOLT_SIZE);
   const wall = standing(box);
-  const landed = bolt.y >= HERO_Y + 20 || wall || hit(box, { x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 });
+  const landed = bolt.y >= HERO_Y + 20 || wall || hit(box, heroBox());
   if (!landed) return;
   burstBolt();
   if (wall) damageWall(wall, WALL_HP);

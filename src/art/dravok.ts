@@ -689,15 +689,11 @@ const LANCER_POSES = {
 };
 const LANCER_ART: Record<string, Sprite> = {};
 for (const [name, pose] of Object.entries(LANCER_POSES)) {
-  Object.defineProperty(LANCER_ART, name, {
-    get: lazy(() => sculpt(LANCER_W, LANCER_H, pose)),
-    enumerable: true,
-  });
+  lazyEntry(LANCER_ART, name, () => sculpt(LANCER_W, LANCER_H, pose));
 }
 
 const DRAVOK_ART: Record<string, Sprite> = {};
-const dravokLazy = (name: string, make: () => Sprite) =>
-  Object.defineProperty(DRAVOK_ART, name, { get: lazy(make), enumerable: true });
+const dravokLazy = (name: string, make: () => Sprite) => lazyEntry(DRAVOK_ART, name, make);
 
 for (const [name, pose] of Object.entries(DRAVOK_POSES)) dravokLazy(name, () => sculpt(DRA_W, DRA_H, pose));
 for (const step of [0, 1, 2, 3] as const) {

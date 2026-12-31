@@ -2,7 +2,6 @@
 // (approved by Claudio on 2026-12-26)
 
 (() => {
-  const two = (look: (p: Pen, f: number) => void) => [0, 1].map((f) => sculpt(30, 28, (p) => look(p, f)));
   const INK = '#1c0f18',
     TOOTH = '#fff6df';
   const SHELL = ['#1d100d', '#3a2014', '#5e361c', '#86542a', '#bc8440'];
@@ -39,7 +38,7 @@
     });
 
   // front row: armoured spider, plated carapace and horn
-  const armored = two((p: Pen, f) => {
+  const armored = twoFrames((p: Pen, f) => {
     legs(p, f, SHELL, 1.8, 14);
     p.ball(15, 11, 9, 8.5, SHELL);
     p.line(15, 3, 15, 15, SHELL[0]);
@@ -57,7 +56,7 @@
     fangs(p, 22);
   });
   // today's widow, refined: glossy abdomen with the hourglass
-  const widow = two((p: Pen, f) => {
+  const widow = twoFrames((p: Pen, f) => {
     legs(p, f, BLACK);
     p.ball(15, 9, 7.5, 8, BLACK);
     p.dot(11, 5, BLACK[4], 2);
@@ -68,7 +67,7 @@
     fangs(p, 22);
   });
   // venom spitter: green, pointed abdomen swollen with bubbles, dripping fangs
-  const spitter = two((p: Pen, f) => {
+  const spitter = twoFrames((p: Pen, f) => {
     legs(p, f, VENOM, 1.1, 14);
     p.poly('15 0L20 5L22 11L18 15L12 15L8 11L10 5', VENOM, 0);
     for (const [x, y, r] of [
@@ -85,7 +84,7 @@
     p.dot(17.5, f ? 27 : 26, '#b8ff3a');
   });
   // the wrapped one: a victim in the silk that still walks, a little spider on its shoulder
-  const wrapped = two((p: Pen, f) => {
+  const wrapped = twoFrames((p: Pen, f) => {
     const s = f ? 1 : -1;
     p.limb(12, 20, 2.2, 11 + s, 26, 1.6, SILK);
     p.limb(18, 20, 2.2, 19 - s, 26, 1.6, SILK);
@@ -112,7 +111,7 @@
     p.dot(20.5, 10, '#ff3b3b');
   });
   // cave bat: big ears, brown-grey wings
-  const cavebat = two((p: Pen, f) => {
+  const cavebat = twoFrames((p: Pen, f) => {
     const t = f ? -7 : 4;
     p.mirror(15, () => {
       p.poly(

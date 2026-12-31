@@ -128,7 +128,7 @@ function moveVessara(dt: number) {
     return;
   }
   if (boss.act === 'eyes') {
-    if (was < ROAR_AT && boss.clock >= ROAR_AT) playRoar();
+    if (passes(was, ROAR_AT)) playRoar();
     if (boss.clock < EYES_TIME) return;
     act('reveal');
     bannerTimer = 1.8;

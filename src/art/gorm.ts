@@ -172,8 +172,7 @@ function golemFist(p: Pen, worn: boolean, lit = true) {
 }
 
 const GORM_ART: Record<string, Sprite> = {};
-const gormLazy = (name: string, make: () => Sprite) =>
-  Object.defineProperty(GORM_ART, name, { get: lazy(make), enumerable: true });
+const gormLazy = (name: string, make: () => Sprite) => lazyEntry(GORM_ART, name, make);
 for (const [name, pose] of Object.entries(GORM_POSES)) {
   gormLazy(name, () => sculpt(GOR_W, GOR_H, (p) => golem(p, pose)));
   gormLazy(`${name}Worn`, () => sculpt(GOR_W, GOR_H, (p) => golem(p, { ...pose, cracked: true })));

@@ -272,7 +272,7 @@ function hitWithFireballs() {
       continue;
     }
     if (hurtTimer > 0 && shield <= 0) continue;
-    if (!hit(b, { x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 })) continue;
+    if (!hit(b, heroBox())) continue;
     b.dead = true;
     if (shield <= 0) {
       hurt();
