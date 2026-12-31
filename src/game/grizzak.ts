@@ -187,7 +187,7 @@ function stalk(dt: number) {
   perform(pickMove());
 }
 
-function perform(move: string | number) {
+function perform(move: GrizzakMove) {
   boss.last = move;
   if (move === 'vanish') vanish();
   else if (move === 'cloak') {
@@ -256,9 +256,9 @@ function enrage() {
 }
 
 /** He raises the knives before throwing them */
-function windUp(move: string) {
+function windUp(move: GrizzakMove) {
   boss.move = move;
-  if (move === 'knife') boss.hand = -boss.hand;
+  if (move === 'knife') boss.hand = -boss.hand as Side;
   act('windup');
   playSound(1400, 0.15, 'triangle', 2200);
 }
@@ -276,11 +276,11 @@ function dodge() {
   );
   if (!threat) return false;
   threat.seen = true; // he decides only once per arrow
-  if (roll() >= bossCard().dodgeChance()) return false;
+  if (roll() >= (bossCard().dodgeChance as () => number)()) return false; // only who dodges comes here
   // away from the arrow, unless the wall is on that side
   let side = threat.x + threat.w / 2 < boss.x + boss.w / 2 ? 1 : -1;
   if (side > 0 ? boss.x > W - boss.w - 50 : boss.x < 50) side = -side;
-  boss.dodgeDir = side;
+  boss.dodgeDir = side as Side;
   boss.dodgeWait = secondPhase() ? 1.1 : DODGE_PAUSE;
   act('dodge');
   playSound(900, 0.15, 'sine', 300);
@@ -302,7 +302,7 @@ function grizzakStrike() {
 }
 
 /** The fan's aim is taken only once, at the start: that way you can move out of the volley */
-function startVolley(blades, hand = 0) {
+function startVolley(blades: Blade[], hand = 0) {
   const x = boss.x + boss.w / 2 - 3 + hand;
   const y = boss.y + boss.h / 2;
   boss.aim = aimAt(x, y, KNIFE_SPEED);
@@ -311,7 +311,7 @@ function startVolley(blades, hand = 0) {
   fireVolley();
 }
 
-function throwKnife(x: number, y: number, vx: number, vy: number, force: number) {
+function throwKnife(x: number, y: number, vx: number, vy: number, force?: number) {
   throwFireball(x, y, vx, vy, 'knife', force);
   if (secondPhase()) fireballs[fireballs.length - 1].bounces = 1;
 }
@@ -425,7 +425,7 @@ function callGuards() {
 /** Throws the blades whose time has come */
 function fireVolley() {
   while (boss.volley.length && boss.volley[0].at <= boss.clock) {
-    const { off, speed, aimed: again } = boss.volley.shift();
+    const { off, speed, aimed: again } = boss.volley.shift() as Blade; // the loop checks there is one
     const { x, y } = boss.hold;
     throwKnife(x, y, (again ? aimAt(x, y, speed) : boss.aim) * speed + off, speed, again ? BOSS_FORCE : 1); // the aimed knife is his normal shot
     playSound(900, 0.06, 'sawtooth', 300);
@@ -453,7 +453,7 @@ const LOOT_FLIGHT = 0.45;
 
 /** [second, what happens] */
 const GRIZZAK_CUES: (readonly [at: number, play: () => void])[] = [
-  ...LOOT.map(({ at }, i) => [
+  ...LOOT.map(({ at }, i): [number, () => void] => [
     GRIZZAK_FINALE.spill + at + LOOT_FLIGHT,
     () => playSound(1300 + (i % 3) * 350, 0.14, 'triangle', 2100),
   ]),

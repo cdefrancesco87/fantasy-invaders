@@ -201,10 +201,11 @@ function startWalk() {
 
 function pickGormMove() {
   const { above, ...table } = GORM_TABLE.find((r) => life() > r.above) as WeightRow<GormMove>; // the last row is above nothing
-  for (const name in boss.arms) if (boss.arms[name].hp <= 0) delete table[name];
+  for (const name of Object.keys(boss.arms) as (keyof Boss['arms'])[])
+    if (boss.arms[name].hp <= 0) delete table[name];
   // never with a single move: the next new one comes early
-  for (const move of ['slide', 'core']) if (Object.keys(table).length < 2) table[move] ??= 40;
-  const debut = ['core', 'slide'].find((move) => table[move] && !boss.opened[move]);
+  for (const move of ['slide', 'core'] as const) if (Object.keys(table).length < 2) table[move] ??= 40;
+  const debut = (['core', 'slide'] as const).find((move) => table[move] && !boss.opened[move]);
   if (!debut && boss.trail.length === 2 && boss.trail[0] === boss.trail[1]) delete table[boss.trail[0]];
   const move = debut || weighted(table);
   if (debut) boss.opened[debut] = true;
@@ -212,7 +213,7 @@ function pickGormMove() {
   return move;
 }
 
-function startGormMove(move: string) {
+function startGormMove(move: GormMove) {
   boss.move = boss.last = move;
   if (move === 'rock') {
     act('lift');
@@ -278,7 +279,7 @@ const fistBox = (arm: StoneArm) => ({
 const armBoxes = (arm: StoneArm) => [fistBox(arm), ...armLinks(arm).map((link) => aroundPoint(link, 16))];
 
 /** The still whole arm touched by box, if any */
-const armAt = (box) =>
+const armAt = (box: Box) =>
   isStone()
     ? Object.values(boss.arms).find((arm) => arm.hp > 0 && armBoxes(arm).some((part) => hit(box, part)))
     : undefined;
@@ -405,7 +406,7 @@ function slam() {
 
 /** Rocks over the whole field, except in the gap */
 function dropSlide() {
-  const { gap } = boss.slide;
+  const { gap } = boss.slide as NonNullable<Boss['slide']>; // there is one in that pose
   boss.slide = null;
   for (let x = 2; x < W; x += ROCKFALL_EVERY) {
     if (x + 6 > gap - ROCKFALL_GAP_W / 2 && x < gap + ROCKFALL_GAP_W / 2) continue;
@@ -453,7 +454,7 @@ const GORM_FINALE = {
 const SLAB_FALL = 0.35; // Gorm on the slab: how long after the collapse it comes down too
 
 /** How far Gorm's heap has come down, if he was on the floating slab */
-const gormDrop = ({ clock, fallFrom }) =>
+const gormDrop = ({ clock, fallFrom }: Boss) =>
   fallFrom.y > GORM_LEDGE + 1
     ? Math.min(
         GROUND - fallFrom.y,

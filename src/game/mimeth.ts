@@ -41,7 +41,11 @@ const MASQUE_AGAIN = 0.35; // the second volley
 const BARE_TIME = 1.6; // lit up: it strikes, then it stays exposed
 const MASQUE_SPOTS = [60, 160, 260];
 /** What each one throws: look, speed and how far the shots spread, volley by volley */
-const MASQUE_BLOWS = {
+// a blow is thrown with its look and speed; without them it is a boulder
+type MasqueBlow = { volleys: number[][] } & (
+  { look: ProjectileKind; speed: number } | { look?: undefined; speed?: undefined }
+);
+const MASQUE_BLOWS: Partial<Record<MimethForm, MasqueBlow>> = {
   grizzak: {
     look: 'knife',
     speed: 170,
@@ -79,17 +83,17 @@ const FORM_SHAPES: Record<MimethShape, { w: number; h: number; gap: number; hang
 };
 
 /** Weight of each form by health left */
-const FORM_TABLE = [
+const FORM_TABLE: readonly WeightRow<MimethForm>[] = [
   { above: 0.75, grizzak: 50, vessara: 50 },
   { above: 0.5, grizzak: 15, vessara: 15, kaelen: 35, dravok: 35 },
   { above: 0.4, grizzak: 10, vessara: 10, kaelen: 15, dravok: 15, morvane: 25, gorm: 25 },
   { above: -1, spiderRanger: 34, spiderKnight: 33, lichGolem: 33 },
 ];
 const CRAWL_SPEED = 45; // the mixed form of Dravok and Vessara
-const MIXED = ['spiderRanger', 'spiderKnight', 'lichGolem'];
+const MIXED: readonly (MimethForm | '')[] = ['spiderRanger', 'spiderKnight', 'lichGolem'];
 
 /** The moves it copies; the first is the normal one, the others never come out twice in a row */
-const COPIED_MOVES = {
+const COPIED_MOVES: Partial<Record<MimethForm, Weights<BossMove>>> = {
   grizzak: { knife: 60, cloak: 40 },
   vessara: { venom: 60, web: 40 },
   kaelen: { aimed: 60, triple: 40 },
@@ -102,7 +106,7 @@ const COPIED_MOVES = {
 const isMimeth = () => boss?.tier === MIMETH;
 const isMixed = () => MIXED.includes(boss.form);
 /** The copied wall of souls is still up high: no other attacks */
-const rowHigh = () => Boolean(boss.row) && boss.row.y < ROW_CLEAR;
+const rowHigh = () => boss.row !== null && boss.row.y < ROW_CLEAR;
 
 function enterMimeth() {
   bannerTimer = 0; // the announcement comes after the bow
@@ -163,7 +167,7 @@ function enterMimeth() {
 }
 
 /** Changes the hittable silhouette keeping the centre and the feet still */
-function takeShape(shape: string) {
+function takeShape(shape: MimethShape) {
   const { w, h, gap, hang = 0 } = FORM_SHAPES[shape];
   const center = bossCenter();
   boss.w = w;
@@ -189,10 +193,11 @@ function moveMimeth(dt: number) {
   moveRow(dt);
   moveBoulders(dt);
   boss.y = boss.base;
-  if (MIMIC_STAGE[boss.act]) return MIMIC_STAGE[boss.act](was);
+  if (MIMIC_STAGE[boss.act]) return (MIMIC_STAGE[boss.act] as PoseStep)(was);
   boss.formTime += dt;
   if (boss.form === 'morvane') moveSkulls(dt);
-  FORM_ACTS[boss.form][boss.act](dt, was);
+  // in a fighting pose it wears a form, and the form has that step
+  (FORM_ACTS[boss.form as MimethForm][boss.act] as PoseStep)(dt, was);
   // it does not interrupt an attack halfway
   const calm = ['stalk', 'rest', 'walk', 'hover'].includes(boss.act) && !rowHigh();
   if (calm) boss.clock += dt * (HASTE - 1);
@@ -227,7 +232,7 @@ const MIMIC_ENTRANCE: PoseTable = {
   },
 };
 
-const MIMIC_STAGE = {
+const MIMIC_STAGE: PoseTable = {
   swap() {
     if (boss.clock >= SWAP_TIME) wear();
   },
@@ -290,7 +295,10 @@ function lowerShade() {
 }
 
 function strikeFromShade(volley: number) {
-  const { look, speed, volleys } = MASQUE_BLOWS[PARADE[boss.shade]];
+  // every form of the parade has its blow
+  const { look, speed, volleys } = MASQUE_BLOWS[PARADE[boss.shade]] as NonNullable<
+    (typeof MASQUE_BLOWS)['grizzak']
+  >;
   const [x, y] = [boss.spot, LEDGE_FEET - 14];
   if (!look) return tossBoulder({ x, y });
   const aim = aimAt(x - 3, y, speed) * speed;
@@ -302,14 +310,14 @@ function strikeFromShade(volley: number) {
 
 /** First those never seen, then at random; never the same one twice in a row */
 function pickForm() {
-  const { above, ...table } = FORM_TABLE.find((r) => life() > r.above) as WeightRow<MimethMove>; // the last row is above nothing
-  delete table[boss.lastForm];
-  const fresh = Object.fromEntries(Object.entries(table).filter(([form]) => !boss.worn[form]));
-  return weighted(Object.keys(fresh).length ? fresh : table);
+  const { above, ...table } = FORM_TABLE.find((r) => life() > r.above) as WeightRow<MimethForm>; // the last row is above nothing
+  delete table[boss.lastForm as MimethForm];
+  const fresh = Object.fromEntries(Object.entries(table).filter(([form]) => !boss.worn[form as MimethForm]));
+  return weighted((Object.keys(fresh).length ? fresh : table) as Weights<MimethForm>);
 }
 
 /** The strings pull up the previous one and lower the new one */
-function swapTo(form: string) {
+function swapTo(form: MimethForm) {
   boss.before = boss.form;
   boss.form = boss.lastForm = form;
   takeShape(form);
@@ -318,7 +326,7 @@ function swapTo(form: string) {
 }
 
 function wear() {
-  boss.worn[boss.form] = true;
+  boss.worn[boss.form as MimethForm] = true; // it has just put it on
   Object.assign(boss, { before: '', formTime: 0, formHits: 0, last: '', next: '' });
   if (boss.form === 'dravok' || boss.form === 'spiderKnight') {
     raiseBarrier(COPIED_SHIELDS);
@@ -414,22 +422,22 @@ function glance(shot: Shot) {
 // ----- The copied moves -----
 
 function copyMove() {
-  const table = { ...COPIED_MOVES[boss.form] };
+  const table: Weights<BossMove> = { ...COPIED_MOVES[boss.form as MimethForm] };
   const [plain] = Object.keys(table);
-  if (boss.last !== plain) delete table[boss.last as MimethMove];
+  if (boss.last !== plain) delete table[boss.last as BossMove];
   if (boss.webs.length || boss.webQueue.length) delete table.web;
   if (boss.row) delete table.souls;
   return weighted(table);
 }
 
-const FORM_ACTS: PoseTable = {
+const FORM_ACTS: Record<MimethForm, PoseTable> = {
   grizzak: {
     stalk(dt: number) {
       const step = boss.v * SLIDE_SPEED * dt;
       boss.walked += step;
       slide(step * direction);
       if (dodge() || boss.clock < stalkTime()) return;
-      perform(copyMove());
+      perform(copyMove() as GrizzakMove); // the thief king's moves
     },
     dodge(dt: number) {
       slide(DODGE_SPEED * boss.dodgeDir * dt);
@@ -455,7 +463,7 @@ const FORM_ACTS: PoseTable = {
   kaelen: ARCHER_ACTS,
   dravok: KNIGHT_ACTS,
   morvane: NECRO_ACTS,
-  gorm: { ...GORM_ACTS, walk: (dt: number, was: number) => GORM_ACTS.walk(was) },
+  gorm: { ...GORM_ACTS, walk: (dt: number, was?: number) => (GORM_ACTS.walk as PoseStep)(was as number) },
   // jumps like Vessara, shoots Kaelen's aimed or triple
   spiderRanger: {
     rest() {
@@ -502,7 +510,7 @@ const FORM_ACTS: PoseTable = {
       act('toss');
       tossBoulder(stoneHand(-1));
     },
-    toss(dt: number, was: number) {
+    toss(dt: number, was = 0) {
       if (was < SECOND_BOULDER && boss.clock >= SECOND_BOULDER) tossBoulder(stoneHand(1));
       if (boss.clock < SECOND_BOULDER + TOSS_TIME) return;
       if (!boss.row && roll() < 0.5) callRow();
@@ -576,7 +584,7 @@ const mimethBoss: BossSheet = {
   absent: ['swap', 'retire', 'gone', 'exit', 'shade'], // above the screen while the strings change the form, or vanished like Morvane
   choose: copyMove,
   dodgeChance: () => COPIED_DODGE,
-  haunts: () => COPIED_HAUNTS.map((x) => [x, boss.base]).filter(([x]) => x !== boss.haunt[0]),
+  haunts: () => COPIED_HAUNTS.map((x): Haunt => [x, boss.base]).filter(([x]) => x !== boss.haunt[0]),
   arrowStops: [hitSilk, hitIron, hitBones, glance, hitStone],
   bombStops: [shieldAt, boneAt, armAt],
   blast(near, x, y) {

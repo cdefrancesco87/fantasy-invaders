@@ -129,7 +129,8 @@ function weighted<Move extends string>(table: Weights<Move>): Move {
 }
 
 /** The boss picks the move with its own rules; own: those of the boss the pose comes from, if the sheet has none of its own */
-const chooseMove = <Move extends BossMove>(own: () => Move) => (bossCard().choose || own)();
+// a sheet with its own choice copies the boss the rules come from, so it answers with one of those moves
+const chooseMove = <Move extends BossMove>(own: () => Move) => (bossCard().choose || own)() as Move;
 
 // ----- Position and aim -----
 

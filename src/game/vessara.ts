@@ -279,16 +279,17 @@ function creep(dt: number) {
 /** What she had on the field gives way to the four eggs that hold her up */
 function startCocoon() {
   Object.assign(boss, { wrapped: true, leapFrom: boss.x, guards: [], webQueue: [], knotIn: KNOT_EVERY });
-  boss.eggs = KNOTS.map(([x, y]) => ({ x, y, t: 0, hp: KNOT_HITS, knot: true, lit: 0 }));
+  boss.eggs = KNOTS.map(([x, y]): Egg => ({ x, y, t: 0, hp: KNOT_HITS, knot: true, lit: 0 }));
   act('wrap');
   playSound(900, WRAP_TIME, 'triangle', 200);
 }
 
 /** One at a time, at random: it lights up, then spits where the ranger is */
 function spitFromKnots(dt: number) {
-  const egg = boss.eggs.find((o) => o.lit > 0);
+  const egg = boss.eggs.find((o) => (o.lit ?? 0) > 0);
   if (egg) {
-    if ((egg.lit -= dt) > 0) return;
+    egg.lit = (egg.lit ?? 0) - dt;
+    if (egg.lit > 0) return;
     egg.lit = 0;
     const vx = aimAt(egg.x - 3, egg.y, EGG_SPIT) * EGG_SPIT;
     throwFireball(egg.x - 3, egg.y, vx, EGG_SPIT, 'venom');
@@ -345,7 +346,7 @@ function pickWeaverMove() {
   const { above, ...table } = WEAVER_TABLE.find((r) => life() > r.above) as WeightRow<VessaraMove>; // the last row is above nothing
   // never the same special move twice in a row
   if (boss.last !== 'venom') delete table[boss.last as VessaraMove];
-  for (const move of crowded) delete table[move];
+  for (const move of crowded) delete table[move as VessaraMove];
   return weighted(table);
 }
 
@@ -438,14 +439,14 @@ function layEggs() {
 }
 
 function moveEggs(dt: number) {
-  for (const guard of boss.guards) guard.t += dt;
+  for (const guard of boss.guards) guard.t = (guard.t ?? 0) + dt;
   for (const egg of boss.eggs) {
     egg.t += dt;
     if (egg.t < EGG_TIME || egg.knot) continue;
     throwFireball(egg.x - 3, egg.y, aimAt(egg.x - 3, egg.y, EGG_SPIT) * EGG_SPIT, EGG_SPIT, 'venom');
     boss.guards.push({
-      dx: -Math.cos(egg.angle) * SHIELD_WIDTH,
-      dy: Math.sin(egg.angle) * SHIELD_DEPTH,
+      dx: -Math.cos(egg.angle as number) * SHIELD_WIDTH, // only a spider's egg gets here: it has its place
+      dy: Math.sin(egg.angle as number) * SHIELD_DEPTH,
       t: 0,
       from: { x: egg.x - 11, y: egg.y - 11 },
     });
@@ -454,7 +455,7 @@ function moveEggs(dt: number) {
   boss.eggs = boss.eggs.filter((egg) => egg.t < EGG_TIME || egg.knot);
 }
 
-function burstEgg(egg: boolean | Egg | undefined) {
+function burstEgg(egg: Egg) {
   boom(egg.x, egg.y, '#9aff3a');
   playSound(480, 0.12, 'square', 120);
 }
@@ -492,17 +493,17 @@ const eggAt = (box: Box) => boss.eggs.find((egg) => hit(box, aroundPoint(egg, EG
 /** Does the arrow end on a web in flight or on an egg? */
 function hitSilk(shot: Shot) {
   const web = boss.webs.find((o) => !o.stuck && hit(shot, aroundPoint(o, 18)));
-  const egg = !web && eggAt(shot);
+  const egg = web ? undefined : eggAt(shot);
   if (!web && !egg) return false;
   shot.dead = true;
   if (web) {
     boss.webs = boss.webs.filter((o) => o !== web);
     boom(web.x, web.y, '#e8f0ff');
-  } else if ((egg.hp -= shot.pow) <= 0) {
+  } else if (((egg as Egg).hp -= shot.pow) <= 0) {
     boss.eggs = boss.eggs.filter((o) => o !== egg);
-    burstEgg(egg);
+    burstEgg(egg as Egg); // no web, so it was an egg
   }
-  good(shot, web || egg.hp > 0 ? 5 : FOE_POINTS);
+  good(shot, web || (egg as Egg).hp > 0 ? 5 : FOE_POINTS);
   playSound(500, 0.07, 'square', 150);
   return true;
 }
@@ -526,11 +527,11 @@ const VESSARA_CUES: (readonly [at: number, play: () => void])[] = [
   [VESSARA_FINALE.fray, () => playSound(900, 0.12, 'square', 1500)],
   [VESSARA_FINALE.snap, () => playSound(1800, 0.45, 'square', 120)],
   [VESSARA_FINALE.land, () => playThud(1)],
-  ...Array.from({ length: 8 }, (_, i) => [
+  ...Array.from({ length: 8 }, (_, i): [number, () => void] => [
     VESSARA_FINALE.eyes + i * 0.07,
     () => playSound(900 - i * 90, 0.06, 'triangle'),
   ]),
-  ...Array.from({ length: 7 }, (_, i) => [
+  ...Array.from({ length: 7 }, (_, i): [number, () => void] => [
     VESSARA_FINALE.wrap + i * 0.2,
     () => playSound(1500 + (i % 2) * 300, 0.09, 'triangle', 2400),
   ]),

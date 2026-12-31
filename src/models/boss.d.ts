@@ -248,10 +248,10 @@ interface Egg extends Point {
   t: number;
   hp: number;
   /** The place of its spider in the shield */
-  readonly angle: number;
-  readonly knot: boolean;
+  readonly angle?: number;
+  readonly knot?: boolean;
   /** Seconds before the knot spits */
-  lit: number;
+  lit?: number;
 }
 
 interface VessaraState {

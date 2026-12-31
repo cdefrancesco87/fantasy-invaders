@@ -263,7 +263,8 @@ function pickKnightMove() {
   const armed = boss.shields.some((iron) => !iron.fly);
   const ready = { hurl: armed, charge: !boss.lancers.length };
   const debut = KNIGHT_DEBUTS.find(
-    ([move, at]) => !boss.opened[move] && life() <= at && ready[move] !== false,
+    ([move, at]) =>
+      !boss.opened[move] && life() <= at && (ready as Partial<Record<DravokMove, boolean>>)[move] !== false,
   );
   if (debut) {
     boss.opened[debut[0]] = true;
@@ -272,7 +273,7 @@ function pickKnightMove() {
   const { above, ...table } = KNIGHT_TABLE.find((r) => life() > r.above) as WeightRow<DravokMove>; // the last row is above nothing
   // never the same special move twice in a row; with no shields to throw, the spear in their place
   if (table.hurl && !armed) {
-    table.lance += table.hurl;
+    table.lance = (table.lance ?? 0) + table.hurl;
     delete table.hurl;
   }
   // with the lancers no slashes, and no horse: it would run them over
@@ -328,7 +329,7 @@ function crackShield(iron: IronShield, force = 1) {
   boom(x, y, '#f0c64a');
   boom(x, y, '#8d99bd');
   playSound(700, 0.25, 'square', 120);
-  if (!boss.shields.length) bossCard().unshielded();
+  if (!boss.shields.length) (bossCard().unshielded as () => void)(); // who has shields says what follows
 }
 
 /** The last shield broken */
@@ -405,7 +406,7 @@ function throwFan() {
 
 function throwSwings() {
   while (boss.swings.length && boss.swings[0] <= boss.clock) {
-    boss.struck = boss.swings.shift();
+    boss.struck = boss.swings.shift() as number; // the loop checks there is one
     swing();
   }
 }
@@ -424,7 +425,7 @@ function swing() {
 
 const CUT_W = SLASH_W / SLASH_CUTS;
 /** The segments follow the curve of the crescent */
-const slashBoxes = ({ x, y }) =>
+const slashBoxes = ({ x, y }: Point) =>
   Array.from({ length: SLASH_CUTS }, (_, i) => ({
     x: x + i * CUT_W,
     y: y + 12 * Math.sqrt(1 - ((i - 3) / 3.6) ** 2) - 4,

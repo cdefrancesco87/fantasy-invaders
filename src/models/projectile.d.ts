@@ -46,6 +46,8 @@ interface Projectile extends Box {
   /** How far it came down in the last frame */
   fell?: number;
   dead?: boolean;
+  /** It sets fire where it lands */
+  burns?: boolean;
 }
 
 /** What a single throw may change: the rest comes from the sheet */

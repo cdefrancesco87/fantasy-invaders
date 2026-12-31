@@ -114,7 +114,7 @@ function moveKaelen(dt: number) {
   }
 
   if (!boss.storms) boss.fuse += dt;
-  if (boss.planted?.t > PLANTED_FOR) boss.planted = null;
+  if (boss.planted && (boss.planted.t ?? 0) > PLANTED_FOR) boss.planted = null;
   moveRain(dt);
   moveBolt(dt);
   if (boss?.act === 'walk' && stormDue()) startStorm();
@@ -199,7 +199,7 @@ function stride(step: number) {
 }
 
 /** He stops and draws the bow: that is the warning of every move */
-function bend(move: string) {
+function bend(move: KaelenMove) {
   boss.move = move;
   act('draw');
   playSound(move === 'bolt' ? 160 : 300, DRAW_TIME, 'triangle', move === 'bolt' ? 900 : 620);
@@ -333,7 +333,7 @@ function moveBolt(dt: number) {
 }
 
 function burstBolt() {
-  const { x, y } = boss.bolt;
+  const { x, y } = boss.bolt as NonNullable<Boss['bolt']>; // there is one in flight
   boss.bolt = null;
   for (let i = 0; i < 6; i++) boom(x + Math.cos(i) * 18, y + Math.sin(i) * 18, i % 2 ? '#ffd23f' : '#ff4b3a');
   playSound(90, 0.6, 'sawtooth', 30);

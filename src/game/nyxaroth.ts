@@ -3,6 +3,9 @@
 
 const NYXAROTH = 7; // its place in BOSSES
 
+/** Nyxaroth's steps get the previous clock first */
+type NyxStep = (was: number, dt: number) => void;
+
 const PERCH_Y = 52; // height of the drawing's origin when he sits; everything of his is measured from there
 const NYX_BODY = 76; // from the origin to the top of the hittable body
 const NYX_HALF = 26; // half the width of the body
@@ -162,22 +165,22 @@ function moveNyxaroth(dt: number) {
   if (boss.ruin !== null) boss.ruin += dt;
   for (const plate of Object.values(boss.armour)) if (plate.at !== null) plate.at += dt;
   boss.night = clamp(boss.night + (inNight() ? dt : -dt) / NIGHT_FALL, 0, 1);
-  if (NYX_SCENES[boss.act]) return wantsToSkip() ? skipScene() : NYX_SCENES[boss.act](was, dt);
+  if (NYX_SCENES[boss.act]) return wantsToSkip() ? skipScene() : (NYX_SCENES[boss.act] as NyxStep)(was, dt);
   moveBurning(dt);
   moveGeysers(dt);
   moveYoung(dt);
-  NYX_ACTS[boss.act](was, dt);
+  (NYX_ACTS[boss.act] as NyxStep)(was, dt); // a fighting pose has its step
 }
 
 // ----- What happens by itself: entrance and wrath -----
 
 /** Once seen whole, each can be skipped with the shot. The save keys, and the poses that can be cut */
-const SCENES_SEEN = {
+const SCENES_SEEN: Record<string, readonly BossPose[]> = {
   fantasyNyxEntrance: ['omen', 'land', 'fold', 'howl'],
   fantasyNyxWrath: ['gloom', 'rage', 'kindle', 'blaze'],
 };
 const sceneNow = () => Object.keys(SCENES_SEEN).find((key) => SCENES_SEEN[key].includes(boss.act));
-const skippable = () => Boolean(sceneNow()) && load(sceneNow()) === 1;
+const skippable = () => Boolean(sceneNow()) && load(sceneNow() as string) === 1; // there is one if the first half holds;
 
 /** Whoever was already shooting must let go first, or the scene would vanish by mistake */
 function wantsToSkip() {
@@ -207,7 +210,7 @@ function takeOff() {
   act('part');
 }
 
-const NYX_SCENES = {
+const NYX_SCENES: Partial<Record<BossPose, NyxStep>> = {
   omen(was: number) {
     for (const at of [0.1, 1.3]) if (passes(was, at)) playSound(90, 0.9, 'sawtooth', 45);
     if (boss.clock >= OMEN_TIME) act('land');
@@ -261,7 +264,7 @@ const NYX_SCENES = {
 
 // ----- Moves -----
 
-const NYX_ACTS: PoseTable = {
+const NYX_ACTS: Partial<Record<BossPose, NyxStep>> = {
   rest(was: number, dt: number) {
     if (boss.flying) fly(dt);
     boss.gaze = 0;
@@ -271,7 +274,7 @@ const NYX_ACTS: PoseTable = {
   spit(was: number, dt: number) {
     if (boss.flying) fly(dt);
     const lean = heroX + 16 - bossCenter();
-    boss.gaze = Math.abs(lean) < 30 ? 0 : Math.sign(lean);
+    boss.gaze = Math.abs(lean) < 30 ? 0 : (Math.sign(lean) as -1 | 1);
     for (const at of SPIT_SHOTS) if (passes(was, at)) spitFire();
     if (boss.clock >= SPIT_TIME) act('rest');
   },
@@ -284,7 +287,7 @@ const NYX_ACTS: PoseTable = {
   sweep(was: number, dt: number) {
     if (boss.flying) fly(dt * 0.5);
     boss.sweep += (boss.flying ? SWEEP_FAST : SWEEP_SPEED) * dt;
-    boss.gaze = Math.sign(Math.trunc((flameGround() - bossCenter()) / 45));
+    boss.gaze = Math.sign(Math.trunc((flameGround() - bossCenter()) / 45)) as -1 | 0 | 1;
     burnWithBreath();
     if (boss.sweep < W * SWEEP_REACH) return;
     leaveScorched();
@@ -382,13 +385,13 @@ function pickNyxMove() {
     boss.opened.erupt = true;
     return 'erupt';
   }
-  if (boss.flying && boss.debuts.length) return boss.debuts.shift();
+  if (boss.flying && boss.debuts.length) return boss.debuts.shift() as NyxarothMove;
   const table = { ...(!boss.flying ? PERCH_TABLE : late ? LATE_TABLE : FLIGHT_TABLE) };
-  if (boss.last !== 'spit') delete table[boss.last as NyxarothMove];
+  if (boss.last !== 'spit') delete (table as Weights<NyxarothMove>)[boss.last as NyxarothMove];
   return weighted(table);
 }
 
-function startNyxMove(move: string) {
+function startNyxMove(move: NyxarothMove) {
   boss.move = boss.last = move;
   act(move);
   if (move === 'inhale') {
@@ -426,7 +429,7 @@ function spitFire() {
 function moveBurning(dt: number) {
   for (const ball of fireballs) {
     if (!ball.burns || ball.dead || ball.y < HERO_Y + 20) continue;
-    ball.dead = 1;
+    ball.dead = true;
     boss.burning.push({ x: ball.x + 3, t: 0 });
     playPuff();
   }
@@ -511,9 +514,9 @@ function landSwoop() {
 
 // ----- The young -----
 
-const youngBox = ({ x, y }) => ({ x: x - YOUNG_W / 2, y: y - YOUNG_H / 2, w: YOUNG_W, h: YOUNG_H });
+const youngBox = ({ x, y }: Point) => ({ x: x - YOUNG_W / 2, y: y - YOUNG_H / 2, w: YOUNG_W, h: YOUNG_H });
 
-function openEgg({ x, y, home }) {
+function openEgg({ x, y, home }: { x: number; y: number; home: number }) {
   boss.hatched++;
   boss.young.push({
     x,
@@ -574,8 +577,8 @@ function hitYoung(shot: Shot) {
 
 // ----- Armour -----
 
-const wearing = (name: string) => boss.armour[name].at === null;
-const piecesLeft = () => Object.keys(ARMOUR).filter(wearing);
+const wearing = (name: ArmourPiece) => boss.armour[name].at === null;
+const piecesLeft = () => (Object.keys(ARMOUR) as ArmourPiece[]).filter(wearing);
 
 /** How cracked a piece is, from 0 to 1: they all wear out from the first arrow, the next to fall faster */
 const crackedBy = (name: string) =>
@@ -623,7 +626,7 @@ function hurtSteel(damage: number) {
   if (!boss.steel) startWrath();
 }
 
-function breakPlate(name: string) {
+function breakPlate(name: ArmourPiece) {
   const { dx, dy } = ARMOUR[name];
   const { x, y } = nyxOrigin();
   boss.armour[name].at = 0;
@@ -661,7 +664,7 @@ function nyxForce(shot: Shot) {
 }
 
 /** Our explosive: four hits to the armour, or to him if he no longer has it */
-function blastNyxaroth(near: Near, box) {
+function blastNyxaroth(near: Near, box: Box) {
   if (!nyxPart(box) && !near(boss)) return;
   if (boss.flying) damageBoss(BOMB_DMG);
   else hurtSteel(BOMB_DMG);
