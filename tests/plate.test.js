@@ -9,7 +9,7 @@ const PLATE = fs.readFileSync(path.join(__dirname, '..', 'js/art/plate.js'), 'ut
 
 /** A field 6 wide whose first column is x = 2 */
 function rectPen() {
-  const ctx = vm.createContext({ performance });
+  const ctx = vm.createContext({ performance, SMALL: false });
   vm.runInContext(PLATE, ctx);
   return vm.runInContext('new RectPen(6, 4, 2)', ctx);
 }
@@ -48,7 +48,7 @@ test('through a mask only what falls inside it is painted', () => {
 });
 
 /** The game around the backdrop; cost: milliseconds taken by what moves; marks: its rectangles. Returns how many times it moved in a second at 60 pictures */
-function renewals(cost, marks = 1000) {
+function renewals(cost, marks = 1000, small = false) {
   let [now, moved] = [0, 0];
   const pen = {
     drawImage() {},
@@ -59,10 +59,14 @@ function renewals(cost, marks = 1000) {
     performance: { now: () => now },
     document: { createElement: () => ({ getContext: () => pen }) },
     view: { left: 0, right: 8, width: 8 },
-    H: 4,
+    SMALL: small,
+    SCENE_H: 4,
+    fromMiddle: (x) => x,
+    clamp: (v, min, max) => Math.max(min, Math.min(max, v)),
+    placeScene() {},
+    inScene: (draw) => draw(),
     SceneKit: { X0: 0 },
     g: { fillRect() {} },
-    drawSprite() {},
   });
   vm.runInContext(PLATE, ctx);
   const live = () => {
@@ -87,4 +91,9 @@ test('a fast device moves the backdrop at every picture, a slow one less often',
 
 test('a scene where little moves is drawn straight onto the canvas, at every picture', () => {
   assert.ok(renewals(20, 10) >= 50);
+});
+
+test('on the handheld console it moves 20 times a second at most, even where little moves', () => {
+  assert.ok(renewals(1, 10, true) <= 20);
+  assert.ok(renewals(20, 10, true) >= 5);
 });

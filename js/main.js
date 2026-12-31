@@ -71,7 +71,7 @@ let shownState = null;
 
 function loop(now) {
   requestAnimationFrame(loop); // first of all: an error below costs one frame, not the game
-  if (state === 'play') watchPace(now - lastFrame, wave);
+  if (state === 'play' && !SMALL) watchPace(now - lastFrame, wave); // the console chooses by itself: handheld/app/main.js
   const dt = Math.min(0.033, (now - lastFrame) / 1000);
   lastFrame = now;
   const place = state === 'title' ? 0 : wave;

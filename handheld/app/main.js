@@ -85,21 +85,9 @@ let scale = Number(env.FI_SCALE) || 1;
 let trial = [];
 let slow = 0;
 
-// The game chooses its pixels by itself (title screen, victory): the console's choice comes right after, before anything is drawn
-run(`{
-  const choose = fit;
-  fit = () => {
-    choose();
-    pixels = globalThis.CONSOLE_SCALE;
-    canvas.width = view.width * pixels;
-    canvas.height = (view.height + view.sill * 2) * pixels;
-  };
-}`);
-
 function setScale(next) {
   scale = next;
-  globalThis.CONSOLE_SCALE = next;
-  run('fit()');
+  run(`maxPixels = ${next}; fit()`);
 }
 
 /** It starts from 1 and goes to 2 only if there is plenty of time to spare; if in play it is too slow it goes back for good */

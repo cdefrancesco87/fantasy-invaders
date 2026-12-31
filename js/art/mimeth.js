@@ -657,12 +657,17 @@ for (const name of ['fist', 'link', 'boulder', 'boulderWorn']) {
 /** A string stretched from the point (x, y) to the dark above the screen; from: where it starts, if it is cut */
 function drawString(x, y, axis, from = 0) {
   const top = axis + (x - axis) * 0.75;
-  for (let row = Math.round(from); row < y; row++) {
-    const at = Math.round(top + ((x - top) * row) / Math.max(1, y));
-    box('#150f24', at - 1, row, 3, 1);
+  const first = Math.round(from);
+  const at = (row) => Math.round(top + ((x - top) * row) / Math.max(1, y));
+  // almost upright: the rows one under the other are a single stretch, or it would be hundreds of marks at every frame
+  const stretches = [];
+  for (let row = first; row < y; row++) {
+    const last = stretches.at(-1);
+    if (last?.at === at(row)) last.tall++;
+    else stretches.push({ at: at(row), row, tall: 1 });
   }
-  for (let row = Math.round(from); row < y; row++)
-    box('#d8d2e6', Math.round(top + ((x - top) * row) / Math.max(1, y)), row, 1, 1);
+  for (const { at: left, row, tall } of stretches) box('#150f24', left - 1, row, 3, tall);
+  for (const { at: left, row, tall } of stretches) box('#d8d2e6', left, row, 1, tall);
 }
 
 /** The puppet. cx: its axis; feet: the height of the feet; art: as in drawForm */

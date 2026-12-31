@@ -103,7 +103,7 @@ function openPage({ width, height, root, saves, wave }) {
     // the texts change before anything uses them
     if (src === 'js/core/i18n.js') load(path.join(__dirname, 'console.js'));
   }
-  for (const name of ['backdrop.js', 'pause.js']) load(path.join(__dirname, name));
+  load(path.join(__dirname, 'pause.js'));
 
   return {
     screen,

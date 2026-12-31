@@ -4,7 +4,8 @@
 
 const LIVE_SHARE = 4; // renewing the picture never takes more than one part in five of the time: a slow device renews it less often
 const LIVE_LONGEST = 200; // milliseconds: however slow the device, what moves keeps moving
-const FEW_MARKS = 500; // a scene with fewer rectangles than this costs less drawn straight onto the canvas
+const LIVE_EVERY = SMALL ? 50 : 0; // milliseconds: on the handheld console 20 times a second are enough
+const FEW_MARKS = SMALL ? 0 : 500; // a scene with fewer rectangles than this costs less drawn straight onto the canvas
 const SPARE = 4; // units more at each side, for when the scene shakes
 
 /** A pen that only knows rectangles and whole drawings, neither turned nor resized. If a scene asks for more it fails, and that scene is drawn with the real one */
@@ -106,15 +107,16 @@ function inkOf(image) {
 const direct = new WeakSet(); // scenes drawn straight onto the canvas: few marks, or a pen that can do more is needed
 let plate = null; // the picture in use
 
+/** The plate is in the coordinates of the backdrops, and as tall as they are */
 function newPlate(scene) {
-  const left = view.left - SPARE;
+  const left = view.left - fromMiddle(0) - SPARE;
   const width = view.width + SPARE * 2;
   const canvas = document.createElement('canvas');
-  Object.assign(canvas, { width, height: H });
+  Object.assign(canvas, { width, height: SCENE_H });
   const ctx = canvas.getContext('2d');
   ctx.drawImage(scene.image(), SceneKit.X0 - left, 0);
-  const image = ctx.getImageData(0, 0, width, H);
-  const pen = new RectPen(width, H, left);
+  const image = ctx.getImageData(0, 0, width, SCENE_H);
+  const pen = new RectPen(width, SCENE_H, left);
   pen.pixels = new Uint32Array(image.data.buffer);
   return { scene, canvas, ctx, image, pen, left, still: pen.pixels.slice(), due: 0 };
 }
@@ -148,8 +150,8 @@ function renewPlate(T) {
 /** The scene is already as wide as the widest screen. still: no animated parts */
 function drawBackdrop(scene, still = false) {
   if (still || direct.has(scene)) {
-    drawSprite(scene.image(), SceneKit.X0, 0);
-    if (!still) scene.live(Date.now());
+    placeScene(scene.image(), fromMiddle(SceneKit.X0), scene.ledge);
+    if (!still) inScene(() => scene.live(Date.now()));
     return;
   }
   const fresh = plate?.scene === scene && plate.pen.width === view.width + SPARE * 2 && scene.held();
@@ -158,11 +160,11 @@ function drawBackdrop(scene, still = false) {
   if (start >= plate.due) {
     renewPlate(Date.now());
     const end = performance.now();
-    plate.due = end + Math.min(LIVE_LONGEST, (end - start) * LIVE_SHARE);
+    plate.due = end + clamp((end - start) * LIVE_SHARE, LIVE_EVERY, LIVE_LONGEST);
   }
   if (direct.has(scene)) {
     plate = null;
     return drawBackdrop(scene);
   }
-  drawSprite(plate.canvas, plate.left, 0);
+  placeScene(plate.canvas, view.left - SPARE, scene.ledge);
 }

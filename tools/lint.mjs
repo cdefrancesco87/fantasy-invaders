@@ -53,7 +53,7 @@ const RULES = {
 // The game's scripts share their globals, as in the browser: they are checked together, in the order of the page
 const page = fs.readFileSync('index.html', 'utf8');
 // the console port adds its own at the end (handheld/)
-const IN_GAME = ['console', 'backdrop', 'pause'].map((name) => `handheld/app/${name}.js`);
+const IN_GAME = ['console', 'pause'].map((name) => `handheld/app/${name}.js`);
 const scripts = [...page.matchAll(/<script src="([^"?]+)/g)].map(([, src]) => src).concat(IN_GAME);
 const lines = scripts.flatMap((file) =>
   fs
