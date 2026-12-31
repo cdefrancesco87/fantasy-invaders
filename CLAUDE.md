@@ -30,7 +30,9 @@ Wave shooter in pixel art, JavaScript with no libraries and no build (`index.htm
 ## Bosses
 **Code:** each boss has two files, `js/game/<boss>.js` (rules) and `js/game/render/<boss>.js` (on-field drawing), with its sheet at the bottom. No "if it is boss X" checks in shared files: add an entry to the sheet. Order and meaning of the entries in `js/game/roster.js` and `js/game/render/views.js`.
 
-They are reviewed one at a time. In order:
+**Hordes** follow the same rule: one file per zone, `js/game/hordes/<boss>.js`, with its sheet at the bottom (entries explained in `roster.js`); extra drawings in `js/game/render/hordes.js`.
+
+The bosses are reviewed one at a time. In order:
 1. **Grizzak, the Thief King** (`js/art/grizzak.js`, `js/game/grizzak.js`): redone, being fine-tuned. 30 hits; moves by health thresholds (60, 50, 25, 20%).
 2. **Vessara, the Weaver Mother** (`js/art/vessara.js`, `js/game/vessara.js`): redone and approved by Claudio on 2026-12-25. 45 hits; moves by health thresholds (75, 50, 25%). Claudio, 2026-12-26: she walks at half the ranger's pace and jumps only at every 20% of health lost; after a jump she drifts back to the centre.
 3. **Kaelen, the Fallen Ranger** (`js/art/kaelen.js`, `js/game/kaelen.js`): written, accepted by Claudio on 2026-12-25; to be revisited if needed. 45 hits; moves by health thresholds (75, 50, 25%).

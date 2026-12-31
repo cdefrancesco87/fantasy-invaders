@@ -121,14 +121,8 @@ function nextWave() {
       for (let c = 0; c < 8; c++) foes.push({ x: 20 + c * 32, y: FOES_Y + r * 28, w: 22, h: 22, r, c, kind });
     });
   }
-  resetGoblins();
-  resetDangle();
-  resetAim();
-  resetMaces();
-  resetCrypt();
-  resetGolems();
-  resetMimics();
-  resetCourt();
+  strays = [];
+  for (const { reset } of HORDES) reset(); // all of them: the copies of Mimeth's zone use the others' moves
   buildWalls();
   resetPassers();
 }
@@ -144,12 +138,7 @@ function hurt() {
   lives--;
   hurtTimer = 2;
   fireballs = [];
-  dropSling();
-  dropMaceWall();
-  dropBarrage();
-  dropShards();
-  dropEcho();
-  dropCourt();
+  horde().drop?.();
   boom(heroX + 16, HERO_Y + 12, '#d8202c');
   playSound(180, 0.35, 'sawtooth', 60);
   if (lives <= 0) over();

@@ -18,29 +18,13 @@ function draw() {
   drawWalls();
   if (boss) bossView().floor?.();
   drawPassers('heart', T);
-  g.fillStyle = '#d4d2e0';
-  for (const f of foes) if (f.drop) g.fillRect(f.x + 10, f.y - f.drop, 1, f.drop + 2); // the thread
-  if (aimer && foes.includes(aimer.f)) drawAim();
-  // the boulder about to break loose shakes
-  for (const f of foes)
-    drawSprite(
-      foeArt(f),
-      f.x - 4 + (f === rollNext?.f || f === hatch?.f ? Math.sin(T / 25) * 2 : 0),
-      f.y - 3,
-    );
-  for (const r of rollers) {
-    // it rolls in quarter turns, so the pixels stay crisp
-    g.save();
-    g.translate(Math.round(r.x + 10), Math.round(r.y + 10));
-    g.rotate((Math.floor(T / 110) % 4) * (Math.PI / 2) * (r.vx < 0 ? -1 : 1));
-    drawSprite(FOE_ART.boulder[0], -15, -15);
-    g.restore();
-  }
+  const zone = hordeView();
+  zone.under?.();
+  for (const f of foes) drawSprite(foeArt(f), foeLeft(f), f.y - 3);
+  zone.among?.(T);
   drawWindups();
-  for (const d of divers) drawSprite(FOE_ART.wyrmling[walkFrame], d.x - 5, d.y - 5);
-  if (breath) drawBreath();
-  for (const b of blobs) drawSprite(FOE_ART.blob[walkFrame], b.x - 2, b.y - 3);
-  for (const who of [...foes, ...divers, ...blobs]) drawStuck(who);
+  zone.over?.();
+  for (const who of [...foes, ...strays]) drawStuck(who);
   if (boss) drawBossFight();
   else if (fallen?.last) drawFinale(fallen.last, clearTime);
   for (const imp of imps) {
@@ -87,6 +71,9 @@ function draw() {
 
 const foeArt = (f) => FOE_ART[shielded(f) ? 'guardup' : f.kind][walkFrame];
 
+/** Where its drawing starts: whoever is about to break loose or hatch shakes */
+const foeLeft = (f) => f.x - 4 + (horde().shakes?.(f) ? Math.sin(Date.now() / 25) * 2 : 0);
+
 const RIM = [
   [-2, 0],
   [2, 0],
@@ -98,26 +85,15 @@ const RIM = [
   [1, -1],
 ];
 
-/** Whoever in the horde is about to attack: [who, seconds left, how long its warning lasts] */
+/** Whoever in the horde is about to attack */
 const windups = () =>
-  [
-    [sling, SLING_WARN],
-    [barrage, BARRAGE_WARN],
-    [shardCaster, SHARD_WARN],
-    [rollNext, ROLL_WARN],
-    [echo, ECHO_WARN],
-    [hatch, HATCH_WARN],
-  ]
-    .filter(([move]) => move)
-    .map(([{ f, t }, total]) => [f, t, total])
-    .concat(maceWall ? maceWall.list.map(({ f, at }) => [f, at - maceWall.t, MACE_WARN]) : [])
-    .filter(([f, left, total]) => foes.includes(f) && left <= total);
+  (horde().warnings?.() ?? []).filter(([f, left, total]) => foes.includes(f) && left <= total);
 
 /** They all light up the same way: a rim in the colour of the alarm around the monster (Claudio, 2026-12-27) */
 function drawWindups() {
   for (const [f, left, total] of windups()) {
     const art = foeArt(f);
-    const x = f.x - 4 + (f === rollNext?.f || f === hatch?.f ? Math.sin(Date.now() / 25) * 2 : 0);
+    const x = foeLeft(f);
     const rim = shadeOf(art, alarmColor(Math.max(0, total - left), total));
     for (const [dx, dy] of RIM) drawSprite(rim, x + dx, f.y - 3 + dy);
     drawSprite(art, x, f.y - 3);
@@ -302,40 +278,6 @@ function drawAimLine(fromX, fromY, toX, toY, t, total) {
   for (const [left, top, w, h] of ticks) box('#0c0812', left - 1, top - 1, w + 2, h + 2);
   for (const tick of ticks) box(color, ...tick);
   box(color, x - 1, toY - 1, 2, 2);
-}
-
-/** The wyrmling's breath: first the strip on the ground, then the same fire as Nyxaroth's, which bends down onto the strip */
-function drawBreath() {
-  const { f, x, t } = breath;
-  const middle = Math.round(x + BREATH_W / 2);
-  if (t < BREATH_WARN) {
-    // the jaws light up and, on the ground, the strip heats up (Claudio, 2026-12-27)
-    const k = t / BREATH_WARN;
-    if (foes.includes(f)) glow(f.x + 11, f.y + 16, 8 + 12 * k, 'rgba(255,110,30,.85)');
-    drawScorch(middle, HERO_Y + 26, t, k);
-    drawAlarm(middle, t, BREATH_WARN);
-    return;
-  }
-  const since = t - BREATH_WARN;
-  const [mouthX, mouthY] = [f.x + 11, f.y + 17];
-  const straight = WALL_Y - 30; // from here down it is over the strip
-  drawBreathArt({
-    top: mouthY,
-    floor: breathFloor() > HERO_Y ? HERO_Y + 28 : breathFloor(),
-    grow: since / 0.12,
-    girth: clamp((BREATH_TIME - since) / 0.12, 0.15, 1),
-    axis(y) {
-      const k = clamp((y - mouthY) / Math.max(1, straight - mouthY), 0, 1);
-      return mouthX + (middle - mouthX) * k * (2 - k);
-    },
-  });
-}
-
-/** The crossbowman's aim: the same line as Dravok's lancers (Claudio, 2026-12-26) */
-function drawAim() {
-  const { f, x, t } = aimer;
-  drawAimLine(f.x + 11, f.y + 26, x, HERO_Y + 26, t, BOLT_AIM);
-  drawAlarm(x, t, BOLT_AIM);
 }
 
 /** A stone in flight: its column says which shape it is and which way it turns, its height how far it has turned */

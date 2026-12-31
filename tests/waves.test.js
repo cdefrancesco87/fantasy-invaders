@@ -295,24 +295,24 @@ test('without archers the fan does not set off, and the one started stops', () =
 test('the slime hit splits in two, and the wave ends only when they disappear', () => {
   const { run, pass } = crypt(14, 'walls = []');
   run("foes = foes.filter((f) => f.kind === 'slime').slice(0, 1); hitFoe({}, foes, 0)");
-  assert.equal(run('blobs.length'), 2);
-  const y = run('blobs[0].y');
+  assert.equal(run('strays.length'), 2);
+  const y = run('strays[0].y');
   pass(0.5);
-  assert.ok(run('blobs[0].y') > y && run('blobs[0].x < blobs[1].x'));
+  assert.ok(run('strays[0].y') > y && run('strays[0].x < strays[1].x'));
   assert.equal(run('state'), 'play');
-  run('shots = [{ x: blobs[0].x + 2, y: blobs[0].y, w: 6, h: 14 }]; hitWithShots()');
-  assert.equal(run('blobs.length'), 1);
-  run('blobs = []');
+  run('shots = [{ x: strays[0].x + 2, y: strays[0].y, w: 6, h: 14 }]; hitWithShots()');
+  assert.equal(run('strays.length'), 1);
+  run('strays = []');
   pass(0.1);
   assert.equal(run('state'), 'clear');
 });
 
 test('the little slime touching the ranger wounds him', () => {
   const { run, pass } = crypt(14, 'walls = []');
-  run('hurtTimer = 0; lives = 3; blobs = [{ x: heroX + 10, y: HERO_Y - 6, w: 12, h: 10, vx: 0 }]');
+  run('hurtTimer = 0; lives = 3; strays = [{ x: heroX + 10, y: HERO_Y - 6, w: 12, h: 10, vx: 0 }]');
   pass(0.2);
   assert.equal(run('lives'), 2);
-  assert.equal(run('blobs.length'), 0);
+  assert.equal(run('strays.length'), 0);
 });
 
 test('the fan sets off only with a barricade standing', () => {
@@ -388,16 +388,16 @@ test('the rolling boulder takes three arrows, wounds the ranger and the wave doe
   const { run, pass } = bouldersLeft();
   run('foes = foes.slice(0, 1)');
   pass(2.5);
-  assert.equal(run('foes.length + 10 * rollers.length'), 10);
+  assert.equal(run('foes.length + 10 * strays.length'), 10);
   assert.equal(run('state'), 'play');
-  const arrow = 'shots = [{ x: rollers[0].x + 8, y: rollers[0].y + 4, w: 6, h: 14, pow: 1 }]; hitWithShots()';
+  const arrow = 'shots = [{ x: strays[0].x + 8, y: strays[0].y + 4, w: 6, h: 14, pow: 1 }]; hitWithShots()';
   run(arrow);
   run(arrow);
-  assert.equal(run('rollers.length'), 1);
+  assert.equal(run('strays.length'), 1);
   run(arrow);
-  assert.equal(run('rollers.length'), 0);
+  assert.equal(run('strays.length'), 0);
   run(
-    'rollers = [{ x: heroX + 8, y: HERO_Y - 14, w: 20, h: 20, vx: 0, vy: 90, hp: 3 }]; hurtTimer = 0; lives = 3',
+    'strays = [{ x: heroX + 8, y: HERO_Y - 14, w: 20, h: 20, vx: 0, vy: 90, hp: 3 }]; hurtTimer = 0; lives = 3',
   );
   pass(0.2);
   assert.equal(run('lives'), 2);
@@ -406,10 +406,10 @@ test('the rolling boulder takes three arrows, wounds the ranger and the wave doe
 test('the boulder shatters on the barricade and takes a hit off it', () => {
   const { run, pass } = crypt(
     16,
-    'foes = []; rollers = [{ x: 70, y: 290, w: 20, h: 20, vx: 0, vy: 90, hp: 3 }]',
+    'foes = []; strays = [{ x: 70, y: 290, w: 20, h: 20, vx: 0, vy: 90, hp: 3 }]',
   );
   pass(0.3);
-  assert.equal(run('rollers.length'), 0);
+  assert.equal(run('strays.length'), 0);
   assert.equal(run('walls[0].hp'), 9);
 });
 
@@ -476,9 +476,9 @@ test('the hatching: an egg cracks, then a diving wyrmling comes out', () => {
   const { run, pass } = court('hatch');
   pass(0.5);
   assert.notEqual(run('hatch'), null);
-  assert.equal(run('divers.length'), 0, 'first the warning');
+  assert.equal(run('strays.length'), 0, 'first the warning');
   pass(0.9);
-  assert.equal(run('divers.length'), 1);
+  assert.equal(run('strays.length'), 1);
   assert.equal(run("foes.filter((f) => f.kind === 'dragonegg').length"), 7);
 });
 
@@ -487,17 +487,17 @@ test('breaking the egg while it cracks nothing is born', () => {
   pass(0.3);
   run('foes = foes.filter((f) => f !== hatch.f)');
   pass(1.5);
-  assert.equal(run('divers.length'), 0);
+  assert.equal(run('strays.length'), 0);
 });
 
 test('the diving wyrmling wounds, is brought down with one arrow and keeps the wave open', () => {
   const { run, pass } = court('hatch', 'foes = []; drakeWait = 99');
-  run('divers = [{ x: 100, y: 100, w: 20, h: 18, vx: 0, vy: 1 }]');
+  run('strays = [{ x: 100, y: 100, w: 20, h: 18, vx: 0, vy: 1 }]');
   pass(0.1);
   assert.equal(run('state'), 'play');
   run('shots = [{ x: 108, y: 104, w: 6, h: 14 }]; hitWithShots()');
-  assert.equal(run('divers.length'), 0);
-  run('divers = [{ x: heroX + 8, y: HERO_Y - 10, w: 20, h: 18, vx: 0, vy: 90 }]; hurtTimer = 0; lives = 3');
+  assert.equal(run('strays.length'), 0);
+  run('strays = [{ x: heroX + 8, y: HERO_Y - 10, w: 20, h: 18, vx: 0, vy: 90 }]; hurtTimer = 0; lives = 3');
   pass(0.2);
   assert.equal(run('lives'), 2);
 });

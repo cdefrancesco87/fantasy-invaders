@@ -26,3 +26,25 @@ const BOSSES = [
   mimethBoss,
   nyxarothBoss,
 ];
+
+// The hordes, in the same order: each boss's zone is the two waves before him. The sheets are in js/game/hordes/,
+// what they draw besides the monsters in render/hordes.js:
+//   rows, opening    who stands in each row, from the top; in the first of the two waves (by default without the top row)
+//   moves            functions called at every frame as long as the horde stands
+//   moveStrays(dt)   whoever has left the rows (strays, in enemies.js); called even when the horde is gone
+//   busy             a move is under way or about to start: the others do not shoot
+//   reset, drop      at the start of every wave; when the ranger is hit, to stop what was being prepared
+//   warnings         who is about to attack (see warning, in enemies.js): they get the rim
+//   shielded(f), shakes(f)  its shield stops the arrows; it trembles
+//   onFall(f), hitStray(shot, index)  after a monster falls; an arrow on a stray, if one is not enough
+
+const HORDES = [
+  grizzakHorde,
+  vessaraHorde,
+  kaelenHorde,
+  dravokHorde,
+  morvaneHorde,
+  gormHorde,
+  mimethHorde,
+  nyxarothHorde,
+];

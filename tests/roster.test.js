@@ -52,3 +52,24 @@ test('the places used by name match the line', () => {
     assert.equal(run(`BOSSES[${place}] === ${card}Boss`), true, place);
   }
 });
+
+test('every zone has its horde and its drawings, in the order of the bosses', () => {
+  const { run } = loadCards();
+  assert.equal(run('HORDES.length'), run('BOSSES.length'));
+  assert.equal(run('HORDE_VIEWS.length'), run('HORDES.length'));
+  const known =
+    'rows opening moves moveStrays busy reset drop warnings shielded shakes onFall hitStray'.split(' ');
+  for (const [i, name] of 'grizzak vessara kaelen dravok morvane gorm mimeth nyxaroth'.split(' ').entries()) {
+    assert.equal(run(`HORDES[${i}] === ${name}Horde`), true, name);
+    assert.equal(
+      run(`(({ rows, moves, moveStrays, reset }) => rows.length >= 4 && typeof reset === 'function' &&
+        (moves.length > 0 || Boolean(moveStrays)) && moves.every((move) => typeof move === 'function'))(${name}Horde)`),
+      true,
+      `${name}: something is missing`,
+    );
+    const odd = run(`Object.keys(${name}Horde).join(' ')`)
+      .split(' ')
+      .filter((key) => !known.includes(key));
+    assert.deepEqual(odd, [], `${name}: entries nobody reads`);
+  }
+});

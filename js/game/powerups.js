@@ -94,15 +94,13 @@ function explode() {
   const near = (o) =>
     Math.hypot(Math.max(o.x - cx, 0, cx - o.x - o.w), Math.max(o.y - cy, 0, cy - o.y - o.h)) < BOMB_RADIUS;
   bomb = null;
-  for (const f of [...foes, ...blobs, ...rollers, ...divers, ...imps].filter(near)) {
+  for (const f of [...foes, ...strays, ...imps].filter(near)) {
     score += FOE_POINTS * mult();
     boom(f.x + 11, f.y + 11, '#ffd23f');
   }
   foes = foes.filter((f) => !near(f));
   imps = imps.filter((imp) => !near(imp));
-  blobs = blobs.filter((o) => !near(o));
-  rollers = rollers.filter((o) => !near(o));
-  divers = divers.filter((o) => !near(o));
+  strays = strays.filter((o) => !near(o));
   if (boss && !hiddenAway()) boss.guards = boss.guards.filter((guard) => !near(guardBox(guard)));
   blastPassers(near);
   if (boss) bossCard().blast?.(near, cx, cy);

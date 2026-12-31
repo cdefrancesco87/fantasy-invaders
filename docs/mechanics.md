@@ -93,7 +93,8 @@ Rules asked by Claudio on 2026-12-26 and 2026-12-31:
 - **Explosive arrow:** charged by 30 hits. Radius 70, clears all enemy shots, takes 4 hits off a boss. It also bursts on minions, eggs and shield spiders, and sweeps away those nearby. If it bursts near Grizzak while he is vanishing, reappearing or roaring, the charge comes back full.
 - **Combo:** multiplier ×2 from 5 hits in a row, ×3 from 10, ×4 from 20, ×5 from 30, ×6 from 50. It resets if a shot misses or the ranger is hit. With triple arrow a shot misses only if all three arrows miss.
 
-## Hordes (`js/game/enemies.js`)
+## Hordes (`js/game/enemies.js`, `js/game/hordes/`)
+- **Code:** march, speed and ordinary shots, the same for everyone, are in `enemies.js`. The monsters and the moves of each zone are in `js/game/hordes/<boss>.js`, with a **sheet** at the bottom; its entries are explained in `roster.js` (`HORDES`). What a zone draws besides its monsters is in `js/game/render/hordes.js`. No "if it is zone X" checks in shared files: add an entry to the sheet. Mimeth's copies use the moves of the other zones' files.
 - Rows of 8 monsters (`waveRows`): 3 at wave 1, 4 at wave 2; then 4 in the wave after a boss and 5 in the following one; 5 beyond wave 24. Approved by Claudio on 2026-12-26.
 - **Waves 1 and 2 (Grizzak's zone):** from the front row up, lair guards, cutthroats, slingers and, at wave 2, purple gargoyles (`js/art/goblins.js`). The cutthroat also serves as Grizzak's minion.
   - **Sling stone** (`moveGoblins`, asked by Claudio on 2026-12-26): the first after 5 s, then 7 s after the previous move started. A slinger lights up 0.6 s, then lobs a stone that flies over the barricades and lands after 2.4 s where the ranger stood at launch. It waits for shots in flight to end and the ranks do not fire while it lasts. An arrow breaks it; killing the slinger during the warning cancels it; barricades are not damaged.

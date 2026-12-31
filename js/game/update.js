@@ -14,16 +14,7 @@ function update(dt) {
   moveHero(dt);
   shoot();
   if (foes.length) moveFoes(dt);
-  if (foes.length) moveGoblins(dt);
-  if (foes.length) moveDangle(dt);
-  if (foes.length) moveAim(dt);
-  if (foes.length) moveMaces(dt);
-  if (foes.length) moveBarrage(dt);
-  if (foes.length) moveShards(dt);
-  if (foes.length) moveMimics(dt);
-  moveCourt(dt);
-  moveRollers(dt);
-  moveBlobs(dt);
+  moveHorde(dt);
   if (state !== 'play') return;
   movePassers(dt);
   if (boss) moveBoss(dt);
@@ -50,16 +41,7 @@ function update(dt) {
     lives = 0;
     over();
   }
-  if (
-    state === 'play' &&
-    !foes.length &&
-    !blobs.length &&
-    !rollers.length &&
-    !divers.length &&
-    !boss &&
-    !passers.length
-  )
-    waveClear(); // whoever is passing by can still be hit
+  if (state === 'play' && !foes.length && !strays.length && !boss && !passers.length) waveClear(); // whoever is passing by can still be hit
 }
 
 /** A shot ending in the rock or off the screen resets the combo; the triple only if it misses with all three arrows */
@@ -179,11 +161,7 @@ function moveBomb(dt) {
   if (!bomb) return;
   bomb.y -= 220 * dt;
   razeStones(bomb); // it opens its own way through the barricade
-  if (
-    bomb.y < 40 ||
-    [...foes, ...blobs, ...rollers, ...divers, ...imps, ...passers].some((f) => hit(bomb, f)) ||
-    stopsBomb(bomb)
-  )
+  if (bomb.y < 40 || [...foes, ...strays, ...imps, ...passers].some((f) => hit(bomb, f)) || stopsBomb(bomb))
     explode();
 }
 
@@ -215,14 +193,11 @@ function hitWithShots() {
     const foe = foes.findIndex((f) => hit(s, f));
     const imp = imps.findIndex((o) => hit(s, o));
     const passer = passers.find((o) => !o.dead && hit(s, o));
-    const blob = blobs.findIndex((o) => hit(s, o));
-    const roller = rollers.findIndex((o) => hit(s, o));
-    const diver = divers.findIndex((o) => hit(s, o));
+    const stray = strays.findIndex((o) => hit(s, o));
     if (foe >= 0 && shielded(foes[foe])) blockArrow(s);
     else if (foe >= 0) hitFoe(s, foes, foe);
-    else if (diver >= 0) hitFoe(s, divers, diver);
-    else if (roller >= 0) hitRoller(s, roller);
-    else if (blob >= 0) hitFoe(s, blobs, blob);
+    else if (stray >= 0 && horde().hitStray) horde().hitStray(s, stray);
+    else if (stray >= 0) hitFoe(s, strays, stray);
     else if (passer) hitPasser(s, passer);
     else if (imp >= 0) hitFoe(s, imps, imp);
     else if (boss && !untouchable() && hit(s, boss)) hitBoss(s);
@@ -266,7 +241,7 @@ function hitFoe(shot, group, index) {
   if (Math.random() < DROP_CHANCE) drop(f.x + 11, f.y);
   else if (Math.random() < SHIELD_CHANCE) drop(f.x + 11, f.y, 'shield');
   else if (Math.random() < WALLS_CHANCE) drop(f.x + 11, f.y, 'walls');
-  if (f.kind === 'slime') splitSlime(f);
+  horde().onFall?.(f);
   boom(f.x + 11, f.y + 11, '#ffd23f');
   playSound(220, 0.12, 'square', 60);
 }
