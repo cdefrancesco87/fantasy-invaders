@@ -10,7 +10,8 @@ const W = 320;
 const H = 400;
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 
-let g = canvas.getContext('2d');
+const screenPen = canvas.getContext('2d');
+let g = screenPen; // whoever paints on another canvas changes it for a moment
 
 const keys = {};
 
@@ -57,6 +58,7 @@ addEventListener('resize', fit);
 fit();
 
 function startFrame() {
+  g = screenPen; // an error halfway through a drawing may have left it elsewhere
   g.setTransform(pixels, 0, 0, pixels, -view.left * pixels, view.sill * pixels);
   g.imageSmoothingEnabled = false;
 }

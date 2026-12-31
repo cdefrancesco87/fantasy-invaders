@@ -1,4 +1,4 @@
-# Checks: formatting, lint and tests. On every push and pull request, and before every publish (publish.yml)
+# Checks: formatting, lint, tests and the whole game in a browser. On every push and pull request, and before every publish (publish.yml)
 name: CI
 
 on:
@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - name: The whole game in a real browser, drawings included
+        run: npm run play
       - name: No stamp left on main
         run: |
           node tools/stamp.js

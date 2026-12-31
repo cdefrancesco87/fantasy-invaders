@@ -12,7 +12,7 @@ Wave shooter in pixel art, JavaScript with no libraries and no build (`index.htm
 - **History stays linear** (the repo is public; rewritten on 2026-12-26): no merge commits. Rebase branches onto `main` and merge with `--ff-only`; never commit on `published` or bring it into `main`.
 - **The site** (https://cdefrancesco87.github.io/fantasy-invaders/, branch `published`) changes only when Claudio asks to publish: run `tools/publish.sh`. It starts the Publish workflow: CI on `main`, then `published` becomes `main` plus the stamp commit. Only that workflow can push to `published`: the ruleset lets through only deploy keys, and the workflow's (secret `PUBLISH_KEY`) is the only one.
 - **Branch rules** (GitHub rulesets): `main` cannot be deleted or force-pushed, history stays linear, CI must pass (Claudio, as admin, pushes directly). `published` is written only by the Publish workflow.
-- Test first (`npm test`), then code; `npm run lint` must be clean (ESLint and Prettier, `tools/lint.mjs`; `npm run format` fixes the formatting). Run `npm install` once for the linters. Scripts load in the order of `index.html`.
+- Test first (`npm test`), then code; `npm run lint` must be clean (ESLint and Prettier, `tools/lint.mjs`; `npm run format` fixes the formatting). After touching drawings or bosses also `npm run play` (the whole game in a real Chrome, `tools/play.mjs`): the tests run only the rules. Run `npm install` once for the linters. Scripts load in the order of `index.html`.
 - Visual changes must be shown with GIF or video: `tools/capture.mjs` records the real game frame by frame. When a boss changes its look, run `tools/boss-gif.sh <boss>` for the README.
 - New game ideas are proposed and agreed before they are written.
 

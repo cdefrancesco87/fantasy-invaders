@@ -5,7 +5,8 @@
   "scripts": {
     "lint": "node tools/lint.mjs",
     "format": "node tools/lint.mjs --fix",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "play": "node tools/play.mjs"
   },
   "devDependencies": {
     "eslint": "10.17.0",

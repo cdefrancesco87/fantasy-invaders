@@ -70,6 +70,7 @@ function prepareStart() {
 let shownState = null;
 
 function loop(now) {
+  requestAnimationFrame(loop); // first of all: an error below costs one frame, not the game
   const dt = Math.min(0.033, (now - lastFrame) / 1000);
   lastFrame = now;
   const place = state === 'title' ? 0 : wave;
@@ -93,7 +94,6 @@ function loop(now) {
   update(dt);
   draw();
   drawWindow();
-  requestAnimationFrame(loop);
 }
 
 applyLanguage();
