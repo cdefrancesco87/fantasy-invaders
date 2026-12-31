@@ -39,7 +39,7 @@ const MASQUE_AT = 0.4;
 const SHADE_TIME = 0.55; // coming down in the dark: that is the warning
 const MASQUE_AGAIN = 0.35; // the second volley
 const BARE_TIME = 1.6; // lit up: it strikes, then it stays exposed
-const MASQUE_SPOTS = [60, 160, 260];
+const MASQUE_SPOTS = SMALL ? [70, 180, 290] : [60, 160, 260]; // over the gaps between the barricades
 /** What each one throws: look, speed and how far the shots spread, volley by volley */
 const MASQUE_BLOWS = {
   grizzak: {

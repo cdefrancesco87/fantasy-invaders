@@ -50,12 +50,19 @@ const RAIN_SPEED = 105;
 
 // The cocoon, once at half health: four eggs hold it up with their threads. Nothing wounds her until they are all broken
 const WRAP_TIME = 0.9;
-const KNOTS = [
-  [42, 205],
-  [112, 172],
-  [208, 172],
-  [278, 205],
-];
+const KNOTS = SMALL
+  ? [
+      [50, 145],
+      [136, 120],
+      [224, 120],
+      [310, 145],
+    ]
+  : [
+      [42, 205],
+      [112, 172],
+      [208, 172],
+      [278, 205],
+    ];
 const KNOT_HITS = 3;
 const KNOT_EVERY = 0.75; // they spit in turn
 const KNOT_WARN = 0.4; // the egg about to spit lights up

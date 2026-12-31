@@ -80,7 +80,7 @@ function draw() {
     if (boss && bossView().announce) bossView().announce();
     else text(news, half(250), fitSize(news, boss ? 15 : 20, W - 20), '#ffd23f');
   }
-  if (state === 'play' && dodgeNote > 0) text(tr('dodge'), 250, 24, '#ffd23f');
+  if (state === 'play' && dodgeNote > 0) text(tr('dodge'), half(250), 24, '#ffd23f');
   if (state === 'pause') drawPause();
   if (state === 'over') endScreen(tr('lost'), score, best, beaten, restart);
 }

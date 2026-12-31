@@ -38,6 +38,7 @@ On the 3.5" screen of the RG35XX H the whole field was too small to see (Claudio
 - **Heights:** what stands on the ground is 118 higher (`fromGround`), bosses and their ledges 24 higher (`fromTop`). The backdrop loses its middle: the strip with the ledge covers the cut (`ledge` in the scene, `placeScene`).
 - **Pace:** the way to go is about half, so enemy shots, boulders, webs and rolling monsters move at 0.7 of their speed (`PACE`); Dravok's slash 100 instead of 180.
 - **Barricades:** three gaps of 80.
+- **Boss phases of 2026-12-31:** the eggs of Vessara's cocoon hang higher and each can be hit from a gap (`KNOTS`); Mimeth's silhouettes come down over the gaps (`MASQUE_SPOTS`). Kaelen's storm keeps the times of the web: slower arrows, shorter way.
 - **Nyxaroth:** no column, he sits on the nest; in flight he is drawn, and hit, at 0.76 of his size, or he would touch the ranger.
 - New heights and distances in the code go through the functions of `field.js`. Difficulty measured with the automatic player: close to the web one. Aimed shots lead the ranger by their slowed speed (`aimAt`, `target`).
 

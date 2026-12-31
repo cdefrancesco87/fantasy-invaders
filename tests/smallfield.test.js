@@ -70,3 +70,39 @@ test('aimed shots lead the ranger by their real speed, slower on the console', (
     assert.ok(run('Math.abs(target(HERO_Y - 60, 200) - 116 - (100 * 0.7 * 60) / (200 * PACE))') < 0.01);
   }
 });
+
+test("on the console every egg of Vessara's cocoon is above the barricades and can be hit from a gap", () => {
+  const { run } = small();
+  assert.equal(run('KNOTS.every(([x, y]) => x > 20 && x < W - 20 && y + EGG_SIZE / 2 < WALL_Y - 30)'), true);
+  // an arrow is 6 wide: at least 8 units of the egg stick out of the barricade
+  const clear = '([x]) => WALL_X.every((l) => x - EGG_SIZE / 2 < l - 8 || x + EGG_SIZE / 2 > l + WALL_W + 8)';
+  assert.equal(run(`KNOTS.every(${clear})`), true);
+});
+
+test("on the console Mimeth's silhouettes come down over the gaps between the barricades", () => {
+  const { run } = small();
+  assert.equal(run('MASQUE_SPOTS.every((x) => WALL_X.every((l) => x < l || x > l + WALL_W))'), true);
+});
+
+test("on the console the way through Kaelen's storm can always be reached, and he comes back over it", () => {
+  const { run, goto } = small();
+  goto(9);
+  run("state = 'play'; for (let i = 0; i < 1500 && entering(); i++) { lives = 3; update(1 / 60) }");
+  run('boss.hp = Math.ceil(boss.max * 0.5); walls = []; act("walk"); boss.bolt = null; startStorm()');
+  // whoever heads for the gap of the lowest row still to pass is never hit
+  const hits = run(`let wounds = 0; let storms = 0; let rows = [];
+    hurt = () => wounds++;
+    for (let i = 0; i < 1800 && boss.storms; i++) {
+      const was = boss.rows;
+      update(1 / 60);
+      if (boss.rows > was) rows.push({ gap: boss.gap, y: -10, v: STORM_SPEED * stormPace() * PACE });
+      for (const r of rows) r.y += r.v / 60;
+      rows = rows.filter((r) => r.y < HERO_Y + 24);
+      const to = rows.length ? rows[0].gap - 16 : heroX;
+      keys.l = heroX - to > 3 ? 1 : 0;
+      keys.r = to - heroX > 3 ? 1 : 0;
+      if (boss.act === 'peek') { storms++; fireballs = []; rows = []; }
+    }
+    [wounds, storms > 0, boss.storms].join()`);
+  assert.equal(hits, '0,true,0');
+});
