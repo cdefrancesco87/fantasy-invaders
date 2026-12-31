@@ -10,29 +10,28 @@ function drawWoodPanel(w: number, h: number, active: boolean) {
   }, w);
 }
 
-const panels = new Map();
+const panels = new Map<string, Sprite>();
 
 function drawPanel(x: number, y: number, w: number, h: number, active = false) {
   const key = [w, h, active].join();
-  if (!panels.has(key)) {
-    panels.set(
-      key,
-      pixel(w + 8, h + 14, () => at(4, 8, 1, 1, () => drawWoodPanel(w, h, active)), 4),
-    );
+  let panel = panels.get(key);
+  if (!panel) {
+    panel = pixel(w + 8, h + 14, () => at(4, 8, 1, 1, () => drawWoodPanel(w, h, active)), 4);
+    panels.set(key, panel);
   }
-  drawSprite(panels.get(key), x - 4, y - 8);
+  drawSprite(panel, x - 4, y - 8);
 }
 
 // Gold lit by the embers: light, base, depth, outline
 const LOGO_TONES = { light: '#ffb84a', dark: '#e0602a', side: '#6a1a1c', ink: '#0a0710' };
 const LOGO_DEPTH = 4;
-const logos = new Map();
+const logos = new Map<string, Sprite>();
 
 /** A word of the title in crisp pixels: two bands of colour, depth and outline */
-function paintLogo(word, size) {
+function paintLogo(word: string, size: number) {
   const w = Math.ceil(size * 4.6);
   const h = Math.ceil(size * 1.35);
-  const flat = (color) =>
+  const flat = (color: string) =>
     offscreen(
       w,
       h,
@@ -48,7 +47,9 @@ function paintLogo(word, size) {
         g.putImageData(image, 0, 0);
       },
     );
-  const [light, dark, side, ink] = ['light', 'dark', 'side', 'ink'].map((tone) => flat(LOGO_TONES[tone]));
+  const [light, dark, side, ink] = (['light', 'dark', 'side', 'ink'] as const).map((tone) =>
+    flat(LOGO_TONES[tone]),
+  );
   return offscreen(w, h + LOGO_DEPTH * 2, () => {
     for (let y = -2; y <= LOGO_DEPTH + 2; y++) {
       for (let x = -3; x <= 3; x++) if (Math.abs(x) + Math.max(0, -y) < 5) g.drawImage(ink, x, y);
@@ -60,12 +61,12 @@ function paintLogo(word, size) {
   });
 }
 
-function drawLogo(words, { y, size }, row: boolean) {
+function drawLogo(words: readonly string[], { y, size }: { y: number; size: number }, row = false) {
   if (!document.fonts.check(`${size}px ${TITLE_FONT}`)) return; // the font is still arriving
   words.forEach((word, i) => {
     const key = `${word}${size}`;
-    if (!logos.has(key)) logos.set(key, paintLogo(word, size));
-    const logo = logos.get(key);
+    let logo = logos.get(key);
+    if (!logo) logos.set(key, (logo = paintLogo(word, size)));
     const x = W / 2 + (row ? (i ? 118 : -118) : 0);
     drawSprite(logo, x - logo.width / 2, y + (row ? 0 : Math.round(i * size * 0.86)));
   });
@@ -73,7 +74,7 @@ function drawLogo(words, { y, size }, row: boolean) {
 
 /** Title screen: the title over the camp and, in the middle, the instructions panel.
  * menu, if there is a game to resume, takes its place: two entries [name, explanation]; the instructions go to the bottom. */
-function home({ title, hints, record, menu, notice }) {
+function home({ title, hints, record, menu, notice }: HomeScreen) {
   const { row, floor, logo, items, panel } = titleLayout();
   const end = view.height;
   Camp.draw(floor, Date.now());
@@ -95,7 +96,7 @@ function home({ title, hints, record, menu, notice }) {
   if (notice) text(notice, row ? 396 : end - 24, 11, '#ff6a72');
 }
 
-function drawTitleMenu(menu, items: { x: number; y: number; w: number; h: number }[]) {
+function drawTitleMenu(menu: readonly MenuEntry[], items: { x: number; y: number; w: number; h: number }[]) {
   menu.forEach(([name, note], i: number) => {
     const { x, y, w, h } = items[i];
     const active = i === chosen;
@@ -106,7 +107,7 @@ function drawTitleMenu(menu, items: { x: number; y: number; w: number; h: number
 }
 
 /** The defeat. beaten: the record has just been beaten; from: where to restart from, if not from scratch */
-function endScreen(title, points: number, record: number, beaten: boolean, from: Progress | null) {
+function endScreen(title: string, points: number, record: number, beaten: boolean, from: Progress | null) {
   cover('rgba(5,7,20,.72)');
   drawPanel(28, 122, 264, 158);
   text(title, 156, 20, '#ff6a72');

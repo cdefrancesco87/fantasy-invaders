@@ -196,7 +196,7 @@ const Camp = (() => {
   }
 
   /** The whole camp, with the ground at height floor; behind draws what stands between the meadow and the fire */
-  function draw(floor: number, T: number, behind) {
+  function draw(floor: number, T: number, behind?: () => void) {
     prepare();
     box('#070a14', view.left, 0, view.width, view.height);
     const f = flicker(T);

@@ -28,7 +28,7 @@ function dropEcho() {
   mimicWait = Math.max(mimicWait, MIMIC_EVERY);
 }
 
-const fakes = (kind: string) =>
+const fakes = (kind?: string) =>
   foes.filter((f) => (kind ? f.kind === kind : f.kind?.startsWith('false')) && f.y < HERO_Y - 140);
 
 /** The masks that can be worn now: the fan wants standing cover */
@@ -80,7 +80,7 @@ function moveMimics(dt: number) {
     if (!foes.includes(echo.f)) echo.f = fakes()[0];
     echo.t -= dt;
     if (echo.t > 0) return;
-    throwFireball(echo.list.shift() - 3, echo.f.y + 22, 0, ECHO_SPEED, 'echo', 0.5);
+    throwFireball((echo.list.shift() as number) - 3, echo.f.y + 22, 0, ECHO_SPEED, 'echo', 0.5);
     playSound(820, 0.08, 'triangle', 420);
     echo.t = ECHO_STEP;
     if (!echo.list.length) echo = null;

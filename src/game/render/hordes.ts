@@ -31,6 +31,7 @@ function drawCourt() {
 
 /** The wyrmling's breath: first the strip on the ground, then the same fire as Nyxaroth's, which bends down onto the strip */
 function drawBreath() {
+  if (!breath) return;
   const { f, x, t } = breath;
   const middle = Math.round(x + BREATH_W / 2);
   if (t < BREATH_WARN) {

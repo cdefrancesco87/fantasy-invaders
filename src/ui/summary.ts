@@ -11,7 +11,7 @@ const summaryRows = (time: number, count: number) =>
 const summaryReady = (time: number, count: number) => time > FIRST_ROW + count * ROW_DELAY + CONFIRM_DELAY;
 
 /** rows: pairs [name, value]; leaving: the confirmation has already arrived; special lights up the golden panel */
-function drawSummary({ time, y = 130, title, subtitle, rows, leaving, special = false }) {
+function drawSummary({ time, y = 130, title, subtitle, rows, leaving, special = false }: SummaryScreen) {
   if (time < 0.25) return;
   drawPanel(28, y - 34, 264, 146, special);
   text(title, y - 6, fitSize(title, special ? 20 : 19, 240), '#ffd23f');

@@ -64,7 +64,7 @@ function moveBarrage(dt: number) {
   if (--barrage.left === 0) dropBarrage();
 }
 
-function splitSlime(f: Foe) {
+function splitSlime(f: Target) {
   for (const side of [-1, 1])
     strays.push({ x: f.x + 5 + side * 8, y: f.y + 8, w: 12, h: 10, vx: side * BLOB_DRIFT });
 }

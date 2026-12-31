@@ -2,17 +2,40 @@
 // Notation of songs.js: note+octave, ":n" = length in eighths, R = rest, | = bar line; one chord per bar.
 // drums: one letter per sixteenth (k kick, s snare, r soft snare, h hi-hat, c crash)
 
-const PITCHES = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+const PITCHES: Record<string, number> = {
+  C: 0,
+  'C#': 1,
+  D: 2,
+  'D#': 3,
+  E: 4,
+  F: 5,
+  'F#': 6,
+  G: 7,
+  'G#': 8,
+  A: 9,
+  'A#': 10,
+  B: 11,
+};
 
 /** Reads a score: { bar, e, loop, parts: [{ ch, mel, lead, arp, bass, drums, pad, alto }] } → bars ready to play */
-function readTheme({ bar, e, loop = 0, parts }) {
-  const bars = [];
+function readTheme({
+  bar,
+  e,
+  loop = 0,
+  parts,
+}: {
+  bar: number;
+  e: number;
+  loop?: number;
+  parts: readonly ThemePart[];
+}): Theme {
+  const bars: ThemeBar[] = [];
   let loopBar = 0;
   parts.forEach((part, index) => {
     if (index === loop) loopBar = bars.length;
     const lines = part.mel.split('|');
     part.ch.split(' ').forEach((name, i: number) => {
-      const [, root, minor] = /^([A-G]#?)(m?)$/.exec(name);
+      const [, root, minor] = /^([A-G]#?)(m?)$/.exec(name) ?? [];
       let pos = 0;
       const notes = lines[i]
         .trim()
@@ -20,11 +43,11 @@ function readTheme({ bar, e, loop = 0, parts }) {
         .map((token) => {
           const [pitch, len = 1] = token.split(':');
           const [, key, octave] = /^([A-G]#?)(\d)$/.exec(pitch) || [];
-          const read = { n: key ? PITCHES[key] + (octave - 5) * 12 : null, len: +len, pos };
+          const read = { n: key ? PITCHES[key] + (Number(octave) - 5) * 12 : null, len: +len, pos };
           pos += read.len;
           return read;
         });
-      const drums = [].concat(part.drums || '');
+      const drums = ([] as string[]).concat(part.drums || '');
       bars.push({
         ...part,
         notes,
@@ -39,7 +62,7 @@ function readTheme({ bar, e, loop = 0, parts }) {
 }
 
 /** The desk: all the voices go through here; the echo comes back darker and darker */
-function themeDesk(ctx: AudioContext, out: GainNode, e: number) {
+function themeDesk(ctx: AudioContext, out: GainNode, e: number): ThemeDesk {
   const bus = ctx.createGain();
   const echo = ctx.createDelay(1);
   const dark = ctx.createBiquadFilter();
@@ -56,8 +79,8 @@ function themeDesk(ctx: AudioContext, out: GainNode, e: number) {
   const data = noise.getChannelData(0);
   let seed = 7;
   for (let i = 0; i < data.length; i++) data[i] = ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
-  const waves = {};
-  const pulse = (duty) =>
+  const waves: Record<number, PeriodicWave> = {};
+  const pulse = (duty: number) =>
     (waves[duty] ??= ctx.createPeriodicWave(
       new Float32Array(32),
       Float32Array.from({ length: 32 }, (_, k) =>
@@ -68,7 +91,7 @@ function themeDesk(ctx: AudioContext, out: GainNode, e: number) {
 }
 
 /** wave: waveform or width of the square wave; attack: seconds to reach the volume; cut: treble cut */
-const VOICES = {
+const VOICES: Record<ThemeVoice, readonly VoiceLayer[]> = {
   brass: [
     { wave: 'sawtooth', vol: 0.19, attack: 0.035, cut: 2600, vibrato: 9 },
     { wave: 0.5, vol: 0.07, attack: 0.03, shift: -12, detune: 5 },
@@ -91,7 +114,7 @@ const VOICES = {
   ],
 };
 
-function themeNote(desk, voice: string, n: number, t: number, d: number, vol = 1) {
+function themeNote(desk: ThemeDesk, voice: ThemeVoice, n: number, t: number, d: number, vol = 1) {
   const { ctx } = desk;
   for (const { wave, vol: base, attack = 0.004, cut, shift = 0, detune = 0, vibrato, pluck } of VOICES[
     voice
@@ -121,12 +144,13 @@ function themeNote(desk, voice: string, n: number, t: number, d: number, vol = 1
       a.gain.linearRampToValueAtTime(top * 0.7, t + d * 0.85);
       a.gain.linearRampToValueAtTime(0, t + d + 0.04);
     }
-    let last = o;
+    let last: AudioNode = o;
     if (cut) {
-      last = ctx.createBiquadFilter();
-      last.type = 'lowpass';
-      last.frequency.value = cut;
-      o.connect(last);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = cut;
+      o.connect(filter);
+      last = filter;
     }
     last.connect(a).connect(desk.bus);
     if (voice !== 'bass') a.connect(desk.echo);
@@ -136,14 +160,14 @@ function themeNote(desk, voice: string, n: number, t: number, d: number, vol = 1
 }
 
 // [filter, frequency, volume, length]
-const DRUM_SOUNDS = {
+const DRUM_SOUNDS: Record<string, [type: BiquadFilterType, frequency: number, vol: number, d: number]> = {
   s: ['bandpass', 1700, 0.42, 0.15],
   r: ['bandpass', 1900, 0.17, 0.08],
   h: ['highpass', 7000, 0.07, 0.04],
   c: ['highpass', 3800, 0.2, 0.9],
 };
 
-function themeDrum(desk, kind, t: number) {
+function themeDrum(desk: ThemeDesk, kind: string, t: number) {
   const { ctx } = desk;
   const a = ctx.createGain();
   if (kind === 'k') {
@@ -172,7 +196,7 @@ function themeDrum(desk, kind, t: number) {
 }
 
 // Basses: [eighth, length, interval from the root]
-const BASS_LINES = {
+const BASS_LINES: Record<BassLine, () => number[][]> = {
   long: () => [[0, 0.95, 0]],
   march: () => [
     [0, 1.6, 0],
@@ -195,7 +219,7 @@ const BASS_LINES = {
 };
 
 /** Prepares a whole bar starting from the instant t */
-function playThemeBar(desk, theme, index: number, t: number) {
+function playThemeBar(desk: ThemeDesk, theme: Theme, index: number, t: number) {
   const { bar, e } = theme;
   const B = theme.bars[index];
   const under = (n: number) => {
@@ -247,9 +271,9 @@ const TITLE_THEME = readTheme({
       ch: 'Am F G E',
       mel: 'A4:3 E5 E5:4 | F5:3 E5 C5:4 | D5:3 G5 G5:4 | G#5:4 B5:4',
       lead: 'brass',
-      alto: 1,
+      alto: true,
       bass: 'long',
-      pad: 1,
+      pad: true,
       drums: ['c...r.rrr...r.rr', 'k...r.rrr...r.rr', 'k...r.rrr...r.rr', ROLL_DRUMS],
     },
     {
@@ -273,9 +297,9 @@ const TITLE_THEME = readTheme({
       ch: 'Am F C G Am F G Am',
       mel: 'A4:2 A4 C5 E5:3 D5 | C5:2 F5 E5 C5:4 | G5:3 F5 E5:2 C5:2 | D5:6 B4 C5 | A4:2 A4 C5 E5:3 G5 | A5:3 G5 F5:2 C5:2 | D5:2 E5 F5 G5:2 B5:2 | A5:8',
       lead: 'brass',
-      alto: 1,
+      alto: true,
       bass: 'march',
-      pad: 1,
+      pad: true,
       arp: ['chip', 1, '02341432'],
       drums: [
         'c..rs..rk.k.s.rr',
@@ -292,9 +316,9 @@ const TITLE_THEME = readTheme({
       ch: 'F G C Am F G Am E',
       mel: 'C6:4 A5:2 G5 A5 | B5:3 A5 G5:4 | G5:3 E5 C5:2 G5:2 | A5:6 G5 E5 | F5:3 G5 A5:2 C6:2 | B5:3 C6 D6:4 | E6:3 D6 C6:2 A5:2 | B5:4 G#5:4',
       lead: 'flute',
-      alto: 1,
+      alto: true,
       bass: 'long',
-      pad: 1,
+      pad: true,
       arp: ['harp', 1, '01234321'],
       drums: [
         'c.......h...h...',
@@ -311,9 +335,9 @@ const TITLE_THEME = readTheme({
       ch: 'Am F C G F G A A',
       mel: 'A4:2 A4 C5 E5:3 D5 | C5:2 F5 E5 C5:4 | G5:3 F5 E5:2 C5:2 | D5:4 G5:2 B5:2 | C6:3 B5 A5:2 F5:2 | B5:3 C6 D6:2 B5:2 | C#6:8 | A5:2 E5 E5 A5:4',
       lead: 'brass',
-      alto: 1,
+      alto: true,
       bass: 'march',
-      pad: 1,
+      pad: true,
       arp: ['chip', 0.5, '0123456543210123'],
       drums: [
         'c..rs..rk.k.s.rr',
@@ -335,8 +359,8 @@ const TITLE_AHEAD = 1; // seconds of music already prepared
 
 const TITLE_VOLUME = 0.4; // a little more present than the game music, without jumps when the game starts
 
-let titleOut = null;
-let titleDesk = null;
+let titleOut: GainNode | null = null;
+let titleDesk: ThemeDesk | null = null;
 let titleBar = 0;
 let nextTitleBar = 0;
 let titleWoken = false;
@@ -346,7 +370,7 @@ function stopTitle() {
   if (!titleOut) return;
   const out = titleOut;
   titleOut = null;
-  out.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+  out.gain.setTargetAtTime(0, (audioCtx as AudioContext).currentTime, 0.1); // a title output means audio is on
   setTimeout(() => out.disconnect(), 700);
 }
 
@@ -354,7 +378,7 @@ function scheduleTitle() {
   if (!audioCtx || muted || state !== 'title') return stopTitle();
   if (audioCtx.state !== 'running') return;
   const now = audioCtx.currentTime;
-  if (!titleOut) {
+  if (!titleOut || !titleDesk) {
     titleOut = audioCtx.createGain();
     titleOut.gain.value = TITLE_VOLUME;
     titleOut.connect(audioCtx.destination);

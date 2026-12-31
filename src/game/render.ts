@@ -11,7 +11,7 @@ function draw() {
     g.translate(Math.round(Math.sin(T / 11) * 2), Math.round(Math.cos(T / 17) * 1.5));
   const scene = currentScene();
   const lord = boss || fallen?.last;
-  const lair = lord ? BOSS_VIEWS[lord.tier] : {};
+  const lair: Partial<BossView> = lord ? BOSS_VIEWS[lord.tier] : {};
   drawBackdrop(scene, Boolean(lair.still?.(lord)));
   lair.sky?.(lord);
   drawFlakes(scene.glow);
@@ -62,7 +62,8 @@ function draw() {
   drawFade();
   if (state === 'play' && bannerTimer > 0) {
     const news = boss ? tr('bossComes', tr('bosses')[boss.tier]) : tr('wave', wave);
-    if (boss && bossView().announce) bossView().announce();
+    const { announce } = boss ? bossView() : {};
+    if (announce) announce();
     else text(news, 250, fitSize(news, boss ? 15 : 20, W - 20), '#ffd23f');
   }
   if (state === 'play' && dodgeNote > 0) text(tr('dodge'), 250, 24, '#ffd23f');
@@ -101,24 +102,24 @@ function drawWindups() {
   }
 }
 
-const shadows = new WeakMap();
+const shadows = new WeakMap<Sprite, Map<string, Sprite>>();
 
 /** The silhouette of a drawing, in one colour */
 function shadeOf(image: Sprite, color: string) {
-  if (!shadows.has(image)) shadows.set(image, new Map());
-  const kept = shadows.get(image);
+  let kept = shadows.get(image);
+  if (!kept) shadows.set(image, (kept = new Map()));
   if (!kept.has(color)) {
     const { width, height } = image;
     const canvas = document.createElement('canvas');
     Object.assign(canvas, { width, height });
-    const pen = canvas.getContext('2d');
+    const pen = penOf(canvas);
     pen.drawImage(image, 0, 0);
     pen.globalCompositeOperation = 'source-in';
     pen.fillStyle = color;
     pen.fillRect(0, 0, width, height);
     kept.set(color, canvas);
   }
-  return kept.get(color);
+  return kept.get(color) as Sprite;
 }
 
 /** One scene per wave */
@@ -160,14 +161,15 @@ function drawHero() {
 }
 
 /** Whoever has held out against an arrow of the triple keeps it stuck: the next one brings him down */
-function drawStuck(who, at = who) {
-  if (!(who.hp < 1)) return;
+/** at: where it is drawn; without it, who has a box of its own */
+function drawStuck(who: { hp?: number }, at: Box = who as Box) {
+  if (!((who.hp ?? 1) < 1)) return;
   const [x, y] = [Math.round(at.x + at.w / 2) - 4, Math.round(at.y + at.h / 2)];
   g.drawImage(ARROW, 0, 6, 8, 10, x, y, 8, 10); // the tip is inside
 }
 
 /** The shield in front of the boss; look: which minions they are */
-function drawGuards(look: string) {
+function drawGuards(look: keyof typeof IMP_LOOKS) {
   if (hiddenAway()) return;
   const looks = monsterSprites[IMP_LOOKS[look]];
   boss.guards.forEach((guard, i) => {
@@ -200,8 +202,8 @@ function drawBossFight() {
 const drawHalo = () => glow(bossCenter(), boss.y + boss.h / 2, boss.w * 0.8, bossView().glow);
 
 /** The boss in that pose; when hit, it jerks down a couple of pixels */
-const drawBody = (pose: string | undefined, shake = 0) =>
-  bossView().figure(pose, bossCenter() + shake, boss.y + boss.h / 2, boss.hurt > 0);
+const drawBody = (pose: string, shake = 0) =>
+  bossView().figure?.(pose, bossCenter() + shake, boss.y + boss.h / 2, boss.hurt > 0);
 
 const BAR_Y = 19; // under the bar starts the fairy's corridor
 
@@ -227,6 +229,7 @@ function drawDrops(T: number) {
 }
 
 function drawBomb(T: number) {
+  if (!bomb) return;
   glow(bomb.x + 8, bomb.y + 8, 26, 'rgba(255,170,40,.7)');
   drawSprite(BOMB, bomb.x - 2, bomb.y - 6);
   box('#ffd23f', bomb.x + 6 + (Math.floor(T / 60) % 3), bomb.y + 22, 3, 3);
@@ -277,12 +280,12 @@ function drawAimLine(fromX: number, fromY: number, toX: number, toY: number, t: 
     [x - 1, toY + 3, 2, 3],
   ];
   for (const [left, top, w, h] of ticks) box('#0c0812', left - 1, top - 1, w + 2, h + 2);
-  for (const tick of ticks) box(color, ...tick);
+  for (const [left, top, w, h] of ticks) box(color, left, top, w, h);
   box(color, x - 1, toY - 1, 2, 2);
 }
 
 /** A stone in flight: its column says which shape it is and which way it turns, its height how far it has turned */
-function drawTumble({ tumble, crumbs = [] }, b: Projectile) {
+function drawTumble({ tumble, crumbs = [] }: Required<Pick<ShotLook, 'tumble'>> & ShotLook, b: Projectile) {
   const seed = b.vx ? 1 : Math.abs(Math.round(b.x * 7)); // a lobbed one changes column as it flies
   const turn = Math.floor(b.y / 14 + seed);
   const spin = seed % 2 ? turn : -turn;
@@ -302,7 +305,7 @@ function drawFireballs() {
     const look = SHOT_LOOKS[b.look];
     glow(b.x + 3, b.y + 3, 11, look.glow);
     const [left, above] = look.inset || [3, 3];
-    if (look.tumble) drawTumble(look, b);
+    if (look.tumble) drawTumble({ ...look, tumble: look.tumble }, b);
     else if (look.comets) {
       const comet = cometOf(look, b);
       drawSprite(comet, Math.round(b.x + 3 - comet.width / 2), Math.round(b.y + 3 - comet.height / 2));
@@ -310,7 +313,8 @@ function drawFireballs() {
       const tilt = look.tilts[clamp(Math.round(Math.atan2(b.vx, b.vy) / DARK_ARROW_TILT) + 4, 0, 8)];
       // the tip falls on the part that wounds
       drawSprite(tilt, b.x + 3 - (tilt.width >> 1), b.y + 9 - tilt.height);
-    } else if (!look.frames) drawSprite(look.sprite, b.x - left, b.y - above);
+    } else if (!look.frames)
+      drawSprite(look.sprite as Sprite, b.x - left, b.y - above); // a look has one of these
     else drawSprite(look.frames[Math.floor(Date.now() / 28 + Math.abs(b.vx)) % 8], b.x - 6, b.y - 6);
   }
 }
@@ -344,7 +348,7 @@ function drawHud(T: number) {
 
   const ready = charge >= BOMB_HITS;
   const blink = Math.floor(T / 250) % 2;
-  document.getElementById('pad-bomb').style.opacity = ready ? 1 : 0.35;
+  byId('pad-bomb').style.opacity = ready ? '1' : '0.35';
   const label = ready ? trInput('bombReady') : tr('bombCharge', Math.floor(charge), BOMB_HITS);
   text(label, 396, 11, ready ? (blink ? '#ffd23f' : '#fff') : '#cdd9ff', 6, 'left');
   if (shield > 0) text(tr('shield', Math.ceil(shield)), 396, 11, '#bff0ff', W - 6, 'right');

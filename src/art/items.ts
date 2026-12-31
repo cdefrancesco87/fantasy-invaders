@@ -96,7 +96,17 @@ const TUMBLE_TURNS = 8;
 const TUMBLE_SIZE = 23; // side of the drawing, with room for the corners as it turns
 
 /** Every shape in every turn: [shape][turn]. The light always comes from the top left; scars: scratches [x1, y1, x2, y2] */
-const spinning = (shapes, { tones, scar, ink, face }) =>
+/** One shape of a stone or a skull: its outline, its scratches, its second face */
+interface Stone {
+  corners: number[][];
+  scars: number[][];
+  side?: number[][];
+}
+
+const spinning = (
+  shapes: Stone[],
+  { tones, scar, ink, face }: { tones: Ramp; scar: string; ink: string; face?: Ramp },
+) =>
   shapes.map(({ corners, scars, side = [] }) =>
     Array.from({ length: TUMBLE_TURNS }, (_, i) =>
       sculpt(
@@ -105,11 +115,11 @@ const spinning = (shapes, { tones, scar, ink, face }) =>
         (p) => {
           const a = (i / TUMBLE_TURNS) * Math.PI * 2;
           const c = TUMBLE_SIZE / 2;
-          const at = (x: number, y: number) => [
+          const at = (x: number, y: number): [number, number] => [
             c + Math.cos(a) * x - Math.sin(a) * y,
             c + Math.sin(a) * x + Math.cos(a) * y,
           ];
-          const path = (points) =>
+          const path = (points: number[][]) =>
             points
               .map(([x, y]) =>
                 at(x, y)
@@ -118,7 +128,7 @@ const spinning = (shapes, { tones, scar, ink, face }) =>
               )
               .join('L');
           p.poly(path(corners), tones, 0, false);
-          if (side.length) p.poly(path(side), face, 0, false);
+          if (side.length) p.poly(path(side), face as Ramp, 0, false); // who has a side has its tones
           for (const [x1, y1, x2, y2] of scars) p.line(...at(x1, y1), ...at(x2, y2), scar);
         },
         { ink },
@@ -266,14 +276,17 @@ const PEBBLES = spinning(
 
 const VENOM_TILT = 0.2; // between one slant and the next, as for every slanted shot (DARK_ARROW_TILT)
 
-const SHOT_LOOKS = {
+const SHOT_LOOKS: Record<string, ShotLook> = {
   knife: {
     // a real knife, drawn in eight positions as it spins
     frames: Array.from({ length: 8 }, (_, i) =>
       sculpt(19, 19, (p) => {
         const a = (i * Math.PI) / 4;
         const [dx, dy] = [Math.sin(a), Math.cos(a)];
-        const at = (along: number, side = 0) => [9 + dx * along - dy * side, 9 + dy * along + dx * side];
+        const at = (along: number, side = 0): [number, number] => [
+          9 + dx * along - dy * side,
+          9 + dy * along + dx * side,
+        ];
         p.line(...at(-7), ...at(-3), '#8a5a2e', 2);
         p.dot(...at(-7.5), '#e0a82a', 2);
         p.line(...at(-2, -3), ...at(-2, 3), '#e0a82a', 2);
@@ -341,7 +354,7 @@ const SHOT_LOOKS = {
         21,
         (p) => {
           const a = (i - 4) * VENOM_TILT;
-          const at = (along: number, side = 0) => [
+          const at = (along: number, side = 0): [number, number] => [
             10 + Math.sin(a) * along + Math.cos(a) * side,
             10 + Math.cos(a) * along - Math.sin(a) * side,
           ];

@@ -14,7 +14,7 @@ const flat = (points: number[][]) => points.map(([x, y]) => `${x} ${y}`).join('L
 function comet(head: number, tail: number, beat: number, angle: number) {
   const [dx, dy] = [Math.sin(angle), Math.cos(angle)];
   const middle = tail + 3;
-  const at = ([side, back]) => [middle + dy * side - dx * back, middle - dx * side - dy * back];
+  const at = ([side, back]: number[]) => [middle + dy * side - dx * back, middle - dx * side - dy * back];
   const sway = (k: number) => Math.sin(((beat + k) / FLAME_BEATS) * Math.PI * 2);
   return sculpt(
     middle * 2,
@@ -61,9 +61,12 @@ Object.assign(SHOT_LOOKS, {
 });
 
 /** The drawing of a comet in flight, by where it is going and by the time */
-function cometOf(look, { vx, vy }) {
+function cometOf(look: ShotLook, { vx, vy }: { vx: number; vy: number }) {
   const slant = clamp(Math.round(Math.atan2(vx, vy) / FLAME_TILT), -FLAME_TILTS, FLAME_TILTS);
-  return look.comets[slant + FLAME_TILTS][Math.floor(Date.now() / 70) % FLAME_BEATS]();
+  // only looks with comets come here
+  return (look.comets as NonNullable<ShotLook['comets']>)[slant + FLAME_TILTS][
+    Math.floor(Date.now() / 70) % FLAME_BEATS
+  ]();
 }
 
 // ----- The burning ground -----
@@ -93,7 +96,7 @@ function pyre(size: number, beat: number) {
         const wave = Math.sin(((beat + k * 1.7) / FLAME_BEATS) * Math.PI * 2);
         const tall = high * size * (0.9 + 0.14 * wave);
         const x = 20 + dx;
-        FIRE_TONES.slice(0, 3 + (k === 0 || k === 4)).forEach((tone, i) => {
+        FIRE_TONES.slice(0, 3 + Number(k === 0 || k === 4)).forEach((tone, i) => {
           const w = half * [1, 0.74, 0.48, 0.24][i];
           const h = tall * [1, 0.78, 0.54, 0.3][i];
           const lean = hook * (2.2 + wave) * (h / 20);
@@ -172,7 +175,19 @@ const lickAt = (v: number) => (v < 0.8 ? (v / 0.8) ** 1.7 : Math.sqrt(Math.max(0
  * The breath of a dragon: it leaves the jaws narrow and opens on the way down, with tongues of flame that run along the edges.
  * axis(y): where its middle is at that height; grow: 1 once it has reached the floor; girth: less than 1 while it dies out
  */
-function drawBreathArt({ top, floor, grow = 1, girth = 1, axis }) {
+function drawBreathArt({
+  top,
+  floor,
+  grow = 1,
+  girth = 1,
+  axis,
+}: {
+  top: number;
+  floor: number;
+  grow?: number;
+  girth?: number;
+  axis: (y: number) => number;
+}) {
   const from = Math.round(top);
   const end = from + (floor - from) * Math.min(1, grow);
   const t = Date.now() / 1000;
@@ -202,7 +217,7 @@ function drawBreathArt({ top, floor, grow = 1, girth = 1, axis }) {
 }
 
 /** It breaks on what it hits and spreads to both sides. low: smaller flames, while it dies out */
-function drawSplash(x: number, floor, t: number, low: number) {
+function drawSplash(x: number, floor: number, t: number, low: number) {
   const beat = Math.floor(t * 14);
   for (const [dx, size] of [
     [-14, 1],
@@ -246,7 +261,8 @@ const SCORCHES = [
           [10, 9, 11, 13],
         ];
         for (const line of cracks)
-          for (let i = 0; i + 3 < line.length; i += 2) p.line(...line.slice(i, i + 4), crack, wide);
+          for (let i = 0; i + 3 < line.length; i += 2)
+            p.line(line[i], line[i + 1], line[i + 2], line[i + 3], crack, wide);
       },
       { ink: '#1a0a0c' },
     ),

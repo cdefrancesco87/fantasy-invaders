@@ -7,10 +7,11 @@ const TAPE_SWAY = [
 const CIRCUS_VOLUME = 0.09; // on a par with the other pieces
 const SAG_DEPTH = 700; // how far the piece sags when the strings are cut, in cents
 
-const desks = new Map(); // output of the piece -> tape its notes go through
+const desks = new Map<AudioNode, CircusDesk>(); // output of the piece -> tape its notes go through
 
-function circusDesk(out) {
-  if (desks.has(out)) return desks.get(out);
+function circusDesk(out: AudioNode): CircusDesk {
+  const made = desks.get(out);
+  if (made) return made;
   const ctx = out.context;
   const input = ctx.createGain();
   const warmth = ctx.createWaveShaper();
@@ -31,7 +32,7 @@ function circusDesk(out) {
   sag.offset.value = 0;
   const pitch = ctx.createGain();
   sag.connect(pitch);
-  const motors = [sag];
+  const motors: AudioScheduledSourceNode[] = [sag];
   for (const [turns, cents] of TAPE_SWAY) {
     const sway = ctx.createOscillator();
     const depth = ctx.createGain();
@@ -55,14 +56,14 @@ function circusDesk(out) {
   return desk;
 }
 
-function closeDesk(out) {
+function closeDesk(out: AudioNode) {
   desks.get(out)?.motors.forEach((motor) => motor.stop());
   desks.delete(out);
 }
 
 /** The tape sags and comes back up in these seconds: the strings have been cut */
 function sagMusic(seconds: number) {
-  const desk = desks.get(musicOut);
+  const desk = musicOut && desks.get(musicOut);
   if (!desk) return;
   const t = desk.ctx.currentTime;
   const { offset } = desk.sag;
@@ -75,11 +76,11 @@ function sagMusic(seconds: number) {
 
 /** held: held note, otherwise plucked. slip: how far it slides down at the end, like a spring winding down */
 function circusTone(
-  desk,
+  desk: CircusDesk,
   semi: number,
   t: number,
   d: number,
-  wave: string,
+  wave: OscillatorType | 'reed',
   vol: number,
   { held = false, detune = 0, slip = 0 } = {},
 ) {
@@ -106,7 +107,7 @@ function circusTone(
   o.stop(t + d + 0.01);
 }
 
-function circusKick(desk, t: number) {
+function circusKick(desk: CircusDesk, t: number) {
   const o = desk.ctx.createOscillator();
   const a = desk.ctx.createGain();
   o.type = 'triangle';
@@ -119,10 +120,10 @@ function circusKick(desk, t: number) {
   o.stop(t + 0.16);
 }
 
-const RATTLE = { type: 'bandpass', at: 1800, d: 0.12 }; // snare
-const TICK = { type: 'highpass', at: 6000, d: 0.035 }; // small cymbal
+const RATTLE: Brush = { type: 'bandpass', at: 1800, d: 0.12 }; // snare
+const TICK: Brush = { type: 'highpass', at: 6000, d: 0.035 }; // small cymbal
 
-function circusBrush(desk, t: number, { type, at, d }, vol: number) {
+function circusBrush(desk: CircusDesk, t: number, { type, at, d }: Brush, vol: number) {
   const s = desk.ctx.createBufferSource();
   const f = desk.ctx.createBiquadFilter();
   const a = desk.ctx.createGain();
@@ -140,7 +141,7 @@ function circusBrush(desk, t: number, { type, at, d }, vol: number) {
 const under = (semi: number, top: number) => semi - 12 * Math.max(0, Math.ceil((semi - top) / 12));
 
 /** A note of the melody with its band part. The drums get denser when the boss loses health */
-function playCircus(S, i: number, t: number, e: number, out) {
+function playCircus(S: Song, i: number, t: number, e: number, out: AudioNode) {
   const desk = circusDesk(out);
   const { n, len, pos } = S.notes[i];
   if (n !== null) {

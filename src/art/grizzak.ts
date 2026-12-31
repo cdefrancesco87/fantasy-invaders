@@ -231,7 +231,7 @@ for (const side of 'LR')
   GRIZZAK_POSES.push(`dash${side}`, ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `slide${side}${i}`));
 for (const hand of 'LRB') GRIZZAK_POSES.push(`hold${hand}`, `throw${hand}`);
 /** Each pose is drawn the first time it is needed (or earlier, with warm) */
-const GRIZZAK = {};
+const GRIZZAK: Record<string, Sprite> = {};
 const grizzakLazy = (name: string, make) =>
   Object.defineProperty(GRIZZAK, name, { get: lazy(make), enumerable: true });
 for (const pose of GRIZZAK_POSES) grizzakLazy(pose, () => sculpt(56, 56, (p) => drawGrizzakSprite(p, pose)));

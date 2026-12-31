@@ -6,7 +6,8 @@ const span = (t: number, from: number, to: number) => clamp((t - from) / (to - f
 
 /** after: seconds of summary already passed; the darkness thins out */
 function drawFinale(b: Boss, after = 0) {
-  const { times = {} } = BOSSES[b.tier].finale ?? {};
+  // without a finale of its own there are no moments to read
+  const { times = {} as FinaleTimes } = BOSSES[b.tier].finale ?? {};
   const { dawn = 1e9, day = 1e9 } = times; // it lifts with the dawn, if there is one
   const veil =
     Math.min(0.38, b.clock) * (1 - span(after, 0, 0.5)) * (dawn > b.clock ? 1 : 1 - span(b.clock, dawn, day));
@@ -31,14 +32,15 @@ function drawDust(x: number, y: number, k: number, wide = 26, color = '#a89a88')
   }
 }
 
-const dissolveCells = new WeakMap();
+const dissolveCells = new WeakMap<Sprite, { x: number; y: number; when: number }[]>();
 const CELL = 3;
 
 /** The filled squares of a drawing, each with the moment it breaks off: the bottom ones first */
-function cellsOf(sprite) {
-  if (dissolveCells.has(sprite)) return dissolveCells.get(sprite);
+function cellsOf(sprite: Sprite) {
+  const made = dissolveCells.get(sprite);
+  if (made) return made;
   const { width, height } = sprite;
-  const { data } = sprite.getContext('2d').getImageData(0, 0, width, height);
+  const { data } = penOf(sprite).getImageData(0, 0, width, height);
   const random = randomFrom(77);
   const cells = [];
   for (let y = 0; y < height; y += CELL) {
@@ -53,7 +55,7 @@ function cellsOf(sprite) {
 }
 
 /** The drawing flakes away from the bottom into rising sparks; colors: from the brightest to the dullest */
-function drawDissolve(sprite, left: number, top: number, k: number, colors: Ramp) {
+function drawDissolve(sprite: Sprite, left: number, top: number, k: number, colors: Ramp) {
   const [ox, oy] = [Math.round(left), Math.round(top)];
   for (const { x, y, when } of cellsOf(sprite)) {
     const gone = k - when;

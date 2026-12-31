@@ -73,7 +73,7 @@ interface Foe extends Target {
 /** Whoever has left the rows and comes down on its own */
 interface Stray extends Target {
   vx: number;
-  vy: number;
+  vy?: number;
   dead?: boolean;
 }
 
@@ -94,8 +94,8 @@ interface HordeSheet {
   moveStrays?(dt: number): void;
   busy?(): boolean;
   reset(): void;
-  /** Never optional: whatever is being prepared stops when the ranger is hit */
-  drop(): void;
+  /** Whatever is being prepared stops when the ranger is hit */
+  drop?(): void;
   warnings?(): FoeWarning[];
   shielded?(foe: Foe): boolean;
   shakes?(foe: Foe): boolean;
@@ -105,7 +105,7 @@ interface HordeSheet {
 
 /** What a horde draws besides its monsters: see js/game/render/hordes.js */
 interface HordeView {
-  under?(T: number): void;
+  under?(): void;
   among?(T: number): void;
-  over?(T: number): void;
+  over?(): void;
 }

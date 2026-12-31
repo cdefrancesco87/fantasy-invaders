@@ -48,7 +48,7 @@ const breathFloor = () => (coverAt(heroX + 16) ? WALL_Y : H);
 function moveCourt(dt: number) {
   for (const d of strays) {
     d.x += d.vx * dt;
-    d.y += d.vy * dt;
+    d.y += (d.vy ?? 0) * dt;
     const wall = standing(d);
     if (wall) {
       damageWall(wall, 1, d.x + d.w / 2);

@@ -14,7 +14,7 @@ function titleLayout() {
   return { row, floor, logo, items, panel: { x: 16, y: middle - 39, w: 288, h: 78 } };
 }
 
-let titleSave = { status: 'empty', data: null }; // read only once at every return here
+let titleSave: { status: SaveStatus; data: Progress | null } = { status: 'empty', data: null }; // read only once at every return here
 let erasing = false; // asking for confirmation before erasing the save
 let chosen = 0; // lit panel
 
@@ -27,7 +27,7 @@ function refreshTitle() {
 const saveUnreadable = () => ['corrupt', 'newer'].includes(titleSave.status);
 
 /** The entries [name, explanation] to show in the panels, or null if there is nothing to resume */
-function titleMenu() {
+function titleMenu(): MenuEntry[] | null {
   if (!titleSave.data) return null;
   const { wave, score, lives } = titleSave.data;
   return erasing

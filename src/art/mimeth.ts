@@ -316,7 +316,7 @@ const DOLL_HANDS = [
   [27, 44],
 ];
 
-const MIMETH_ART = {};
+const MIMETH_ART: Record<string, Sprite> = {};
 const mimethLazy = (name: string, make) =>
   Object.defineProperty(MIMETH_ART, name, { get: lazy(make), enumerable: true });
 for (const [name, pose] of Object.entries(DOLL_POSES))

@@ -316,7 +316,7 @@ function kaelenSide(p: Pen, step: number, fast: string | boolean) {
   p.map(x, 34, ['ss', 'sS'], DUSK);
 }
 
-const KAELEN_ART = {};
+const KAELEN_ART: Record<string, Sprite> = {};
 const kaelenLazy = (name: string, make) =>
   Object.defineProperty(KAELEN_ART, name, { get: lazy(make), enumerable: true });
 

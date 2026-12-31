@@ -171,7 +171,7 @@ function golemFist(p: Pen, worn: boolean, lit = true) {
   p.line(27, 13, 30, 20, RUNE_GLOW[1]);
 }
 
-const GORM_ART = {};
+const GORM_ART: Record<string, Sprite> = {};
 const gormLazy = (name: string, make) =>
   Object.defineProperty(GORM_ART, name, { get: lazy(make), enumerable: true });
 for (const [name, pose] of Object.entries(GORM_POSES)) {

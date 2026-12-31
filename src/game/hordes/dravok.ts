@@ -45,7 +45,8 @@ function moveMaces(dt: number) {
   }
   maceWall.t += dt;
   while (maceWall.list.length && maceWall.t >= maceWall.list[0].at) {
-    const { f } = maceWall.list.shift();
+    // the loop checks there is one
+    const { f } = maceWall.list.shift() as (typeof maceWall.list)[number];
     if (!foes.includes(f)) continue; // shot down before its turn
     throwFireball(f.x + 8, f.y + 22, 0, MACE_SPEED, 'spike', 0.5);
     playSound(140, 0.07, 'square', 60);
@@ -57,7 +58,7 @@ function moveMaces(dt: number) {
 
 /** Each maceman lights up before his own throw */
 const maceWarnings = () =>
-  maceWall ? maceWall.list.map(({ f, at }) => [f, at - maceWall.t, MACE_WARN]) : [];
+  maceWall ? maceWall.list.map(({ f, at }): FoeWarning => [f, at - (maceWall?.t ?? 0), MACE_WARN]) : [];
 
 // ----- The sheet -----
 

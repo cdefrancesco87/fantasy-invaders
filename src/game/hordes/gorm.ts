@@ -96,9 +96,9 @@ function launchRoller(f: Foe) {
 
 function moveRollers(dt: number) {
   for (const r of strays) {
-    r.vy = Math.min(ROLL_SPEED, r.vy + 70 * dt);
+    r.vy = Math.min(ROLL_SPEED, (r.vy ?? 0) + 70 * dt);
     r.x += r.vx * dt;
-    r.y += r.vy * dt;
+    r.y += (r.vy ?? 0) * dt;
     if (r.x < 0 || r.x > W - r.w) {
       r.x = clamp(r.x, 0, W - r.w);
       r.vx = -r.vx;
@@ -123,20 +123,22 @@ function moveRollers(dt: number) {
     }
     return;
   }
-  const column = (c) => foes.find((f) => f.kind === 'boulder' && f.c === c);
+  const column = (c: number) => foes.find((f) => f.kind === 'boulder' && f.c === c);
   if (!foes.some((f) => f.kind === 'boulder')) return;
   rollWait -= dt;
   if (rollWait > 0) return;
   rollWait = ROLL_EVERY;
   // the next one on the list still in its place
-  rollNext = { f: ROLL_ORDER.map(column).find(Boolean), t: ROLL_WARN };
+  // there is a boulder, and the order covers every column
+  rollNext = { f: ROLL_ORDER.map(column).find(Boolean) as Foe, t: ROLL_WARN };
 }
 
 /** A rolling boulder takes more arrows */
-function hitRoller(shot: Shot, index) {
-  if (strays[index].hp > shot.pow) {
-    strays[index].hp -= shot.pow;
-    shot.dead = 1;
+function hitRoller(shot: Shot, index: number) {
+  const left = strays[index].hp ?? 0;
+  if (left > shot.pow) {
+    strays[index].hp = left - shot.pow;
+    shot.dead = true;
     good(shot, 5);
     boom(shot.x + 3, shot.y, '#aea59a');
     return playSound(160, 0.08);

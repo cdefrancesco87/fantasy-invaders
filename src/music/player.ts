@@ -4,12 +4,23 @@ let muted = load('fantasyMuted') === 1;
 let nextNoteTime = 0;
 let noteIndex = 0;
 let songKey = '';
-let playlist = [];
+let playlist: readonly SongKey[] = [];
 let songIndex = 0;
-let fanOut = null;
-let noise = null;
+let fanOut: GainNode | null = null;
+let noise: AudioBuffer | null = null;
 
-function note(semi: number, t: number, d: number, type: string, vol: number, out = audioCtx.destination) {
+/** The audio engine: whoever calls these has already checked that it is on */
+const engine = () => audioCtx as AudioContext;
+
+function note(
+  semi: number,
+  t: number,
+  d: number,
+  type: OscillatorType,
+  vol: number,
+  out: AudioNode = engine().destination,
+) {
+  const audioCtx = engine();
   const o = audioCtx.createOscillator();
   const a = audioCtx.createGain();
   o.type = type;
@@ -22,7 +33,8 @@ function note(semi: number, t: number, d: number, type: string, vol: number, out
 }
 
 // Drum: a low puff of noise
-function bell(t: number, vol: number, out = audioCtx.destination) {
+function bell(t: number, vol: number, out: AudioNode = engine().destination) {
+  const audioCtx = engine();
   if (!noise) {
     noise = audioCtx.createBuffer(1, (audioCtx.sampleRate * 0.06) | 0, audioCtx.sampleRate);
     const d = noise.getChannelData(0);
@@ -40,7 +52,7 @@ function bell(t: number, vol: number, out = audioCtx.destination) {
 }
 
 // A note of the melody with its accompaniment: bass, chords, bells
-function playNote(S, i: number, t: number, e: number, style: string, out) {
+function playNote(S: Song, i: number, t: number, e: number, style: string, out: AudioNode) {
   if (S.circus) return playCircus(S, i, t, e, out);
   const N = S.notes[i];
   if (N.n !== null) {
@@ -70,7 +82,7 @@ function playNote(S, i: number, t: number, e: number, style: string, out) {
   }
 }
 
-function songList() {
+function songList(): [key: string, songs: readonly SongKey[]] {
   if (boss) return [`b${wave}`, [bossCard().song]];
   const i = plainWaves() % WAVE_SONGS.length;
   return [`w${wave}`, [...WAVE_SONGS.slice(i), ...WAVE_SONGS.slice(0, i)]];
@@ -79,8 +91,8 @@ function songList() {
 // The notes are prepared well in advance: if the phone freezes for a moment, the music does not stop
 const MUSIC_AHEAD = 1; // seconds
 
-let musicOut = null; // all the piece's notes go through here: unplugging it silences what is already prepared too
-let planned = []; // notes already prepared: { at, song, note }
+let musicOut: GainNode | null = null; // all the piece's notes go through here: unplugging it silences what is already prepared too
+let planned: { at: number; song: number; note: number }[] = []; // notes already prepared: { at, song, note }
 
 /** Silences the piece; it will resume from the first note not yet played */
 function stopMusic() {
@@ -88,7 +100,7 @@ function stopMusic() {
   musicOut.disconnect();
   closeDesk(musicOut);
   musicOut = null;
-  const next = planned.find(({ at }) => at >= audioCtx.currentTime);
+  const next = planned.find(({ at }) => at >= engine().currentTime);
   if (next) [songIndex, noteIndex] = [next.song, next.note];
   planned = [];
   nextNoteTime = 0;
@@ -132,14 +144,15 @@ function stopFanfare() {
   }
 }
 
-function fanfare(name: string, e: number) {
+function fanfare(name: SongKey, e: number) {
   stopFanfare();
   if (!audioCtx || muted) return;
-  fanOut = audioCtx.createGain();
-  fanOut.connect(audioCtx.destination);
+  const out = audioCtx.createGain();
+  fanOut = out;
+  out.connect(audioCtx.destination);
   const S = SONGS[name];
   const t = audioCtx.currentTime + 0.25;
-  S.notes.forEach((N, i: number) => playNote(S, i, t + N.pos * e, e, 'brass', fanOut));
+  S.notes.forEach((N, i) => playNote(S, i, t + N.pos * e, e, 'brass', out));
 }
 
 function toggleMusic() {

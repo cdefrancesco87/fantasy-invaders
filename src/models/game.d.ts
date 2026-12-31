@@ -57,3 +57,25 @@ type ChipSound = 'roar' | 'laugh' | 'knightLaugh' | 'toll' | 'dragonRoar' | 'bla
 
 /** The commands of keyboard, buttons and fingers: l r u directions, f action, b explosive arrow */
 type Command = 'l' | 'r' | 'u' | 'f' | 'b';
+
+/** An entry of the menu of the title screen */
+type MenuEntry = [name: string, note: string];
+
+interface HomeScreen {
+  title: readonly string[];
+  hints: readonly string[];
+  record: number;
+  menu: readonly MenuEntry[] | null;
+  notice: string | false;
+}
+
+/** The break between two waves, as drawSummary shows it */
+interface SummaryScreen {
+  time: number;
+  y?: number;
+  title: string;
+  subtitle: string;
+  rows: readonly BonusRow[];
+  leaving: number;
+  special?: boolean;
+}

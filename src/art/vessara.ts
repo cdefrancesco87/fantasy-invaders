@@ -278,7 +278,7 @@ for (let i = 0; i <= 8; i++) {
   VES_FLIPPED.push(`spent${i}`);
 }
 
-const VESSARA_ART = {};
+const VESSARA_ART: Record<string, Sprite> = {};
 const vessaraLazy = (name: string, make) =>
   Object.defineProperty(VESSARA_ART, name, { get: lazy(make), enumerable: true });
 

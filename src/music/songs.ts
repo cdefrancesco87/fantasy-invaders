@@ -12,7 +12,7 @@ const GREEN_B = 'G5:3 G5:1.5 F5:.5 E5 | D5:2 B4 G4:1.5 A4:.5 B4';
 const GREEN_C = 'C5:2 A4 A4:1.5 G#4:.5 A4 | B4:2 G#4 E4:2';
 const GREEN_D = 'C5:1.5 B4:.5 A4 G#4:1.5 F#4:.5 G#4';
 
-const SONGS = {
+const SCORES: Record<SongKey, Score> = {
   // "Dies irae", 13th-century Gregorian chant
   dies: [8, 1.3, 'Am G/Am C/G E/Am Am G/Am C/G E/Am', `${DIES_A} | ${DIES_B}`],
   // "Greensleeves", 16th-century English ballad
@@ -67,37 +67,41 @@ const SONGS = {
   fanBoss: [8, 1, 'C F G C', 'C5:2 E5:2 G5:4 | A5 G5 F5 A5 C6:4 | B5:2 G5:2 D6:4 | C6:8'],
 };
 
-for (const k in SONGS) {
-  const [bar, sp, ch, src] = SONGS[k];
+const SEMITONES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/** A note as written ('C#5') in semitones from C5 */
+function semitone(name: string) {
+  const [, letter, sharp, octave] = /^([A-G])(#?)(\d)$/.exec(name) ?? [];
+  return SEMITONES[letter] + (sharp ? 1 : 0) + (Number(octave) - 5) * 12;
+}
+
+function readSong(key: string, [bar, sp, ch, src]: Score): Song {
   let pos = 0;
-  const semi = (n: number) => {
-    const m = /^([A-G])(#?)(\d)$/.exec(n);
-    return { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0) + (m[3] - 5) * 12;
-  };
   const notes = src
     .split(/[\s|]+/)
     .filter(Boolean)
     .map((t) => {
       const [n, l] = t.split(':');
-      const o = { n: n === 'R' ? null : semi(n), len: +(l || 1), pos };
+      const o = { n: n === 'R' ? null : semitone(n), len: +(l || 1), pos };
       pos += o.len;
       return o;
     });
-  SONGS[k] = {
+  return {
     bar,
     sp,
-    circus: k === 'clown',
+    circus: key === 'clown',
     notes,
     len: pos,
-    ch: ch.split(' ').map((b) =>
-      b.split('/').map((c) => ({
-        r: { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[c[0]],
-        min: c[1] === 'm',
-        seven: c[1] === '7',
-      })),
-    ),
+    ch: ch
+      .split(' ')
+      .map((b) => b.split('/').map((c) => ({ r: SEMITONES[c[0]], min: c[1] === 'm', seven: c[1] === '7' }))),
   };
 }
 
+// the keys are those of SCORES
+const SONGS = Object.fromEntries(
+  Object.entries(SCORES).map(([key, score]) => [key, readSong(key, score)]),
+) as Record<SongKey, Song>;
+
 // Wave themes, in rotation; the bosses' ones are in their sheets
-const WAVE_SONGS = ['march', 'ruins', 'greensleeves'];
+const WAVE_SONGS: readonly SongKey[] = ['march', 'ruins', 'greensleeves'];

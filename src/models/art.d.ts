@@ -59,3 +59,16 @@ interface Throat {
   air: number;
   bend?: number;
 }
+
+/** How a shot is drawn in flight: one of sprite, frames, comets, tilts or tumble */
+interface ShotLook {
+  readonly glow: string;
+  readonly sprite?: Sprite;
+  /** Where the sprite's corner is, left and above the shot */
+  readonly inset?: readonly [number, number];
+  readonly frames?: readonly Sprite[];
+  readonly comets?: readonly (readonly (() => Sprite)[])[];
+  readonly tilts?: readonly Sprite[];
+  readonly tumble?: readonly (readonly Sprite[])[];
+  readonly crumbs?: readonly string[];
+}

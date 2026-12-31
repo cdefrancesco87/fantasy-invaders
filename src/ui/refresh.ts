@@ -1,6 +1,6 @@
 // Reloads the page by itself when there is a new version on the site. Locally the version is empty and it does nothing
 
-const VERSION = document.querySelector('meta[name="version"]').content;
+const VERSION = document.querySelector<HTMLMetaElement>('meta[name="version"]')?.content ?? '';
 const CHECK_EVERY = 60000; // milliseconds
 
 let latest = ''; // new version waiting for a good moment

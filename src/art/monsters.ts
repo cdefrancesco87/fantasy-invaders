@@ -38,7 +38,7 @@ function drawBat(p: Pen, f: number) {
 }
 
 /** Undead: split skull, lit sockets, rusty sword */
-function drawSkeleton(p: Pen, f) {
+function drawSkeleton(p: Pen, f: number) {
   const sway = f ? 1.5 : -1.5;
   p.poly(
     '8 11L22 11L24 24L20 20L18 25L15 19L11 24L9 20L6 23',
@@ -65,7 +65,7 @@ function drawSkeleton(p: Pen, f) {
 }
 
 /** Hunched ghoul: long claws, drooling jaws, ribs showing */
-function drawGhoul(p: Pen, f) {
+function drawGhoul(p: Pen, f: number) {
   const step = f ? 2 : -2;
   p.limb(12, 19, 2.2, 9 + step, 26, 1.3, ROT);
   p.limb(18, 19, 2.2, 21 - step, 26, 1.3, ROT);
@@ -90,10 +90,10 @@ function drawGhoul(p: Pen, f) {
 }
 
 /** Black widow: hairy pointed legs, red hourglass, cluster of eyes */
-function drawWidow(p: Pen, f) {
+function drawWidow(p: Pen, f: number) {
   p.mirror(15, (side) => {
     for (let i = 0; i < 4; i++) {
-      const lift = (i + (f ^ (side > 0))) % 2 ? 2 : -1;
+      const lift = (i + (f ^ Number(side > 0))) % 2 ? 2 : -1;
       const knee = [3 + i, 4 + i * 5 - lift];
       p.limb(12, 12 + i, 1.3, knee[0], knee[1], 1, CHITIN);
       p.limb(knee[0], knee[1], 1, 1 + i * 0.6, knee[1] + 8, 0.5, CHITIN);
@@ -113,7 +113,7 @@ function drawWidow(p: Pen, f) {
 }
 
 /** Butcher: a hulk of stitched flesh, iron helmet and cleaver */
-function drawButcher(p: Pen, f) {
+function drawButcher(p: Pen, f: number) {
   const step = f ? 1.5 : -1.5;
   p.limb(11, 20, 3, 10 + step, 26, 2.2, CLOTH);
   p.limb(19, 20, 3, 20 - step, 26, 2.2, CLOTH);
@@ -143,4 +143,4 @@ const FOE_ART = Object.fromEntries(
   ['bat', 'skeleton', 'ghoul', 'widow', 'butcher'].map((name, i) => [name, monsterSprites[i]]),
 );
 /** Which drawing to use for the minions summoned by bosses */
-const IMP_LOOKS = { spider: 3, goblin: 5 };
+const IMP_LOOKS: Record<'spider' | 'goblin', number> = { spider: 3, goblin: 5 };

@@ -294,7 +294,7 @@ const MORVANE_POSES = {
     }),
 };
 
-const MORVANE_ART = {};
+const MORVANE_ART: Record<string, Sprite> = {};
 for (const [name, pose] of Object.entries(MORVANE_POSES)) {
   Object.defineProperty(MORVANE_ART, name, {
     get: lazy(() => sculpt(MOR_W, MOR_H, pose, { oy: MOR_ABOVE })),
@@ -311,7 +311,7 @@ const drawMorvane = (pose: string, cx: number, feet: number) =>
 const LONE_W = 40;
 const LONE_H = 50;
 const LONE_MID = 24; // the row of the eyes
-const LONE_SKULL = {};
+const LONE_SKULL: Record<string, Sprite> = {};
 for (const [name, look] of Object.entries({ lit: { open: true }, wide: {}, dead: { eyes: false } })) {
   Object.defineProperty(LONE_SKULL, name, {
     get: lazy(() => sculpt(LONE_W, LONE_H, (p) => lichSkull(p, 20, LONE_MID, look))),

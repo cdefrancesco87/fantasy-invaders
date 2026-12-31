@@ -1,7 +1,7 @@
 // Keyboard, on-screen buttons and touch
 
 // The commands arrive as letters: l r u (directions), f (action), b (explosive arrow)
-const KEYBOARD = {
+const KEYBOARD: Record<string, Command> = {
   ArrowLeft: 'l',
   KeyA: 'l',
   ArrowRight: 'r',
@@ -15,7 +15,7 @@ const KEYBOARD = {
   KeyS: 'b',
 };
 
-const SHORTCUTS = {
+const SHORTCUTS: Record<string, () => unknown> = {
   KeyM: () => switchMusic(),
   KeyP: () => pauseGame(),
   KeyL: () => state === 'title' && switchLanguage(),
@@ -23,7 +23,8 @@ const SHORTCUTS = {
 };
 
 const releaseKeys = () => {
-  for (const k in keys) keys[k] = 0;
+  // its keys are all commands
+  for (const k in keys) keys[k as Command] = 0;
 };
 
 function switchMusic() {
@@ -32,7 +33,7 @@ function switchMusic() {
   showMusic();
 }
 
-const showMusic = () => (document.getElementById('btn-music').style.opacity = muted ? 0.4 : 1);
+const showMusic = () => (byId('btn-music').style.opacity = muted ? '0.4' : '1');
 showMusic(); // last time's choice
 
 // ----- Keyboard -----
@@ -44,13 +45,14 @@ addEventListener('keydown', (e) => {
   if (!key) return;
   e.preventDefault();
   // A button left active must not fire with Space
-  document.activeElement?.blur();
+  (document.activeElement as HTMLElement | null)?.blur();
   keys[key] = 1;
   if (!e.repeat) press(key);
 });
 
 addEventListener('keyup', (e) => {
-  keys[KEYBOARD[e.code]] = 0;
+  const released = KEYBOARD[e.code];
+  if (released) keys[released] = 0;
 });
 
 // ----- Interruptions -----
@@ -73,13 +75,14 @@ for (const type of ['pointerup', 'touchend', 'click']) addEventListener(type, ()
 
 // ----- On-screen buttons -----
 
-document.getElementById('btn-menu').addEventListener('click', () => toTitle());
-document.getElementById('btn-language').addEventListener('click', () => switchLanguage());
-document.getElementById('btn-pause').addEventListener('click', () => pauseGame());
-document.getElementById('btn-music').addEventListener('click', switchMusic);
+byId('btn-menu').addEventListener('click', () => toTitle());
+byId('btn-language').addEventListener('click', () => switchLanguage());
+byId('btn-pause').addEventListener('click', () => pauseGame());
+byId('btn-music').addEventListener('click', switchMusic);
 
-for (const button of document.querySelectorAll('#pad button')) {
-  const { key } = button.dataset;
+for (const button of document.querySelectorAll<HTMLElement>('#pad button')) {
+  // data-key in index.html is always a command
+  const key = button.dataset.key as Command;
   button.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     keys[key] = 1;
@@ -94,8 +97,8 @@ for (const button of document.querySelectorAll('#pad button')) {
 
 // ----- Dragging on the field: the ranger follows the finger and shoots -----
 
-const stage = document.getElementById('stage');
-let drag = null;
+const stage = byId('stage');
+let drag: { id: number; x: number; scale: number } | null = null;
 
 stage.addEventListener('pointerdown', (e) => {
   e.preventDefault();
