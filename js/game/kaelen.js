@@ -348,7 +348,7 @@ function hitBolt(shot) {
   shot.dead = 1;
   good(shot, 5);
   playSound(500, 0.07, 'square', 150);
-  if (--bolt.hp > 0) {
+  if ((bolt.hp -= shot.pow) > 0) {
     boom(bolt.x, bolt.y, '#ff8a1e');
     return true;
   }

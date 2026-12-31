@@ -308,7 +308,7 @@ function hitStone(shot) {
     good(shot, 5);
     playSound(500, 0.07, 'square', 150);
     boom(shot.x + 3, shot.y, '#868c98');
-    if (--boulder.hp <= 0) shatter(boulder);
+    if ((boulder.hp -= shot.pow) <= 0) shatter(boulder);
     return true;
   }
   const arm = armAt(shot);

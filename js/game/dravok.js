@@ -370,12 +370,12 @@ function hitIron(shot) {
   const slash = !iron && boss.slashes.find((o) => slashBoxes(o).some((cut) => hit(shot, cut)));
   if (!iron && !slash) return false;
   shot.dead = 1;
-  good(shot, iron?.hp === 1 ? FOE_POINTS : 5);
-  if (iron) crackShield(iron);
+  good(shot, iron?.hp <= shot.pow ? FOE_POINTS : 5);
+  if (iron) crackShield(iron, shot.pow);
   else {
     boom(shot.x + 3, shot.y, '#ff5a4a');
     playSound(500, 0.07, 'square', 150);
-    if (--slash.hp <= 0) boss.slashes = boss.slashes.filter((o) => o !== slash);
+    if ((slash.hp -= shot.pow) <= 0) boss.slashes = boss.slashes.filter((o) => o !== slash);
   }
   return true;
 }
@@ -577,8 +577,8 @@ function hitLancer(shot) {
   const lancer = lancerAt(shot);
   if (!lancer) return false;
   shot.dead = 1;
-  good(shot, lancer.hp === 1 ? LANCER_POINTS : 5);
-  strikeLancer(lancer, 1);
+  good(shot, lancer.hp <= shot.pow ? LANCER_POINTS : 5);
+  strikeLancer(lancer, shot.pow);
   return true;
 }
 

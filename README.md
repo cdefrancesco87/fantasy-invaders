@@ -21,7 +21,7 @@ You are the ranger at the bottom of the field. Monsters come down in rows, shoot
 - **24 waves.** Every boss's land has two waves of monsters, then the boss itself in its lair (waves 3, 6, 9, 12, 15, 18, 21 and 24). Beat the last one and you win.
 - **Hearts.** You start with 3 and can hold up to 5. A hit costs one heart and gives you 2 seconds of invulnerability. You also lose if a horde comes down to your height.
 - **After a boss** you always have at least 3 hearts again. With 3 or 4 you gain one, and with 5 you get 500 points instead.
-- **Barricades.** Two stone barricades stand just above you. Your own arrows fly through them, enemy shots do not: every hit wears away the stone it lands on, until there is a hole. What is broken comes back only at the next wave.
+- **Barricades.** Two stone barricades stand just above you. They stop your arrows as well as enemy shots: every hit wears away the stone it lands on, until there is a hole. Shoot from the gaps, or open a hole of your own. What is broken comes back only at the next wave.
 - **Points.** 30 for each monster. The combo multiplies everything (see below), and every wave pays a bonus at the end.
 - **Saving.** The game saves by itself at the end of every wave: **Continue** on the title screen picks it up. If you fall, you restart from the wave after the last boss you beat, with 3 hearts and the score you had then. Attempts are unlimited.
 - **Languages.** Italian and English, with L or the IT/EN button on the title screen.
@@ -44,7 +44,7 @@ Now and then a monster drops a bonus as it dies, and every boss drops one when i
 
 | Bonus | What it does | How long |
 |---|---|---|
-| 🏹 **Triple arrow** (a quiver) | Every shot fires three arrows in a fan, up to 9 in the air. Your combo breaks only if all three miss. | 10 s |
+| 🏹 **Triple arrow** (a quiver) | Every shot fires three arrows in a fan, up to 9 in the air. On anything that takes more than one hit, each arrow counts half. Your combo breaks only if all three miss. | 10 s |
 | 🛡 **Magic shield** | Nothing can wound you. It also clears Vessara's webs off you. | 8 s |
 | 🪨 **Stone** | Rebuilds every barricade at once. It only drops when one of them is worn. | at once |
 

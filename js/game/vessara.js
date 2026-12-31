@@ -351,8 +351,10 @@ function pickWeaverMove() {
 }
 
 /** Hit while hanging from the thread: at the third hit the thread snaps */
-function vessaraHit() {
-  if (boss.act !== 'hang' || ++boss.threadHits < THREAD_HITS) return;
+function vessaraHit(damage) {
+  if (boss.act !== 'hang') return;
+  boss.threadHits += Math.min(1, damage); // the explosive counts as one
+  if (boss.threadHits < THREAD_HITS) return;
   act('stunned');
   playSound(1500, 0.35, 'square', 150);
 }
@@ -497,7 +499,7 @@ function hitSilk(shot) {
   if (web) {
     boss.webs = boss.webs.filter((o) => o !== web);
     boom(web.x, web.y, '#e8f0ff');
-  } else if (--egg.hp <= 0) {
+  } else if ((egg.hp -= shot.pow) <= 0) {
     boss.eggs = boss.eggs.filter((o) => o !== egg);
     burstEgg(egg);
   }

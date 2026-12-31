@@ -1,7 +1,7 @@
-// Fantasy Invaders: the two barricades. Each is a row of stones that wear away where they are hit; they come back at the next wave
+// Fantasy Invaders: the two barricades. Each is a row of stones that wear away where they are hit, from either side; they come back at the next wave
 
 const STONE_COUNT = 5; // stones side by side in a barricade
-const STONE_HP = 2; // monster shots each stone withstands: the first cracks it
+const STONE_HP = 2; // shots each stone withstands, the ranger's too: the first cracks it
 const WALL_HP = STONE_COUNT * STONE_HP;
 const WALL_W = 60;
 const WALL_H = 8;

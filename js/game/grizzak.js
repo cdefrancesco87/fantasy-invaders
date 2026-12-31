@@ -239,13 +239,14 @@ function ambush(decoys) {
 }
 
 /** The real one hit: stunned, then furious. The first time he reaches half health, he vanishes at once */
-function grizzakHit() {
+function grizzakHit(damage) {
   if (boss.act === 'hide') {
     act('stunned');
     boss.stunHits = 0;
     playSound(1200, 0.4, 'square', 200);
   } else if (boss.act === 'stunned') {
-    if (++boss.stunHits >= STUN_HITS) enrage();
+    boss.stunHits += Math.min(1, damage); // the explosive counts as one
+    if (boss.stunHits >= STUN_HITS) enrage();
   } else if (!boss.vanished && life() <= 0.5) vanish();
 }
 

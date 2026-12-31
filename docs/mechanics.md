@@ -68,14 +68,14 @@ One scene per wave, three per boss: two on the way and the lair. Approved by Cla
 
 ## Barricades (`js/game/barriers.js`)
 Two (asked by Claudio on 2026-12-26: with three you could not attack), 60×8, centres 97 and 223, at height 320: just above the ranger's head. That leaves three equal gaps, 67 at the sides and 66 in the middle (Claudio, 2026-12-26). Drawing in `js/art/barrier.js`: the usual mossy stone, refined. They give no points.
-New rules asked by Claudio on 2026-12-26 because the barricades got in the way of shooting:
-- **Ranger's shots:** arrows and explosive go through them, without damaging them.
+Rules asked by Claudio on 2026-12-26 and 2026-12-31:
+- **Two-way** (Claudio, 2026-12-31; since 2026-12-26 the ranger's shots went through): his arrows stop on them and wear them like a monster's shot, 0.5 for those of the triple. It is not a missed shot: the combo stays. The explosive brings down the stones it touches and flies on.
 - **They wear away where they are hit:** each is a row of 5 stones 12 wide, 2 hits each (10 in all). The first hit cracks a stone, the second breaks it and opens a hole that shots pass through. What one stone cannot take falls on the nearest one still up.
 - **No return during the wave.** At every wave, boss waves included, they are all whole. Only the Stone bonus rebuilds them earlier.
 
 | What hits | Strength removed |
 |---|---|
-| Monster shot; each shot of a boss's special move | 1 |
+| Monster shot; each shot of a boss's special move; the ranger's arrow (0.5 with the triple) | 1 |
 | Normal boss shot: Grizzak's knife, Kaelen's aimed arrow, Dravok's spear, Morvane's skull flame; splash of Vessara's drop (one spit makes three) | 2: a stone |
 | Dravok's slash, Gorm's boulder, Nyxaroth's breath | 4: two stones |
 | Morvane's wall of souls | 1, however many souls hit it |
@@ -86,7 +86,7 @@ New rules asked by Claudio on 2026-12-26 because the barricades got in the way o
 ## Ranger (`js/game/update.js`)
 - Moves at 140/s. One arrow every 0.34 s, at most 3 in flight (9 with triple arrow), 270/s.
 - Arrows also destroy enemy shots and pick up bonuses.
-- **Triple arrow:** 10 s. **Magic shield:** 8 s of invulnerability.
+- **Triple arrow:** 10 s. Each arrow wounds half as much (Claudio, 2026-12-31; `TRIPLE_POW`), on bosses and on whatever takes more than one hit or guards them: shields, eggs, souls, arms, boulders, slashes. The monsters of the hordes, who have no health, still fall to one arrow. **Magic shield:** 8 s of invulnerability.
 - **Stone:** rebuilds all barricades at once. It only drops if at least one is worn.
 - The three bonuses drop from monsters (1.2% each, never two of the same kind within 25 s) and from a boss at half health (one at random), but not if the effect is already active or the same one is on the field. Those of the thief Grizzak follow their own rules.
 - **Where bonuses fall:** all of them, including boss and Grizzak ones, slide quickly (160/s) to the nearest gap between barricades and fall there at 35/s, swaying without ever ending up above a barricade, standing or collapsed (Claudio, 2026-12-26; `dropLane`).
@@ -459,6 +459,20 @@ Duels are up to a quarter shorter and wounds stay the same or drop a little: Gri
 | Mimeth | 0.9 / 0.3 / 0.1 | 0.9 / 0.4 / 0.2 | 80–85 s | 78–79 s | 13.5 s |
 
 During the storm Kaelen loses 3 to 5 hits, during the masquerade Mimeth 5 to 6.
+
+**Half-strength triple and two-way barricades** (40 duels per level, 2026-12-31), same player, who now shoots from the gaps. Before → after; wounds and length, beginner / average.
+
+| Boss | Wounds before | after | Length before | after | With the triple always on |
+|---|---|---|---|---|---|
+| Grizzak | 0.2 / 0.1 | 0.5 / 0.2 | 33 / 30 s | 43 / 37 s | 14 → 28 s |
+| Vessara | 1.0 / 0.4 | 1.4 / 0.8 | 54 / 52 s | 57 / 58 s | 20 → 38 s |
+| Kaelen | 1.9 / 1.1 | 2.2 / 1.1 | 68 / 80 s | 70 / 77 s | 33 → 56 s |
+| Dravok | 1.6 / 0.5 | 2.0 / 1.0 | 85 / 85 s | 89 / 96 s | 35 → 68 s |
+| Morvane | 1.5 / 0.9 | 1.6 / 1.1 | 79 / 78 s | 79 / 78 s | 57 → 95 s |
+| Gorm | 1.1 / 0.9 | 1.1 / 0.7 | 56 / 57 s | 59 / 64 s | 27 → 51 s |
+| Mimeth | 0.9 / 0.4 | 1.2 / 0.5 | 80 / 79 s | 82 / 84 s | 40 → 75 s |
+
+The last column (20 duels, average) keeps the bonus on for the whole duel: a limit case, to see how strong it is. Nyxaroth is missing.
 
 **All bosses together** (2026-12-26, two barricades, rules of then). This is the table to compare them: the same player for all, who knows every move. Script: `difficolta-boss.js` in the project files, folder `simulazione`.
 The duel is played to the end counting wounds; with 3 hearts you win with fewer than 3. The index is the average number of wounds over the three levels and over two ways of seeing shots (200 and 100 duels per level). Wins: first / second way. Length: medians, without entrance or finale.

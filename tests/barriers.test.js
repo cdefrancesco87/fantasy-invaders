@@ -33,23 +33,47 @@ test('two barricades of five stones: the first shot cracks a stone, the second b
   assert.equal(run('walls[1].hp'), run('WALL_HP'), 'the other stays whole');
 });
 
-test("the ranger's arrows go through the barricade without damaging it, and reach what is behind", () => {
-  const { run, hp } = field();
-  run(
-    'foes = [{ x: 62, y: 280, w: 22, h: 22, r: 0 }, foes[0]]; shots = [{ x: 70, y: 340, w: 6, h: 14, vx: 0, pow: 1 }]',
-  );
-  run(
-    'for (let i = 0; i < 40; i++) { shots.forEach((s) => (s.y -= 4)); hitWithShots(); shots = shots.filter((s) => !s.dead); }',
-  );
+test("the ranger's arrows wear the barricade too: two open a hole, and from there they pass", () => {
+  const { run, stones } = field();
+  const fire = (pow = 1) => {
+    run(`shots = [{ x: 70, y: 340, w: 6, h: 14, vx: 0, pow: ${pow} }]; combo = 7`);
+    run(
+      'for (let i = 0; i < 40; i++) { shots.forEach((s) => (s.y -= 4)); hitWithShots(); countMisses(); shots = shots.filter((s) => !s.dead); }',
+    );
+  };
+  run('foes = [{ x: 62, y: 280, w: 22, h: 22, r: 0 }, foes[0]]');
+  fire();
+  assert.equal(stones(), '1,2,2,2,2');
+  assert.equal(run('combo'), 7, 'it is not a missed shot');
+  fire(0.5);
+  assert.equal(stones(), '0.5,2,2,2,2', 'those of the triple count half');
+  fire();
+  assert.equal(stones(), '0,1.5,2,2,2', 'what is left over falls on the next one');
+  assert.equal(run('foes.length'), 2);
+  fire();
   assert.equal(run('foes.length'), 1);
-  assert.equal(hp(), 10);
 });
 
-test('the explosive arrow goes through the barricade too', () => {
-  const { run, hp } = field();
+test('the explosive arrow opens its own way through the barricade', () => {
+  const { run, stones } = field();
   run('charge = BOMB_HITS; heroX = 64; fireBomb(); for (let i = 0; i < 30; i++) moveBomb(1 / 60)');
   assert.ok(run('bomb && bomb.y < 300'));
-  assert.equal(hp(), 10);
+  assert.equal(stones(), '0,0,2,2,2');
+});
+
+test('each arrow of the triple wounds half as much; a monster of the hordes still falls to one', () => {
+  const first = field().run;
+  first('power = 5; keys.f = 1; reloadTimer = -1; shoot()');
+  assert.equal(first('shots.map((s) => s.pow).join()'), '0.5,0.5,0.5');
+  const { run } = field({ wave: 9 });
+  run(
+    "boss.act = 'walk'; const hp0 = boss.hp; shots = [{ w: 6, h: 14, pow: 0.5, x: bossCenter(), y: boss.y + 5 }]; hitWithShots()",
+  );
+  assert.equal(run('hp0 - boss.hp'), 0.5);
+  run(
+    'foes = [{ x: 62, y: 200, w: 22, h: 22, r: 0 }]; shots = [{ x: 70, y: 205, w: 6, h: 14, pow: 0.5 }]; hitWithShots()',
+  );
+  assert.equal(run('foes.length'), 0);
 });
 
 test("a boss's normal shot breaks a whole stone; those of the special moves count as one", () => {

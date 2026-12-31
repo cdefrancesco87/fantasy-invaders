@@ -150,7 +150,7 @@ function shoot() {
   const spread = triple ? [-TRIPLE_SPREAD, 0, TRIPLE_SPREAD] : [0];
   const flight = { left: spread.length, hit: 0 }; // the arrows of the same shot count together for the combo
   for (const vx of spread) {
-    shots.push({ x: heroX + 13, y: HERO_Y - 8, w: 6, h: 14, vx, pow: 1, flight });
+    shots.push({ x: heroX + 13, y: HERO_Y - 8, w: 6, h: 14, vx, pow: triple ? TRIPLE_POW : 1, flight });
   }
   reloadTimer = RELOAD;
   playSound(520, 0.08, 'square', 900);
@@ -178,6 +178,7 @@ function moveFoes(dt) {
 function moveBomb(dt) {
   if (!bomb) return;
   bomb.y -= 220 * dt;
+  razeStones(bomb); // it opens its own way through the barricade
   if (
     bomb.y < 40 ||
     [...foes, ...blobs, ...rollers, ...divers, ...imps, ...passers].some((f) => hit(bomb, f)) ||
@@ -205,6 +206,11 @@ function hitWithShots() {
       playSound(500, 0.07, 'square', 150);
       continue;
     }
+    const wall = standing(s);
+    if (wall) {
+      chipWall(s, wall);
+      continue;
+    }
     if (stopsArrow(s)) continue;
     const foe = foes.findIndex((f) => hit(s, f));
     const imp = imps.findIndex((o) => hit(s, o));
@@ -221,6 +227,14 @@ function hitWithShots() {
     else if (imp >= 0) hitFoe(s, imps, imp);
     else if (boss && !untouchable() && hit(s, boss)) hitBoss(s);
   }
+}
+
+/** The ranger's own arrow wears the barricade like a monster's shot: a way to open a hole, not a missed shot */
+function chipWall(shot, wall) {
+  shot.dead = 1;
+  shot.hit = 1;
+  boom(shot.x + 3, shot.y, '#8a93aa');
+  damageWall(wall, shot.pow, shot.x + shot.w / 2);
 }
 
 /** The raised shield stops the arrow: it is not a missed shot */

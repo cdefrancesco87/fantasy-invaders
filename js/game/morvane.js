@@ -489,8 +489,8 @@ function breakSoul(soul, force) {
 const FADING_POINTS = 0.25; // how much less it is worth, each time, whatever Morvane puts back on the field
 
 /** Skulls, souls and skeletons always come back: each one gives 30, 23, 15, 8 and then nothing more */
-function bonePoints({ skull, soul, archer }) {
-  if (soul?.hp > 1) return 5;
+function bonePoints({ skull, soul, archer }, force) {
+  if (soul?.hp > force) return 5;
   const who = skull ? `skull${skull.slot}` : soul ? `soul${soul.i}` : `archer${boss.archers.indexOf(archer)}`;
   boss.felled ??= {};
   const times = boss.felled[who] || 0;
@@ -502,9 +502,9 @@ function hitBones(shot) {
   const found = boneAt(shot);
   if (!found) return false;
   shot.dead = 1;
-  good(shot, bonePoints(found));
+  good(shot, bonePoints(found, shot.pow));
   if (found.skull) breakSkull(found.skull);
-  else if (found.soul) breakSoul(found.soul, 1);
+  else if (found.soul) breakSoul(found.soul, shot.pow);
   else dropArcher(found.archer);
   return true;
 }

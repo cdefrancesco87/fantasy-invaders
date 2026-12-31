@@ -390,7 +390,7 @@ test('the rolling boulder takes three arrows, wounds the ranger and the wave doe
   pass(2.5);
   assert.equal(run('foes.length + 10 * rollers.length'), 10);
   assert.equal(run('state'), 'play');
-  const arrow = 'shots = [{ x: rollers[0].x + 8, y: rollers[0].y + 4, w: 6, h: 14 }]; hitWithShots()';
+  const arrow = 'shots = [{ x: rollers[0].x + 8, y: rollers[0].y + 4, w: 6, h: 14, pow: 1 }]; hitWithShots()';
   run(arrow);
   run(arrow);
   assert.equal(run('rollers.length'), 1);

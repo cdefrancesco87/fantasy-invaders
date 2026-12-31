@@ -3,6 +3,7 @@
 // Quiver: for a few seconds every shot is three arrows in a fan
 const POWER_TIME = 10;
 const TRIPLE_SPREAD = 55;
+const TRIPLE_POW = 0.5; // each of the three arrows wounds half as much (Claudio, 2026-12-31)
 const DROP_CHANCE = 0.012;
 
 // Rune: magic shield
