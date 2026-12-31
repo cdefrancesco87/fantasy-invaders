@@ -6,9 +6,9 @@ import { ESLint } from 'eslint';
 import globals from 'globals';
 import prettier from 'prettier';
 
-const FOLDERS = ['js', 'css', 'tests', 'tools', '.github'];
+const FOLDERS = ['src', 'css', 'tests', 'tools', '.github'];
 const FILES = ['index.html', 'package.json'];
-const KINDS = /\.(js|mjs|css|html|json|ya?ml)$/;
+const KINDS = /\.(ts|js|mjs|css|html|json|ya?ml)$/;
 const fix = process.argv.includes('--fix');
 const problems = [];
 
