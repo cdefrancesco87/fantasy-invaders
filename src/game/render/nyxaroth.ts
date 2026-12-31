@@ -185,7 +185,7 @@ function shardsOf(name: string) {
   if (!broken[name]) {
     // name is a piece of ARMOUR
     const { dx, dy } = ARMOUR[name as ArmourPiece];
-    const seed = { helm: 11, left: 23, right: 37, chest: 53 }[name];
+    const seed = { helm: 11, left: 23, right: 37, chest: 53 }[name as ArmourPiece];
     const lost = [1, -1].filter((side) => side !== { left: 1, right: -1 }[name]);
     const [whole, bare] =
       name === 'helm'
@@ -198,7 +198,7 @@ function shardsOf(name: string) {
       without: bare.image,
       hitX: dx - whole.x,
       hitY: dy - whole.y,
-      seed: seed as number,
+      seed,
       size: name === 'helm' ? 42 : 95,
     });
     broken[name] = { ...pieces, x: whole.x, y: whole.y };
@@ -214,7 +214,7 @@ function shardSpot(shard: Shard, v: number, left: number, top: number): [number,
   const [x0, y0] = [left + shard.x, top + shard.y];
   const lands =
     (-shard.vy + Math.sqrt(shard.vy ** 2 + 2 * SHARD_PULL * Math.max(0, COLUMN_FLOOR - y0))) / SHARD_PULL;
-  const free = [x0 + shard.vx * v, y0 + shard.vy * v + (SHARD_PULL * v * v) / 2];
+  const free: [number, number] = [x0 + shard.vx * v, y0 + shard.vy * v + (SHARD_PULL * v * v) / 2];
   const middle = x0 + shard.vx * lands - W / 2;
   if (v < lands || Math.abs(middle) > 46) return free;
   const late = v - lands;
