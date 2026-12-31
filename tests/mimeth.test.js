@@ -322,19 +322,21 @@ test('strings cut, the music sags for the whole stun', () => {
   assert.deepEqual(sags, [run('LIMP_TIME')]);
 });
 
-test('at 40%, once, the silhouettes of the six bosses strike in turn and the ranger can only dodge; then it falls, exposed', () => {
-  const { run, until, wait } = mimeth({ hp: 20, form: 'kaelen', masqued: false });
-  run('combo = 8');
-  until('masque');
-  run('keys.f = 1; reloadTimer = -1; charge = BOMB_HITS; shoot(); fireBomb(); damageBoss(4)');
-  assert.equal(run('shots.length'), 0);
-  assert.equal(run('bomb'), null);
-  assert.equal(run('boss.hp'), 20);
-  run('fireballs = []; boss.boulders = []; var spots = [], looks = new Set(), rocks = 0; hurtTimer = 99');
-  run(
-    'const pick1 = pickSpot; pickSpot = () => { pick1(); spots.push(boss.spot); }; const toss = tossBoulder; tossBoulder = (o) => { rocks++; toss(o); }',
-  );
-  run("while (boss.act === 'masque') { moveBoss(1 / 60); for (const b of fireballs) looks.add(b.look); }");
+test('at 40%, once, the silhouettes of the six bosses strike in turn: safe in the dark, exposed once lit up', () => {
+  const { run, until } = mimeth({ hp: 20, form: 'kaelen', masqued: false });
+  run('var looks = new Set(), rocks = 0; hurtTimer = 99');
+  run('const toss = tossBoulder; tossBoulder = (o) => { rocks++; toss(o); }');
+  const spots = [];
+  for (let i = 0; i < 6; i++) {
+    until('shade');
+    run('fireballs = []; damageBoss(4)');
+    assert.equal(run('boss.hp'), 20 - i, 'in the dark nothing touches it');
+    until('bare');
+    spots.push(run('bossCenter()'));
+    run('damageBoss(1)');
+    assert.equal(run('boss.hp'), 19 - i);
+    run("while (boss.act === 'bare') { for (const b of fireballs) looks.add(b.look); moveBoss(1 / 60); }");
+  }
   assert.deepEqual(JSON.parse(run('JSON.stringify([...looks].sort())')), [
     'arrow',
     'blob',
@@ -343,15 +345,8 @@ test('at 40%, once, the silhouettes of the six bosses strike in turn and the ran
     'soul',
   ]);
   assert.equal(run('rocks'), 2);
-  const spots = JSON.parse(run('JSON.stringify(spots)'));
-  assert.ok(spots.length >= 5);
   spots.slice(1).forEach((x, i) => assert.notEqual(x, spots[i]));
-  assert.equal(run('boss.act'), 'stunned');
-  wait(2.4);
-  assert.equal(run('boss.act'), 'stunned');
-  run('damageBoss(1)');
-  assert.equal(run('boss.hp'), 19);
-  until('swap');
+  assert.equal(run('boss.act'), 'swap', 'no stun');
   assert.ok(run('isMixed()'), 'then the mixed forms, without another masquerade');
 });
 

@@ -80,7 +80,7 @@ function drawMimethFight() {
     return boss.before
       ? showForm(boss.before, FORM_REST[boss.before], cx, raised())
       : drawMimeth('hoist', cx, feet + raised());
-  if (pose === 'masque') return drawMasque();
+  if (pose === 'shade' || pose === 'bare') return drawMasque(jolt);
   if (pose === 'gone') return drawReturnFlame();
   if (!absent()) drawHalo();
   if (pose === 'swap' || pose === 'retire') {
@@ -136,16 +136,14 @@ function drawMimethFight() {
 }
 
 /** The silhouette under way comes down in the dark, lights up when it strikes and goes back up */
-function drawMasque() {
-  const turn = Math.floor(boss.clock / MASQUE_EVERY);
-  const form = PARADE[turn];
-  if (!form) return;
-  const t = boss.clock % MASQUE_EVERY;
-  const up = Math.max(0, (t - MASQUE_EVERY) / 0.2 + 1) ** 2;
-  const lift = -HOIST_RISE * (1 - easeOut(t / 0.3) + up);
+function drawMasque(jolt) {
+  const form = PARADE[boss.shade];
+  const dark = boss.act === 'shade';
+  const up = dark ? 0 : Math.max(0, (boss.clock - BARE_TIME) / 0.2 + 1) ** 2;
+  const lift = -HOIST_RISE * (dark ? 1 - easeOut(Math.min(1, boss.clock / 0.3)) : up);
   glow(boss.spot, LEDGE_FEET - 24 + lift, 46, 'rgba(230,220,255,.45)');
   for (const dx of [-12, 12]) drawString(boss.spot + dx, LEDGE_FEET - 50 + lift, boss.spot);
-  showForm(form, FORM_REST[form], boss.spot, lift, t < MASQUE_WARN ? formShade(form) : undefined);
+  showForm(form, FORM_REST[form], boss.spot, lift + jolt, dark ? formShade(form) : undefined);
 }
 
 /** Gorm's fist beside Morvane; when it is raised and has not thrown yet, it holds the boulder */

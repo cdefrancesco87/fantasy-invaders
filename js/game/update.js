@@ -67,7 +67,7 @@ function countMisses() {
   for (const s of shots) {
     if (!s.dead && s.y > -10) continue;
     const { flight = { left: 1, hit: 0 } } = s;
-    flight.hit ||= s.hit;
+    flight.hit ||= s.hit || pardoned();
     if (--flight.left === 0 && !flight.hit) combo = 0;
   }
 }
@@ -133,7 +133,7 @@ function heroPose() {
   const shake = twang();
   return {
     view:
-      !entering() && !disarmed() && (keys.f || keys.u || RELOAD - reloadTimer < AIM_HOLD)
+      !entering() && (keys.f || keys.u || RELOAD - reloadTimer < AIM_HOLD)
         ? 'aim'
         : walkTimer > 0
           ? 'side'
@@ -146,8 +146,7 @@ function heroPose() {
 
 function shoot() {
   const triple = power > 0;
-  if (entering() || disarmed() || !(keys.f || keys.u) || reloadTimer > 0 || shots.length >= (triple ? 9 : 3))
-    return;
+  if (entering() || !(keys.f || keys.u) || reloadTimer > 0 || shots.length >= (triple ? 9 : 3)) return;
   const spread = triple ? [-TRIPLE_SPREAD, 0, TRIPLE_SPREAD] : [0];
   const flight = { left: spread.length, hit: 0 }; // the arrows of the same shot count together for the combo
   for (const vx of spread) {

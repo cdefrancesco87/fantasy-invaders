@@ -31,17 +31,20 @@ const RUN_ARROWS = 5;
 const RUN_LEAD = 0.5; // when running he half aims: the arrows stay scattered
 const TIRED_TIME = 1.2;
 
-// The storm, once at half health: he drops behind the wall and rows of arrows come down, each with a gap elsewhere.
-// Nobody can strike: the ranger only dodges. Then he climbs back out of breath
-const LEAVE_TIME = 0.6;
-const STORM_ROWS = 6;
+// The storm, once at half health, three times over: he drops behind the wall, two rows of arrows come down, each with
+// a gap elsewhere, then he climbs up above the last gap to shoot. Only then can he be hit
+const LEAVE_TIME = 0.4; // to drop, and to climb back
+const STORMS = 3;
+const STORM_HASTE = 0.15; // each one is this much faster than the first
+const STORM_ROWS = 2;
 const STORM_EVERY = 0.9; // between one row and the next
 const STORM_SPEED = 170;
 const STORM_STEP = 16; // between one arrow and the next: the ranger does not fit
 const STORM_GAP = 76; // the way through
 const STORM_SHIFT = [40, 70]; // how far the gap moves from one row to the next
-const STORM_FALL = 2.3; // the last row reaches the ground
-const SPENT_TIME = 2.5;
+const STORM_FALL = 1.7; // the last row is about to reach the ground
+const PEEK_TIME = 1.4; // above the wall, exposed
+const PEEK_SHOT = 0.8; // when his arrow sets off
 
 // Explosive arrow: it charges with time and sets off as soon as the current move ends
 const FUSE_TIME = 12;
@@ -78,9 +81,9 @@ function enterKaelen() {
     fuse: 0,
     bolt: null, // the explosive arrow in flight
     stormed: false,
+    storms: 0, // how many are left, the one under way included
     rows: 0, // rows of the storm already loosed
     gap: 0, // centre of the last gap
-    rest: TIRED_TIME, // how long he stays out of breath
   });
   act('shadow');
   playSound(55, SHADOW_TIME, 'triangle', 82);
@@ -112,7 +115,7 @@ function moveKaelen(dt) {
     return;
   }
 
-  if (!disarmed()) boss.fuse += dt;
+  if (!boss.storms) boss.fuse += dt;
   if (boss.planted?.t > PLANTED_FOR) boss.planted = null;
   moveRain(dt);
   moveBolt(dt);
@@ -159,24 +162,31 @@ const ARCHER_ACTS = {
     if (Math.abs(boss.x - boss.runTo) < 1) act('tired');
   },
   tired() {
-    if (boss.clock < boss.rest) return;
-    boss.rest = TIRED_TIME;
-    act('walk');
+    if (boss.clock >= TIRED_TIME) act('walk');
   },
   /** He drops behind the wall */
   leave() {
-    if (boss.clock >= LEAVE_TIME) act('storm');
+    if (boss.clock < LEAVE_TIME) return;
+    boss.rows = 0;
+    act('storm');
   },
   storm() {
-    if (boss.rows < STORM_ROWS && boss.clock >= boss.rows * STORM_EVERY) looseRow();
-    if (boss.clock < (STORM_ROWS - 1) * STORM_EVERY + STORM_FALL) return;
-    boss.x = (W - boss.w) / 2;
+    const clock = boss.clock * stormPace();
+    if (boss.rows < STORM_ROWS && clock >= boss.rows * STORM_EVERY) looseRow();
+    if (clock < (STORM_ROWS - 1) * STORM_EVERY + STORM_FALL) return;
+    boss.x = clamp(boss.gap - boss.w / 2, 4, W - boss.w - 4); // whoever went through the gap is under him
     act('back');
   },
   back() {
     if (boss.clock < LEAVE_TIME) return;
-    boss.rest = SPENT_TIME;
-    act('tired');
+    act('peek');
+    playSound(300, PEEK_SHOT, 'triangle', 620);
+  },
+  peek(dt) {
+    if (boss.clock - dt < PEEK_SHOT && boss.clock >= PEEK_SHOT) shootFan();
+    if (boss.clock < PEEK_TIME) return;
+    if (--boss.storms) return duck();
+    act('walk');
   },
 };
 
@@ -244,14 +254,20 @@ function startRun() {
 
 const stormDue = () => !boss.stormed && secondPhase();
 
+const stormPace = () => 1 + (STORMS - boss.storms) * STORM_HASTE;
+
 function startStorm() {
   boss.stormed = true;
   boss.rain = [];
   if (boss.bolt) burstBolt();
-  boss.rows = 0;
+  boss.storms = STORMS;
   boss.gap = heroX + 16;
+  dodgeNote = DODGE_NOTE;
+  duck();
+}
+
+function duck() {
   act('leave');
-  startDodging();
   playSound(500, LEAVE_TIME, 'square', 120);
 }
 
@@ -263,7 +279,7 @@ function looseRow() {
   const fits = [-1, 1].filter((side) => Math.abs(boss.gap + side * shift - W / 2) <= W / 2 - half);
   boss.gap = clamp(boss.gap + fits[(Math.random() * fits.length) | 0] * shift, half, W - half);
   for (let x = STORM_STEP / 2; x < W; x += STORM_STEP)
-    if (Math.abs(x - boss.gap) >= half) throwFireball(x - 3, -10, 0, STORM_SPEED, 'arrow');
+    if (Math.abs(x - boss.gap) >= half) throwFireball(x - 3, -10, 0, STORM_SPEED * stormPace(), 'arrow');
   boss.rows++;
   playSound(1300, 0.3, 'triangle', 300);
 }
@@ -354,7 +370,7 @@ const kaelenBoss = {
   move: moveKaelen,
   entrance: ['shadow', 'turn', 'reveal'],
   absent: ['leave', 'storm', 'back'],
-  disarms: ['leave', 'storm', 'back'],
+  pardons: ['leave', 'storm', 'back'],
   arrowStops: [hitBolt],
   bombStops: [],
   blast() {

@@ -487,4 +487,6 @@ test('behind the last barrier nothing wounds him: every shield, one arrow each, 
   assert.equal(run('boss.act'), 'stunned');
   run('damageBoss(1)');
   assert.equal(run('boss.hp'), 14);
+  run('moveBoss(1.6)');
+  assert.equal(run('boss.act'), 'walk', 'a window half as long as the others');
 });

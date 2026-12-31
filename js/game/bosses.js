@@ -91,21 +91,13 @@ function blastBody(near) {
   if (near(boss)) damageBoss(BOMB_DMG);
 }
 
-// ----- Only dodging: for a few seconds there is nothing to hit (Claudio, 2026-12-31) -----
+// ----- Dodging: the boss strikes from where no arrow reaches it, then shows itself for a moment (Claudio, 2026-12-31) -----
 
 const DODGE_NOTE = 1.6; // how long "Dodge!" stays on the screen
 let dodgeNote = 0;
 
-/** The ranger lowers the crossbow: he can only dodge */
-const disarmed = () => Boolean(boss) && Boolean(bossCard().disarms?.includes(boss.act));
-
-/** The arrows in flight vanish without costing the combo; an explosive just fired comes back */
-function startDodging() {
-  shots = [];
-  if (bomb) charge = BOMB_HITS;
-  bomb = null;
-  dodgeNote = DODGE_NOTE;
-}
+/** With nothing to aim at, an arrow that goes off the screen does not cost the combo */
+const pardoned = () => Boolean(boss) && Boolean(bossCard().pardons?.includes(boss.act));
 
 /** The arrow bounces off what protects the boss: it does not wound, but the combo is not lost */
 function bounceArrow(shot) {

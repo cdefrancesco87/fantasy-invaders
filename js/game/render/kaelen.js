@@ -15,6 +15,7 @@ function kaelenPose() {
         : boss.clock > PLANT_AT - 0.35
           ? 'draw'
           : 'front';
+  if (pose === 'peek') return boss.clock < PEEK_SHOT ? 'draw' : 'loose';
   return pose === 'tired' ? 'tired' : 'front';
 }
 
@@ -98,7 +99,7 @@ const kaelenView = {
   floor: drawKaelenGround,
   fight() {
     if (boss.act === 'shadow' || boss.act === 'turn') return drawShadowRanger();
-    if (disarmed()) {
+    if (absent()) {
       drawBehindWall();
       return drawBossBar();
     }

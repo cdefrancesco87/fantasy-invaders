@@ -33,15 +33,13 @@ const STONE_REACH = 27; // how far its stone hands sit from the axis
 // Finale: it goes mad from one form to another, the strings snap, it collapses and its name appears
 
 // The masquerade, once at 40%: the strings leave the stage and the silhouettes of the beaten bosses come down one at
-// a time, each with a blow of its own. Nobody can strike: the ranger only dodges. Then the puppet falls, exposed
+// a time. In the dark nothing touches them; they light up to strike, and until they go back up they can be hit
 const EXIT_TIME = 0.6;
 const MASQUE_AT = 0.4;
-const MASQUE_EVERY = 1.3; // between one silhouette and the next
-const MASQUE_WARN = 0.55; // it comes down in the dark, then it lights up and strikes
+const SHADE_TIME = 0.55; // coming down in the dark: that is the warning
 const MASQUE_AGAIN = 0.35; // the second volley
-const MASQUE_END = 1.6; // the last shots reach the ground
+const BARE_TIME = 1.6; // lit up: it strikes, then it stays exposed
 const MASQUE_SPOTS = [60, 160, 260];
-const EXPOSED_TIME = 2.5;
 /** What each one throws: look, speed and how far the shots spread, volley by volley */
 const MASQUE_BLOWS = {
   grizzak: {
@@ -118,7 +116,7 @@ function enterMimeth() {
     formHits: 0,
     masqued: false, // the masquerade has already been
     spot: 0, // where the silhouette under way comes down
-    daze: LIMP_TIME,
+    shade: 0, // which one it is, in the order of the parade
     // what the copied moves need
     v: STALK_SPEED,
     hand: -1,
@@ -241,27 +239,24 @@ const MIMIC_STAGE = {
     if (boss.clock >= FLING_TIME) nextForm();
   },
   stunned() {
-    if (boss.clock < boss.daze) return;
-    boss.daze = LIMP_TIME;
-    nextForm();
+    if (boss.clock >= LIMP_TIME) nextForm();
   },
   exit() {
     if (boss.clock < EXIT_TIME) return;
     boss.before = '';
-    act('masque');
+    boss.shade = 0;
+    lowerShade();
   },
-  masque(was) {
-    PARADE.forEach((form, i) => {
-      MASQUE_BLOWS[form].volleys.forEach((spread, n) => {
-        const at = i * MASQUE_EVERY + MASQUE_WARN + n * MASQUE_AGAIN;
-        if (was < at && boss.clock >= at) strikeFromShade(form, spread);
-      });
-      if (boss.clock > i * MASQUE_EVERY && was <= i * MASQUE_EVERY) pickSpot();
-    });
-    if (boss.clock < PARADE.length * MASQUE_EVERY + MASQUE_END) return;
-    boss.x = (W - boss.w) / 2;
-    cutStrings();
-    boss.daze = EXPOSED_TIME;
+  shade() {
+    if (boss.clock < SHADE_TIME) return;
+    act('bare');
+    strikeFromShade(0);
+  },
+  bare(was) {
+    if (was < MASQUE_AGAIN && boss.clock >= MASQUE_AGAIN) strikeFromShade(1);
+    if (boss.clock < BARE_TIME) return;
+    if (++boss.shade < PARADE.length) return lowerShade();
+    nextForm();
   },
 };
 
@@ -279,23 +274,26 @@ function startMasque() {
   boss.form = '';
   takeShape('doll');
   act('exit');
-  startDodging();
+  dodgeNote = DODGE_NOTE;
   playSound(900, EXIT_TIME, 'triangle', 200);
 }
 
-/** Never twice in a row from the same place */
-function pickSpot() {
+/** The next one, never twice in a row from the same place */
+function lowerShade() {
   const others = MASQUE_SPOTS.filter((x) => x !== boss.spot);
   boss.spot = others[(Math.random() * others.length) | 0];
+  boss.x = boss.spot - boss.w / 2;
+  takeShape(PARADE[boss.shade]);
+  act('shade');
   playSound([330, 220, 440, 165, 280, 110][(Math.random() * 6) | 0], 0.3, 'square', 90);
 }
 
-function strikeFromShade(form, spread) {
-  const { look, speed } = MASQUE_BLOWS[form];
+function strikeFromShade(volley) {
+  const { look, speed, volleys } = MASQUE_BLOWS[PARADE[boss.shade]];
   const [x, y] = [boss.spot, LEDGE_FEET - 14];
   if (!look) return tossBoulder({ x, y });
   const aim = aimAt(x - 3, y, speed) * speed;
-  for (const off of spread) throwFireball(x - 3, y, aim + off, speed, look);
+  for (const off of volleys[volley]) throwFireball(x - 3, y, aim + off, speed, look);
   playSound(420, 0.15, 'sawtooth', 130);
 }
 
@@ -566,8 +564,8 @@ const mimethBoss = {
   move: moveMimeth,
   entrance: ['strings', 'parade', 'lowered', 'bow', 'reveal'],
   veiled,
-  disarms: ['exit', 'masque'],
-  absent: ['swap', 'retire', 'gone', 'exit', 'masque'], // above the screen while the strings change the form, or vanished like Morvane
+  pardons: ['exit', 'shade'],
+  absent: ['swap', 'retire', 'gone', 'exit', 'shade'], // above the screen while the strings change the form, or vanished like Morvane
   choose: copyMove,
   dodgeChance: () => COPIED_DODGE,
   haunts: () => COPIED_HAUNTS.map((x) => [x, boss.base]).filter(([x]) => x !== boss.haunt[0]),

@@ -136,9 +136,9 @@ Asked by Claudio on 2026-12-26. With bosses only the fairy shows up. Drawings in
 - At the bottom of each file is the boss **sheet**: everything the rest of the game needs to know about it. The order is in `roster.js` (rules) and `render/views.js` (drawing), which also explain each entry.
 - **To add or replace a boss:** write the two files with their sheets, put them in the two lists at the same position, add the scripts to `index.html`, the name in `i18n.js`, the finale in `finales.js`. `state.js`, `update.js`, `powerups.js` and `render.js` must not be touched.
 
-### Only dodging, and total guards
-Asked by Claudio on 2026-12-31: moments in which the ranger cannot do damage and only dodges, and bosses made vulnerable by breaking something. Once per duel each, on four bosses: Kaelen (the storm) and Mimeth (the masquerade) are dodged; Vessara (the cocoon) and Dravok (the closed barrier) are broken. Grizzak, Morvane, Gorm and Nyxaroth have none.
-- **Dodging** (`disarms` in the sheet, `startDodging`): "Dodge!" on the screen, the ranger cannot shoot, the arrows in flight vanish without costing the combo and an explosive in flight comes back charged. Afterwards the boss is exposed for 2.5 s.
+### Strike, dodge, window; and total guards
+Asked by Claudio on 2026-12-31, on the model of the souls-like games: the boss strikes from where no arrow reaches it, the ranger dodges, then there is a short window to hit it. No long stuns: the health would drop too fast. Once per duel each, on four bosses: Kaelen (the storm) and Mimeth (the masquerade) are dodged; Vessara (the cocoon) and Dravok (the closed barrier) are broken. Grizzak, Morvane, Gorm and Nyxaroth have none.
+- **The ranger can always shoot** (Claudio), also to break the shots coming at him. "Dodge!" appears at the start; while there is nothing to aim at, a missed arrow does not cost the combo (`pardons` in the sheet).
 - **Total guard:** arrows bounce off (`bounceArrow`): no damage, the combo is kept.
 
 ## Boss 1: Grizzak, the Thief King (`js/game/grizzak.js`, wave 3)
@@ -219,7 +219,7 @@ Simulation after the sidestep was added (2026-12-26): wins 86 / 95 / 100%, about
 - **Spider shield:** a half circle around her, on the ranger's side; each spider stops one arrow and dies. For 5 s acid rains: a drop every 0.7 s at a random point, 105/s.
 - **Assault:** after those 5 s the rain stops and the remaining spiders set off toward the ranger, one every 1.4 s, nearest first, at 110/s. One arrow kills them; touching one wounds.
 - The explosive arrow sweeps away nearby eggs and spiders.
-- **Cocoon, once, from 50%:** as soon as she rests she wraps herself in silk in the middle (0.9 s) and the eggs and spiders she had give way to four eggs that hold the cocoon with their threads, 3 arrows each. They do not open: one at a time lights up for 0.4 s and spits an aimed drop (115/s), every 0.75 s. Nothing wounds her until all four are broken: then she falls and stays stunned 2.5 s. An explosive wasted on the silk comes back charged.
+- **Cocoon, once, from 50%:** as soon as she rests she wraps herself in silk in the middle (0.9 s) and the eggs and spiders she had give way to four eggs that hold the cocoon with their threads, 3 arrows each. They do not open: one at a time lights up for 0.4 s and spits an aimed drop (115/s), every 0.75 s. Nothing wounds her until all four are broken: then she falls and stays stunned 1.2 s. An explosive wasted on the silk comes back charged.
 - **Drop:** the thread and her shadow, which spreads its legs, mark the ranger's position for 0.9 s, then she plunges to just above the barricades (0.4 s) and stays 1.4 s. After 0.6 s four drops to the sides (right under her you are safe), after 1.15 s three in the middle. Three hits while she hangs snap the thread: stunned 1.5 s. Then she climbs back: in 0.4 s after a stun, otherwise in 1 s.
 
 ## Boss 3: Kaelen, the Fallen Ranger (`js/game/kaelen.js`, wave 9)
@@ -251,7 +251,7 @@ After 0.6 s (0.45 from 50%; 0.3 from 25%), when in line (within 24) or at the la
 - **Run:** to the far edge at 260/s, five arrows at equal distances, half of them aimed. Then 1.2 s standing, out of breath.
 - **Explosive arrow:** not random. The bar above his head fills in 12 s; when full, he shoots it as soon as the current move ends. 110/s, aimed. It brings down the barricade it hits; wounds the ranger within 34. Three arrows make it burst in flight without harming the ranger; within 70 of Kaelen it takes 4 hits off him. Our explosive cancels it.
 
-- **Storm, once, from 50%:** he drops behind the wall (0.6 s) and six rows of arrows as wide as the field come down, one every 0.9 s, at 170/s, each with a gap 76 wide. The first gap is near the ranger, then it moves by 40 to 70. The arrows wear the barricades, so cover does not last. His explosive does not charge meanwhile. Then he climbs back in the middle, out of breath for 2.5 s.
+- **Storm, once, from 50%:** three times in a row he drops behind the wall (0.4 s), two rows of arrows as wide as the field come down 0.9 s apart, at 170/s, each with a gap 76 wide, and he climbs back above the last gap: whoever went through it is under him. He stays there 1.4 s, exposed, and after 0.8 s looses the triple. Each storm is 15% faster than the first. The first gap is near the ranger, then it moves by 40 to 70. The ranger's arrows break those of the rows; the rows wear the barricades, so cover does not last. His explosive does not charge meanwhile. Then he starts walking again at once.
 
 ## Boss 4: Dravok, the Black Shield (`js/game/dravok.js`, wave 12)
 **60 hits** (it was 70: the duel was the longest one; Claudio, 2026-12-26). A barrier of shields circles him: break them all and he is stunned.
@@ -265,7 +265,7 @@ Nobody can strike. Music starts with the announcement. The laugh (`knightLaughSc
 - **All broken:** stunned 3 s, still and exposed. Then he fights without shields until the next threshold.
 - **It regenerates** whole twice: at 55% (33 hits) with 6 shields, at 25% (15 hits) with 10. If he is stunned, only when the 3 s end.
 - The explosive arrow bursts on the shields and breaks at most 3; if close enough it takes the usual 4 hits off Dravok.
-- **The last one is closed** (Claudio, 2026-12-31): one arrow per shield, but nothing wounds him until all ten are broken; a red ring ties them. Arrows that slip between two shields bounce off.
+- **The last one is closed** (Claudio, 2026-12-31): one arrow per shield, but nothing wounds him until all ten are broken; a red ring ties them. After it the stun lasts 1.5 s instead of 3. Arrows that slip between two shields bounce off.
 - The two notches on the health bar mark the thresholds.
 
 ### Movement
@@ -406,7 +406,7 @@ Nobody can strike. Music starts with the announcement.
 The second move never comes twice in a row.
 
 ### Masquerade, once, at 40%
-As soon as a move is over (and no wall of souls is on the field) the strings leave the stage (0.6 s) and the silhouettes of the six bosses come down one at a time, one every 1.3 s, on the left, in the middle or on the right, never twice in a row in the same place. Each stays dark 0.55 s, then lights up and strikes twice, 0.35 s apart: knives (170/s), venom (110/s), arrows (220/s), spears (230/s), soul flames (150/s), two boulders (105/s). The ranger can only dodge. Then the puppet falls and stays exposed 2.5 s.
+As soon as a move is over (and no wall of souls is on the field) the strings leave the stage (0.6 s) and the silhouettes of the six bosses come down one at a time, on the left, in the middle or on the right, never twice in a row in the same place. For 0.55 s each is dark and nothing touches it; then it lights up for 1.6 s: it strikes at once and again after 0.35 s, and until it goes back up it can be hit. Knives (170/s), venom (110/s), arrows (220/s), spears (230/s), soul flames (150/s), two boulders (105/s). Then the mixed forms start, with no stun.
 
 ### Mixed forms, from 40% (20–1)
 One every 6 s, without shards. Here too 9 hits cut the strings.
@@ -453,12 +453,12 @@ Duels are up to a quarter shorter and wounds stay the same or drop a little: Gri
 
 | Boss | Wounds before | after | Length before | after | Length of the phase |
 |---|---|---|---|---|---|
-| Vessara | 0.9 / 0.7 / 0.1 | 0.8 / 0.6 / 0.1 | 42–47 s | 48–50 s | 9.5 s |
-| Kaelen | 1.3 / 0.7 / 0.4 | 1.9 / 1.1 / 1.0 | 55–79 s | 64–89 s | 8 s |
-| Dravok | 1.1 / 0.7 / 0.4 | 1.5 / 0.7 / 0.5 | 77–81 s | 78–83 s | 10 s |
-| Mimeth | 0.9 / 0.3 / 0.1 | 2.0 / 1.2 / 0.6 | 80–85 s | 78–84 s | 10 s |
+| Vessara | 0.9 / 0.7 / 0.1 | 0.8 / 0.5 / 0.2 | 42–47 s | 50–54 s | 9.5 s |
+| Kaelen | 1.3 / 0.7 / 0.4 | 1.9 / 1.0 / 0.5 | 55–79 s | 68–91 s | 13.5 s |
+| Dravok | 1.1 / 0.7 / 0.4 | 1.7 / 0.7 / 0.6 | 77–81 s | 85–89 s | 10 s |
+| Mimeth | 0.9 / 0.3 / 0.1 | 0.9 / 0.4 / 0.2 | 80–85 s | 78–79 s | 13.5 s |
 
-Standing still in the middle against Kaelen, shooting without dodging: wins from 83 to 45%.
+During the storm Kaelen loses 3 to 5 hits, during the masquerade Mimeth 5 to 6.
 
 **All bosses together** (2026-12-26, two barricades, rules of then). This is the table to compare them: the same player for all, who knows every move. Script: `difficolta-boss.js` in the project files, folder `simulazione`.
 The duel is played to the end counting wounds; with 3 hearts you win with fewer than 3. The index is the average number of wounds over the three levels and over two ways of seeing shots (200 and 100 duels per level). Wins: first / second way. Length: medians, without entrance or finale.

@@ -60,7 +60,7 @@ const KNOT_HITS = 3;
 const KNOT_EVERY = 0.75; // they spit in turn
 const KNOT_WARN = 0.4; // the egg about to spit lights up
 const TUMBLE_TIME = 0.35;
-const TORN_TIME = 2.5; // how long she stays stunned when the cocoon tears
+const TORN_TIME = 1.2; // how long she stays stunned when the cocoon tears
 
 const MARK_TIME = 0.9; // the thread marks where she will drop
 const PLUNGE_TIME = 0.4;

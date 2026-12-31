@@ -26,6 +26,7 @@ const ORBIT_GROW = 0.4; // how long they take to open out from the centre
 const SHIELD_W = 18;
 const SHIELD_H = 20;
 const DAZE_TIME = 3; // chosen by Claudio
+const SEAL_DAZE = 1.5; // after the last barrier: a window, not a gift (Claudio, 2026-12-31)
 const REBUILD_AT = [0.55, 0.25];
 const BLAST_SHIELDS = 3; // how many our explosive arrow breaks
 
@@ -223,7 +224,7 @@ const KNIGHT_ACTS = {
     if (boss.clock >= CALL_TIME) act('walk');
   },
   stunned() {
-    if (boss.clock < DAZE_TIME) return;
+    if (boss.clock < (boss.sealed ? SEAL_DAZE : DAZE_TIME)) return;
     act('walk');
     rebuildBarrier();
   },

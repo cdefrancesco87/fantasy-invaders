@@ -7,7 +7,7 @@
 //   entrance         the poses of the entrance: nobody can attack. The last one is 'reveal', with announcement and music
 //   absent, immune   the poses in which it is not on the field, and those in which hits do nothing to it
 //   veiled           function: for now hits do nothing to it, whatever pose it is in
-//   disarms          the poses in which the ranger cannot shoot, only dodge
+//   pardons          the poses in which a missed arrow does not cost the combo: there is nothing to aim at
 //   arrowStops       what stops the arrows before it: functions that receive the arrow and say whether they stopped it
 //   force(shot)            how many times an arrow counts on it (by default once)
 //   bombStops        what the explosive arrow bursts on: functions that from the rectangle give the thing touched

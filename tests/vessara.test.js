@@ -435,8 +435,10 @@ test('at half health, once, she closes herself in a cocoon: nothing wounds her u
   until('stunned');
   run('damageBoss(1)');
   assert.equal(run('boss.hp'), 21);
-  wait(2.4);
+  wait(1.1);
   assert.equal(run('boss.act'), 'stunned');
+  wait(0.2);
+  assert.equal(run('boss.act'), 'climb', 'a short window');
   until('rest');
   wait(0.1);
   assert.notEqual(run('boss.act'), 'wrap', 'only once');
