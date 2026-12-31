@@ -23,6 +23,7 @@ const plainWaves = () => wave - 1 - Math.floor(wave / BOSS_EVERY);
 function makeBoss(): Boss {
   const tier = wave / BOSS_EVERY - 1;
   const { w, y, hp } = BOSSES[tier];
+  // the rest is added by the enter of its sheet: until then this is only what every boss has
   return {
     tier,
     x: (W - w) / 2,
@@ -41,7 +42,7 @@ function makeBoss(): Boss {
     volley: [], // blades still to be thrown
     reach: 0, // how far it has come down below its height
     guards: [], // who shields it
-  };
+  } as Partial<Boss> as Boss;
 }
 
 /** The sheet of the boss on the field */
@@ -101,7 +102,7 @@ const pardoned = () => Boolean(boss) && Boolean(bossCard().pardons?.includes(bos
 
 /** The arrow bounces off what protects the boss: it does not wound, but the combo is not lost */
 function bounceArrow(shot: Shot) {
-  shot.dead = shot.hit = 1;
+  shot.dead = shot.hit = true;
   boom(shot.x + 3, shot.y, '#e9e4ee');
   playSound(1500, 0.07, 'triangle', 2200);
   return true;
@@ -121,7 +122,8 @@ const desperate = () => life() <= 0.25;
 
 /** Draws a move according to the weights of the table */
 function weighted<Move extends string>(table: Weights<Move>): Move {
-  const moves = Object.entries(table).filter(([, weight]) => weight);
+  // the entries of Weights<Move> are moves and their weight
+  const moves = (Object.entries(table) as [Move, number][]).filter(([, weight]) => weight);
   let left = roll() * moves.reduce((sum, [, weight]) => sum + weight, 0);
   return (moves.find(([, weight]) => (left -= weight) < 0) || moves[0])[0];
 }
@@ -180,7 +182,8 @@ function guardBox({ dx, dy, from, t = 0 }: Guard): Box {
   const x = clamp(boss.x + boss.w / 2 + dx - 11, 0, W - 22);
   const y = dy === undefined ? boss.y + boss.h - 4 : boss.y + boss.h / 2 + dy - 11;
   const k = from ? Math.min(1, t / SHIELD_CLIMB) : 1;
-  return { x: k < 1 ? from.x + (x - from.x) * k : x, y: k < 1 ? from.y + (y - from.y) * k : y, w: 22, h: 22 };
+  if (!from || k >= 1) return { x, y, w: 22, h: 22 };
+  return { x: from.x + (x - from.x) * k, y: from.y + (y - from.y) * k, w: 22, h: 22 };
 }
 
 /** The minion or shield spider touched by box, if any */
@@ -194,7 +197,7 @@ function hitGuard(shot: Shot) {
   if (holdsOut(guard, shot)) return true;
   const at = guardBox(guard);
   boss.guards = boss.guards.filter((o) => o !== guard);
-  shot.dead = 1;
+  shot.dead = true;
   good(shot, FOE_POINTS);
   boom(at.x + 11, at.y + 11, '#ffd23f');
   playSound(220, 0.12, 'square', 60);

@@ -39,3 +39,23 @@ interface SculptOptions {
   oy?: number;
   ink?: string | null;
 }
+
+/** What the chip plays in one sixtieth of a second */
+interface ChipFrame {
+  squares?: readonly (readonly [frequency: number, volume: number, width: number])[];
+  triangle?: number;
+  noise?: readonly [period: number, volume: number];
+}
+
+type ChipScore = (frame: number) => ChipFrame;
+
+/** How the dragon's throat sounds at one instant */
+interface Throat {
+  hz: number;
+  mouth: readonly [number, number, number];
+  rasp?: number;
+  growl: number;
+  depth: number;
+  air: number;
+  bend?: number;
+}

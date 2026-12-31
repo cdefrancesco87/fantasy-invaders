@@ -27,7 +27,7 @@ function* chipSteps(rate: number, frames: number, score: ChipScore) {
   let register = 1; // the noise is a 15-bit shift register
   let clock = 0;
   let frame = -1;
-  let now;
+  let now: ChipFrame = {};
   // like the console's output: no DC component and a touch less treble
   let before = 0;
   let centered = 0;
@@ -70,10 +70,10 @@ const chipVolume = (v: number) => clamp(Math.round(v), 0, 15);
 const ROAR_FRAMES = 88;
 
 /** Vessara's roar, chosen by Claudio: random pitches that sink, with ever lower noise */
-function roarScore() {
+function roarScore(): ChipScore {
   let seed = 5; // always the same roar
   const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  return (frame) => {
+  return (frame: number): ChipFrame => {
     const loud = frame < 5 ? 8 + frame * 1.5 : frame < 50 ? 15 : 15 - (frame - 50) * 0.4;
     const pitch = 420 * 2 ** ((-0.36 * frame) / 12);
     return {
@@ -99,7 +99,7 @@ const LAUGH_HITS = [
 const LAUGH_FRAMES = 87;
 
 /** Grizzak's laugh, chosen by Claudio: it starts clean and gets dirtier at every beat, up to the raspy tail */
-function laughScore(frame) {
+function laughScore(frame: number): ChipFrame {
   const hit = LAUGH_HITS.find(([start, length]) => frame >= start && frame < start + length);
   if (!hit) return {};
   const [start, length, from, to, trill, rasp, growl] = hit;
@@ -127,7 +127,7 @@ const KNIGHT_LAUGH_HITS = [
 const KNIGHT_LAUGH_FRAMES = 106;
 
 /** Hoarse and closed in the helm: the triangle makes the low voice, the squares rasp it, the noise stays low and dark */
-function knightLaughScore(frame) {
+function knightLaughScore(frame: number): ChipFrame {
   const hit = KNIGHT_LAUGH_HITS.find(([start, length]) => frame >= start && frame < start + length);
   if (!hit) return {};
   const [start, length, from, to] = hit;
@@ -150,7 +150,7 @@ function knightLaughScore(frame) {
 const TOLL_FRAMES = 66;
 
 /** A toll: the strike on the bronze, then two out-of-tune notes slowly falling over a low hum */
-function tollScore(frame) {
+function tollScore(frame: number): ChipFrame {
   const fade = 1 - frame / TOLL_FRAMES;
   const beat = frame % 8 < 4 ? 1 : 0.75; // the bronze wavers
   return {
@@ -166,10 +166,10 @@ function tollScore(frame) {
 const GOLEM_ROAR_FRAMES = 80;
 
 /** Gorm's roar: grinding stones, a very low note that rises and then collapses. */
-function golemRoarScore() {
+function golemRoarScore(): ChipScore {
   let seed = 11;
   const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  return (frame) => {
+  return (frame: number): ChipFrame => {
     const loud = frame < 8 ? 6 + frame : frame < 52 ? 14 : 14 - (frame - 52) * 0.5;
     const pitch = frame < 18 ? 62 + frame * 2 : 98 * 2 ** (-(frame - 18) / 48);
     const grind = frame % 6 < 3 ? 1 : 0.55; // the millstone: in jerks

@@ -524,7 +524,9 @@ interface BossSheet {
   blastHit?(near: Near, box: Box): void;
   beforeHit?(): void;
   onHit?(hits: number): void;
-  readonly finale: BossFinale;
+  /** Its defeat scene; whoever has none has its own defeat */
+  readonly finale?: BossFinale;
+  defeat?(): void;
   // Only for the moves Mimeth copies
   choose?(): BossMove;
   dodgeChance?(): number;

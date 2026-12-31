@@ -56,10 +56,10 @@ function dropLane({ x, w }: Box) {
 }
 
 /** The barricades among the bonuses only if one needs rebuilding */
-const usefulDrops = (): PowerUpKind[] => ['triple', 'shield', ...(wallsWorn() ? ['walls'] : [])];
+const usefulDrops = (): PowerUpKind[] => ['triple', 'shield', ...(wallsWorn() ? ['walls' as const] : [])];
 
 function collect(d: PowerUp) {
-  d.dead = 1;
+  d.dead = true;
   if (d.type === 'shield') shield = SHIELD_TIME;
   else if (d.type === 'walls') buildWalls();
   else power = POWER_TIME;
@@ -89,8 +89,9 @@ function fireBomb() {
 
 function explode() {
   const blast = bomb;
-  const cx = bomb.x + 8;
-  const cy = bomb.y + 8;
+  if (!blast) return;
+  const cx = blast.x + 8;
+  const cy = blast.y + 8;
   const near: Near = (o) =>
     Math.hypot(Math.max(o.x - cx, 0, cx - o.x - o.w), Math.max(o.y - cy, 0, cy - o.y - o.h)) < BOMB_RADIUS;
   bomb = null;

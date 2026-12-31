@@ -35,7 +35,7 @@ function update(dt: number) {
   shots = shots.filter((s) => !s.dead && s.y > -10);
   fireballs = fireballs.filter((b) => !b.dead && b.y < H);
   moveParticles(dt);
-  moveWalls(dt);
+  moveWalls();
 
   if (state === 'play' && reachedGround()) {
     lives = 0;
@@ -48,7 +48,7 @@ function update(dt: number) {
 function countMisses() {
   for (const s of shots) {
     if (!s.dead && s.y > -10) continue;
-    const { flight = { left: 1, hit: 0 } } = s;
+    const { flight = { left: 1, hit: false } } = s;
     flight.hit ||= s.hit || pardoned();
     if (--flight.left === 0 && !flight.hit) combo = 0;
   }
@@ -57,14 +57,14 @@ function countMisses() {
 /** The second-phase blades bounce once off the edges */
 function moveFireballs(dt: number) {
   for (const b of fireballs) {
-    if (b.lob) b.vy += b.lob * dt;
+    if (b.gravity) b.vy += b.gravity * dt;
     b.x += b.vx * dt;
     b.y += b.vy * dt;
     b.fell = Math.max(0, b.vy * dt);
-    if (!b.bounce || (b.x > 0 && b.x < W - b.w)) continue;
+    if (!b.bounces || (b.x > 0 && b.x < W - b.w)) continue;
     b.x = clamp(b.x, 0, W - b.w);
     b.vx = -b.vx;
-    b.bounce--;
+    b.bounces--;
   }
 }
 
@@ -93,7 +93,7 @@ function moveHero(dt: number) {
   walkTimer -= dt;
   if (Math.abs(moved) > 0.2) {
     walkTimer = WALK_HOLD;
-    heroFacing = Math.sign(moved);
+    heroFacing = Math.sign(moved) as Side; // it has moved: never 0
     walked += Math.abs(moved);
   }
   lastHeroX = heroX;
@@ -130,7 +130,7 @@ function shoot() {
   const triple = power > 0;
   if (entering() || !(keys.f || keys.u) || reloadTimer > 0 || shots.length >= (triple ? 9 : 3)) return;
   const spread = triple ? [-TRIPLE_SPREAD, 0, TRIPLE_SPREAD] : [0];
-  const flight = { left: spread.length, hit: 0 }; // the arrows of the same shot count together for the combo
+  const flight = { left: spread.length, hit: false }; // the arrows of the same shot count together for the combo
   for (const vx of spread) {
     shots.push({ x: heroX + 13, y: HERO_Y - 8, w: 6, h: 14, vx, pow: triple ? TRIPLE_POW : 1, flight });
   }
@@ -149,7 +149,7 @@ function moveFoes(dt: number) {
       else f.x += 6 * direction;
     }
     if (atEdge) {
-      direction = -direction;
+      direction = -direction as Side;
       descents++;
     }
     playSound(walkFrame ? 90 : 70, 0.06, 'triangle');
@@ -158,10 +158,15 @@ function moveFoes(dt: number) {
 }
 
 function moveBomb(dt: number) {
-  if (!bomb) return;
-  bomb.y -= 220 * dt;
-  razeStones(bomb); // it opens its own way through the barricade
-  if (bomb.y < 40 || [...foes, ...strays, ...imps, ...passers].some((f) => hit(bomb, f)) || stopsBomb(bomb))
+  const flying = bomb;
+  if (!flying) return;
+  flying.y -= 220 * dt;
+  razeStones(flying); // it opens its own way through the barricade
+  if (
+    flying.y < 40 ||
+    [...foes, ...strays, ...imps, ...passers].some((f) => hit(flying, f)) ||
+    stopsBomb(flying)
+  )
     explode();
 }
 
@@ -171,14 +176,14 @@ function hitWithShots() {
     const d = drops.find((o) => !o.dead && hit(s, o));
     if (d) {
       collect(d);
-      s.hit = 1;
-      s.dead = 1;
+      s.hit = true;
+      s.dead = true;
       continue;
     }
     const fireball = fireballs.find((b) => !b.dead && hit(s, { x: b.x - 2, y: b.y - 2, w: 10, h: 10 }));
     if (fireball) {
-      fireball.dead = 1;
-      s.dead = 1;
+      fireball.dead = true;
+      s.dead = true;
       good(s, 5);
       boom(fireball.x + 3, fireball.y + 3, '#ff8a1e');
       playSound(500, 0.07, 'square', 150);
@@ -196,7 +201,7 @@ function hitWithShots() {
     const stray = strays.findIndex((o) => hit(s, o));
     if (foe >= 0 && shielded(foes[foe])) blockArrow(s);
     else if (foe >= 0) hitFoe(s, foes, foe);
-    else if (stray >= 0 && horde().hitStray) horde().hitStray(s, stray);
+    else if (stray >= 0 && horde().hitStray) horde().hitStray?.(s, stray);
     else if (stray >= 0) hitFoe(s, strays, stray);
     else if (passer) hitPasser(s, passer);
     else if (imp >= 0) hitFoe(s, imps, imp);
@@ -206,26 +211,26 @@ function hitWithShots() {
 
 /** The ranger's own arrow wears the barricade like a monster's shot: a way to open a hole, not a missed shot */
 function chipWall(shot: Shot, wall: Wall) {
-  shot.dead = 1;
-  shot.hit = 1;
+  shot.dead = true;
+  shot.hit = true;
   boom(shot.x + 3, shot.y, '#8a93aa');
   damageWall(wall, shot.pow, shot.x + shot.w / 2);
 }
 
 /** The raised shield stops the arrow: it is not a missed shot */
 function blockArrow(shot: Shot) {
-  shot.dead = 1;
-  shot.hit = 1;
+  shot.dead = true;
+  shot.hit = true;
   boom(shot.x + 3, shot.y + 4, '#cfd8e8');
   playSound(1100, 0.05, 'square', 500);
 }
 
 /** Monsters and minions fall to one arrow, or to two of the triple: does this one hold out? */
-function holdsOut(who, shot: Shot) {
+function holdsOut(who: { hp?: number }, shot: Shot) {
   who.hp = (who.hp ?? 1) - (shot.pow ?? 1);
   if (who.hp <= 0) return false;
-  shot.dead = 1;
-  shot.hit = 1; // not a missed shot, but combo and points come when he falls
+  shot.dead = true;
+  shot.hit = true; // not a missed shot, but combo and points come when he falls
   chargeBomb(shot);
   boom(shot.x + 3, shot.y, '#ffd23f');
   playSound(300, 0.06, 'square', 150);
@@ -233,10 +238,10 @@ function holdsOut(who, shot: Shot) {
 }
 
 /** It hits one of the horde's monsters or of the boss's minions */
-function hitFoe(shot: Shot, group, index: number) {
+function hitFoe(shot: Shot, group: (Target & { kind?: string })[], index: number) {
   if (holdsOut(group[index], shot)) return;
   const [f] = group.splice(index, 1);
-  shot.dead = 1;
+  shot.dead = true;
   good(shot, FOE_POINTS);
   if (Math.random() < DROP_CHANCE) drop(f.x + 11, f.y);
   else if (Math.random() < SHIELD_CHANCE) drop(f.x + 11, f.y, 'shield');
@@ -247,7 +252,7 @@ function hitFoe(shot: Shot, group, index: number) {
 }
 
 function hitBoss(shot: Shot) {
-  shot.dead = 1;
+  shot.dead = true;
   good(shot, 0);
   boom(shot.x + 4, shot.y, '#ff6b7a');
   playSound(160, 0.08);
@@ -259,16 +264,16 @@ function hitWithFireballs() {
     if (b.dead) continue; // already destroyed by an arrow in this frame
     // the stretch just covered counts too: the fastest shots would skip a thin barricade
     const { fell = 0 } = b;
-    const wall = !b.lob && standing({ ...b, y: b.y - fell, h: b.h + fell }); // the stone clears them
+    const wall = !b.gravity && standing({ ...b, y: b.y - fell, h: b.h + fell }); // the stone clears them
     if (wall) {
       damageWall(wall, b.force, b.x + b.w / 2);
       boom(b.x, b.y, '#8a93aa');
-      b.dead = 1;
+      b.dead = true;
       continue;
     }
     if (hurtTimer > 0 && shield <= 0) continue;
     if (!hit(b, { x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 })) continue;
-    b.dead = 1;
+    b.dead = true;
     if (shield <= 0) {
       hurt();
       break;

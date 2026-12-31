@@ -4,9 +4,10 @@ const warmQueue: Job[] = [];
 let warming = false;
 
 /** soon: the job is half done and the next step is short, so wait at most one frame even if the game is busy */
-const whenIdle = window.requestIdleCallback
-  ? (fn: () => void, soon?: boolean) => requestIdleCallback(fn, { timeout: soon ? 16 : 500 })
-  : (fn: () => void, soon?: boolean) => setTimeout(fn, soon ? 16 : 60); // Safari has no requestIdleCallback
+const whenIdle =
+  'requestIdleCallback' in window
+    ? (fn: () => void, soon?: boolean) => requestIdleCallback(fn, { timeout: soon ? 16 : 500 })
+    : (fn: () => void, soon?: boolean) => setTimeout(fn, soon ? 16 : 60); // Safari has no requestIdleCallback
 
 /** One function for each drawing of a collection that is painted on first use */
 const posesOf = (art: Record<string, unknown>): Job[] => Object.keys(art).map((pose) => () => art[pose]);

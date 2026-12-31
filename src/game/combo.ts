@@ -24,7 +24,7 @@ function chargeBomb({ pow = 1 }: Partial<Shot>) {
 }
 
 function good(sh: Shot, pts: number) {
-  sh.hit = 1;
+  sh.hit = true;
   chargeBomb(sh);
   const m = mult();
   combo++;

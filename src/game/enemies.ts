@@ -76,7 +76,7 @@ function minionFire(dt: number) {
   fireTimer = FIRE_EVERY[Math.min(wave, FIRE_EVERY.length) - 1] * (0.75 + Math.random() * 0.5);
   // the lowest monster of each column; usually one of those closest to the ranger shoots
   const low = Object.values(
-    foes.reduce((m, f) => {
+    foes.reduce<Record<number, Foe>>((m, f) => {
       if (f.drop) return m; // whoever hangs from the thread spits on its own
       const c = Math.round(f.x);
       if (!m[c] || f.y > m[c].y) m[c] = f;

@@ -313,7 +313,7 @@ function startVolley(blades, hand = 0) {
 
 function throwKnife(x: number, y: number, vx: number, vy: number, force: number) {
   throwFireball(x, y, vx, vy, 'knife', force);
-  if (secondPhase()) fireballs[fireballs.length - 1].bounce = 1;
+  if (secondPhase()) fireballs[fireballs.length - 1].bounces = 1;
 }
 
 // ----- Health thresholds: what he does as soon as he passes them -----

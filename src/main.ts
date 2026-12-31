@@ -1,6 +1,6 @@
 // Start-up and main loop
 
-function press(key: string) {
+function press(key: Command) {
   audio();
   if (state === 'title') return wakeTitle() ? undefined : titleKey(key);
   if (key === 'b') return fireBomb();
@@ -27,9 +27,9 @@ function interrupt() {
 /** Buttons visible only where they are needed */
 function syncButtons() {
   const home = state === 'title';
-  document.getElementById('pad').className = home ? 'title' : 'game';
-  for (const id of ['btn-menu', 'btn-pause']) document.getElementById(id).hidden = home;
-  document.getElementById('btn-language').hidden = !home;
+  byId('pad').className = home ? 'title' : 'game';
+  for (const id of ['btn-menu', 'btn-pause']) byId(id).hidden = home;
+  byId('btn-language').hidden = !home;
 }
 
 // To try a boss without replaying everything: index.html?wave=6
@@ -67,9 +67,9 @@ function prepareStart() {
   prepareBoss(wave);
 }
 
-let shownState = null;
+let shownState: boolean | null = null;
 
-function loop(now) {
+function loop(now: number) {
   requestAnimationFrame(loop); // first of all: an error below costs one frame, not the game
   if (state === 'play') watchPace(now - lastFrame, wave);
   const dt = Math.min(0.033, (now - lastFrame) / 1000);

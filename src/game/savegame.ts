@@ -8,7 +8,16 @@ const GAME_VERSION = '2026-12-26'; // informative only
 const SAVE_LIMIT = 4096; // characters accepted by importJson
 
 /** MIGRATIONS[n] brings a save from version n to n + 1 */
-const MIGRATIONS = {
+/** What is written in the storage */
+interface SaveFile {
+  schemaVersion: number;
+  gameVersion?: string;
+  savedAt?: string;
+  wave: number;
+  player: Omit<Progress, 'wave'>;
+}
+
+const MIGRATIONS: Record<number, (raw: SaveFile) => SaveFile> = {
   // The last boss's points were missing: the save's own are kept
   1: ({ player, ...rest }) => ({
     ...rest,
@@ -16,11 +25,11 @@ const MIGRATIONS = {
   }),
 };
 
-const between = (value, min: number, max: number) =>
+const between = (value: number, min: number, max: number) =>
   Number.isSafeInteger(value) && value >= min && value <= max;
 
 /** The game data with only the known fields, or null if something does not add up */
-function progressFrom({ wave, player }) {
+function progressFrom({ wave, player }: SaveFile): Progress | null {
   const { score, lives, combo, charge, bossScore } = player;
   const valid =
     between(wave, 2, BOSSES.length * BOSS_EVERY) &&
@@ -33,10 +42,10 @@ function progressFrom({ wave, player }) {
 }
 
 /** status: 'ok', 'empty', 'corrupt' or 'newer' (written by a more recent version of the game); data is there only with 'ok' */
-function readSave(text: string | null) {
+function readSave(text: string | null): { status: SaveStatus; data: Progress | null } {
   if (text === null) return { status: 'empty', data: null };
   try {
-    let raw = JSON.parse(text);
+    let raw: SaveFile = JSON.parse(text);
     if (raw.schemaVersion > SAVE_VERSION) return { status: 'newer', data: null };
     for (let v = raw.schemaVersion; v !== SAVE_VERSION; v++) raw = MIGRATIONS[v](raw);
     const data = progressFrom(raw);
@@ -47,7 +56,7 @@ function readSave(text: string | null) {
 
 const saveGame = {
   /** progress: { wave, score, lives, combo, charge, bossScore }. Answers like save in storage.js */
-  save({ wave, ...player }) {
+  save({ wave, ...player }: Progress) {
     const data = {
       schemaVersion: SAVE_VERSION,
       gameVersion: GAME_VERSION,
@@ -62,10 +71,10 @@ const saveGame = {
   clear: () => dropText(SAVE_KEY),
   exportJson: () => (saveGame.hasSave() ? loadText(SAVE_KEY) : null),
   /** If the text is not good the current save stays. Answers with the state of the reading, or of the writing if it fails */
-  importJson(text) {
+  importJson(text: string): SaveStatus | WriteStatus {
     if (text.length > SAVE_LIMIT) return 'corrupt';
     const { status, data } = readSave(text);
-    return status === 'ok' ? saveGame.save(data) : status;
+    return data ? saveGame.save(data) : status; // there is data only when the reading is ok
   },
 };
 

@@ -99,7 +99,7 @@ interface HordeSheet {
   warnings?(): FoeWarning[];
   shielded?(foe: Foe): boolean;
   shakes?(foe: Foe): boolean;
-  onFall?(foe: Foe): void;
+  onFall?(fallen: Target & { kind?: string }): void;
   hitStray?(shot: Shot, index: number): void;
 }
 

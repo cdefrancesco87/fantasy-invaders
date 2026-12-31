@@ -40,7 +40,7 @@ function nextGoblin() {
 
 /** It is the stone's turn (now, in flight or coming): the horde does not shoot. The shield is a defence: meanwhile they shoot */
 const slingTime = () =>
-  !!sling || fireballs.some((b) => b.lob) || (goblinWait <= 0 && nextGoblin() === 'sling');
+  !!sling || fireballs.some((b) => b.gravity) || (goblinWait <= 0 && nextGoblin() === 'sling');
 
 /** The stone goes up and gravity brings it back, after LOB_TIME, to where the ranger was at the throw */
 function throwStone(f: Foe) {
@@ -48,7 +48,7 @@ function throwStone(f: Foe) {
   const y = f.y;
   const gravity = (2 * (HERO_Y + 10 - y + LOB_UP * LOB_TIME)) / LOB_TIME ** 2;
   throwFireball(x, y, (heroX + 13 - x) / LOB_TIME, -LOB_UP, 'rock', 0);
-  fireballs[fireballs.length - 1].lob = gravity;
+  fireballs[fireballs.length - 1].gravity = gravity;
   playSound(260, 0.18, 'triangle', 700);
 }
 
@@ -62,7 +62,7 @@ function moveGoblins(dt: number) {
     sling = null;
     return;
   }
-  if (shieldsUp > 0 || fireballs.some((b) => b.lob)) return;
+  if (shieldsUp > 0 || fireballs.some((b) => b.gravity)) return;
   goblinWait -= dt;
   if (goblinWait > 0) return;
   const move = nextGoblin();

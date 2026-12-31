@@ -122,7 +122,7 @@ stage.addEventListener('pointermove', (e) => {
   drag.x = e.clientX;
 });
 
-function lift(e) {
+function lift(e: PointerEvent) {
   if (e.pointerId !== drag?.id) return;
   drag = null;
   keys.f = 0;

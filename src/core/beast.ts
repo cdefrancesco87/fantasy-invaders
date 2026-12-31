@@ -43,7 +43,7 @@ function beastThroat(seed: number) {
   const mouths = [movingFilter(), movingFilter(), movingFilter()];
   const breath = movingFilter();
   let [phase, second, beat, jitter] = [0, 0, 0, 0];
-  return ({ hz, mouth, rasp = 0.4, growl, depth, air, bend = 1.498 }) => {
+  return ({ hz, mouth, rasp = 0.4, growl, depth, air, bend = 1.498 }: Throat) => {
     jitter += ((chance() * 2 - 1) * 6 - jitter) * 0.004;
     phase = (phase + (hz * (1 + jitter * rasp)) / BEAST_RATE) % 1;
     second = (second + (hz * bend * (1 - jitter * rasp)) / BEAST_RATE) % 1;
@@ -61,7 +61,7 @@ function beastThroat(seed: number) {
 }
 
 /** Renders a voice, stopping (yield) every few samples to do it while the game goes on. voice(t) gives a sample */
-function* beastSteps(seconds: number, voice, echo: number) {
+function* beastSteps(seconds: number, voice: (t: number) => number, echo: number) {
   const out = new Float32Array(Math.floor((seconds + 0.4) * BEAST_RATE)); // the tail is all echo
   const gap = Math.floor(0.125 * BEAST_RATE);
   let dull = 0;

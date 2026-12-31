@@ -9,7 +9,7 @@ const PACE_CRAWL = 36; // the game itself goes in slow motion: only then down to
 const PACE_GAIN = 0.9; // a cut is worth it if it saves at least a tenth of the time
 const PACE_REFUSALS = 3; // useless cuts after which it stops trying
 
-const pace = { times: [], before: 0, wave: 0, refusals: 0, waiting: false };
+const pace = { times: [] as number[], before: 0, wave: 0, refusals: 0, waiting: false };
 
 function sharpen(to: number) {
   maxPixels = to;

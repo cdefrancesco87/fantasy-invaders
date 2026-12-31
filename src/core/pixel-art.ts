@@ -123,6 +123,7 @@ function snapColors(p: Uint8ClampedArray, minCount: number) {
     const k = (p[i] << 16) | (p[i + 1] << 8) | p[i + 2];
     let color = nearest.get(k);
     if (!color) {
+      color = palette[0];
       let best = Infinity;
       for (const q of palette) {
         const d = (q[0] - p[i]) ** 2 + (q[1] - p[i + 1]) ** 2 + (q[2] - p[i + 2]) ** 2;
@@ -133,6 +134,6 @@ function snapColors(p: Uint8ClampedArray, minCount: number) {
       }
       nearest.set(k, color);
     }
-    [p[i], p[i + 1], p[i + 2]] = color!;
+    [p[i], p[i + 1], p[i + 2]] = color;
   }
 }

@@ -84,8 +84,8 @@ const chipSounds: Partial<Record<ChipSound, AudioBuffer>> = {}; // the ones alre
 
 /** The voice a little at a time: every next() goes on, the last one gives the samples */
 function voiceSteps(name: ChipSound, out: BaseAudioContext): VoiceSteps {
-  const { frames, score, steps } = CHIP_SOUNDS[name];
-  return steps ? steps() : chipSteps(out.sampleRate, frames, score());
+  const voice = CHIP_SOUNDS[name];
+  return voice.steps ? voice.steps() : chipSteps(out.sampleRate, voice.frames, voice.score());
 }
 
 function keepChip(name: ChipSound, out: BaseAudioContext, samples: Float32Array<ArrayBuffer>) {
@@ -112,7 +112,7 @@ function playChip(name: ChipSound, out: BaseAudioContext | undefined = audioCtx,
   if (!chipSounds[name]) keepChip(name, out, lastStep(voiceSteps(name, out)));
   const source = out.createBufferSource();
   const level = out.createGain();
-  source.buffer = chipSounds[name];
+  source.buffer = chipSounds[name] ?? null;
   level.gain.value = volume;
   source.connect(level).connect(out.destination);
   source.start(start);

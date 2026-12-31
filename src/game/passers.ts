@@ -58,7 +58,16 @@ function callPassers(dt: number) {
   }
   if (foes.length && goldWait <= 0 && GOLD_FLOOR - goldTop() >= GOLD_ROOM) {
     goldWait = Infinity;
-    passers.push({ kind: 'gold', x: W, y: (goldTop() + GOLD_FLOOR - 22) / 2, w: 22, h: 22, t: 0, hurt: 0 });
+    passers.push({
+      kind: 'gold',
+      dir: -1,
+      x: W,
+      y: (goldTop() + GOLD_FLOOR - 22) / 2,
+      w: 22,
+      h: 22,
+      t: 0,
+      hurt: 0,
+    });
     playSound(1000, 0.4, 'square', 2000);
   }
 }
@@ -67,7 +76,7 @@ function crossOver(o: Passer, dt: number) {
   o.x += o.dir * HEART_SPEED * dt;
   o.y = HEART_Y + Math.sin(o.t * 4) * 1.5;
   if (o.dir > 0 ? o.x < W : o.x > -o.w) return;
-  o.dead = 1;
+  o.dead = true;
   heartWait = HEART_RETURN;
 }
 
@@ -78,7 +87,7 @@ function flutter(o: Passer, dt: number) {
   const goal = middle + Math.sin(o.t * 3) * Math.min(GOLD_BOB, floor - middle);
   o.x -= GOLD_SPEED * dt;
   o.y += clamp(goal - o.y, -60 * dt, 60 * dt);
-  if (o.x <= -o.w) o.dead = 1;
+  if (o.x <= -o.w) o.dead = true;
 }
 
 function moveNotes(dt: number) {
@@ -90,7 +99,7 @@ function moveNotes(dt: number) {
 }
 
 function hitPasser(shot: Shot, o: Passer) {
-  shot.dead = 1;
+  shot.dead = true;
   if (o.kind === 'gold') {
     good(shot, GOLD_POINTS);
     payGold(o);
@@ -108,7 +117,7 @@ function payGold(o: Passer) {
 }
 
 function freeHeart(o: Passer) {
-  o.dead = 1;
+  o.dead = true;
   heartLuck = 1; // enough for this wave
   gainHeart(o.x + 11, o.y);
 }

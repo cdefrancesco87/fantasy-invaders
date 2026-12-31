@@ -14,14 +14,16 @@ const hasFinale = () => Boolean(bossCard().finale);
 
 /** Everything stops: what it had on the field disappears, and nobody can wound anybody any more */
 function startFinale() {
+  const { finale } = bossCard();
+  if (!finale) return; // whoever has none has a defeat of its own
   for (const guard of boss.guards) boom(guardBox(guard).x + 11, guardBox(guard).y + 11, '#ffd23f');
-  for (const [x, y, color] of bossCard().finale.scatter?.() ?? []) boom(x, y, color);
+  for (const [x, y, color] of finale.scatter?.() ?? []) boom(x, y, color);
   for (const imp of imps) boom(imp.x + 11, imp.y + 11, '#ffd23f');
   passers = [];
   Object.assign(boss, {
     hp: 0,
     guards: [],
-    ...bossCard().finale.clear(),
+    ...finale.clear(),
     fallFrom: { x: bossCenter(), y: boss.y + boss.h }, // its axis and the height of the feet
   });
   act('dying');
@@ -36,7 +38,9 @@ function startFinale() {
 
 function moveFinale(dt: number) {
   const was = boss.clock;
-  const { times, cues } = bossCard().finale;
+  const { finale } = bossCard();
+  if (!finale) return;
+  const { times, cues } = finale;
   boss.clock += dt;
   quake -= dt;
   for (const [at, play] of cues) if (passes(was, at)) play();

@@ -13,6 +13,7 @@ interface PasserSheet {
 
 interface Passer extends Box {
   readonly kind: PasserKind;
+  /** The beetle flies right to left */
   dir: Side;
   t: number;
   /** Seconds left of the jerk after a hit */
