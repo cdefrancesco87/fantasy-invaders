@@ -337,9 +337,15 @@ function wear() {
   if (boss.form === 'gorm') startWalk();
   else
     act(
-      { grizzak: 'stalk', vessara: 'rest', spiderRanger: 'rest', morvane: 'hover', lichGolem: 'hover' }[
-        boss.form
-      ] || 'walk',
+      (
+        {
+          grizzak: 'stalk',
+          vessara: 'rest',
+          spiderRanger: 'rest',
+          morvane: 'hover',
+          lichGolem: 'hover',
+        } as Partial<Record<string, BossPose>>
+      )[boss.form] || 'walk',
     );
   playSound(140, 0.2, 'square', 70);
 }

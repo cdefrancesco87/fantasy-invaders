@@ -191,7 +191,10 @@ const KNIGHT_ACTS = {
     playSound(boss.move === 'lance' ? 300 : 170, AIM_TIME, 'triangle', 640);
   },
   windup() {
-    if (boss.clock < ({ charge: BECKON_TIME, fan: FAN_TIME }[boss.move] || AIM_TIME)) return;
+    if (
+      boss.clock < (({ charge: BECKON_TIME, fan: FAN_TIME } as Record<string, number>)[boss.move] || AIM_TIME)
+    )
+      return;
     if (boss.move === 'charge') return startCharge();
     act('strike');
     boss.struck = 0; // when the last slash set off

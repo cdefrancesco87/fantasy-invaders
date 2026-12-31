@@ -41,7 +41,8 @@ const FORM_POSES: Record<MimethForm, () => string> = {
   gorm: () => gormPose(false) ?? '',
   lichGolem: () =>
     ['lift', 'toss'].includes(boss.act) ? 'raise' : `rest${Math.floor(boss.clock / 0.3) % 2}`,
-  spiderRanger: () => ({ draw: 'draw', loose: 'loose', jump: 'jump' })[boss.act] || 'front',
+  spiderRanger: () =>
+    (({ draw: 'draw', loose: 'loose', jump: 'jump' }) as Record<string, string>)[boss.act] || 'front', // by the move under way
   spiderKnight: () =>
     boss.act === 'windup'
       ? 'heave'

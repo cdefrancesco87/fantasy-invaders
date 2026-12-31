@@ -13,14 +13,18 @@ function dravokPose() {
   if (pose === 'stunned') return 'dazed';
   if (pose === 'charge') return `ride${boss.dir < 0 ? 'L' : 'R'}${Math.floor(boss.walked / 20) % 4}`;
   if (pose === 'windup')
-    return { lance: 'aim', fan: 'fan', slash: 'heave', charge: 'beckon', hurl: 'raise' }[move];
+    return (
+      { lance: 'aim', fan: 'fan', slash: 'heave', charge: 'beckon', hurl: 'raise' } as Record<string, string>
+    )[move];
   if (pose === 'strike')
-    return {
-      lance: boss.lances.length ? 'aim' : 'thrown',
-      fan: 'thrown',
-      slash: boss.swings.length && boss.clock > boss.struck + 0.25 ? 'heave' : 'slash',
-      hurl: 'hurled',
-    }[move];
+    return (
+      {
+        lance: boss.lances.length ? 'aim' : 'thrown',
+        fan: 'thrown',
+        slash: boss.swings.length && boss.clock > boss.struck + 0.25 ? 'heave' : 'slash',
+        hurl: 'hurled',
+      } as Record<string, string>
+    )[move];
   return `walk${Math.floor(boss.walked / 9) % 2}`;
 }
 
