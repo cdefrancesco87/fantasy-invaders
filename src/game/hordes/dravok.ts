@@ -48,7 +48,7 @@ function moveMaces(dt: number) {
     // the loop checks there is one
     const { f } = maceWall.list.shift() as (typeof maceWall.list)[number];
     if (!foes.includes(f)) continue; // shot down before its turn
-    throwFireball(f.x + 8, f.y + 22, 0, MACE_SPEED, 'spike', 0.5);
+    throwFireball(f.x + 8, f.y + 22, 0, MACE_SPEED, 'spike');
     playSound(140, 0.07, 'square', 60);
   }
   if (maceWall.list.length) return;

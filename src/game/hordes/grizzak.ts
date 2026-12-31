@@ -47,7 +47,7 @@ function throwStone(f: Foe) {
   const x = f.x + 8;
   const y = f.y;
   const gravity = (2 * (HERO_Y + 10 - y + LOB_UP * LOB_TIME)) / LOB_TIME ** 2;
-  throwFireball(x, y, (heroX + 13 - x) / LOB_TIME, -LOB_UP, 'rock', 0);
+  throwFireball(x, y, (heroX + 13 - x) / LOB_TIME, -LOB_UP, 'rock');
   fireballs[fireballs.length - 1].gravity = gravity;
   playSound(260, 0.18, 'triangle', 700);
 }

@@ -421,7 +421,6 @@ function spitFire() {
     'dragonfire',
     BOSS_FORCE,
   );
-  fireballs[fireballs.length - 1].burns = true;
   playPuff();
 }
 
@@ -499,7 +498,7 @@ function blow(dt: number) {
 
 function dropEmber() {
   const x = Math.random() * (W + 80) - 40 - boss.wind * 90; // so that they reach the whole ground
-  throwFireball(x, -8, boss.wind * CINDER_DRIFT, CINDER_FALL, 'cinder', 0.5);
+  throwFireball(x, -8, boss.wind * CINDER_DRIFT, CINDER_FALL, 'cinder');
 }
 
 // ----- Dive -----

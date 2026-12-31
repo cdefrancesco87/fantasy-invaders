@@ -53,16 +53,44 @@ function target(y: number, vy: number) {
   return Math.max(16, Math.min(W - 16, heroX + 16 + (heroSpeed * lead * (HERO_Y - y)) / vy));
 }
 
-/** look: look of the enemy shot: 'fire', 'venom', 'blob' (venom that splits), 'rock' (sling stone), 'crag', 'plaster', 'soul' or 'bone'; force: how much it damages a barricade */
+/**
+ * The sheet of every kind of enemy shot (its drawing is in SHOT_LOOKS). Without a force it wears a barricade by 1,
+ * unless whoever throws it says otherwise.
+ */
+const PROJECTILES: Readonly<Record<ProjectileKind, ProjectileSheet>> = {
+  fire: {},
+  knife: {},
+  venom: {},
+  blob: {}, // venom that splits in three
+  acid: {},
+  arrow: {},
+  lance: {},
+  plaster: {},
+  soul: {},
+  bone: {},
+  crag: {},
+  mask: {},
+  dragonfire: { burns: true },
+  cinder: { force: 0.5 },
+  rock: { force: 0 }, // the sling stone
+  shard: {},
+  spike: { force: 0.5 },
+  flamelet: { force: 0 },
+  echo: { force: 0.5 },
+  gem: { force: 0.5 }, // the crystal that breaks into shards
+};
+
+/** An enemy shot sets off from x, y */
 function throwFireball(
   x: number,
   y: number,
   vx = 0,
   vy = Math.min(190, 95 + wave * 8),
   look: ProjectileKind = 'fire',
-  force = 1,
+  force = PROJECTILES[look].force ?? 1,
 ) {
-  fireballs.push({ x, y, w: 6, h: 6, vx, vy, look, force });
+  const { burns } = PROJECTILES[look];
+  fireballs.push({ x, y, w: 6, h: 6, vx, vy, look, force, ...(burns && { burns }) });
 }
 
 function minionFire(dt: number) {

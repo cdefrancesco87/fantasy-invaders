@@ -57,7 +57,7 @@ function moveBarrage(dt: number) {
   const shift = barrage.left % 2 ? 0 : BARRAGE_STEP / 2;
   for (let i = 0; i < BARRAGE_FLAMES; i++) {
     const a = aim + shift + (i - (BARRAGE_FLAMES - 1) / 2) * BARRAGE_STEP;
-    throwFireball(x, y, Math.sin(a) * BARRAGE_SPEED, Math.cos(a) * BARRAGE_SPEED, 'flamelet', 0); // they do not damage the barricades
+    throwFireball(x, y, Math.sin(a) * BARRAGE_SPEED, Math.cos(a) * BARRAGE_SPEED, 'flamelet');
   }
   playSound(420, 0.12, 'sawtooth', 140);
   barrage.t = BARRAGE_PAUSE;

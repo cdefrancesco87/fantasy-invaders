@@ -27,8 +27,6 @@ type ProjectileKind =
 interface ProjectileSheet {
   /** How much it wears a barricade: 1 where nothing is written, 0 nothing */
   readonly force?: number;
-  /** It flies over the barricades, in an arc */
-  readonly lobbed?: boolean;
   /** It leaves the ground burning where it lands */
   readonly burns?: boolean;
 }

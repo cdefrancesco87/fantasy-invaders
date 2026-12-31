@@ -72,14 +72,7 @@ function moveShards(dt: number) {
   const [x, y] = [f.x + 8, f.y + 22];
   const aim = Math.atan2(heroX + 13 - x, HERO_Y - y);
   for (const turn of [-SHARD_SPREAD, 0, SHARD_SPREAD]) {
-    throwFireball(
-      x,
-      y,
-      Math.sin(aim + turn) * CRYSTAL_SPEED,
-      Math.cos(aim + turn) * CRYSTAL_SPEED,
-      'gem',
-      0.5,
-    );
+    throwFireball(x, y, Math.sin(aim + turn) * CRYSTAL_SPEED, Math.cos(aim + turn) * CRYSTAL_SPEED, 'gem');
   }
   playSound(600, 0.15, 'sawtooth', 200);
   dropShards();
