@@ -1,7 +1,5 @@
 // Vessara, the Weaver Mother: she drops from the dark, walks, jumps between three areas when wounded and fills the field with venom, eggs and web
 
-const VESSARA = 1; // its place in BOSSES
-
 const LURK_TIME = 1.8; // the silhouette dropping from the ceiling
 const EYES_TIME = 2.2; // the eyes light up, then the roar
 const ROAR_AT = 0.7;
@@ -508,6 +506,35 @@ function hitSilk(shot) {
   return true;
 }
 
+// ----- The finale: seconds from the last hit, then sounds and shakes. The drawing is in render/vessara.js -----
+
+// the thread snaps, she turns over, the legs close, the eyes go out, the little spiders wrap her
+const VESSARA_FINALE = {
+  fray: 0.5,
+  snap: 1,
+  land: 1.5,
+  curl: 1.75,
+  eyes: 2.1,
+  wrap: 2.7,
+  wrapped: 4.1,
+  end: 4.6,
+};
+
+/** [second, what happens] */
+const VESSARA_CUES = [
+  [VESSARA_FINALE.fray, () => playSound(900, 0.12, 'square', 1500)],
+  [VESSARA_FINALE.snap, () => playSound(1800, 0.45, 'square', 120)],
+  [VESSARA_FINALE.land, () => playThud(1)],
+  ...Array.from({ length: 8 }, (_, i) => [
+    VESSARA_FINALE.eyes + i * 0.07,
+    () => playSound(900 - i * 90, 0.06, 'triangle'),
+  ]),
+  ...Array.from({ length: 7 }, (_, i) => [
+    VESSARA_FINALE.wrap + i * 0.2,
+    () => playSound(1500 + (i % 2) * 300, 0.09, 'triangle', 2400),
+  ]),
+];
+
 // ----- The sheet -----
 
 const vessaraBoss = {
@@ -527,4 +554,10 @@ const vessaraBoss = {
     boss.eggs = boss.eggs.filter((egg) => !near(aroundPoint(egg, EGG_SIZE)));
   },
   onHit: vessaraHit,
+  finale: {
+    times: VESSARA_FINALE,
+    cues: VESSARA_CUES,
+    scatter: () => boss.eggs.map(({ x, y }) => [x, y, '#7be030']),
+    clear: () => ({ eggs: [], webs: [] }),
+  },
 };

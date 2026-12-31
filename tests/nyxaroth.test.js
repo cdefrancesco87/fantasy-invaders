@@ -397,7 +397,7 @@ test('the finale: nobody wounds, then the last victory', () => {
   assert.equal(run('boss.act'), 'dying');
   assert.equal(run('fireballs.length'), 0);
   assert.equal(run('bossSilent()'), true);
-  const end = run('FINALES[NYXAROTH].end');
+  const end = run('NYXAROTH_FINALE.end');
   run(`for (let i = 0; i < ${Math.round((end - 0.1) * 60)}; i++) update(1 / 60)`);
   assert.equal(run('[boss?.act, lives].join()'), 'dying,2');
   run('for (let i = 0; i < 12; i++) update(1 / 60)');

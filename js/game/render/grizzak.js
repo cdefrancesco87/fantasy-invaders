@@ -175,6 +175,98 @@ function grizzakShake() {
   return pose === 'rage' ? Math.sin(clock * 45) : 0;
 }
 
+// ----- The finale: the loot, the crown, the fall, the cloak -----
+
+/** Where a piece of the loot is, t seconds after it started falling */
+function lootSpot({ dx, deep }, { x, y }, t) {
+  const k = Math.min(1, t / LOOT_FLIGHT);
+  const ledge = { x: x + dx * k, y: y - 24 * (1 - k) - Math.sin(k * Math.PI) * 14 };
+  if (!deep || k < 1) return ledge;
+  const late = t - LOOT_FLIGHT;
+  return {
+    x: ledge.x + Math.sign(dx) * Math.min(10, late * 18),
+    y: Math.min(GROUND, y + (FALL_PULL / 2) * late * late),
+  };
+}
+
+const drawLoot = (art, x, y) =>
+  drawSprite(LOOT_ART[art], x - LOOT_ART[art].width / 2, y - LOOT_ART[art].height + 1);
+
+function grizzakFinale(b, t, at) {
+  const cx = clamp(b.from.x, 40, W - 40);
+  const x = b.from.x + (cx - b.from.x) * span(t, 0, 0.4);
+  // if he was coming down to steal a bonus, first he climbs back onto the walkway
+  const feet = b.from.y + (118 - b.from.y) * span(t, 0, 0.3);
+  const spot = { x, y: feet };
+  const fallen = Math.max(0, t - at.fall);
+  const bodyY = Math.min(GROUND, feet + (FALL_PULL / 2) * fallen * fallen);
+  const bodyX = x + 14 * span(t, at.fall, at.land);
+
+  const thief = () => {
+    const shiver = Math.sin(t * 50) * (t < at.stoop ? 1.2 : 0.4);
+    const reaching = t > at.stoop && t < at.slip + 0.12;
+    const pose =
+      t < 0.25
+        ? 'ready'
+        : t < at.spill
+          ? 'opening'
+          : t < at.stoop - 0.15
+            ? 'open'
+            : reaching
+              ? 'stoop'
+              : t < at.stoop
+                ? 'closed'
+                : 'teeter';
+    const lean =
+      pose === 'teeter'
+        ? Math.round(Math.sin((t - at.slip) * 22) * 3)
+        : reaching
+          ? Math.round(span(t, at.stoop, at.slip) * 4)
+          : 0;
+    drawSprite(GRIZZAK[pose], x - 28 + shiver + lean, feet - 50);
+    if (t < at.spill) drawDaze(x, feet - 54);
+  };
+
+  for (const piece of LOOT) {
+    if (piece.art === 'crown' && t < at.fall) thief(); // the crown, the last one, is in front of him
+    const since = t - at.spill - piece.at;
+    if (since < 0) continue;
+    if (piece.art !== 'crown' || t < at.slip) {
+      const { x: px, y: py } = lootSpot(piece, spot, since);
+      drawLoot(piece.art, px, py);
+      continue;
+    }
+    // the crown slides over the edge as soon as he brushes it
+    const late = t - at.slip;
+    drawLoot(
+      'crown',
+      x + 15 + Math.min(22, late * 32),
+      Math.min(GROUND, feet + (FALL_PULL / 2) * late * late),
+    );
+  }
+
+  if (t < at.fall) return;
+  if (t < at.land) {
+    // it spins in jerks of a quarter turn
+    g.save();
+    g.translate(Math.round(bodyX), Math.round(bodyY - 24));
+    g.rotate((Math.floor(fallen * 9) % 4) * (Math.PI / 2));
+    g.drawImage(GRIZZAK.tumble, -28, -28);
+    g.restore();
+  } else if (t < at.settle) drawSprite(GRIZZAK.lying, bodyX - 28, GROUND - 52);
+  drawDust(bodyX, GROUND, span(t, at.land, at.land + 0.6), 34);
+
+  // the cloak stays behind and glides, one way and the other, until it settles on him
+  if (t >= at.settle) return drawSprite(GRIZZAK.cloakDown, bodyX - 28, GROUND - 52);
+  const k = span(t, at.fall, at.settle);
+  const swing = Math.sin(k * Math.PI * 3);
+  drawSprite(
+    GRIZZAK[Math.cos(k * Math.PI * 3) > 0 ? 'cloakR' : 'cloakL'],
+    x + 14 * k - 28 + swing * 20 * (1 - k * 0.6),
+    feet - 46 + (GROUND - 44 - (feet - 46)) * k + Math.abs(swing) * 5,
+  );
+}
+
 // ----- The sheet -----
 
 const grizzakView = {
@@ -204,4 +296,5 @@ const grizzakView = {
     drawGuards('goblin');
     drawBossBar();
   },
+  finale: grizzakFinale,
 };

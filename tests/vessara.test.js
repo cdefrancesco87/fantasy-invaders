@@ -239,7 +239,7 @@ test('to try a boss you can start from its wave, with whole barricades and witho
   const { run } = loadGame();
   run('firstWave = 6; newGame()');
   assert.equal(run('wave'), 6);
-  assert.equal(run('boss.tier'), run('VESSARA'));
+  assert.equal(run('boss.tier'), run('BOSSES.indexOf(vessaraBoss)'));
   assert.ok(run('walls.length === 2 && walls.every((k) => k.hp === WALL_HP)'));
   run('score = 999; saveBest()');
   assert.equal(run('best'), 0);

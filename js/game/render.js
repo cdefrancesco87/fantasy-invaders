@@ -10,9 +10,10 @@ function draw() {
   if (boss && quake > 0 && state === 'play')
     g.translate(Math.round(Math.sin(T / 11) * 2), Math.round(Math.cos(T / 17) * 1.5));
   const scene = currentScene();
-  drawBackdrop(scene, heartSpent());
   const lord = boss || fallen?.last;
-  if (lord) BOSS_VIEWS[lord.tier].sky?.(lord);
+  const lair = lord ? BOSS_VIEWS[lord.tier] : {};
+  drawBackdrop(scene, Boolean(lair.still?.(lord)));
+  lair.sky?.(lord);
   drawFlakes(scene.glow);
 
   drawWalls();

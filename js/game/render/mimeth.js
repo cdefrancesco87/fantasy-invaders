@@ -220,4 +220,5 @@ const mimethView = {
     if (boss.row) drawSouls();
     drawBoulders();
   },
+  finale: (b) => drawMimeth('dead', b.x + b.w / 2, LEDGE_FEET),
 };

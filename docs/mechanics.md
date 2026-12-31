@@ -135,7 +135,7 @@ Asked by Claudio on 2026-12-26. With bosses only the fairy shows up. Drawings in
 - Rules: one file per boss in `js/game/`; what they share is in `bosses.js`.
 - On-field drawing: one file per boss in `js/game/render/`; poses (sprites) in `js/art/`.
 - At the bottom of each file is the boss **sheet**: everything the rest of the game needs to know about it. The order is in `roster.js` (rules) and `render/views.js` (drawing), which also explain each entry.
-- **To add or replace a boss:** write the two files with their sheets, put them in the two lists at the same position, add the scripts to `index.html`, the name in `i18n.js`, the finale in `finales.js`. `state.js`, `update.js`, `powerups.js` and `render.js` must not be touched.
+- **To add or replace a boss:** write the two files with their sheets, put them in the two lists at the same position, add the scripts to `index.html`, the name in `i18n.js`, the finale in the two sheets. `state.js`, `update.js`, `powerups.js` and `render.js` must not be touched.
 
 ### Strike, dodge, window; and total guards
 Asked by Claudio on 2026-12-31, on the model of the souls-like games: the boss strikes from where no arrow reaches it, the ranger dodges, then there is a short window to hit it. No long stuns: the health would drop too fast. Once per duel each, on four bosses: Kaelen (the storm) and Mimeth (the masquerade) are dodged; Vessara (the cocoon) and Dravok (the closed barrier) are broken. Grizzak, Morvane, Gorm and Nyxaroth have none.
@@ -421,7 +421,9 @@ One every 6 s, without shards. Here too 9 hits cut the strings.
 ### Finale (6 s, nothing can wound)
 It goes mad from one form to another (1.6 s), the strings snap, it collapses in pieces and you can read its name. Only then comes the victory.
 
-## Boss finales (`js/game/finales.js`, drawing in `js/game/render/finales.js`)
+## Boss finales
+Timings and sounds are in each boss's file (`finale` in its sheet), the drawing in `js/game/render/<boss>.js`; `js/game/finales.js` and `js/game/render/finales.js` hold only what they share.
+
 On the last hit everything on the field disappears (shots, shields, eggs, traps, bonuses), the music stops and nothing can wound any more. Points, heart and victory come at the end. What is left of the boss is still visible during the summary. Morvane has his own, above; Nyxaroth's is described with his moves, below.
 
 | Boss | Length | What happens |

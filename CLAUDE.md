@@ -44,7 +44,7 @@ The bosses are reviewed one at a time. In order:
 
 **Dodging and total guards** (Claudio, 2026-12-31): once per duel, in Kaelen's storm and Mimeth's masquerade the boss strikes out of reach, then a short window opens; Vessara's cocoon and Dravok's last barrier must be broken. The ranger can always shoot; no long stuns. Merged and published on 2026-12-31 at his request; rules in `docs/mechanics.md`.
 
-**Finales** (`js/game/finales.js`): every finished boss has its own defeat animation, asked by Claudio on 2026-12-26. Nyxaroth: backs away, fails to light his fire, roars in pain, falls into the lava, dawn (Claudio).
+**Finales** (the `finale` entry of each boss's two sheets; shared part in `js/game/finales.js`): every finished boss has its own defeat animation, asked by Claudio on 2026-12-26. Nyxaroth: backs away, fails to light his fire, roars in pain, falls into the lava, dawn (Claudio).
 
 All eight bosses are in the code.
 

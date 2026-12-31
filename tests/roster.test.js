@@ -22,7 +22,7 @@ test('every boss has its complete sheet', () => {
       Object.entries({ w: w > 0, hp: hp > 0, y: y > 0, song: song in SONGS, enter, move, entrance, arrowStops, bombStops }).filter(([, ok]) => !ok).map(([name]) => name).join())(BOSSES[${tier}])`);
     assert.equal(missing, '', `boss ${tier + 1}`);
     assert.equal(
-      run(`BOSSES[${tier}].defeat || FINALES[${tier}] ? 1 : 0`),
+      run(`BOSSES[${tier}].defeat || BOSSES[${tier}].finale ? 1 : 0`),
       1,
       `boss ${tier + 1}: the ending is missing`,
     );
@@ -41,15 +41,26 @@ test('every boss has its drawing sheet, in the same order', () => {
 test('the places used by name match the line', () => {
   const { run } = loadCards();
   for (const [place, card] of Object.entries({
-    VESSARA: 'vessara',
-    KAELEN: 'kaelen',
-    DRAVOK: 'dravok',
     MORVANE: 'morvane',
     GORM: 'gorm',
     MIMETH: 'mimeth',
     NYXAROTH: 'nyxaroth',
   })) {
     assert.equal(run(`BOSSES[${place}] === ${card}Boss`), true, place);
+  }
+});
+
+test('every finale has its times, its sounds and its drawing', () => {
+  const { run } = loadCards();
+  for (let tier = 0; tier < run('BOSSES.length'); tier++) {
+    if (!run(`Boolean(BOSSES[${tier}].finale)`)) continue;
+    assert.equal(
+      run(`(({ times, cues, clear }) => times.end > 0 && clear() !== clear() &&
+        cues.every(([at, play]) => at < times.end && typeof play === 'function') &&
+        typeof BOSS_VIEWS[${tier}].finale === 'function')(BOSSES[${tier}].finale)`),
+      true,
+      `boss ${tier + 1}`,
+    );
   }
 });
 

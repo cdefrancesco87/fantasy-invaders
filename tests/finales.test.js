@@ -28,7 +28,7 @@ NAMES.forEach((name, tier) => {
     run('keys.f = 1; reloadTimer = 0; charge = BOMB_HITS; shoot(); fireBomb(); damageBoss(1)');
     assert.equal(run('shots.length'), 0);
     assert.equal(run('bomb'), null);
-    const end = run(`FINALES[${tier}].end`);
+    const end = run(`BOSSES[${tier}].finale.times.end`);
     assert.ok(end >= 3 && end <= 5, `dura ${end}`);
     play(end - 0.1);
     assert.equal(run('boss?.act'), 'dying');

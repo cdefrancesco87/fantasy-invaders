@@ -122,6 +122,98 @@ function drawPlungeThread() {
   } else if (['plunge', 'hang', 'climb'].includes(boss.act)) drawThread(bossCenter(), 0, boss.y + 4);
 }
 
+// ----- The finale: the thread, the fall, the eyes, the cocoon -----
+
+function vessaraFinale(b, t, at) {
+  const x = b.from.x;
+  const lying = clamp(x, 52, W - 52);
+  const mid = b.from.y - b.h / 2;
+  const top = mid + VES_FLOOR - VES_H;
+  const flat = GROUND - (VES_H - 9); // overturned, she rests on her abdomen
+  if (t < at.snap) {
+    // it climbs in jerks
+    const pull = Math.floor(span(t, 0.15, at.snap) * 4) * 4;
+    const frayed = t > at.fray;
+    drawThread(x, 0, top - pull + 8);
+    if (frayed) {
+      for (let i = 0; i < 4; i++)
+        box('#ffffff', Math.round(x) + (i % 2 ? 2 : -3), 30 + i * 5 + (Math.floor(t * 20) % 3), 2, 1);
+      glow(x, 38, 16, `rgba(220,235,255,${0.4 * span(t, at.fray, at.snap)})`);
+    }
+    drawSprite(
+      VESSARA_ART[Math.floor(t / 0.2) % 2 ? 'windup' : 'show'],
+      x - VES_W / 2 + Math.sin(t * 55) * (frayed ? 1.5 : 0.8),
+      top - pull,
+    );
+    return;
+  }
+  const back = span(t, at.snap, at.snap + 0.3);
+  if (back < 1) drawThread(x + Math.sin(t * 60) * 3 * (1 - back), 0, 38 * (1 - back)); // the top piece flies off
+  const drop = span(t, at.snap, at.land);
+  const y = top - 12 + (flat - top + 12) * drop * drop;
+  const bx = x + (lying - x) * drop;
+  if (drop < 1) {
+    if (drop > 0.1)
+      for (let i = 0; i < 3; i++)
+        box('rgba(232,240,255,.8)', Math.round(bx + Math.sin(i + t * 20) * 3), y - 22 + i * 8, 1, 8);
+    drawSprite(VESSARA_ART[drop < 0.35 ? 'jump' : 'spray'], bx - VES_W / 2, y);
+    return;
+  }
+  drawDust(bx, GROUND, span(t, at.land, at.land + 0.6), 54, '#8f86a8');
+  const spent = Math.floor(clamp((t - at.eyes) / 0.07 + 1, 0, 8));
+  const twitch = t < at.eyes ? Math.sin(t * 45) : 0;
+  const bounce = t < at.land + 0.16 ? -3 : 0;
+  const pose = t < at.curl - 0.08 ? 'spray' : t < at.curl + 0.1 ? 'half' : `spent${spent}`;
+  const wound = span(t, at.wrap, at.wrapped);
+  if (wound < 1) drawSprite(VESSARA_ART[pose], bx - VES_W / 2 + twitch, flat + bounce);
+  if (!wound) return;
+  // the silk rises in turns, from the bottom
+  const rows = Math.floor(wound * 12) * 8;
+  const from = Math.max(0, VES_H - rows);
+  const cocoonTop = GROUND - 86;
+  if (rows)
+    g.drawImage(
+      VESSARA_ART.cocoon,
+      0,
+      from,
+      VES_W,
+      VES_H - from,
+      Math.round(bx - VES_W / 2),
+      Math.round(cocoonTop + from),
+      VES_W,
+      VES_H - from,
+    );
+  drawSpiderlings(bx, t, at, cocoonTop + from);
+}
+
+/** They come from the sides, circle her stretching the silk, then stay to watch over her */
+function drawSpiderlings(bx, t, at, edge) {
+  const step = Math.floor(t / 0.09);
+  for (let i = 0; i < 6; i++) {
+    const side = i % 2 ? 1 : -1;
+    const come = span(t, at.wrap - 0.2 + i * 0.06, at.wrap + 0.35 + i * 0.06);
+    const home = span(t, at.wrapped - 0.1, at.end - 0.1);
+    const a = t * 5 + (i * Math.PI) / 3;
+    const round = {
+      x: bx + Math.cos(a) * 36,
+      y: clamp(edge + Math.sin(a) * 10 + (i % 3) * 8, GROUND - 82, GROUND - 6),
+    };
+    const outside = { x: bx + side * 190, y: GROUND - 5 };
+    const watch = { x: bx + side * (42 + (i >> 1) * 14), y: GROUND - 5 };
+    const x = outside.x + (round.x - outside.x) * come + (watch.x - round.x) * home;
+    const y = outside.y + (round.y - outside.y) * come ** 3 + (watch.y - round.y) * home;
+    if (come === 1 && home < 0.2) {
+      g.strokeStyle = 'rgba(240,244,255,.8)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(Math.round(x), Math.round(y));
+      g.lineTo(Math.round(bx - Math.cos(a) * 24), Math.round(edge + 4));
+      g.stroke();
+    }
+    drawSprite(SPIDERLINGS[home === 1 ? 0 : (step + i) % 2], x - 7, y - 5);
+  }
+}
+
 // ----- The sheet -----
 
 const vessaraView = {
@@ -143,4 +235,5 @@ const vessaraView = {
     drawBossBar();
   },
   air: drawFlyingWebs,
+  finale: vessaraFinale,
 };

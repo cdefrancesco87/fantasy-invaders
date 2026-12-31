@@ -89,6 +89,65 @@ function drawFuse() {
   box(ready ? '#fff' : k > 0.75 ? '#ff4b3a' : '#ff8a1e', x, y, 30 * k, 3);
 }
 
+// ----- The finale: the broken bow, the eyes, the bow of the head -----
+
+function kaelenFinale(b, t, at) {
+  const { x, y: feet } = b.from;
+  const top = feet - KAE_FEET;
+  const left = x - KAE_W / 2;
+  // the two halves of the bow fly off and stay there as long as he does
+  if (t >= at.snap && t < at.gone) {
+    const k = span(t, at.snap, at.snap + 0.45);
+    g.globalAlpha = 1 - span(t, at.fade + 0.3, at.gone);
+    for (const side of [-1, 1]) {
+      const px = x + side * (8 + 22 * k);
+      const py = feet - 9 - 14 * (1 - k) - Math.sin(k * Math.PI) * 16;
+      g.save();
+      g.translate(Math.round(px), Math.round(py));
+      g.scale(side, 1);
+      g.rotate((k < 1 ? Math.floor(k * 5) : 1) * (Math.PI / 2));
+      g.drawImage(HALF_BOW, -8, -9);
+      g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+  // the arrow, planted in front of him as he kneels
+  if (t >= at.kneel)
+    drawSprite(
+      DARK_ARROWS[4],
+      x + 17 - 10,
+      feet - 17 - Math.round(10 * (1 - span(t, at.kneel, at.kneel + 0.12))),
+    );
+  if (t >= at.gone) {
+    glow(x + 17, feet - 8, 20, 'rgba(190,225,255,.3)');
+    return;
+  }
+  // the red light gives way to a pale one
+  const freed = span(t, at.calm, at.human + 0.3);
+  if (freed < 1) glow(x, top + 28, 34, `rgba(255,60,50,${0.35 * (1 - freed)})`);
+  if (freed > 0) glow(x, top + 28, 46, `rgba(190,225,255,${0.4 * freed * (1 - span(t, at.fade, at.gone))})`);
+  if (t < at.kneel)
+    return drawSprite(KAELEN_ART[t < at.snap ? 'draw' : 'reel'], left + Math.sin(t * 55) * 1.2, top);
+  const flicker = Math.floor(t * 16) % 2;
+  const pose =
+    t < at.calm
+      ? 'kneel'
+      : t < at.human
+        ? flicker
+          ? 'kneel'
+          : 'kneelHollow'
+        : t < at.bow
+          ? 'kneelHuman'
+          : 'kneelBow';
+  if (t < at.fade) return drawSprite(KAELEN_ART[pose], left, top);
+  drawDissolve(KAELEN_ART.kneelBow, left, top, span(t, at.fade, at.gone), [
+    '#ffffff',
+    '#dff0ff',
+    '#a9c8e8',
+    '#6f8fb8',
+  ]);
+}
+
 // ----- The sheet -----
 
 const kaelenView = {
@@ -112,4 +171,5 @@ const kaelenView = {
   air() {
     if (boss.bolt) drawDarkBolt();
   },
+  finale: kaelenFinale,
 };

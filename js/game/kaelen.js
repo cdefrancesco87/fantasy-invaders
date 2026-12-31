@@ -1,7 +1,5 @@
 // Kaelen, the Fallen Ranger: an even duel. He walks like the ranger, stops to draw his bow and never dodges
 
-const KAELEN = 2; // its place in BOSSES
-
 const SHADOW_TIME = 1.7; // from behind, in the dark
 const TURN_TIME = 1.7; // he turns, the eyes light up, he plants an arrow in the ground
 const EYES_AT = 0.35;
@@ -359,6 +357,28 @@ function hitBolt(shot) {
   return true;
 }
 
+// ----- The finale: seconds from the last hit, then sounds and shakes. The drawing is in render/kaelen.js -----
+
+// the bow breaks, the eyes turn human, he bows his head and fades
+const KAELEN_FINALE = {
+  snap: 0.4,
+  kneel: 0.75,
+  calm: 1.4,
+  human: 1.9,
+  bow: 2.7,
+  fade: 3.1,
+  gone: 4,
+  end: 4.5,
+};
+
+/** [second, what happens] */
+const KAELEN_CUES = [
+  [KAELEN_FINALE.snap, () => playSound(1100, 0.12, 'square', 160)],
+  [KAELEN_FINALE.kneel, () => playThud(0.5)],
+  [KAELEN_FINALE.human, () => playSound(440, 0.5, 'triangle', 660)],
+  [KAELEN_FINALE.fade, () => playSound(660, 0.9, 'triangle', 1320)],
+];
+
 // ----- The sheet -----
 
 const kaelenBoss = {
@@ -375,5 +395,10 @@ const kaelenBoss = {
   bombStops: [],
   blast() {
     if (boss.bolt) burstBolt();
+  },
+  finale: {
+    times: KAELEN_FINALE,
+    cues: KAELEN_CUES,
+    clear: () => ({ rain: [], bolt: null, planted: null }),
   },
 };

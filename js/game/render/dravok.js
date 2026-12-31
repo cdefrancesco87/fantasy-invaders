@@ -124,6 +124,42 @@ function drawMarks() {
   }
 }
 
+// ----- The finale: kneeling, the warhorse -----
+
+function dravokFinale(b, t, at) {
+  const { y: feet } = b.from;
+  const x = clamp(b.from.x, 40, W - 40);
+  const jolt = t < at.kneel ? Math.sin(t * 50) * 1.5 : 0;
+  // the red light of the slit flickers and dies
+  const lit = t < at.dim ? 1 : t < at.dark ? (Math.floor(t * 18) % 3 ? 0.5 : 0) : 0;
+  if (lit) glow(x, feet - 38, 44, `rgba(255,60,40,${0.3 * lit})`);
+
+  const dir = x > W / 2 ? 1 : -1; // it arrives from the side with more room
+  const stand = x - dir * 74;
+  if (t >= at.steed && t < at.gone) {
+    const come = span(t, at.steed, at.halt);
+    const from = dir > 0 ? view.left - RIDE_W / 2 : view.right + RIDE_W / 2;
+    const px = from + (stand - from) * (1 - (1 - come) ** 2);
+    const gait = come < 0.92 ? Math.floor((t - at.steed) / 0.09) % 4 : t < at.nod ? 'still' : 'bow';
+    const pose = `steed${dir > 0 ? 'R' : 'L'}${gait}`;
+    if (t < at.ash) drawDravok(pose, px, feet);
+    else {
+      const k = span(t, at.ash, at.gone);
+      glow(px, feet - 24, 50, `rgba(255,110,40,${0.45 * Math.sin(k * Math.PI)})`);
+      drawDissolve(DRAVOK_ART[pose], px - RIDE_W / 2, feet - RIDE_FEET, k, [
+        '#fff0a0',
+        '#ffc04a',
+        '#ff5a26',
+        '#a32030',
+      ]);
+    }
+  }
+  const pose =
+    t < 0.25 ? 'thrown' : t < at.kneel ? 'rise' : t < at.dim ? 'kneel' : lit ? 'kneelLow' : 'dazed';
+  drawDravok(pose, x + jolt, feet);
+  drawDust(x, feet, span(t, at.kneel, at.kneel + 0.45), 26, '#8d8798');
+}
+
 // ----- The sheet -----
 
 const dravokView = {
@@ -148,4 +184,5 @@ const dravokView = {
     drawBossBar(bar);
   },
   air: drawSlashes,
+  finale: dravokFinale,
 };

@@ -186,6 +186,99 @@ function drawBoulders() {
   }
 }
 
+// ----- The finale: the runes, the collapse, the mountain's gem -----
+
+// Each boulder, from where it is in the slumped figure to where it stops, relative to the axis and the feet: [dx, height]
+const RUBBLE = [
+  [
+    [-13, 10],
+    [-20, 10],
+  ],
+  [
+    [13, 10],
+    [18, 10],
+  ],
+  [
+    [-12, 27],
+    [-13, 25],
+  ],
+  [
+    [12, 27],
+    [9, 26],
+  ],
+  [
+    [0, 18],
+    [-1, 11],
+  ],
+  [
+    [-23, 39],
+    [-37, 9],
+  ],
+  [
+    [23, 39],
+    [36, 9],
+  ],
+];
+
+function gormFinale(b, t, at) {
+  const { x } = b.from;
+  const sunk = gormDrop(b);
+  const feet = b.from.y + sunk;
+  drawHeartstone(
+    span(t, at.crack, at.cracked),
+    span(t, at.cracked, at.out),
+    t < at.cracked ? Math.sin(span(t, at.beat, at.beat + 0.5) * Math.PI) : 0,
+  );
+
+  if (b.from.y > GORM_LEDGE + 1 && feet < GROUND) drawSprite(GORM_ART.slab, x - 37, feet - 3);
+  // the arms he had left fall first
+  for (const arm of Object.values(b.arms)) {
+    if (arm.hp <= 0) continue;
+    const k = span(t, at.arms, at.arms + 0.3) ** 2;
+    const shoulder = b.from.y - b.h + 16;
+    const loose = t >= at.arms;
+    const fist = { x: x + arm.side * 47, y: feet - 17 + (loose ? 4 * k : 0) };
+    for (const share of [0.3, 0.62]) {
+      const hung = shoulder + (feet - 17 - shoulder) * share;
+      drawSprite(
+        GORM_ART.link,
+        x + arm.side * (31 + 14 * share + 20 * k * (1 - share)) - 11,
+        hung + (feet - 9 - hung) * k - 10,
+      );
+    }
+    drawSprite(t < at.dim ? GORM_ART.fist : GORM_ART.fistDead, fist.x - 21, fist.y - 17);
+  }
+  if (t < at.crumble) {
+    const flicker = t > at.dim && t < at.dark && Math.floor(t * 18) % 2;
+    const pose = t < at.dim || flicker ? 'strainWorn' : t < at.dark ? 'fadingWorn' : 'asleepWorn';
+    drawGorm(pose, x + Math.sin(t * 60) * (t > at.dark ? 1.6 : 0.8), feet);
+    return;
+  }
+  drawRubble(x, feet, t, at);
+  drawDust(x, feet, span(t, at.crumble + 0.1, at.crumble + 0.8), 48, '#868c98');
+  if (sunk) drawDust(x, GROUND, span(t, at.rest - 0.1, at.rest + 0.6), 60, '#a89a88');
+}
+
+/** The boulders slide down one after another; the core stays in the middle */
+function drawRubble(x, feet, t, at) {
+  const fall = (i) => span(t, at.crumble + i * 0.09, at.crumble + i * 0.09 + 0.28) ** 2;
+  RUBBLE.forEach(([[fx, fup], [dx, up]], i) => {
+    const k = fall(i);
+    drawSprite(
+      GORM_ART[i % 2 ? 'boulderWorn' : 'boulder'],
+      x + fx + (dx - fx) * k - 17,
+      feet - fup - (up - fup) * k - 17,
+    );
+  });
+  // the last beat, then it is a stone like the others
+  const beat = Math.sin(span(t, at.beat, at.beat + 0.5) * Math.PI);
+  if (beat > 0) glow(x, feet - 24, 26 + 34 * beat, `rgba(110,225,255,${0.8 * beat})`);
+  drawSprite(t < at.beat + 0.5 ? GORM_ART.crystal : GORM_ART.crystalDead, x - 12, feet - 34);
+  // the head rolls down from the heap and stops in front
+  const roll = span(t, at.crumble + 0.25, at.crumble + 0.85);
+  drawSprite(GORM_ART.head, x - 18 + 41 * roll, feet - 62 + 27 * roll ** 2 - Math.sin(roll * Math.PI) * 5);
+}
+
 // ----- The sheet -----
 
 const gormView = {
@@ -203,4 +296,7 @@ const gormView = {
     drawBossBar();
   },
   air: drawBoulders,
+  finale: gormFinale,
+  /** Once the mountain's gem is out, the backdrop is still */
+  still: (b) => b.act === 'dying' && b.clock > GORM_FINALE.cracked,
 };

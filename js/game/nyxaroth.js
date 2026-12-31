@@ -670,6 +670,41 @@ function lightNight(near) {
   for (const one of boss.young) if (near(youngBox(one))) hurtYoung(one, BOMB_DMG);
 }
 
+// ----- The finale: seconds from the last hit, then sounds and shakes. The drawing is in render/nyxaroth.js -----
+
+// he backs away, tries to light his fire and cannot, roars in pain, slumps and falls into the lava; then dawn breaks
+const NYXAROTH_FINALE = {
+  away: 1.5,
+  sputter: 3.3,
+  pain: 3.8,
+  slump: 5.1,
+  fall: 6.1,
+  splash: 6.85,
+  dawn: 7.6,
+  day: 9.2,
+  end: 9.8,
+};
+
+/** [second, what happens] */
+const NYXAROTH_CUES = [
+  [NYXAROTH_FINALE.away, () => playSound(90, 1.7, 'sawtooth', 380)],
+  ...[0, 0.16, 0.32].map((late) => [
+    NYXAROTH_FINALE.sputter + late,
+    () => playSound(300 - late * 400, 0.12, 'square', 60),
+  ]),
+  [
+    NYXAROTH_FINALE.pain,
+    () => {
+      playDragonRoar();
+      quake = 1.1;
+    },
+  ],
+  [NYXAROTH_FINALE.fall, () => playSound(500, 0.75, 'sawtooth', 50)],
+  [NYXAROTH_FINALE.splash, () => rumble(0.5, 1)],
+  [NYXAROTH_FINALE.splash + 0.1, () => playSound(140, 1.1, 'sawtooth', 35)],
+  [NYXAROTH_FINALE.dawn, () => playSound(330, 1.4, 'triangle', 660)],
+];
+
 // ----- The sheet -----
 
 const nyxarothBoss = {
@@ -686,4 +721,10 @@ const nyxarothBoss = {
   force: nyxForce,
   blast: lightNight,
   blastHit: blastNyxaroth,
+  finale: {
+    times: NYXAROTH_FINALE,
+    cues: NYXAROTH_CUES,
+    scatter: () => boss.young.map(({ x, y }) => [x, y, '#ffd23f']),
+    clear: () => ({ burning: [], geysers: [], young: [] }),
+  },
 };

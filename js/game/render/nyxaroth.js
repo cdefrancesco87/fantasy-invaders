@@ -838,7 +838,7 @@ function paintDawn(step) {
 /** After his fall the sky changes, in steps like the rest of the drawing, and stays so during the summary */
 function drawDawn(b) {
   if (b.act !== 'dying') return;
-  const { dawn: from, day } = FINALES[NYXAROTH];
+  const { dawn: from, day } = NYXAROTH_FINALE;
   const step = Math.floor(span(b.clock, from, day) * DAWN_STEPS);
   if (!step) return;
   if (dawn.step !== step || !dawn.canvas) paintDawn(step);
@@ -866,7 +866,7 @@ function nyxJobs() {
   }
   for (const name of Object.keys(ARMOUR)) jobs.push(() => shardsOf(name));
   jobs.push(columnRuin, ...NYX_SHELLS, ...flameJobs());
-  const at = FINALES[NYXAROTH];
+  const at = NYXAROTH_FINALE;
   for (let t = 0; t < at.splash; t += 0.11) jobs.push(() => dyingPieces(t, at));
   return jobs;
 }
@@ -880,4 +880,5 @@ const nyxarothView = {
   floor: drawNyxGround,
   fight: drawNyxFight,
   air: drawNyxAir,
+  finale: nyxarothFinale,
 };

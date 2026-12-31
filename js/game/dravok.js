@@ -1,6 +1,5 @@
 // Dravok, the Black Shield: a barrier of shields circles him. Broken entirely, he is stunned; twice he rebuilds it
 
-const DRAVOK = 3; // its place in BOSSES
 const DRAVOK_H = 48; // the hittable part; the bottom is the height of the feet
 
 // Entrance: on the backdrop's throne, then a leap onto the gallery
@@ -582,6 +581,29 @@ function hitLancer(shot) {
   return true;
 }
 
+// ----- The finale: seconds from the last hit, then sounds and shakes. The drawing is in render/dravok.js -----
+
+// kneeling on the sword; the warhorse reaches him, bows its head and dissolves into embers
+const DRAVOK_FINALE = {
+  kneel: 0.5,
+  dim: 1,
+  dark: 1.5,
+  steed: 1.6,
+  halt: 2.4,
+  nod: 2.7,
+  ash: 3.2,
+  gone: 4.1,
+  end: 4.5,
+};
+
+/** [second, what happens] */
+const DRAVOK_CUES = [
+  [DRAVOK_FINALE.kneel, () => playThud(0.9)],
+  [DRAVOK_FINALE.dim, () => playSound(320, 0.5, 'triangle', 60)],
+  ...[0, 0.18, 0.36, 0.54, 0.72].map((late) => [DRAVOK_FINALE.steed + late, () => playThud(0.35 + late / 3)]),
+  [DRAVOK_FINALE.ash, () => playSound(90, 0.9, 'sawtooth', 400)],
+];
+
 // ----- The sheet -----
 
 const dravokBoss = {
@@ -602,4 +624,13 @@ const dravokBoss = {
   },
   onHit: rebuildBarrier,
   unshielded: dazeDravok,
+  finale: {
+    times: DRAVOK_FINALE,
+    cues: DRAVOK_CUES,
+    scatter: () => [
+      ...boss.shields.map((iron) => [shieldSpot(iron).x, shieldSpot(iron).y, '#8792b6']),
+      ...boss.lancers.map(({ x }) => [x, LEDGE_FEET - 24, '#8792b6']),
+    ],
+    clear: () => ({ shields: [], slashes: [], lancers: [] }),
+  },
 };

@@ -13,7 +13,8 @@
 //   bombStops        what the explosive arrow bursts on: functions that from the rectangle give the thing touched
 //   blast(near, x, y)   what the blast sweeps away; blastHit(near, box) what it takes off it (by default the usual 4 hits)
 //   beforeHit, onHit(hits)  before and after a hit received; onHit only if it is still alive
-//   defeat           what happens at the last hit (by default its finale, in finales.js)
+//   finale           its defeat scene: times, cues, scatter, clear (see finales.js)
+//   defeat           what happens at the last hit, for whoever has no finale
 // Only for the moves Mimeth copies: choose, dodgeChance, haunts, unshielded.
 
 const BOSSES = [

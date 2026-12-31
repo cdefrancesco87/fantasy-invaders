@@ -11,6 +11,8 @@
 //   air()                      what flies above the ranger
 //   announce(), hud(blink)     only if the announcement or the texts at the top are not the usual ones
 //   comboY                     height of the combo text, if the usual one is taken
+//   finale(b, t, at)          its defeat, t seconds after the last hit, and what is left during the summary; at: its times
+//   still(b)                   the backdrop stops moving
 //   stone()                    the stones of its arms, for Gorm and whoever copies him
 
 const BOSS_VIEWS = [

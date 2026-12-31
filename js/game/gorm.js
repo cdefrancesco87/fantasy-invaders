@@ -431,6 +431,46 @@ function ringOfShards() {
   playSound(1200, 0.4, 'square', 300);
 }
 
+// ----- The finale: seconds from the last hit, then sounds and shakes. The drawing is in render/gorm.js -----
+
+// the runes go out, he collapses piece by piece; the core beats once more and the mountain's gem cracks
+const GORM_FINALE = {
+  dim: 0.4,
+  arms: 0.7,
+  dark: 1,
+  crumble: 1.3,
+  rest: 2.3,
+  beat: 2.6,
+  crack: 2.8,
+  cracked: 3.6,
+  out: 4,
+  end: 4.6,
+};
+
+const SLAB_FALL = 0.35; // Gorm on the slab: how long after the collapse it comes down too
+
+/** How far Gorm's heap has come down, if he was on the floating slab */
+const gormDrop = ({ clock, from }) =>
+  from.y > GORM_LEDGE + 1
+    ? Math.min(GROUND - from.y, (FALL_PULL / 2) * Math.max(0, clock - GORM_FINALE.crumble - SLAB_FALL) ** 2)
+    : 0;
+
+/** [second, what happens] */
+const GORM_CUES = [
+  [GORM_FINALE.dim, () => playSound(440, 0.6, 'triangle', 70)],
+  [GORM_FINALE.arms + 0.3, () => rumble(0.2, 0.9)],
+  ...[0.2, 0.35, 0.5, 0.65, 0.8].map((late) => [
+    GORM_FINALE.crumble + late,
+    () => rumble(0.2, 0.5 + late / 2),
+  ]),
+  [GORM_FINALE.beat, () => playSound(70, 0.35, 'triangle', 45)],
+  ...[0, 0.25, 0.5, 0.7].map((late) => [
+    GORM_FINALE.crack + late,
+    () => playSound(1900 - late * 900, 0.1, 'square', 300),
+  ]),
+  [GORM_FINALE.cracked, () => playSound(260, 0.6, 'triangle', 40)],
+];
+
 // ----- The sheet -----
 
 const gormBoss = {
@@ -445,4 +485,10 @@ const gormBoss = {
   bombStops: [armAt],
   force: chestForce,
   blastHit: (near, box) => blastGorm(box, near),
+  finale: {
+    times: GORM_FINALE,
+    cues: GORM_CUES,
+    scatter: () => boss.boulders.map(({ x, y }) => [x, y, '#868c98']),
+    clear: () => ({ boulders: [], slide: null }),
+  },
 };

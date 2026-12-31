@@ -432,6 +432,36 @@ function fireVolley() {
   }
 }
 
+// ----- The finale: seconds from the last hit, then sounds and shakes. The drawing is in render/grizzak.js -----
+
+// his loot falls from his cloak, he bends to pick up the crown and falls
+const GRIZZAK_FINALE = { spill: 0.5, stoop: 1.7, slip: 2.3, fall: 2.6, land: 3.2, settle: 4.3, end: 4.8 };
+
+/** Grizzak's loot: how far it falls sideways, when, and whether it ends up off the walkway */
+const LOOT = [
+  { art: 'coin', dx: -20, at: 0 },
+  { art: 'quiver', dx: -34, at: 0.08 },
+  { art: 'gem', dx: 24, at: 0.16, deep: true },
+  { art: 'coin', dx: -12, at: 0.24, deep: true },
+  { art: 'goblet', dx: 34, at: 0.32 },
+  { art: 'rune', dx: -46, at: 0.4, deep: true },
+  { art: 'coin', dx: 44, at: 0.46, deep: true },
+  { art: 'gem', dx: -27, at: 0.54 },
+  { art: 'crown', dx: 15, at: 0.62 },
+];
+const LOOT_FLIGHT = 0.45;
+
+/** [second, what happens] */
+const GRIZZAK_CUES = [
+  ...LOOT.map(({ at }, i) => [
+    GRIZZAK_FINALE.spill + at + LOOT_FLIGHT,
+    () => playSound(1300 + (i % 3) * 350, 0.14, 'triangle', 2100),
+  ]),
+  [GRIZZAK_FINALE.slip, () => playSound(500, 0.25, 'square', 1500)],
+  [GRIZZAK_FINALE.fall, () => playSound(1500, 0.6, 'square', 180)],
+  [GRIZZAK_FINALE.land, () => playThud(1)],
+];
+
 // ----- The sheet -----
 
 const grizzakBoss = {
@@ -452,4 +482,9 @@ const grizzakBoss = {
   },
   beforeHit: interruptSteal,
   onHit: grizzakHit,
+  finale: {
+    times: GRIZZAK_FINALE,
+    cues: GRIZZAK_CUES,
+    clear: () => ({ traps: [], pending: [] }),
+  },
 };
