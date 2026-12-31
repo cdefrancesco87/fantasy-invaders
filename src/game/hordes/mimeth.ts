@@ -102,6 +102,7 @@ const mimethHorde: HordeSheet = {
   busy: () => wallTime() || barrageTime() || mimicTime(),
   reset: resetMimics,
   drop() {
+    dropAim();
     dropMaceWall();
     dropBarrage();
     dropEcho();

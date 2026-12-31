@@ -14,6 +14,13 @@ function resetAim() {
   aimWait = AIM_FIRST;
 }
 
+/** The ranger has been hit: the bolt does not set off */
+function dropAim() {
+  if (!aimer) return;
+  aimer = null;
+  aimWait = AIM_EVERY;
+}
+
 /** He aims at where the ranger is now */
 function startAim(f: Foe) {
   aimer = { f, x: heroX + 16, t: 0 };
@@ -46,4 +53,5 @@ const kaelenHorde: HordeSheet = {
   rows: ['crow', 'scarecrow', 'crossbow', 'wolf', 'pavise'],
   moves: [moveAim],
   reset: resetAim,
+  drop: dropAim,
 };

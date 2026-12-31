@@ -54,6 +54,11 @@ function moveDangle(dt: number) {
   if (dangle.t >= DANGLE_STAY) dangle.up = true;
 }
 
+/** The ranger has been hit: if she has not spat yet she climbs back */
+function dropDangle() {
+  if (dangle) dangle.up = true;
+}
+
 function endDangle() {
   dangle = null;
   dangleWait = DANGLE_EVERY;
@@ -65,4 +70,5 @@ const vessaraHorde: HordeSheet = {
   rows: ['cavebat', 'wrapped', 'spitter', 'weaver', 'armored'],
   moves: [moveDangle],
   reset: resetDangle,
+  drop: dropDangle,
 };

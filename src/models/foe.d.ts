@@ -95,7 +95,7 @@ interface HordeSheet {
   busy?(): boolean;
   reset(): void;
   /** Whatever is being prepared stops when the ranger is hit */
-  drop?(): void;
+  drop(): void;
   warnings?(): FoeWarning[];
   shielded?(foe: Foe): boolean;
   shakes?(foe: Foe): boolean;

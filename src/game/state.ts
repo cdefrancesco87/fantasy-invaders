@@ -142,7 +142,7 @@ function hurt() {
   lives--;
   hurtTimer = 2;
   fireballs = [];
-  horde().drop?.();
+  horde().drop();
   boom(heroX + 16, HERO_Y + 12, '#d8202c');
   playSound(180, 0.35, 'sawtooth', 60);
   if (lives <= 0) over();

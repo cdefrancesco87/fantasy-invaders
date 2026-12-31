@@ -599,3 +599,26 @@ test('the raised shield stops the arrow without resetting the combo', () => {
   assert.equal(run('shots[0].dead'), 1);
   assert.equal(run('combo'), 4);
 });
+
+test('the ranger hit, the crossbowman gives up his aim and the widow climbs back without spitting', () => {
+  const prepare = (wave, wait) => {
+    const { run, goto } = loadGame();
+    goto(wave);
+    run(
+      `state = 'play'; moveFoes = () => {}; heartLuck = 1; goldWait = Infinity; ${wait} = 0; hurtTimer = 0`,
+    );
+    run('for (let i = 0; i < 12; i++) update(1 / 60); fireballs = []; fireTimer = 99');
+    return run;
+  };
+  const aim = prepare(7, 'aimWait');
+  assert.notEqual(aim('aimer'), null);
+  aim('hurt()');
+  assert.equal(aim('aimer'), null);
+  assert.equal(aim('aimWait === AIM_EVERY'), true);
+
+  const thread = prepare(4, 'dangleWait');
+  assert.ok(thread('dangle.f.drop > 0'));
+  thread('hurt(); for (let i = 0; i < 180; i++) { fireTimer = 99; update(1 / 60); }');
+  assert.equal(thread('dangle'), null);
+  assert.equal(thread('fireballs.length'), 0);
+});
