@@ -75,10 +75,10 @@ const MOVE_TABLE: readonly WeightRow<GrizzakMove>[] = [
 const RAGE_TABLE = { knife: 60, cloak: 40 };
 
 function pickMove() {
-  const { above, ...row } = MOVE_TABLE.find((r) => life() > r.above) as WeightRow<GrizzakMove>; // the last row is above nothing
-  const table = boss.rage > 0 ? { ...RAGE_TABLE, traps: row.traps } : row;
+  const row = weightsNow(MOVE_TABLE);
+  const table: Weights<GrizzakMove> = boss.rage > 0 ? { ...RAGE_TABLE, traps: row.traps } : row;
   // never the same special move twice in a row, nor what is still under way
-  if (boss.last !== 'knife') delete table[boss.last as GrizzakMove];
+  dropLast(table, 'knife');
   if (boss.guards.length) delete table.guards;
   if (boss.pending.length || boss.traps.length) delete table.traps;
   return weighted(table);
@@ -88,91 +88,103 @@ const stalkTime = () => (boss.rage > 0 ? 0.5 : secondPhase() ? 0.7 : STALK_TIME)
 const windupTime = () =>
   boss.move === 'fan' ? FAN_WINDUP_TIME : boss.rage > 0 && boss.move === 'knife' ? 0.25 : WINDUP_TIME;
 
+const grizzakState = (): Partial<Boss> => ({
+  v: STALK_SPEED,
+  move: 'knife',
+  hand: -1,
+  vanished: false, // he has already vanished at least once
+  lootIn: LOOT_FIRST,
+  traps: [],
+  pending: [], // traps still to be placed
+  trapClock: 0,
+  spent: 0,
+  spot: 0,
+  stunHits: 0,
+  rage: 0,
+  dodgeWait: 0,
+  dodgeDir: 1,
+});
+
 function enterGrizzak() {
-  Object.assign(boss, {
-    v: STALK_SPEED,
-    move: 'knife',
-    hand: -1,
-    vanished: false, // he has already vanished at least once
-    lootIn: LOOT_FIRST,
-    traps: [],
-    pending: [], // traps still to be placed
-    trapClock: 0,
-    spent: 0,
-    spot: 0,
-    stunHits: 0,
-    rage: 0,
-    dodgeWait: 0,
-    dodgeDir: 1,
-  });
-  bannerTimer = 0; // the announcement comes when he opens his cloak
   act('emerge');
   playSound(60, EMERGE_TIME, 'sawtooth', 110);
 }
 
-function moveGrizzak(dt: number) {
-  boss.hurt -= dt;
-  boss.clock += dt;
+function moveGrizzak(dt: number, was: number) {
   boss.dodgeWait -= dt;
   boss.rage -= dt;
-  if (boss.act === 'emerge') {
-    if (boss.clock >= EMERGE_TIME) {
-      act('laugh');
-      playLaugh();
-    }
-    return;
-  }
-  if (boss.act === 'laugh') {
-    if (boss.clock >= LAUGH_TIME) {
-      act('reveal');
-      bannerTimer = 1.8;
-      flash = 0.2;
-      playSound(220, 0.6, 'sawtooth', 880);
-    }
-    return;
-  }
-  if (boss.act === 'reveal') {
-    if (boss.clock >= REVEAL_TIME) act('stalk');
-    return;
-  }
-
+  if (playPose(THIEF_ENTRANCE, dt, was)) return;
   crossThresholds();
   dealLoot(dt);
   moveTraps(dt);
-  if (boss.act === 'stalk') stalk(dt);
-  else if (boss.act === 'steal') steal(dt);
-  else if (boss.act === 'return') climbBack(dt);
-  else if (boss.act === 'stunned') {
+  fightPose(THIEF_ACTS, dt, was);
+  boss.y = boss.base + boss.reach;
+}
+
+const THIEF_ENTRANCE: PoseTable = {
+  emerge() {
+    if (boss.clock < EMERGE_TIME) return;
+    act('laugh');
+    playLaugh();
+  },
+  laugh() {
+    if (boss.clock >= LAUGH_TIME) unveil(220, 0.6, 'sawtooth', 880);
+  },
+  reveal() {
+    if (boss.clock >= REVEAL_TIME) act('stalk');
+  },
+};
+
+/** The blades of the volley set off one by one; then he catches his breath */
+function finishVolley() {
+  fireVolley();
+  if (!boss.volley.length && boss.clock >= THROW_TIME) act('recover');
+}
+
+const THIEF_ACTS: PoseTable = {
+  stalk,
+  steal,
+  return: climbBack,
+  stunned() {
     if (boss.clock >= STUN_TIME) enrage();
-  } else if (boss.act === 'rage') {
-    if (boss.clock >= RAGE_ROAR) {
-      boss.rage = RAGE_TIME;
-      act('stalk');
-    }
-  } else if (boss.act === 'dodge') {
+  },
+  rage() {
+    if (boss.clock < RAGE_ROAR) return;
+    boss.rage = RAGE_TIME;
+    act('stalk');
+  },
+  dodge(dt: number) {
     slide((secondPhase() ? FAST_DODGE : DODGE_SPEED) * boss.dodgeDir * dt);
     if (boss.clock < DODGE_TIME) return;
     // from 60% down he can answer with a fan
     if (life() <= 0.6 && roll() < (secondPhase() ? 0.6 : 0.4)) windUp('fan');
     else act('stalk');
-  } else if (boss.act === 'shroud' && boss.clock >= SHROUD_TIME) {
+  },
+  shroud() {
+    if (boss.clock < SHROUD_TIME) return;
     act('burst');
     startVolley(CLOAK_VOLLEY);
-  } else if (boss.act === 'burst') {
-    fireVolley();
-    if (!boss.volley.length && boss.clock > THROW_TIME) act('recover');
-  } else if (boss.act === 'vanish' && boss.clock >= VANISH_TIME) hide();
-  else if (boss.act === 'hide' && boss.clock >= HIDE_TIME) ambush([0, 1, 2].filter((i) => i !== boss.spot));
-  else if (boss.act === 'appear' && boss.clock >= APPEAR_TIME) windUp('knife');
-  else if (boss.act === 'windup' && boss.clock >= windupTime()) {
+  },
+  burst: finishVolley,
+  vanish() {
+    if (boss.clock >= VANISH_TIME) hide();
+  },
+  hide() {
+    if (boss.clock >= HIDE_TIME) ambush([0, 1, 2].filter((i) => i !== boss.spot));
+  },
+  appear() {
+    if (boss.clock >= APPEAR_TIME) windUp('knife');
+  },
+  windup() {
+    if (boss.clock < windupTime()) return;
     act('throw');
     grizzakStrike();
-  } else if (boss.act === 'throw') {
-    fireVolley();
-    if (!boss.volley.length && boss.clock >= THROW_TIME) act('recover');
-  } else if (boss.act === 'recover' && boss.clock >= RECOVER_TIME) act('stalk');
-  boss.y = boss.base + boss.reach;
-}
+  },
+  throw: finishVolley,
+  recover() {
+    if (boss.clock >= RECOVER_TIME) act('stalk');
+  },
+};
 
 /** He drags himself sideways from one side to the other */
 function stalk(dt: number) {
@@ -319,7 +331,7 @@ function throwKnife(x: number, y: number, vx: number, vy: number, force?: number
 // ----- Health thresholds: what he does as soon as he passes them -----
 
 // The moves that debut at a threshold: the lowest takes precedence
-const DEBUTS: readonly (readonly [move: GrizzakMove, at: number])[] = [
+const DEBUTS: Debuts<GrizzakMove> = [
   ['guards', 0.2],
   ['traps', 0.25],
   ['cloak', 0.6],
@@ -327,10 +339,8 @@ const DEBUTS: readonly (readonly [move: GrizzakMove, at: number])[] = [
 
 function crossThresholds() {
   if (!['stalk', 'recover'].includes(boss.act)) return;
-  const debut = DEBUTS.find(([move, at]) => !boss.opened[move] && life() <= at);
-  if (!debut) return;
-  boss.opened[debut[0]] = true;
-  perform(debut[0]);
+  const debut = debutNow(DEBUTS);
+  if (debut) perform(debut);
 }
 
 // ----- Thief: he goes to destroy certain bonuses -----
@@ -398,14 +408,13 @@ function moveTraps(dt: number) {
     plantTrap(heroX + 16);
   }
   boss.trapClock += dt;
-  for (const trap of boss.traps) {
-    const was = trap.t;
-    trap.t += dt;
-    if (trap.t < TRAP_WARN) continue;
-    if (was < TRAP_WARN) playSound(1300, 0.15, 'sawtooth', 200);
-    if (hurtTimer <= 0 && shield <= 0 && Math.abs(heroX + 16 - trap.x) < TRAP_W / 2 + 8) hurt();
-  }
-  const live = boss.traps.filter((trap) => trap.t < TRAP_WARN + TRAP_LIVE);
+  const live = runTraps(
+    boss.traps,
+    { warn: TRAP_WARN, live: TRAP_LIVE },
+    dt,
+    () => playSound(1300, 0.15, 'sawtooth', 200),
+    (trap) => Math.abs(heroX + 16 - trap.x) < TRAP_W / 2 + 8,
+  );
   boss.spent += boss.traps.length - live.length;
   boss.traps = live;
 }
@@ -469,6 +478,7 @@ const grizzakBoss: BossSheet = {
   hp: 30,
   y: 72,
   song: 'ruins',
+  state: grizzakState,
   enter: enterGrizzak,
   move: moveGrizzak,
   entrance: ['emerge', 'laugh', 'reveal'],

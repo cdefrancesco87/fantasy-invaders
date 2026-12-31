@@ -135,7 +135,7 @@ type BossPose =
   | NyxarothPose;
 
 /** One frame in a pose. was: the clock before this frame, for passes(was, at) */
-type PoseStep = (dt: number, was?: number) => void;
+type PoseStep = (dt: number, was: number) => void;
 
 /** What the boss does in each of its poses. Tables are written with satisfies, so they keep their own names */
 type PoseTable<Pose extends BossPose = BossPose> = Partial<Record<Pose, PoseStep>>;
@@ -510,8 +510,10 @@ interface BossSheet {
   readonly hp: number;
   readonly y: number;
   readonly song: SongKey;
+  /** What it adds to what every boss has, at the start of its duel */
+  state(): Partial<Boss>;
   enter(): void;
-  move(dt: number): void;
+  move(dt: number, was: number): void;
   readonly entrance: readonly BossPose[];
   readonly absent?: readonly BossPose[];
   readonly immune?: readonly BossPose[];

@@ -8,12 +8,11 @@ interface Trap {
   t: number;
 }
 
-/** The timing and the reach of a kind of trap: the warning is always drawn with drawAlarm */
+/** The timing of a kind of trap (runTraps in js/game/bosses.js): the warning is always drawn with drawAlarm */
 interface TrapSheet {
   readonly warn: number;
   /** How long it wounds */
   readonly live: number;
   /** How long it stays to be seen afterwards */
   readonly after?: number;
-  readonly width: number;
 }

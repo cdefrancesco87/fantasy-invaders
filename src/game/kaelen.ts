@@ -59,66 +59,60 @@ const ARCHER_TABLE: readonly WeightRow<KaelenMove>[] = [
   { above: 0.25, aimed: 35, triple: 20, rain: 25, run: 20 },
   { above: -1, aimed: 25, triple: 20, rain: 25, run: 30 },
 ];
-const ARCHER_DEBUTS: readonly (readonly [move: KaelenMove, at: number])[] = [
+const ARCHER_DEBUTS: Debuts<KaelenMove> = [
   ['run', 0.5],
   ['rain', 0.75],
 ];
 
 const paceTime = () => (desperate() ? 0.3 : secondPhase() ? 0.45 : 0.6);
 
+const kaelenState = (): Partial<Boss> => ({
+  h: 36, // standing: taller than wide
+  dir: 1,
+  planted: null, // the arrow planted in the ground during the entrance
+  quiver: [], // at which second each of the arrows still to be loosed sets off
+  rain: [], // shadows on the ground: where an arrow will fall
+  runFrom: 0,
+  runTo: 0,
+  fuse: 0,
+  bolt: null, // the explosive arrow in flight
+  stormed: false,
+  storms: 0, // how many are left, the one under way included
+  rows: 0, // rows of the storm already loosed
+  gap: 0, // centre of the last gap
+});
+
 function enterKaelen() {
-  bannerTimer = 0; // the announcement comes when he shows himself
-  Object.assign(boss, {
-    h: 36, // standing: taller than wide
-    dir: 1,
-    planted: null, // the arrow planted in the ground during the entrance
-    quiver: [], // at which second each of the arrows still to be loosed sets off
-    rain: [], // shadows on the ground: where an arrow will fall
-    runFrom: 0,
-    runTo: 0,
-    fuse: 0,
-    bolt: null, // the explosive arrow in flight
-    stormed: false,
-    storms: 0, // how many are left, the one under way included
-    rows: 0, // rows of the storm already loosed
-    gap: 0, // centre of the last gap
-  });
   act('shadow');
   playSound(55, SHADOW_TIME, 'triangle', 82);
 }
 
-function moveKaelen(dt: number) {
-  const was = boss.clock;
-  boss.hurt -= dt;
-  boss.clock += dt;
-  if (boss.planted) boss.planted.t += dt;
-  if (boss.act === 'shadow') {
+const ARCHER_ENTRANCE: PoseTable = {
+  shadow() {
     if (boss.clock >= SHADOW_TIME) act('turn');
-    return;
-  }
-  if (boss.act === 'turn') {
+  },
+  turn(dt: number, was: number) {
     if (passes(was, EYES_AT)) playSound(110, 0.8, 'sawtooth', 55);
     if (passes(was, PLANT_AT)) {
       boss.planted = { x: clamp(heroX + 16, 20, W - 20), t: 0 };
       playSound(900, 0.12, 'square', 260);
     }
-    if (boss.clock < TURN_TIME) return;
-    act('reveal');
-    bannerTimer = 1.8;
-    flash = 0.2;
-    return playSound(140, 0.7, 'sawtooth', 560);
-  }
-  if (boss.act === 'reveal') {
+    if (boss.clock >= TURN_TIME) unveil(140, 0.7, 'sawtooth', 560);
+  },
+  reveal() {
     if (boss.clock >= DUEL_TIME) act('walk');
-    return;
-  }
+  },
+};
 
+function moveKaelen(dt: number, was: number) {
+  if (boss.planted) boss.planted.t += dt;
+  if (playPose(ARCHER_ENTRANCE, dt, was)) return;
   if (!boss.storms) boss.fuse += dt;
   if (boss.planted && (boss.planted.t ?? 0) > PLANTED_FOR) boss.planted = null;
   moveRain(dt);
   moveBolt(dt);
   if (boss?.act === 'walk' && stormDue()) startStorm();
-  if (boss) (ARCHER_ACTS[boss.act] as PoseStep)(dt); /* a fighting pose has its step */ // his own arrow may have brought him down
+  if (boss) fightPose(ARCHER_ACTS, dt, was); // his own arrow may have brought him down
 }
 
 const ARCHER_ACTS: PoseTable = {
@@ -180,8 +174,8 @@ const ARCHER_ACTS: PoseTable = {
     act('peek');
     playSound(300, PEEK_SHOT, 'triangle', 620);
   },
-  peek(dt: number) {
-    if (boss.clock - dt < PEEK_SHOT && boss.clock >= PEEK_SHOT) shootFan();
+  peek(dt: number, was: number) {
+    if (passes(was, PEEK_SHOT)) shootFan();
     if (boss.clock < PEEK_TIME) return;
     if (--boss.storms) return duck();
     act('walk');
@@ -206,16 +200,10 @@ function bend(move: KaelenMove) {
 }
 
 function pickArcherMove() {
-  const debut = ARCHER_DEBUTS.find(
-    ([move, at]) => !boss.opened[move] && life() <= at && !(move === 'rain' && boss.rain.length),
-  );
-  if (debut) {
-    boss.opened[debut[0]] = true;
-    return debut[0];
-  }
-  const { above, ...table } = ARCHER_TABLE.find((r) => life() > r.above) as WeightRow<KaelenMove>; // the last row is above nothing
-  // never the same special move twice in a row
-  if (boss.last !== 'aimed') delete table[boss.last as KaelenMove];
+  const debut = debutNow(ARCHER_DEBUTS, (move) => move !== 'rain' || !boss.rain.length);
+  if (debut) return debut;
+  const table = weightsNow(ARCHER_TABLE);
+  dropLast(table, 'aimed');
   if (boss.rain.length) delete table.rain;
   return weighted(table);
 }
@@ -295,11 +283,9 @@ function startRain() {
 }
 
 function moveRain(dt: number) {
-  for (const drop of boss.rain) {
-    drop.t += dt;
-    if (drop.t >= RAIN_WARN) throwFireball(drop.x - 3, -10, 0, RAIN_FALL, 'arrow');
-  }
-  const waiting = boss.rain.filter((drop) => drop.t < RAIN_WARN);
+  const waiting = runTraps(boss.rain, { warn: RAIN_WARN, live: 0 }, dt, ({ x }) =>
+    throwFireball(x - 3, -10, 0, RAIN_FALL, 'arrow'),
+  );
   if (waiting.length < boss.rain.length) playSound(1300, 0.35, 'triangle', 300);
   boss.rain = waiting;
 }
@@ -386,6 +372,7 @@ const kaelenBoss: BossSheet = {
   hp: 45,
   y: 82,
   song: 'fallen',
+  state: kaelenState,
   enter: enterKaelen,
   move: moveKaelen,
   entrance: ['shadow', 'turn', 'reveal'],

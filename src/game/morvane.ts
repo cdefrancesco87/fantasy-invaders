@@ -96,52 +96,46 @@ const NECRO_TABLE: readonly WeightRow<MorvaneMove>[] = [
   { above: 0.25, flames: 45, souls: 30, vise: 25 },
   { above: -1, flames: 35, souls: 30, vise: 35 },
 ];
-const NECRO_DEBUTS: readonly (readonly [move: MorvaneMove, at: number])[] = [
+const NECRO_DEBUTS: Debuts<MorvaneMove> = [
   ['vise', 0.5],
   ['souls', 0.75],
 ];
 
 const hoverTime = () => (desperate() ? 0.6 : secondPhase() ? 0.8 : 1);
 
+const morvaneState = (): Partial<Boss> => ({
+  h: MORVANE_H,
+  skulls: [], // { slot, x, y, t }
+  skullIn: SKULL_EVERY,
+  guardX: bossCenter(), // the line the skulls are covering
+  spits: [], // { at, slot }: flames still to be spat
+  archers: [], // { x, dir, down, t, aim }
+  archerIn: ARCHER_EVERY,
+  archerTurn: 0,
+  fallenFor: 0, // how long the first fallen skeleton has been on the ground
+  row: null, // { y, souls: [{ i, hp }] }
+  vise: null, // { x, t, next }
+  vises: 0, // Vices still to do in this series, the one under way included
+  series: 0, // how many series he has already started
+  haunt: [bossCenter(), boss.base],
+});
+
 function enterMorvane() {
-  bannerTimer = 0; // the announcement comes when he has reassembled
-  Object.assign(boss, {
-    h: MORVANE_H,
-    skulls: [], // { slot, x, y, t }
-    skullIn: SKULL_EVERY,
-    guardX: bossCenter(), // the line the skulls are covering
-    spits: [], // { at, slot }: flames still to be spat
-    archers: [], // { x, dir, down, t, aim }
-    archerIn: ARCHER_EVERY,
-    archerTurn: 0,
-    fallenFor: 0, // how long the first fallen skeleton has been on the ground
-    row: null, // { y, souls: [{ i, hp }] }
-    vise: null, // { x, t, next }
-    vises: 0, // Vices still to do in this series, the one under way included
-    series: 0, // how many series he has already started
-    haunt: [bossCenter(), boss.base],
-  });
   act('grave');
 }
 
-function moveMorvane(dt: number) {
-  const was = boss.clock;
-  boss.hurt -= dt;
-  boss.clock += dt;
+function moveMorvane(dt: number, was: number) {
   if (isDying()) return fadeAway(was);
-  if (NECRO_ENTRANCE[boss.act]) return (NECRO_ENTRANCE[boss.act] as PoseStep)(was);
+  if (playPose(NECRO_ENTRANCE, dt, was)) return;
   moveSkulls(dt);
-  if (boss.act === 'reveal') {
-    if (boss.clock >= RISEN_TIME) leaveFor();
-    return;
-  }
+  if (playPose(NECRO_REVEAL, dt, was)) return;
   moveRow(dt);
   moveArchers(dt);
-  (NECRO_ACTS[boss.act] as PoseStep)(dt); /* a fighting pose has its step */
+  fightPose(NECRO_ACTS, dt, was);
 }
 
 const NECRO_ENTRANCE: PoseTable = {
-  grave(was: number) {
+  grave(dt: number, was: number) {
     for (const at of TOLL_AT) if (passes(was, at)) playToll();
     if (boss.clock < GRAVE_TIME) return;
     act('bones');
@@ -154,11 +148,15 @@ const NECRO_ENTRANCE: PoseTable = {
   },
   kindle() {
     if (boss.clock < KINDLE_TIME) return;
-    act('reveal');
     callSkulls();
-    bannerTimer = 1.8;
-    flash = 0.2;
-    playSound(90, 0.7, 'sawtooth', 500);
+    unveil(90, 0.7, 'sawtooth', 500);
+  },
+};
+
+/** The skulls already turn */
+const NECRO_REVEAL: PoseTable = {
+  reveal() {
+    if (boss.clock >= RISEN_TIME) leaveFor();
   },
 };
 
@@ -237,13 +235,10 @@ function leaveFor() {
 
 function pickNecroMove() {
   // the wall and the Vice never together
-  const debut = NECRO_DEBUTS.find(([move, at]) => !boss.opened[move] && life() <= at && !boss.row);
-  if (debut) {
-    boss.opened[debut[0]] = true;
-    return debut[0];
-  }
-  const { above, ...table } = NECRO_TABLE.find((r) => life() > r.above) as WeightRow<MorvaneMove>; // the last row is above nothing
-  if (boss.last !== 'flames') delete table[boss.last as MorvaneMove];
+  const debut = debutNow(NECRO_DEBUTS, () => !boss.row);
+  if (debut) return debut;
+  const table = weightsNow(NECRO_TABLE);
+  dropLast(table, 'flames');
   if (boss.row) return 'flames';
   return weighted(table);
 }
@@ -578,6 +573,7 @@ const morvaneBoss: BossSheet = {
   hp: 75,
   y: 76,
   song: 'dies',
+  state: morvaneState,
   enter: enterMorvane,
   move: moveMorvane,
   entrance: ['grave', 'bones', 'kindle', 'reveal'],

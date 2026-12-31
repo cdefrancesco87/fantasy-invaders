@@ -19,11 +19,11 @@ const isBossWave = () => wave % BOSS_EVERY === 0;
 /** Normal waves already passed: decides backdrop and music */
 const plainWaves = () => wave - 1 - Math.floor(wave / BOSS_EVERY);
 
-/** What every boss needs; its enter adds the rest */
+/** What every boss needs; the state of its sheet adds the rest */
 function makeBoss(): Boss {
   const tier = wave / BOSS_EVERY - 1;
   const { w, y, hp } = BOSSES[tier];
-  // the rest is added by the enter of its sheet: until then this is only what every boss has
+  // the rest is added by the state of its sheet (enterBoss): until then this is only what every boss has
   return {
     tier,
     x: (W - w) / 2,
@@ -48,9 +48,42 @@ function makeBoss(): Boss {
 /** The sheet of the boss on the field */
 const bossCard = () => BOSSES[boss.tier];
 
+/** It arrives on the field; the announcement and its music come later, when it shows itself (unveil) */
+function enterBoss() {
+  boss = makeBoss();
+  Object.assign(boss, bossCard().state());
+  bannerTimer = 0;
+  quake = 0;
+  bossCard().enter();
+}
+
 function moveBoss(dt: number) {
   if (isDying() && hasFinale()) return moveFinale(dt);
-  bossCard().move(dt);
+  const was = boss.clock;
+  boss.hurt -= dt;
+  boss.clock += dt;
+  bossCard().move(dt, was);
+}
+
+/** One frame of the pose under way; false if it is not in the table */
+function playPose(table: PoseTable, dt: number, was: number) {
+  const step = table[boss.act];
+  if (!step) return false;
+  step(dt, was);
+  return true;
+}
+
+/** The same for the poses of the fight, where there must be one: without, the boss would stand still for ever */
+function fightPose(table: PoseTable, dt: number, was: number) {
+  if (!playPose(table, dt, was)) throw new Error(`${boss.act}: a pose without its step`);
+}
+
+/** End of the entrance: announcement, flash and, if there is one, its sound */
+function unveil(...sound: [] | [from: number, seconds: number, wave: OscillatorType, to: number]) {
+  act('reveal');
+  bannerTimer = 1.8;
+  flash = 0.2;
+  if (sound.length) playSound(...sound);
 }
 
 function act(next: BossPose) {
@@ -128,6 +161,27 @@ function weighted<Move extends string>(table: Weights<Move>): Move {
   return (moves.find(([, weight]) => (left -= weight) < 0) || moves[0])[0];
 }
 
+/** The weights that apply to the health left: a copy, to be changed freely */
+function weightsNow<Move extends string>(rows: readonly WeightRow<Move>[]) {
+  const { above, ...weights } = rows.find((row) => life() > row.above) as WeightRow<Move>; // the last row is above nothing
+  return weights as unknown as Weights<Move>; // without above, only moves are left
+}
+
+/** Never the same move twice in a row, except the usual one */
+function dropLast<Move extends string>(weights: Weights<Move>, usual?: string) {
+  if (boss.last !== usual) delete weights[boss.last as Move]; // a move of another table is simply not there
+}
+
+type Debuts<Move extends BossMove> = readonly (readonly [move: Move, at: number])[];
+
+/** The new move whose health threshold has just been passed, if it can start now: each debuts once, the lowest first */
+function debutNow<Move extends BossMove>(debuts: Debuts<Move>, ready: (move: Move) => boolean = () => true) {
+  const debut = debuts.find(([move, at]) => !boss.opened[move] && life() <= at && ready(move));
+  if (!debut) return null;
+  boss.opened[debut[0]] = true;
+  return debut[0];
+}
+
 /** The boss picks the move with its own rules; own: those of the boss the pose comes from, if the sheet has none of its own */
 // a sheet with its own choice copies the boss the rules come from, so it answers with one of those moves
 const chooseMove = <Move extends BossMove>(own: () => Move) => (bossCard().choose || own)() as Move;
@@ -172,6 +226,26 @@ function rumble(seconds: number, force = 0.8) {
 
 /** True only in the frame in which the pose passes that moment */
 const passes = (was: number, at: number) => was < at && boss.clock >= at;
+
+// ----- Traps: a warning on the ground, then they strike -----
+
+/** One frame of all of them; strike: the moment they go off, wounds: is the ranger inside? Gives back those still there */
+function runTraps<T extends Trap>(
+  traps: T[],
+  { warn, live, after = 0 }: TrapSheet,
+  dt: number,
+  strike: (trap: T) => void,
+  wounds: (trap: T) => boolean = () => false,
+) {
+  for (const trap of traps) {
+    const was = trap.t;
+    trap.t += dt;
+    if (trap.t < warn) continue;
+    if (was < warn) strike(trap);
+    if (trap.t <= warn + live && vulnerable() && wounds(trap)) hurt();
+  }
+  return traps.filter((trap) => trap.t < warn + live + after);
+}
 
 // ----- Who shields it: Grizzak's minions, Vessara's spiders -----
 
@@ -218,7 +292,7 @@ function moveImps(dt: number) {
     imp.x = clamp(imp.x + imp.vx * dt, 2, W - imp.w - 2);
     imp.y += imp.vy * dt;
     if (hurtTimer > 0 && shield <= 0) continue;
-    if (!hit(imp, { x: heroX + 6, y: HERO_Y + 2, w: 20, h: 22 })) continue;
+    if (!hit(imp, heroBox())) continue;
     imp.dead = true;
     boom(imp.x + 11, imp.y + 11, '#8fe3ff');
     if (shield <= 0) hurt();

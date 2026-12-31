@@ -464,7 +464,7 @@ test('two knives in a row: the second aims again, and leads whoever runs away', 
 test('last life lost, the arrows in flight no longer score: the saved record is the one shown', () => {
   const { run } = loadGame();
   run("newGame(); state = 'play'; lives = 1; score = 50; hurtTimer = 0; shield = 0; best = 0");
-  run('boss = null; wave = 6; boss = makeBoss(); bossCard().enter(); foes = []; act("rest"); boss.y = 60');
+  run('boss = null; wave = 6; enterBoss(); foes = []; act("rest"); boss.y = 60');
   run('imps = [{ x: heroX + 5, y: HERO_Y, w: 22, h: 22, vx: 0, vy: 40, kind: "spider" }]');
   run(
     'imps.push({ x: 15, y: 200, w: 22, h: 22, vx: 0, vy: 0, kind: "spider" }); shots = [{ x: 22, y: 206, w: 6, h: 14 }]',

@@ -83,63 +83,57 @@ const WEAVER_TABLE: readonly WeightRow<VessaraMove>[] = [
   { above: 0.25, venom: 35, web: 20, eggs: 25, drop: 20 },
   { above: -1, venom: 30, web: 20, eggs: 20, drop: 30 },
 ];
-const WEAVER_DEBUTS: readonly (readonly [move: VessaraMove, at: number])[] = [
+const WEAVER_DEBUTS: Debuts<VessaraMove> = [
   ['drop', 0.5],
   ['eggs', 0.75],
 ];
 
 const restTime = () => (desperate() ? 0.45 : secondPhase() ? 0.6 : 0.8);
 
+const vessaraState = (): Partial<Boss> => ({
+  area: 1,
+  leapFrom: 0, // where the jump or the shift started from
+  mark: 0, // where she will drop
+  webs: [], // in flight until they are stuck, then patches on the ground
+  webQueue: [], // at which second each of those still to be thrown sets off
+  webClock: 0,
+  rainIn: 0,
+  shieldClock: 0, // how long she has had the shield
+  home: AREAS[1], // the point she walks around
+  dir: 1,
+  leapStep: 0, // health thresholds for which she has already jumped
+  eggs: [],
+  spitsLeft: 0, // spits still to do
+  sprays: 0, // sprays already done during the drop
+  threadHits: 0,
+  wrapped: false, // she has already made the cocoon
+  knotIn: 0, // how long until the next egg of the cocoon lights up
+  daze: FALLEN_TIME,
+});
+
 function enterVessara() {
-  bannerTimer = 0; // the announcement comes when she shows herself
-  Object.assign(boss, {
-    area: 1,
-    leapFrom: 0, // where the jump or the shift started from
-    mark: 0, // where she will drop
-    webs: [], // in flight until they are stuck, then patches on the ground
-    webQueue: [], // at which second each of those still to be thrown sets off
-    webClock: 0,
-    rainIn: 0,
-    shieldClock: 0, // how long she has had the shield
-    home: AREAS[1], // the point she walks around
-    dir: 1,
-    leapStep: 0, // health thresholds for which she has already jumped
-    eggs: [],
-    spitsLeft: 0, // spits still to do
-    sprays: 0, // sprays already done during the drop
-    threadHits: 0,
-    wrapped: false, // she has already made the cocoon
-    knotIn: 0, // how long until the next egg of the cocoon lights up
-    daze: FALLEN_TIME,
-  });
   act('lurk');
   boss.y = boss.base - LURK_DROP;
   playSound(50, LURK_TIME, 'sawtooth', 85);
 }
 
-function moveVessara(dt: number) {
-  const was = boss.clock;
-  boss.hurt -= dt;
-  boss.clock += dt;
-  if (boss.act === 'lurk') {
+const WEAVER_ENTRANCE: PoseTable = {
+  lurk() {
     const k = Math.min(1, boss.clock / LURK_TIME);
     boss.y = boss.base - LURK_DROP * (1 - k) ** 2;
     if (k === 1) act('eyes');
-    return;
-  }
-  if (boss.act === 'eyes') {
+  },
+  eyes(dt: number, was: number) {
     if (passes(was, ROAR_AT)) playRoar();
-    if (boss.clock < EYES_TIME) return;
-    act('reveal');
-    bannerTimer = 1.8;
-    flash = 0.2;
-    return playSound(160, 0.7, 'sawtooth', 700);
-  }
-  if (boss.act === 'reveal') {
+    if (boss.clock >= EYES_TIME) unveil(160, 0.7, 'sawtooth', 700);
+  },
+  reveal() {
     if (boss.clock >= SHOW_TIME) act('rest');
-    return;
-  }
+  },
+};
 
+function moveVessara(dt: number, was: number) {
+  if (playPose(WEAVER_ENTRANCE, dt, was)) return;
   boss.base += BOSS_DESCENT * dt;
   splitVenom();
   moveWebs(dt);
@@ -147,7 +141,7 @@ function moveVessara(dt: number) {
   moveShield(dt);
   boss.y = boss.base;
   if (boss.act === 'rest' && !boss.wrapped && secondPhase()) startCocoon();
-  (WEAVER_ACTS[boss.act] as PoseStep)(dt); /* a fighting pose has its step */
+  fightPose(WEAVER_ACTS, dt, was);
 }
 
 /** Where she is and what she does in each pose; the starting height is the cruising one */
@@ -336,16 +330,10 @@ function pickWeaverMove() {
     (weaving || boss.webs.length) && 'web',
     (boss.guards.length || weaving) && 'drop',
   ].filter(Boolean);
-  const debut = WEAVER_DEBUTS.find(
-    ([move, at]) => !boss.opened[move] && life() <= at && !crowded.includes(move),
-  );
-  if (debut) {
-    boss.opened[debut[0]] = true;
-    return debut[0];
-  }
-  const { above, ...table } = WEAVER_TABLE.find((r) => life() > r.above) as WeightRow<VessaraMove>; // the last row is above nothing
-  // never the same special move twice in a row
-  if (boss.last !== 'venom') delete table[boss.last as VessaraMove];
+  const debut = debutNow(WEAVER_DEBUTS, (move) => !crowded.includes(move));
+  if (debut) return debut;
+  const table = weightsNow(WEAVER_TABLE);
+  dropLast(table, 'venom');
   for (const move of crowded) delete table[move as VessaraMove];
   return weighted(table);
 }
@@ -544,6 +532,7 @@ const vessaraBoss: BossSheet = {
   hp: 45,
   y: 76,
   song: 'march',
+  state: vessaraState,
   enter: enterVessara,
   move: moveVessara,
   entrance: ['lurk', 'eyes', 'reveal'],

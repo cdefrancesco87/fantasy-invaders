@@ -108,59 +108,23 @@ const isMixed = () => MIXED.includes(boss.form);
 /** The copied wall of souls is still up high: no other attacks */
 const rowHigh = () => boss.row !== null && boss.row.y < ROW_CLEAR;
 
+/** It copies the first six, so it starts with the state of all of them */
+const mimethState = (): Partial<Boss> => ({
+  ...Object.assign({}, ...BOSSES.slice(0, MIMETH).map(({ state: copied }) => copied())),
+  form: '', // the one it wears; empty: the puppet
+  before: '', // the one the strings are pulling up
+  lastForm: '',
+  worn: {}, // forms already seen
+  formTime: 0,
+  formHits: 0,
+  masqued: false, // the masquerade has already been
+  spot: 0, // where the silhouette under way comes down
+  shade: 0, // which one it is, in the order of the parade
+  called: true, // it does not call the lancers: the suits of armour are in Dravok's hall
+  next: '',
+});
+
 function enterMimeth() {
-  bannerTimer = 0; // the announcement comes after the bow
-  quake = 0;
-  Object.assign(boss, {
-    form: '', // the one it wears; empty: the puppet
-    before: '', // the one the strings are pulling up
-    lastForm: '',
-    worn: {}, // forms already seen
-    formTime: 0,
-    formHits: 0,
-    masqued: false, // the masquerade has already been
-    spot: 0, // where the silhouette under way comes down
-    shade: 0, // which one it is, in the order of the parade
-    // what the copied moves need
-    v: STALK_SPEED,
-    hand: -1,
-    rage: 0,
-    dodgeWait: 0,
-    dodgeDir: 1,
-    dir: 1,
-    area: 1,
-    leapFrom: 0,
-    treadFrom: 0,
-    webs: [],
-    webQueue: [],
-    webClock: 0,
-    eggs: [],
-    quiver: [],
-    fuse: 0,
-    rain: [],
-    shields: [],
-    spin: 0,
-    slashes: [],
-    lances: [],
-    swings: [],
-    lancers: [], // it does not call them: the suits of armour are in Dravok's hall
-    called: true,
-    next: '',
-    skulls: [],
-    skullIn: 0,
-    guardX: 0,
-    spits: [],
-    archers: [],
-    fallenFor: 0,
-    row: null,
-    vise: null,
-    haunt: [0, 0],
-    arms: { rock: { side: -1, hp: ARM_HITS }, pound: { side: 1, hp: ARM_HITS } },
-    boulders: [],
-    mark: 0,
-    to: 0,
-    trail: [],
-  });
   takeShape('doll');
   act('strings');
   playSound(1200, STRINGS_TIME, 'triangle', 500);
@@ -176,13 +140,10 @@ function takeShape(shape: MimethShape) {
   boss.y = boss.base = LEDGE_FEET + hang - gap - h;
 }
 
-function moveMimeth(dt: number) {
-  const was = boss.clock;
-  boss.hurt -= dt;
-  boss.clock += dt;
+function moveMimeth(dt: number, was: number) {
   quake -= dt;
   if (boss.act === 'dying') return unravel(was);
-  if (MIMIC_ENTRANCE[boss.act]) return (MIMIC_ENTRANCE[boss.act] as PoseStep)(was);
+  if (playPose(MIMIC_ENTRANCE, dt, was)) return;
   boss.dodgeWait -= dt;
   boss.spin += (dt * Math.PI * 2) / SHIELD_TURN;
   for (const iron of boss.shields) iron.t += dt;
@@ -193,11 +154,11 @@ function moveMimeth(dt: number) {
   moveRow(dt);
   moveBoulders(dt);
   boss.y = boss.base;
-  if (MIMIC_STAGE[boss.act]) return (MIMIC_STAGE[boss.act] as PoseStep)(was);
+  if (playPose(MIMIC_STAGE, dt, was)) return;
   boss.formTime += dt;
   if (boss.form === 'morvane') moveSkulls(dt);
   // in a fighting pose it wears a form, and the form has that step
-  (FORM_ACTS[boss.form as MimethForm][boss.act] as PoseStep)(dt, was);
+  fightPose(FORM_ACTS[boss.form as MimethForm], dt, was);
   // it does not interrupt an attack halfway
   const calm = ['stalk', 'rest', 'walk', 'hover'].includes(boss.act) && !rowHigh();
   if (calm) boss.clock += dt * (HASTE - 1);
@@ -209,7 +170,7 @@ const MIMIC_ENTRANCE: PoseTable = {
   strings() {
     if (boss.clock >= STRINGS_TIME) act('parade');
   },
-  parade(was: number) {
+  parade(dt: number, was: number) {
     const turn = Math.floor(boss.clock / PARADE_STEP);
     if (was === 0 || turn > Math.floor(was / PARADE_STEP))
       playSound([330, 220, 440, 165, 280, 110][turn % 6], 0.3, 'square', 90);
@@ -222,10 +183,7 @@ const MIMIC_ENTRANCE: PoseTable = {
   },
   bow() {
     if (boss.clock < BOW_TIME) return;
-    act('reveal');
-    bannerTimer = 1.8;
-    flash = 0.2;
-    playSound(120, 0.7, 'sawtooth', 640);
+    unveil(120, 0.7, 'sawtooth', 640);
   },
   reveal() {
     if (boss.clock >= CURTAIN_TIME) swapTo(pickForm());
@@ -240,7 +198,7 @@ const MIMIC_STAGE: PoseTable = {
     if (boss.clock < RETIRE_TIME) return;
     act('fling');
   },
-  fling(was: number) {
+  fling(dt: number, was: number) {
     if (passes(was, FLING_AT)) flingShards();
     if (boss.clock >= FLING_TIME) nextForm();
   },
@@ -258,7 +216,7 @@ const MIMIC_STAGE: PoseTable = {
     act('bare');
     strikeFromShade(0);
   },
-  bare(was: number) {
+  bare(dt: number, was: number) {
     if (passes(was, MASQUE_AGAIN)) strikeFromShade(1);
     if (boss.clock < BARE_TIME) return;
     if (++boss.shade < PARADE.length) return lowerShade();
@@ -310,7 +268,7 @@ function strikeFromShade(volley: number) {
 
 /** First those never seen, then at random; never the same one twice in a row */
 function pickForm() {
-  const { above, ...table } = FORM_TABLE.find((r) => life() > r.above) as WeightRow<MimethForm>; // the last row is above nothing
+  const table = weightsNow(FORM_TABLE);
   delete table[boss.lastForm as MimethForm];
   const fresh = Object.fromEntries(Object.entries(table).filter(([form]) => !boss.worn[form as MimethForm]));
   return weighted((Object.keys(fresh).length ? fresh : table) as Weights<MimethForm>);
@@ -424,7 +382,7 @@ function glance(shot: Shot) {
 function copyMove() {
   const table: Weights<BossMove> = { ...COPIED_MOVES[boss.form as MimethForm] };
   const [plain] = Object.keys(table);
-  if (boss.last !== plain) delete table[boss.last as BossMove];
+  dropLast(table, plain);
   if (boss.webs.length || boss.webQueue.length) delete table.web;
   if (boss.row) delete table.souls;
   return weighted(table);
@@ -443,27 +401,17 @@ const FORM_ACTS: Record<MimethForm, PoseTable> = {
       slide(DODGE_SPEED * boss.dodgeDir * dt);
       if (boss.clock >= DODGE_TIME) act('stalk');
     },
-    shroud() {
-      if (boss.clock < SHROUD_TIME) return;
-      act('burst');
-      startVolley(CLOAK_VOLLEY);
-    },
-    burst: () => finishVolley(),
-    windup() {
-      if (boss.clock < WINDUP_TIME) return;
-      act('throw');
-      grizzakStrike();
-    },
-    throw: () => finishVolley(),
-    recover() {
-      if (boss.clock >= RECOVER_TIME) act('stalk');
-    },
+    shroud: THIEF_ACTS.shroud,
+    burst: THIEF_ACTS.burst,
+    windup: THIEF_ACTS.windup,
+    throw: THIEF_ACTS.throw,
+    recover: THIEF_ACTS.recover,
   },
   vessara: WEAVER_ACTS,
   kaelen: ARCHER_ACTS,
   dravok: KNIGHT_ACTS,
   morvane: NECRO_ACTS,
-  gorm: { ...GORM_ACTS, walk: (dt: number, was?: number) => (GORM_ACTS.walk as PoseStep)(was as number) },
+  gorm: GORM_ACTS,
   // jumps like Vessara, shoots Kaelen's aimed or triple
   spiderRanger: {
     rest() {
@@ -510,7 +458,7 @@ const FORM_ACTS: Record<MimethForm, PoseTable> = {
       act('toss');
       tossBoulder(stoneHand(-1));
     },
-    toss(dt: number, was = 0) {
+    toss(dt: number, was: number) {
       if (passes(was, SECOND_BOULDER)) tossBoulder(stoneHand(1));
       if (boss.clock < SECOND_BOULDER + TOSS_TIME) return;
       if (!boss.row && roll() < 0.5) callRow();
@@ -532,11 +480,6 @@ function stoneHand(side: number) {
         ? 1 - clamp((clock - thrown) / TOSS_TIME, 0, 1)
         : 0;
   return { x: bossCenter() + side * STONE_REACH, y: boss.y + 34 - up * 26 };
-}
-
-function finishVolley() {
-  fireVolley();
-  if (!boss.volley.length && boss.clock > THROW_TIME) act('recover');
 }
 
 // ----- Finale -----
@@ -575,6 +518,7 @@ const mimethBoss: BossSheet = {
   hp: 50,
   y: 62,
   song: 'clown',
+  state: mimethState,
   enter: enterMimeth,
   move: moveMimeth,
   entrance: ['strings', 'parade', 'lowered', 'bow', 'reveal'],

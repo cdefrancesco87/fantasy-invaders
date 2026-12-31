@@ -66,35 +66,31 @@ const isStone = () => isGorm() || (isMimeth() && boss.form === 'gorm' && !absent
 const armsLost = () => Object.values(boss.arms).filter((arm) => arm.hp <= 0).length;
 const gormPause = () => (desperate() ? 0.6 : secondPhase() ? 0.8 : 1) * ARM_REST ** armsLost();
 
+const gormState = (): Partial<Boss> => ({
+  h: 62, // the trunk; the arms have silhouettes of their own
+  arms: { rock: { side: -1, hp: ARM_HITS }, pound: { side: 1, hp: ARM_HITS } },
+  boulders: [], // { x, y, vx, hp, t }: x and y are the centre
+  mark: 0, // where the fist falls
+  slide: null, // { gap }: the rockslide about to fall
+  treadFrom: 0, // from where to where the current step goes
+  to: 0,
+  trail: [], // the last two moves
+});
+
 function enterGorm() {
-  bannerTimer = 0; // the announcement comes after the roar
-  quake = 0;
-  Object.assign(boss, {
-    h: 62, // the trunk; the arms have silhouettes of their own
-    arms: { rock: { side: -1, hp: ARM_HITS }, pound: { side: 1, hp: ARM_HITS } },
-    boulders: [], // { x, y, vx, hp, t }: x and y are the centre
-    mark: 0, // where the fist falls
-    slide: null, // { gap }: the rockslide about to fall
-    treadFrom: 0, // from where to where the current step goes
-    to: 0,
-    trail: [], // the last two moves
-  });
   act('heap');
 }
 
-function moveGorm(dt: number) {
-  const was = boss.clock;
-  boss.hurt -= dt;
-  boss.clock += dt;
+function moveGorm(dt: number, was: number) {
   quake -= dt;
-  if (GORM_ENTRANCE[boss.act]) return (GORM_ENTRANCE[boss.act] as PoseStep)(was);
+  if (playPose(GORM_ENTRANCE, dt, was)) return;
   boss.y = Math.min(boss.base, boss.y + SINK_SPEED * dt);
   moveBoulders(dt);
-  (GORM_ACTS[boss.act] as PoseStep)(was); /* a fighting pose has its step */
+  fightPose(GORM_ACTS, dt, was);
 }
 
 const GORM_ENTRANCE: PoseTable = {
-  heap(was: number) {
+  heap(dt: number, was: number) {
     for (let i = 0; i < HEAP_STONES; i++) if (passes(was, (i + 1) * HEAP_EVERY)) rumble(0.1, 0.5 + i * 0.07);
     if (boss.clock < HEAP_TIME) return;
     act('kindle');
@@ -114,9 +110,7 @@ const GORM_ENTRANCE: PoseTable = {
   bellow() {
     if (boss.clock > 0.2 && boss.clock < 1) quake = 0.05;
     if (boss.clock < BELLOW_TIME) return;
-    act('reveal');
-    bannerTimer = 1.8;
-    flash = 0.2;
+    unveil();
     rumble(0.3, 1);
   },
   reveal() {
@@ -126,7 +120,7 @@ const GORM_ENTRANCE: PoseTable = {
 
 const GORM_ACTS: PoseTable = {
   /** A heavy step, then he stands still until the attack */
-  walk(was: number) {
+  walk(dt: number, was: number) {
     const k = clamp(boss.clock / TREAD_TIME, 0, 1);
     if (was < TREAD_TIME) {
       const x = boss.treadFrom + (boss.to - boss.treadFrom) * k * k;
@@ -167,7 +161,7 @@ const GORM_ACTS: PoseTable = {
     dropSlide();
     startWalk();
   },
-  core(was: number) {
+  core(dt: number, was: number) {
     if (passes(was, CORE_OPENS)) ringOfShards();
     if (boss.clock >= CORE_TIME) startWalk();
   },
@@ -200,7 +194,7 @@ function startWalk() {
 // ----- Choice of move -----
 
 function pickGormMove() {
-  const { above, ...table } = GORM_TABLE.find((r) => life() > r.above) as WeightRow<GormMove>; // the last row is above nothing
+  const table = weightsNow(GORM_TABLE);
   for (const name of Object.keys(boss.arms) as (keyof Boss['arms'])[])
     if (boss.arms[name].hp <= 0) delete table[name];
   // never with a single move: the next new one comes early
@@ -485,6 +479,7 @@ const gormBoss: BossSheet = {
   hp: 120,
   y: 56,
   song: 'king',
+  state: gormState,
   enter: enterGorm,
   move: moveGorm,
   entrance: ['heap', 'kindle', 'assemble', 'bellow', 'reveal'],

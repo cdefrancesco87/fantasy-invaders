@@ -4,7 +4,6 @@
 const NYXAROTH = 7; // its place in BOSSES
 
 /** Nyxaroth's steps get the previous clock first */
-type NyxStep = (was: number, dt: number) => void;
 
 const PERCH_Y = 52; // height of the drawing's origin when he sits; everything of his is measured from there
 const NYX_BODY = 76; // from the origin to the top of the hittable body
@@ -121,43 +120,43 @@ function nyxMouth() {
   return { x: x + (boss.gaze || 0) * 11, y: y + (headLow() ? 100 : 74) };
 }
 
+const allPlates = () =>
+  Object.fromEntries(
+    Object.keys(ARMOUR).map((name) => [name, { name, at: null }]), // at: seconds since it broke
+  ) as Boss['armour']; // one for each piece
+
+const nyxarothState = (): Partial<Boss> => ({
+  h: 68,
+  steel: ARMOUR_HITS,
+  armour: allPlates(),
+  released: false, // the shot, since the scene to skip began
+  hatched: 0, // how many eggs have opened
+  young: [], // { x, y, t, hp, hurt, from, home, wait }
+  flying: false,
+  ruin: null, // seconds since the column began to collapse
+  path: 0, // where he is along the figure eight
+  spread: 0, // how wide the eight is: it opens after the take-off
+  glideFrom: null, // where the glide starts from
+  gaze: 0, // -1 left, 1 right
+  charred: [], // where the breath has passed: { x, t }, only to look at
+  side: 1, // from which edge the breath or the dive starts
+  sweep: 0, // how far the flame has gone
+  scorched: null, // the barricade that is stopping the flame
+  seared: null, // the barricade that will pay for it once the flame has gone past
+  burning: [], // { x, t }
+  geysers: [], // { x, t }
+  wind: 1,
+  mark: 0, // where he swoops
+  night: 0, // from 0 to 1
+  flare: 0,
+  debuts: ['gust', 'climb'],
+});
+
 function enterNyxaroth() {
-  bannerTimer = 0; // the announcement comes after the roar
-  quake = 0;
-  const plates = Object.keys(ARMOUR).map((name) => [name, { name, at: null }]); // at: seconds since it broke
-  Object.assign(boss, {
-    h: 68,
-    steel: ARMOUR_HITS,
-    armour: Object.fromEntries(plates),
-    released: false, // the shot, since the scene to skip began
-    hatched: 0, // how many eggs have opened
-    young: [], // { x, y, t, hp, hurt, from, home, wait }
-    flying: false,
-    ruin: null, // seconds since the column began to collapse
-    path: 0, // where he is along the figure eight
-    spread: 0, // how wide the eight is: it opens after the take-off
-    glideFrom: null, // where the glide starts from
-    gaze: 0, // -1 left, 1 right
-    charred: [], // where the breath has passed: { x, t }, only to look at
-    side: 1, // from which edge the breath or the dive starts
-    sweep: 0, // how far the flame has gone
-    scorched: null, // the barricade that is stopping the flame
-    seared: null, // the barricade that will pay for it once the flame has gone past
-    burning: [], // { x, t }
-    geysers: [], // { x, t }
-    wind: 1,
-    mark: 0, // where he swoops
-    night: 0, // from 0 to 1
-    flare: 0,
-    debuts: ['gust', 'climb'],
-  });
   act('omen');
 }
 
-function moveNyxaroth(dt: number) {
-  const was = boss.clock;
-  boss.hurt -= dt;
-  boss.clock += dt;
+function moveNyxaroth(dt: number, was: number) {
   quake -= dt;
   boss.flare -= dt;
   for (const spot of boss.charred) spot.t += dt;
@@ -165,11 +164,12 @@ function moveNyxaroth(dt: number) {
   if (boss.ruin !== null) boss.ruin += dt;
   for (const plate of Object.values(boss.armour)) if (plate.at !== null) plate.at += dt;
   boss.night = clamp(boss.night + (inNight() ? dt : -dt) / NIGHT_FALL, 0, 1);
-  if (NYX_SCENES[boss.act]) return wantsToSkip() ? skipScene() : (NYX_SCENES[boss.act] as NyxStep)(was, dt);
+  if (NYX_SCENES[boss.act] && wantsToSkip()) return skipScene();
+  if (playPose(NYX_SCENES, dt, was)) return;
   moveBurning(dt);
   moveGeysers(dt);
   moveYoung(dt);
-  (NYX_ACTS[boss.act] as NyxStep)(was, dt); // a fighting pose has its step
+  fightPose(NYX_ACTS, dt, was);
 }
 
 // ----- What happens by itself: entrance and wrath -----
@@ -197,9 +197,7 @@ function skipScene() {
 
 function showNyxaroth() {
   save('fantasyNyxEntrance', 1);
-  act('reveal');
-  bannerTimer = 1.8;
-  flash = 0.2;
+  unveil();
 }
 
 /** Behind the fire he has taken off */
@@ -210,8 +208,8 @@ function takeOff() {
   act('part');
 }
 
-const NYX_SCENES: Partial<Record<BossPose, NyxStep>> = {
-  omen(was: number) {
+const NYX_SCENES: PoseTable = {
+  omen(dt: number, was: number) {
     for (const at of [0.1, 1.3]) if (passes(was, at)) playSound(90, 0.9, 'sawtooth', 45);
     if (boss.clock >= OMEN_TIME) act('land');
   },
@@ -250,12 +248,12 @@ const NYX_SCENES: Partial<Record<BossPose, NyxStep>> = {
     act('blaze');
     playBlaze();
   },
-  blaze(was: number) {
+  blaze(dt: number, was: number) {
     quake = 0.05;
     for (let i = 0; i < 6; i++) if (passes(was, i * 0.18)) playThud(0.9 - i * 0.1);
     if (boss.clock >= BLAZE_TIME) takeOff();
   },
-  part(was: number, dt: number) {
+  part(dt: number, was: number) {
     for (const at of [0.2, 0.45, 0.7]) if (passes(was, at)) rumble(0.15, 0.8);
     fly(dt);
     if (boss.clock >= PART_TIME) act('rest');
@@ -264,27 +262,27 @@ const NYX_SCENES: Partial<Record<BossPose, NyxStep>> = {
 
 // ----- Moves -----
 
-const NYX_ACTS: Partial<Record<BossPose, NyxStep>> = {
-  rest(was: number, dt: number) {
+const NYX_ACTS: PoseTable = {
+  rest(dt: number) {
     if (boss.flying) fly(dt);
     boss.gaze = 0;
     if (boss.clock >= nyxPause()) startNyxMove(chooseMove(pickNyxMove));
   },
   /** Three fireballs in a row; the ground burns where they land */
-  spit(was: number, dt: number) {
+  spit(dt: number, was: number) {
     if (boss.flying) fly(dt);
     const lean = heroX + 16 - bossCenter();
     boss.gaze = Math.abs(lean) < 30 ? 0 : (Math.sign(lean) as -1 | 1);
     for (const at of SPIT_SHOTS) if (passes(was, at)) spitFire();
     if (boss.clock >= SPIT_TIME) act('rest');
   },
-  inhale(was: number, dt: number) {
+  inhale(dt: number) {
     if (boss.flying) fly(dt * 0.5);
     if (boss.clock < INHALE_TIME) return;
     act('sweep');
     playBlaze();
   },
-  sweep(was: number, dt: number) {
+  sweep(dt: number) {
     if (boss.flying) fly(dt * 0.5);
     boss.sweep += (boss.flying ? SWEEP_FAST : SWEEP_SPEED) * dt;
     boss.gaze = Math.sign(Math.trunc((flameGround() - bossCenter()) / 45)) as -1 | 0 | 1;
@@ -294,7 +292,7 @@ const NYX_ACTS: Partial<Record<BossPose, NyxStep>> = {
     act('rest');
   },
   /** He slams his wings down: three jets of lava, each where the ranger is */
-  erupt(was: number, dt: number) {
+  erupt(dt: number, was: number) {
     fly(dt * 0.4);
     for (const at of ERUPT_JETS) {
       if (!passes(was, at)) continue;
@@ -305,13 +303,13 @@ const NYX_ACTS: Partial<Record<BossPose, NyxStep>> = {
     if (boss.clock >= ERUPT_TIME) act('rest');
   },
   /** He roars, and three eggs of the nest open */
-  hatch(was: number, dt: number) {
+  hatch(dt: number, was: number) {
     fly(dt * 0.4);
     if (boss.clock < HATCH_TIME - 0.4) quake = 0.05;
     for (const egg of CLUTCH) if (passes(was, egg.at)) openEgg(egg);
     if (boss.clock >= HATCH_TIME) act('rest');
   },
-  gust(was: number, dt: number) {
+  gust(dt: number, was: number) {
     fly(dt * 0.4);
     const since = boss.clock - GUST_WARN;
     if (since < 0) return;
@@ -321,7 +319,7 @@ const NYX_ACTS: Partial<Record<BossPose, NyxStep>> = {
     if (since >= GUST_TIME) act('rest');
   },
   /** Off the screen, upward */
-  climb(was: number, dt: number) {
+  climb(dt: number) {
     boss.y -= (240 + 900 * boss.clock) * dt;
     if (boss.clock < SOAR_TIME) return;
     act('stoop');
@@ -335,7 +333,7 @@ const NYX_ACTS: Partial<Record<BossPose, NyxStep>> = {
     act('swoop');
     playSound(700, SWOOP_TIME, 'sawtooth', 90);
   },
-  swoop(was: number) {
+  swoop(dt: number, was: number) {
     const k = Math.min(1, boss.clock / SWOOP_TIME);
     placeNyx(boss.mark + boss.side * SWOOP_RUN * (k * 2 - 1), SWOOP_LOW - 330 * Math.abs(k * 2 - 1) ** 1.6);
     if (passes(was, SWOOP_TIME / 2)) landSwoop();
@@ -344,7 +342,7 @@ const NYX_ACTS: Partial<Record<BossPose, NyxStep>> = {
     act('glide');
   },
   /** He climbs back without attacking: the moment to hit him */
-  glide(was: number, dt: number) {
+  glide(dt: number) {
     fly(dt);
     if (boss.clock < GLIDE_TIME) return;
     boss.glideFrom = null;
@@ -386,8 +384,8 @@ function pickNyxMove() {
     return 'erupt';
   }
   if (boss.flying && boss.debuts.length) return boss.debuts.shift() as NyxarothMove;
-  const table = { ...(!boss.flying ? PERCH_TABLE : late ? LATE_TABLE : FLIGHT_TABLE) };
-  if (boss.last !== 'spit') delete (table as Weights<NyxarothMove>)[boss.last as NyxarothMove];
+  const table: Weights<NyxarothMove> = { ...(!boss.flying ? PERCH_TABLE : late ? LATE_TABLE : FLIGHT_TABLE) };
+  dropLast(table, 'spit');
   return weighted(table);
 }
 
@@ -476,14 +474,13 @@ function burnWithBreath() {
 // ----- Geysers -----
 
 function moveGeysers(dt: number) {
-  for (const jet of boss.geysers) {
-    const before = jet.t;
-    jet.t += dt;
-    if (before < GEYSER_WARN && jet.t >= GEYSER_WARN) playSound(90, 0.4, 'sawtooth', 380);
-    if (jet.t < GEYSER_WARN || jet.t > GEYSER_WARN + GEYSER_TIME || !vulnerable()) continue;
-    if (hit(heroBox(), { x: jet.x - GEYSER_W / 2, y: HERO_Y - 40, w: GEYSER_W, h: 70 })) hurt();
-  }
-  boss.geysers = boss.geysers.filter((jet) => jet.t < GEYSER_WARN + GEYSER_TIME + GEYSER_FALL);
+  boss.geysers = runTraps(
+    boss.geysers,
+    { warn: GEYSER_WARN, live: GEYSER_TIME, after: GEYSER_FALL },
+    dt,
+    () => playSound(90, 0.4, 'sawtooth', 380),
+    (jet) => hit(heroBox(), { x: jet.x - GEYSER_W / 2, y: HERO_Y - 40, w: GEYSER_W, h: 70 }),
+  );
 }
 
 // ----- Wind -----
@@ -717,6 +714,7 @@ const nyxarothBoss: BossSheet = {
   hp: 90,
   y: PERCH_Y + NYX_BODY,
   song: 'king',
+  state: nyxarothState,
   enter: enterNyxaroth,
   move: moveNyxaroth,
   entrance: ['omen', 'land', 'fold', 'howl', 'reveal', 'gloom', 'rage', 'kindle', 'blaze', 'part'],

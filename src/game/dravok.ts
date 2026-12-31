@@ -83,7 +83,7 @@ const KNIGHT_TABLE: readonly WeightRow<DravokMove>[] = [
   { above: 0.25, lance: 20, fan: 10, slash: 20, charge: 25, hurl: 25 },
   { above: -1, lance: 20, fan: 10, slash: 20, charge: 30, hurl: 20 },
 ];
-const KNIGHT_DEBUTS: readonly (readonly [move: DravokMove, at: number])[] = [
+const KNIGHT_DEBUTS: Debuts<DravokMove> = [
   ['fan', 0.55],
   ['hurl', 0.55],
   ['charge', 0.75],
@@ -96,45 +96,39 @@ function marchTime() {
   return desperate() ? 0.3 : life() <= 0.55 ? 0.5 : 0.7;
 }
 
+const dravokState = (): Partial<Boss> => ({
+  h: DRAVOK_H,
+  y: THRONE_FEET - DRAVOK_H,
+  dir: 1,
+  shields: [], // { hp, slot, of, t, fly }: slot is the place in the turn, fly when it is thrown
+  spin: 0,
+  sealed: false, // the last barrier lets nothing through
+  rebuilt: 0, // how many times he has already rebuilt the barrier
+  slashes: [], // { x, y, hp, vx }
+  swings: [], // at which second each of the slashes still to be dealt sets off
+  lances: [], // at which second each of those still to be thrown sets off
+  called: false, // he has already called the lancers
+  lancers: [], // { x, from, hp, t, mark, warn, thrown }: mark is the column marked on the ground
+  lancerIn: 0, // how long until the next mark
+  lancerTurn: 0,
+  laps: 0, // crossings still to make in the charge
+  column: 0, // where the stones fall: one column passes through the ranger
+});
+
 function enterDravok() {
-  bannerTimer = 0; // the announcement comes when he is at the top
   suitsAwake = false;
-  Object.assign(boss, {
-    h: DRAVOK_H,
-    y: THRONE_FEET - DRAVOK_H,
-    dir: 1,
-    shields: [], // { hp, slot, of, t, fly }: slot is the place in the turn, fly when it is thrown
-    spin: 0,
-    sealed: false, // the last barrier lets nothing through
-    rebuilt: 0, // how many times he has already rebuilt the barrier
-    slashes: [], // { x, y, hp, vx }
-    swings: [], // at which second each of the slashes still to be dealt sets off
-    lances: [], // at which second each of those still to be thrown sets off
-    called: false, // he has already called the lancers
-    lancers: [], // { x, from, hp, t, mark, warn, thrown }: mark is the column marked on the ground
-    lancerIn: 0, // how long until the next mark
-    lancerTurn: 0,
-    laps: 0, // crossings still to make in the charge
-    column: 0, // where the stones fall: one column passes through the ranger
-  });
   act('throne');
 }
 
-function moveDravok(dt: number) {
-  const was = boss.clock;
-  boss.hurt -= dt;
-  boss.clock += dt;
-  if (KNIGHT_ENTRANCE[boss.act]) return (KNIGHT_ENTRANCE[boss.act] as PoseStep)(was);
+function moveDravok(dt: number, was: number) {
+  if (playPose(KNIGHT_ENTRANCE, dt, was)) return;
   boss.spin += (dt * Math.PI * 2) / SHIELD_TURN;
   for (const iron of boss.shields) iron.t += dt;
-  if (boss.act === 'reveal') {
-    if (boss.clock >= CROWN_TIME) act('walk');
-    return;
-  }
+  if (playPose(KNIGHT_REVEAL, dt, was)) return;
   moveSlashes(dt);
   moveHurled(dt);
   moveLancers(dt);
-  (KNIGHT_ACTS[boss.act] as PoseStep)(dt); /* a fighting pose has its step */
+  fightPose(KNIGHT_ACTS, dt, was);
 }
 
 const KNIGHT_ENTRANCE: PoseTable = {
@@ -156,18 +150,22 @@ const KNIGHT_ENTRANCE: PoseTable = {
   laugh() {
     if (boss.clock >= KNIGHT_LAUGH_TIME) act('leap');
   },
-  leap(was: number) {
+  leap(dt: number, was: number) {
     if (passes(was, LEAP_CROUCH)) playSound(160, 0.4, 'square', 620);
     const k = clamp((boss.clock - LEAP_CROUCH) / (LEAP_TIME - LEAP_CROUCH), 0, 1);
     const from = THRONE_FEET - DRAVOK_H;
     boss.y = from + (boss.base - from) * k - Math.sin(k * Math.PI) * LEAP_ARC;
     if (k < 1) return;
     boss.y = boss.base;
-    act('reveal');
     raiseBarrier(SHIELD_COUNT);
-    bannerTimer = 1.8;
-    flash = 0.2;
-    playSound(90, 0.7, 'sawtooth', 380);
+    unveil(90, 0.7, 'sawtooth', 380);
+  },
+};
+
+/** The barrier already turns */
+const KNIGHT_REVEAL: PoseTable = {
+  reveal() {
+    if (boss.clock >= CROWN_TIME) act('walk');
   },
 };
 
@@ -261,17 +259,11 @@ const fieldClear = () => !fireballs.length && !boss.slashes.length && !boss.shie
 
 function pickKnightMove() {
   const armed = boss.shields.some((iron) => !iron.fly);
-  const ready = { hurl: armed, charge: !boss.lancers.length };
-  const debut = KNIGHT_DEBUTS.find(
-    ([move, at]) =>
-      !boss.opened[move] && life() <= at && (ready as Partial<Record<DravokMove, boolean>>)[move] !== false,
-  );
-  if (debut) {
-    boss.opened[debut[0]] = true;
-    return debut[0];
-  }
-  const { above, ...table } = KNIGHT_TABLE.find((r) => life() > r.above) as WeightRow<DravokMove>; // the last row is above nothing
-  // never the same special move twice in a row; with no shields to throw, the spear in their place
+  const ready: Partial<Record<DravokMove, boolean>> = { hurl: armed, charge: !boss.lancers.length };
+  const debut = debutNow(KNIGHT_DEBUTS, (move) => ready[move] !== false);
+  if (debut) return debut;
+  const table = weightsNow(KNIGHT_TABLE);
+  // with no shields to throw, the spear in their place
   if (table.hurl && !armed) {
     table.lance = (table.lance ?? 0) + table.hurl;
     delete table.hurl;
@@ -281,7 +273,7 @@ function pickKnightMove() {
     delete table.slash;
     delete table.charge;
   }
-  if (boss.last !== 'lance') delete table[boss.last as DravokMove];
+  dropLast(table, 'lance');
   return weighted(table);
 }
 
@@ -623,6 +615,7 @@ const dravokBoss: BossSheet = {
   hp: 60,
   y: 70,
   song: 'throne',
+  state: dravokState,
   enter: enterDravok,
   move: moveDravok,
   entrance: ['throne', 'gaze', 'rise', 'laugh', 'leap', 'reveal'],

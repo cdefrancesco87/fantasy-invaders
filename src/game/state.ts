@@ -117,9 +117,7 @@ function nextWave() {
   boss = NO_BOSS;
   imps = [];
   if (isBossWave()) {
-    boss = makeBoss();
-    bannerTimer = 2.2;
-    bossCard().enter();
+    enterBoss();
   } else {
     waveRows(wave).forEach((kind, r) => {
       for (let c = 0; c < 8; c++) foes.push({ x: 20 + c * 32, y: FOES_Y + r * 28, w: 22, h: 22, r, c, kind });
