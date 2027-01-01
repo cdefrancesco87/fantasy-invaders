@@ -185,7 +185,7 @@ The end of the road. The dragon waits on a column over the lava, the only master
 ## Development
 - **Try a wave:** open `index.html?wave=6` to start from it, for example a boss (3, 6, 9, 12, 15, 18, 21, 24). The record and the saved game are not touched.
 - **Build:** `npm run build` compiles `src/` into `js/` (not in git), which the page loads; the types are checked there. `npm test`, `npm run lint` and `npm run play` build first.
-- **Checks:** `npm install` once, then `npm test` (Node's test runner) and `npm run lint` (ESLint and Prettier; `npm run format` fixes the formatting). `npm run play` plays all 24 waves in a real Chrome and reports any error, drawings included (`CHROME=<path>` if it is not `google-chrome`). GitHub Actions runs all three on every push and pull request.
+- **Checks:** `npm install` once, then `npm test` (Node's test runner) and `npm run lint` (ESLint and Prettier; `npm run format` fixes the formatting). `npm run play` plays all 24 waves (`npm run play -- 4 5`: only those) in a real Chrome and reports any error, drawings included (`CHROME=<path>` if it is not `google-chrome`). GitHub Actions runs all three on every push and pull request.
 - **Rules and numbers:** [docs/mechanics.md](docs/mechanics.md).
 - **What changed, day by day:** [CHANGELOG.md](CHANGELOG.md).
 - **Code:** `src/game/` rules, `src/art/` sprites and backdrops, `src/music/` music, `src/core/` engine, `src/ui/` screens and controls, `src/models/` the types ([docs/models.md](docs/models.md)).

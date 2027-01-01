@@ -12,10 +12,28 @@ Wave shooter in pixel art, TypeScript with no libraries: `npm run build` compile
 - **History stays linear** (the repo is public; rewritten on 2026-12-26): no merge commits. Rebase branches onto `main` and merge with `--ff-only`; never commit on `published` or bring it into `main`.
 - **The site** (https://cdefrancesco87.github.io/fantasy-invaders/, branch `published`) changes only when Claudio asks to publish: run `tools/publish.sh`. It starts the Publish workflow: CI on `main`, then `published` becomes `main` plus the stamp commit. Only that workflow can push to `published`: the ruleset lets through only deploy keys, and the workflow's (secret `PUBLISH_KEY`) is the only one.
 - **Branch rules** (GitHub rulesets): `main` cannot be deleted or force-pushed, history stays linear, CI must pass (Claudio, as admin, pushes directly). `published` is written only by the Publish workflow.
-- Test first (`npm test`), then code; `npm run lint` must be clean (ESLint and Prettier, `tools/lint.mjs`; `npm run format` fixes the formatting). After touching drawings or bosses also `npm run play` (the whole game in a real Chrome, `tools/play.mjs`): the tests run only the rules. Run `npm install` once for the linters. Scripts load in the order of `index.html`.
+- Test first, then code; `npm run lint` must be clean (ESLint and Prettier, `tools/lint.mjs`; `npm run format` fixes the formatting). Which checks to run: see **Checks** below. Run `npm install` once for the linters. Scripts load in the order of `index.html`.
 - Visual changes must be shown with GIF or video: `tools/capture.mjs` records the real game frame by frame. When a boss changes its look, run `tools/boss-gif.sh <boss>` for the README.
 - `CHANGELOG.md` (asked by Claudio, 2026-12-31): before publishing, add what changes for whoever plays.
 - New game ideas are proposed and agreed before they are written.
+
+## Checks
+Run only what the touched files need (Claudio, 2027-01-01: checks cost tokens). CI runs the whole suite on every push: do not repeat it locally to be sure; after the push read only its result.
+
+| Touched | Local checks |
+| --- | --- |
+| Only documents, `CHANGELOG.md`, images | none |
+| Rules or numbers of one boss (`src/game/<boss>.ts`) | `tests/<boss>.test.js`; plus `tests/finales.test.js` if its finale |
+| Drawings of one boss (`src/art/<boss>.ts`, `src/game/render/<boss>.ts`) | `npm run play -- <its wave>` (3, 6 … 24); for the first six also 21 (Mimeth copies them) |
+| One horde (`src/game/hordes/<boss>.ts`) | `tests/waves.test.js`, `npm run play -- <its two waves>` |
+| Backdrops (`src/art/scenes/`) | `tests/scenes.test.js`, `npm run play -- <waves that show it>` |
+| Music and sounds | `tests/music.test.js`, `tests/chip.test.js` |
+| A script in `tools/` | run that script once |
+| Shared code (`src/core/`, `src/models/`, other files of `src/game/`, `src/art/` and `src/ui/`), `index.html`, configuration, any refactor | `npm test` and `npm run play`, once, after the last edit |
+
+- Whenever code changed: `npm run lint` (it builds and checks the types).
+- One test file: `npm run build && node --test --test-reporter=dot tests/<name>.test.js`: dots and failures only.
+- After a failure rerun only what failed. Nothing changed since a green run: do not run it again.
 
 ## Style
 - 16-bit Japanese RPG pixel art (reference: Final Fantasy Tactics): big head, strong eyes, flat tones, crisp outlines. **No fake 3D**, gradients or dithering.

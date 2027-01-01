@@ -1,13 +1,17 @@
 // Plays the whole game in a real browser, drawings included: every wave, duel, finale and screen. Needs Google Chrome
 // (or CHROME=<path>). The tests in tests/ only run the rules: an error in a drawing is seen here.
-//   npm run play
+//   npm run play            all the waves
+//   npm run play -- 4 5     only those
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
 const ROOT = path.join(import.meta.dirname, '..');
-const WAVES = 24;
+const ALL = Array.from({ length: 24 }, (_, i) => i + 1);
+const asked = process.argv.slice(2).map(Number);
+if (asked.some((n) => !ALL.includes(n))) throw new Error(`waves go from 1 to ${ALL.length}`);
+const WAVES = asked.length ? asked : ALL;
 const LANES = Math.min(4, os.availableParallelism()); // pages playing at the same time
 
 const player = fs.readFileSync(path.join(ROOT, 'tools', 'play-page.js'), 'utf8');
@@ -17,7 +21,7 @@ const html = fs
   .replace('<head>', `<head><base href="file://${ROOT}/" />`);
 
 function playLane(lane) {
-  const waves = Array.from({ length: WAVES }, (_, i) => i + 1).filter((n) => n % LANES === lane);
+  const waves = WAVES.filter((n) => n % LANES === lane);
   const page = path.join(work, `${lane}.html`);
   fs.writeFileSync(
     page,
@@ -49,5 +53,9 @@ function playLane(lane) {
 const problems = (await Promise.all(Array.from({ length: LANES }, (_, lane) => playLane(lane)))).flat();
 fs.rmSync(work, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 });
 for (const problem of new Set(problems)) console.error(problem);
-console.log(problems.length ? `${problems.length} problems` : `play: all ${WAVES} waves, no errors`);
+console.log(
+  problems.length
+    ? `${problems.length} problems`
+    : `play: ${asked.length ? `waves ${WAVES.join(', ')}` : `all ${ALL.length} waves`}, no errors`,
+);
 process.exitCode = problems.length ? 1 : 0;
