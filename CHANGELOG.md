@@ -2,6 +2,12 @@
 
 What changes for whoever plays, newest first. Each date is a day on which [the site](https://cdefrancesco87.github.io/fantasy-invaders/) was updated.
 
+## 2027-01-01
+- **Vessara**'s spiders take the new drawing of the widows.
+- The crossbowman and the widow on her thread give up their attack when you are hit, like the other monsters.
+- Fixed: a piece of code showed over **Dravok**'s health bar while he charged.
+- Small touches at the end of the duels with Morvane and Mimeth: the shade on the field clears gently, and the heart fairy leaves at once.
+
 ## 2026-12-31
 
 ### Bosses
