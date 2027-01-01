@@ -5,10 +5,11 @@ import path from 'node:path';
 import { ESLint } from 'eslint';
 import globals from 'globals';
 import prettier from 'prettier';
+import tseslint from 'typescript-eslint';
 
-const FOLDERS = ['js', 'css', 'tests', 'tools', '.github'];
+const FOLDERS = ['src', 'css', 'tests', 'tools', '.github'];
 const FILES = ['index.html', 'package.json'];
-const KINDS = /\.(js|mjs|css|html|json|ya?ml)$/;
+const KINDS = /\.(ts|js|mjs|css|html|json|ya?ml)$/;
 const fix = process.argv.includes('--fix');
 const problems = [];
 
@@ -78,6 +79,30 @@ const node = new ESLint({
 });
 const nodeFiles = files.filter((file) => /^(tests|tools)\/.*\.(js|mjs)$/.test(file));
 for (const { filePath, messages } of await node.lintFiles(nodeFiles)) {
+  for (const { line, message } of messages)
+    problems.push(`${path.relative('.', filePath)}:${line}: ${message}`);
+}
+
+// The sources: nothing that switches the types off (the types themselves are checked by the build)
+const types = new ESLint({
+  overrideConfigFile: true,
+  overrideConfig: {
+    files: ['**/*.ts'],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { ts: tseslint.plugin },
+    // the disable comments are for the rules of the compiled game, checked above
+    linterOptions: { reportUnusedDisableDirectives: 'off' },
+    rules: {
+      'ts/no-explicit-any': 'error',
+      'ts/no-non-null-assertion': 'error',
+      'ts/ban-ts-comment': [
+        'error',
+        { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true, 'ts-check': false },
+      ],
+    },
+  },
+});
+for (const { filePath, messages } of await types.lintFiles(files.filter((f) => f.endsWith('.ts')))) {
   for (const { line, message } of messages)
     problems.push(`${path.relative('.', filePath)}:${line}: ${message}`);
 }

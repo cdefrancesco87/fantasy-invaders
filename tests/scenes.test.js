@@ -24,6 +24,7 @@ function loadScenes() {
     cool() {},
     MAX_WIDTH: 1400,
     g: context(),
+    penOf: (sheet) => sheet.getContext('2d'),
     drawSprite() {},
     warm: (jobs) =>
       jobs.forEach((job) => {
@@ -64,7 +65,7 @@ test('once the game is won only the feast is drawn: nothing of the crater, the b
   const { run } = loadScenes();
   run(`var drawn = []; winScreen = () => drawn.push('feast'); drawBackdrop = () => drawn.push('backdrop');
     drawFinale = () => drawn.push('finale'); drawWalls = () => drawn.push('walls');
-    score = best = fade = 0; beaten = false; fallen = { tier: NYXAROTH, last: {} }; state = 'won'; draw()`);
+    score = best = fade = 0; beaten = false; fallen = { tier: NYXAROTH }; state = 'won'; draw()`);
   assert.equal(run('drawn.join()'), 'feast');
 });
 

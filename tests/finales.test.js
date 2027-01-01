@@ -39,7 +39,7 @@ NAMES.forEach((name, tier) => {
     assert.equal(run('[state, lives, fallen.tier].join()'), `clear,4,${tier}`);
     assert.equal(run('particles.length'), 0, 'no blast');
     assert.ok(run('score') >= 500);
-    assert.equal(run('fallen.last.act'), 'dying', 'what is left can still be seen during the summary');
+    assert.equal(run('fallen.act'), 'dying', 'what is left can still be seen during the summary');
   });
 });
 

@@ -401,5 +401,5 @@ test('the finale: nobody wounds, then the last victory', () => {
   run(`for (let i = 0; i < ${Math.round((end - 0.1) * 60)}; i++) update(1 / 60)`);
   assert.equal(run('[boss?.act, lives].join()'), 'dying,2');
   run('for (let i = 0; i < 12; i++) update(1 / 60)');
-  assert.equal(run('[state, fallen.tier, fallen.last.act].join()'), 'clear,7,dying');
+  assert.equal(run('[state, fallen.tier, fallen.act].join()'), 'clear,7,dying');
 });

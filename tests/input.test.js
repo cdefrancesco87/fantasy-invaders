@@ -25,6 +25,7 @@ function controls() {
       getElementById: (id) => (id === 'stage' ? stage : target()),
     },
     canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 320, height: 400 }) },
+    byId: (id) => game.ctx.document.getElementById(id),
     wakeTitle: () => false,
     audio() {},
     toggleMusic: () => game.run('switched++'),

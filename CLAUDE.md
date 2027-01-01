@@ -1,6 +1,6 @@
 # Fantasy Invaders: working notes
 
-Wave shooter in pixel art, JavaScript with no libraries and no build (`index.html` opens directly). Rules in `js/game/`, drawings in `js/art/`. See `README.md`.
+Wave shooter in pixel art, TypeScript with no libraries: `npm run build` compiles `src/` into `js/` (not in git), which `index.html` loads; `index.html` still opens with a double click after the build. Never edit `js/`. Types and rules in `docs/models.md`. Rules in `src/game/`, drawings in `src/art/`. See `README.md`.
 
 **Before touching the game read `docs/mechanics.md`** (rules, numbers, bosses) and keep it up to date with the code.
 
@@ -8,43 +8,61 @@ Wave shooter in pixel art, JavaScript with no libraries and no build (`index.htm
 - Answer Claudio in Italian, concisely and directly: say clearly what is wrong.
 - **All documentation is written in English** (Claudio, 2026-12-26).
 - Work on `main`, without pull requests. **Not for bosses:** each has its own branch, merged into `main` only when the boss is finished, that is when Claudio asks to close its thread.
-- **Everything in the repo is in English**: code, comments, test names, tools, commit messages (Claudio, 2026-12-26). Only the player-facing Italian stays: the `it` table in `js/core/i18n.js`, and the link preview in `index.html`. The buttons' spoken labels come from `labels` in `i18n.js` (`data-label` in the page).
+- **Everything in the repo is in English**: code, comments, test names, tools, commit messages (Claudio, 2026-12-26). Only the player-facing Italian stays: the `it` table in `src/core/i18n.ts`, and the link preview in `index.html`. The buttons' spoken labels come from `labels` in `i18n.ts` (`data-label` in the page).
 - **History stays linear** (the repo is public; rewritten on 2026-12-26): no merge commits. Rebase branches onto `main` and merge with `--ff-only`; never commit on `published` or bring it into `main`.
 - **The site** (https://cdefrancesco87.github.io/fantasy-invaders/, branch `published`) changes only when Claudio asks to publish: run `tools/publish.sh`. It starts the Publish workflow: CI on `main`, then `published` becomes `main` plus the stamp commit. Only that workflow can push to `published`: the ruleset lets through only deploy keys, and the workflow's (secret `PUBLISH_KEY`) is the only one.
 - **Branch rules** (GitHub rulesets): `main` cannot be deleted or force-pushed, history stays linear, CI must pass (Claudio, as admin, pushes directly). `published` is written only by the Publish workflow.
-- Test first (`npm test`), then code; `npm run lint` must be clean (ESLint and Prettier, `tools/lint.mjs`; `npm run format` fixes the formatting). After touching drawings or bosses also `npm run play` (the whole game in a real Chrome, `tools/play.mjs`): the tests run only the rules. Run `npm install` once for the linters. Scripts load in the order of `index.html`.
+- Test first, then code; `npm run lint` must be clean (ESLint and Prettier, `tools/lint.mjs`; `npm run format` fixes the formatting). Which checks to run: see **Checks** below. Run `npm install` once for the linters. Scripts load in the order of `index.html`.
 - Visual changes must be shown with GIF or video: `tools/capture.mjs` records the real game frame by frame. When a boss changes its look, run `tools/boss-gif.sh <boss>` for the README.
 - `CHANGELOG.md` (asked by Claudio, 2026-12-31): before publishing, add what changes for whoever plays.
 - New game ideas are proposed and agreed before they are written.
 
+## Checks
+Run only what the touched files need (Claudio, 2027-01-01: checks cost tokens). CI runs the whole suite on every push: do not repeat it locally to be sure; after the push read only its result.
+
+| Touched | Local checks |
+| --- | --- |
+| Only documents, `CHANGELOG.md`, images | none |
+| Rules or numbers of one boss (`src/game/<boss>.ts`) | `tests/<boss>.test.js`; plus `tests/finales.test.js` if its finale |
+| Drawings of one boss (`src/art/<boss>.ts`, `src/game/render/<boss>.ts`) | `npm run play -- <its wave>` (3, 6 … 24); for the first six also 21 (Mimeth copies them) |
+| One horde (`src/game/hordes/<boss>.ts`) | `tests/waves.test.js`, `npm run play -- <its two waves>` |
+| Backdrops (`src/art/scenes/`) | `tests/scenes.test.js`, `npm run play -- <waves that show it>` |
+| Music and sounds | `tests/music.test.js`, `tests/chip.test.js` |
+| A script in `tools/` | run that script once |
+| Shared code (`src/core/`, `src/models/`, other files of `src/game/`, `src/art/` and `src/ui/`), `index.html`, configuration, any refactor | `npm test` and `npm run play`, once, after the last edit |
+
+- Whenever code changed: `npm run lint` (it builds and checks the types).
+- One test file: `npm run build && node --test --test-reporter=dot tests/<name>.test.js`: dots and failures only.
+- After a failure rerun only what failed. Nothing changed since a green run: do not run it again.
+
 ## Style
 - 16-bit Japanese RPG pixel art (reference: Final Fantasy Tactics): big head, strong eyes, flat tones, crisp outlines. **No fake 3D**, gradients or dithering.
-- Fire has one look in the whole game (`js/art/flames.js`, lava jets in `js/art/lava.js`; Claudio, 2026-12-26): new fire attacks use it. Morvane's green flames are souls and stay apart.
-- Every trap or attack aimed at a spot warns with `drawAlarm` (`js/game/alarm.js`; Claudio, 2026-12-26): exclamation mark from yellow to red, faster and faster. The drawings on the ground were reviewed one by one and chosen by Claudio (closed on 2026-12-27; list in `docs/mechanics.md`): do not change them without asking. Monsters of the hordes about to attack get a rim (`drawWindups`). No shot is a plain ball.
-- Sounds generated by code as on NES/SNES (`js/core/chip.js`, `js/core/beast.js`), no recordings. Claudio picks among variants by listening.
-- Approved backdrops (`js/art/scenes/`): same brush as the characters (`sculpt`); in the distance only the place that comes right after.
-- Title screen (`js/art/scenes/camp.js`, `js/ui/screens.js`): the camp, chosen and closed by Claudio on 2026-12-26. Animated fire, wooden panels between title and ranger. Eyes and bosses in the woods rejected. When it changes, run `tools/preview.sh`: it retakes the link preview (`images/preview.png`) and the README picture.
-- Victory screen (`js/art/scenes/feast.js`, `js/art/villagers.js`): back at the camp, chosen by Claudio on 2026-12-27 among three variants, with "much more treasure and people celebrating". Dawn on the hoard and banner of the eight bosses rejected.
-- Ranger (`js/art/ranger.js`): the "Veteran", chosen by Claudio on 2026-12-26 among three variants. Pointed hood, worn cloak, crossbow; facing front when still, in profile when walking (four steps), from behind when shooting.
+- Fire has one look in the whole game (`src/art/flames.ts`, lava jets in `src/art/lava.ts`; Claudio, 2026-12-26): new fire attacks use it. Morvane's green flames are souls and stay apart.
+- Every trap or attack aimed at a spot warns with `drawAlarm` (`src/game/alarm.ts`; Claudio, 2026-12-26): exclamation mark from yellow to red, faster and faster. The drawings on the ground were reviewed one by one and chosen by Claudio (closed on 2026-12-27; list in `docs/mechanics.md`): do not change them without asking. Monsters of the hordes about to attack get a rim (`drawWindups`). No shot is a plain ball.
+- Sounds generated by code as on NES/SNES (`src/core/chip.ts`, `src/core/beast.ts`), no recordings. Claudio picks among variants by listening.
+- Approved backdrops (`src/art/scenes/`): same brush as the characters (`sculpt`); in the distance only the place that comes right after.
+- Title screen (`src/art/scenes/camp.ts`, `src/ui/screens.ts`): the camp, chosen and closed by Claudio on 2026-12-26. Animated fire, wooden panels between title and ranger. Eyes and bosses in the woods rejected. When it changes, run `tools/preview.sh`: it retakes the link preview (`images/preview.png`) and the README picture.
+- Victory screen (`src/art/scenes/feast.ts`, `src/art/villagers.ts`): back at the camp, chosen by Claudio on 2026-12-27 among three variants, with "much more treasure and people celebrating". Dawn on the hoard and banner of the eight bosses rejected.
+- Ranger (`src/art/ranger.ts`): the "Veteran", chosen by Claudio on 2026-12-26 among three variants. Pointed hood, worn cloak, crossbow; facing front when still, in profile when walking (four steps), from behind when shooting.
 
 ## Bosses
-**Code:** each boss has two files, `js/game/<boss>.js` (rules) and `js/game/render/<boss>.js` (on-field drawing), with its sheet at the bottom. No "if it is boss X" checks in shared files: add an entry to the sheet. Order and meaning of the entries in `js/game/roster.js` and `js/game/render/views.js`.
+**Code:** each boss has two files, `src/game/<boss>.ts` (rules) and `src/game/render/<boss>.ts` (on-field drawing), with its sheet at the bottom. No "if it is boss X" checks in shared files: add an entry to the sheet. Order and meaning of the entries in `src/game/roster.ts` and `src/game/render/views.ts`.
 
-**Hordes** follow the same rule: one file per zone, `js/game/hordes/<boss>.js`, with its sheet at the bottom (entries explained in `roster.js`); extra drawings in `js/game/render/hordes.js`.
+**Hordes** follow the same rule: one file per zone, `src/game/hordes/<boss>.ts`, with its sheet at the bottom (entries explained in `roster.ts`); extra drawings in `src/game/render/hordes.ts`.
 
 The bosses are reviewed one at a time. In order:
-1. **Grizzak, the Thief King** (`js/art/grizzak.js`, `js/game/grizzak.js`): redone, being fine-tuned. 30 hits; moves by health thresholds (60, 50, 25, 20%).
-2. **Vessara, the Weaver Mother** (`js/art/vessara.js`, `js/game/vessara.js`): redone and approved by Claudio on 2026-12-25. 45 hits; moves by health thresholds (75, 50, 25%). Claudio, 2026-12-26: she walks at half the ranger's pace and jumps only at every 20% of health lost; after a jump she drifts back to the centre.
-3. **Kaelen, the Fallen Ranger** (`js/art/kaelen.js`, `js/game/kaelen.js`): written, accepted by Claudio on 2026-12-25; to be revisited if needed. 45 hits; moves by health thresholds (75, 50, 25%).
-4. **Dravok, the Black Shield** (black knight; `js/art/dravok.js`, `js/game/dravok.js`): written and approved by Claudio on 2026-12-26. 60 hits (Claudio, 2026-12-26; it was 70); shield barrier that regenerates at 55 and 25%. Strengthened and closed by Claudio on 2026-12-26 ("for now"): faster back-and-forth, two slashes toward the ranger (they were on the barricades until the new barricade rules), spear fan from 55%, two lancer knights at 25%, warhorse redrawn.
-5. **Morvane, the Graveless** (necromancer; `js/art/morvane.js`, `js/game/morvane.js`): proposal approved by Claudio on 2026-12-26, written; look (gaunt buried king), souls, flames and vortices approved and closed by Claudio the same day. 75 hits; skulls as shield and weapon, moves by health thresholds (75, 50, 25%). Skulls, souls and skeletons give 25% fewer points every time they are taken down.
-6. **Gorm the Mountainbreaker** (golem; `js/art/gorm.js`, `js/game/gorm.js`): proposal approved by Claudio on 2026-12-26, written, approved and closed on 2026-12-26. 120 hits; two destructible arms, moves by health thresholds (75, 50, 25%).
-7. **Mimeth, the Faceless** (shapeshifter; `js/art/mimeth.js`, `js/game/mimeth.js`): jester puppet, chosen by Claudio on 2026-12-26; written, accepted and closed by Claudio the same day ("fine like this for now"). 50 hits (Claudio, 2026-12-31; it was 60); wears the forms of the six beaten bosses, mixed forms from 40%. Strengthened on 2026-12-26 (invulnerable 1 s after changing, 9 hits to cut the strings, pauses halved).
-8. **Nyxaroth, the Wing of Night** (black dragon, final; `js/art/nyxaroth.js`, `js/game/nyxaroth.js`): redesigned from scratch on 2026-12-26 at Claudio's request, look approved (slender, short horns, armour in pieces), merged and published on 2026-12-26 at his request; look of the attacks and of the warnings chosen by him, published and closed by him on 2026-12-27. 48 hits of armour (one grey bar, any arrow lowers it; helm, arms, breastplate fall in turn), then 90 of health; phase 1 still on a column, phase 2 in flight, eggs hatching at 70, lava jets from 45, in the dark from 30. Full design in `docs/mechanics.md`.
+1. **Grizzak, the Thief King** (`src/art/grizzak.ts`, `src/game/grizzak.ts`): redone, being fine-tuned. 30 hits; moves by health thresholds (60, 50, 25, 20%).
+2. **Vessara, the Weaver Mother** (`src/art/vessara.ts`, `src/game/vessara.ts`): redone and approved by Claudio on 2026-12-25. 45 hits; moves by health thresholds (75, 50, 25%). Claudio, 2026-12-26: she walks at half the ranger's pace and jumps only at every 20% of health lost; after a jump she drifts back to the centre.
+3. **Kaelen, the Fallen Ranger** (`src/art/kaelen.ts`, `src/game/kaelen.ts`): written, accepted by Claudio on 2026-12-25; to be revisited if needed. 45 hits; moves by health thresholds (75, 50, 25%).
+4. **Dravok, the Black Shield** (black knight; `src/art/dravok.ts`, `src/game/dravok.ts`): written and approved by Claudio on 2026-12-26. 60 hits (Claudio, 2026-12-26; it was 70); shield barrier that regenerates at 55 and 25%. Strengthened and closed by Claudio on 2026-12-26 ("for now"): faster back-and-forth, two slashes toward the ranger (they were on the barricades until the new barricade rules), spear fan from 55%, two lancer knights at 25%, warhorse redrawn.
+5. **Morvane, the Graveless** (necromancer; `src/art/morvane.ts`, `src/game/morvane.ts`): proposal approved by Claudio on 2026-12-26, written; look (gaunt buried king), souls, flames and vortices approved and closed by Claudio the same day. 75 hits; skulls as shield and weapon, moves by health thresholds (75, 50, 25%). Skulls, souls and skeletons give 25% fewer points every time they are taken down.
+6. **Gorm the Mountainbreaker** (golem; `src/art/gorm.ts`, `src/game/gorm.ts`): proposal approved by Claudio on 2026-12-26, written, approved and closed on 2026-12-26. 120 hits; two destructible arms, moves by health thresholds (75, 50, 25%).
+7. **Mimeth, the Faceless** (shapeshifter; `src/art/mimeth.ts`, `src/game/mimeth.ts`): jester puppet, chosen by Claudio on 2026-12-26; written, accepted and closed by Claudio the same day ("fine like this for now"). 50 hits (Claudio, 2026-12-31; it was 60); wears the forms of the six beaten bosses, mixed forms from 40%. Strengthened on 2026-12-26 (invulnerable 1 s after changing, 9 hits to cut the strings, pauses halved).
+8. **Nyxaroth, the Wing of Night** (black dragon, final; `src/art/nyxaroth.ts`, `src/game/nyxaroth.ts`): redesigned from scratch on 2026-12-26 at Claudio's request, look approved (slender, short horns, armour in pieces), merged and published on 2026-12-26 at his request; look of the attacks and of the warnings chosen by him, published and closed by him on 2026-12-27. 48 hits of armour (one grey bar, any arrow lowers it; helm, arms, breastplate fall in turn), then 90 of health; phase 1 still on a column, phase 2 in flight, eggs hatching at 70, lava jets from 45, in the dark from 30. Full design in `docs/mechanics.md`.
 
 **Dodging and total guards** (Claudio, 2026-12-31): once per duel, in Kaelen's storm and Mimeth's masquerade the boss strikes out of reach, then a short window opens; Vessara's cocoon and Dravok's last barrier must be broken. The ranger can always shoot; no long stuns. Merged and published on 2026-12-31 at his request; rules in `docs/mechanics.md`.
 
-**Finales** (the `finale` entry of each boss's two sheets; shared part in `js/game/finales.js`): every finished boss has its own defeat animation, asked by Claudio on 2026-12-26. Nyxaroth: backs away, fails to light his fire, roars in pain, falls into the lava, dawn (Claudio).
+**Finales** (the `finale` entry of each boss's two sheets; shared part in `src/game/finales.ts`): every finished boss has its own defeat animation, asked by Claudio on 2026-12-26. Nyxaroth: backs away, fails to light his fire, roars in pain, falls into the lava, dawn (Claudio).
 
 All eight bosses are in the code.
 
@@ -53,12 +71,12 @@ All eight bosses are in the code.
 - Grizzak and Kaelen no longer come down (fixed height on the backdrop): difficulty to be re-tried.
 - Balance tweaks to Mimeth, Dravok and Vessara: closed by Claudio on 2026-12-26. Dravok: speed.
 - Grizzak's balance to be tried by hand (the automatic player wins in under 40 seconds).
-- Barricades: two, 60 wide, just above the ranger (Claudio, 2026-12-26). Drawing (`js/art/barrier.js`): the original stone, refined; palisade, low wall, pavise, log, cart and magic barriers rejected. Approved by Claudio on 2026-12-26 ("Perfect barricades"). Three equal gaps of about 67 (Claudio, same day). Boss moves adapted to the three gaps. They wear away stone by stone and come back only at the next wave (Claudio, 2026-12-26). Since 2026-12-31 (Claudio) they are two-way: the ranger's shots wear them too, no longer going through. Same day: each arrow of the triple wounds half as much, monsters of the hordes included.
+- Barricades: two, 60 wide, just above the ranger (Claudio, 2026-12-26). Drawing (`src/art/barrier.ts`): the original stone, refined; palisade, low wall, pavise, log, cart and magic barriers rejected. Approved by Claudio on 2026-12-26 ("Perfect barricades"). Three equal gaps of about 67 (Claudio, same day). Boss moves adapted to the three gaps. They wear away stone by stone and come back only at the next wave (Claudio, 2026-12-26). Since 2026-12-31 (Claudio) they are two-way: the ranger's shots wear them too, no longer going through. Same day: each arrow of the triple wounds half as much, monsters of the hordes included.
 - Nyxaroth: balance to be tried by hand (about 70 s for the automatic player; never under 90 hits; numbers in `docs/mechanics.md`). Music borrowed from Gorm (`king`).
 - Kaelen's balance to be tried by hand. The music theme (`fallen`) is provisional.
 - Morvane: closed by Claudio on 2026-12-26 with no comments on the difficulty of the wall of souls or the entrance toll: revisit if needed.
 - Gorm: accepted by Claudio as is, roar included (2026-12-26). If it turns out easy in play, revisit the health.
 - Mimeth: music chosen by Claudio (`clown`); still lacks a voice of its own. If a boss changes its drawing, check that the blank face still lands on the face (`FORMS` table).
-- Hearts (2026-12-26): heart fairy and golden beetle asked by Claudio (`js/game/passers.js`); drawings, frequencies and points accepted by him. The fairy also flies during bosses, in a free corridor at the top. At his request the beetle crosses right to left and bonuses fall only in the gaps between barricades. All approved and closed by Claudio, 100 points per hit included. Saving lost hearts at every hit: rejected, saving happens only at the end of a wave.
-- Window around the field on wide screens (`js/art/window.js`): ebony between two threads of gold, chosen by Claudio on 2026-12-27. Thick oak with iron plates, stone and rubies rejected.
+- Hearts (2026-12-26): heart fairy and golden beetle asked by Claudio (`src/game/passers.ts`); drawings, frequencies and points accepted by him. The fairy also flies during bosses, in a free corridor at the top. At his request the beetle crosses right to left and bonuses fall only in the gaps between barricades. All approved and closed by Claudio, 100 points per hit included. Saving lost hearts at every hit: rejected, saving happens only at the end of a wave.
+- Window around the field on wide screens (`src/art/window.ts`): ebony between two threads of gold, chosen by Claudio on 2026-12-27. Thick oak with iron plates, stone and rubies rejected.
 - Save / Continue: approved and closed by Claudio on 2026-12-26; after a defeat you restart from the wave after the last beaten boss, with 3 hearts and the score of then. To be tried on Safari and on a real phone. No export/import buttons, only the functions.

@@ -1,6 +1,6 @@
 # Fantasy Invaders
 
-A wave shooter in 16-bit pixel art: a lone ranger with a crossbow against the hordes that pour out of the mountains, all the way to the dragon that sent them. No dependencies and no build: open `index.html` in a browser.
+A wave shooter in 16-bit pixel art: a lone ranger with a crossbow against the hordes that pour out of the mountains, all the way to the dragon that sent them. No libraries at run time: written in TypeScript, so build it once (`npm install`, `npm run build`), then open `index.html` in a browser.
 
 **Play:** https://cdefrancesco87.github.io/fantasy-invaders/
 
@@ -184,13 +184,14 @@ The end of the road. The dragon waits on a column over the lava, the only master
 
 ## Development
 - **Try a wave:** open `index.html?wave=6` to start from it, for example a boss (3, 6, 9, 12, 15, 18, 21, 24). The record and the saved game are not touched.
-- **Checks:** `npm install` once, then `npm test` (Node's test runner) and `npm run lint` (ESLint and Prettier; `npm run format` fixes the formatting). `npm run play` plays all 24 waves in a real Chrome and reports any error, drawings included (`CHROME=<path>` if it is not `google-chrome`). GitHub Actions runs all three on every push and pull request.
+- **Build:** `npm run build` compiles `src/` into `js/` (not in git), which the page loads; the types are checked there. `npm test`, `npm run lint` and `npm run play` build first.
+- **Checks:** `npm install` once, then `npm test` (Node's test runner) and `npm run lint` (ESLint and Prettier; `npm run format` fixes the formatting). `npm run play` plays all 24 waves (`npm run play -- 4 5`: only those) in a real Chrome and reports any error, drawings included (`CHROME=<path>` if it is not `google-chrome`). GitHub Actions runs all three on every push and pull request.
 - **Rules and numbers:** [docs/mechanics.md](docs/mechanics.md).
 - **What changed, day by day:** [CHANGELOG.md](CHANGELOG.md).
-- **Code:** `js/game/` rules, `js/art/` sprites and backdrops, `js/music/` music, `js/core/` engine, `js/ui/` screens and controls.
-- **Publishing:** the site is served by GitHub Pages from the `published` branch. `tools/publish.sh` starts the Publish workflow: it runs the checks on `main` and, only if they pass, rebuilds `published` as `main` plus one commit that stamps the version. Only that workflow can write to `published` (a ruleset that lets through only its deploy key). An open page reloads by itself on the title screen or between waves (`js/ui/refresh.js`).
+- **Code:** `src/game/` rules, `src/art/` sprites and backdrops, `src/music/` music, `src/core/` engine, `src/ui/` screens and controls, `src/models/` the types ([docs/models.md](docs/models.md)).
+- **Publishing:** the site is served by GitHub Pages from the `published` branch. `tools/publish.sh` starts the Publish workflow: it runs the checks on `main` and, only if they pass, rebuilds `published` as `main` plus one commit that stamps the version. Only that workflow can write to `published` (a ruleset that lets through only its deploy key). An open page reloads by itself on the title screen or between waves (`src/ui/refresh.ts`).
 - **Link preview:** `index.html` carries Open Graph tags, so a pasted link shows the title screen. The two pictures in `images/` (`preview.png` in Italian for the link, `title-screen.png` in English for this page) are taken with `tools/preview.sh`, which needs Google Chrome: run it again when the title screen changes.
 - **Boss pictures:** the GIFs and the gothic names in `images/bosses/` come from the real game: `tools/boss-gif.sh` (all of them) or `tools/boss-gif.sh gorm` (one), with Google Chrome, ffmpeg and ImageMagick. `tools/capture.mjs` runs the game on a fake clock and saves frames: handy for any GIF of a visual change.
 - **History:** linear, with no merge commits. Rebase a branch onto `main` and merge it with `--ff-only`. `main` cannot be force-pushed or deleted.
 
-The sprites are drawn pixel by pixel from code (`js/core/sculpt.js`) and the sounds are synthesised like on the NES (`js/core/chip.js`) and, for the dragon, the SNES (`js/core/beast.js`). Engine taken from [xmas-games-2026](https://github.com/cdefrancesco87/xmas-games-2026). Jersey 10 and Jacquard 24 fonts (SIL OFL licence, in `fonts/`).
+The sprites are drawn pixel by pixel from code (`src/core/sculpt.ts`) and the sounds are synthesised like on the NES (`src/core/chip.ts`) and, for the dragon, the SNES (`src/core/beast.ts`). Engine taken from [xmas-games-2026](https://github.com/cdefrancesco87/xmas-games-2026). Jersey 10 and Jacquard 24 fonts (SIL OFL licence, in `fonts/`).

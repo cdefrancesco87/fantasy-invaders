@@ -246,7 +246,7 @@ test('beaten, it falls apart by itself: nobody wounds, then the victory comes an
   run('moveBoss(0.1)');
   assert.equal(run('boss'), null);
   assert.equal(run('fallen.tier'), 6);
-  assert.equal(run('fallen.last.act'), 'dying', 'the pieces stay on the ground during the summary');
+  assert.equal(run('fallen.act'), 'dying', 'the pieces stay on the ground during the summary');
   assert.equal(run('lives'), 3);
   run('nextWave(); nextWave(); nextWave()');
   assert.equal(run('boss.tier'), run('NYXAROTH'));
